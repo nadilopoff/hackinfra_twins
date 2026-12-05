@@ -218,6 +218,12 @@ class GroundTruthResponse(Model):
     activeRoadworks: list[Roadwork]
     tagTariffs: list[TagTariff]
     permits: list[Permit]
+    # Extras opcionales (aditivos, no rompen la forma 6.3): hechos verificados vía Croma con su fuente.
+    concession: Optional[dict] = None
+    transit: Optional[dict] = None
+    socialPrices: Optional[dict] = None
+    sponsor: Optional[dict] = None
+    legal: Optional[dict] = None
 
 
 # ---------- extras no tipados en el brief (forma provisoria, avisar en #dev-contrato) ----------

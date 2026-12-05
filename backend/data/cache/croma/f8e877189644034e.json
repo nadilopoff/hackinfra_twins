@@ -1,0 +1,56 @@
+{
+ "cachedAt": "2026-12-05T22:14:30.497572+00:00",
+ "payload": {
+  "path": "/cl/leychile/articles-search/v1",
+  "payload": {
+   "query": "plazo máximo pronunciarse informe de mitigación",
+   "per_page": 3,
+   "norm_id": "1131679"
+  }
+ },
+ "value": {
+  "as_of": "2026-11-04T11:01:50.650Z",
+  "query": "plazo máximo pronunciarse informe de mitigación",
+  "norm_id": "1131679",
+  "total": 2,
+  "total_is_exact": true,
+  "page": 1,
+  "per_page": 3,
+  "total_pages": 1,
+  "count": 2,
+  "results": [
+   {
+    "norm_id": "1131679",
+    "norm_name": "Decreto 30",
+    "norm_type": "Decreto",
+    "part_id": "10024010",
+    "position": 101,
+    "level": 4,
+    "parent_part_id": "10024009",
+    "kind": "Artículo",
+    "name": "4.3.1.",
+    "heading": null,
+    "text": "     Artículo 4.3.1. Plazo para pronunciarse y consulta a\notros órganos competentes\n\n     Notificado el ingreso de un IMIV Intermedio o Mayor, el\nSecretario Regional Ministerial de Transportes y\nTelecomunicaciones tendrá un plazo máximo de sesenta días\ncorridos para aprobar, observar o rechazar el informe de\nmitigación mediante resolución fundada, previa consulta a\nla Dirección de Obras Municipales y a los demás órganos\nque, conforme a la naturaleza del proyecto, sean competentes\nen las materias específicas a evaluar en cada proyecto,\ntales como la Dirección de Tránsito y Transporte Público\nde la municipalidad respectiva, la Unidad Operativa de\nControl del Tránsito, la Dirección de Vialidad o el\nServicio de Vivienda y Urbanización respectivo, entre\notros.\n\n     El órgano evaluador deberá enviar en consulta el\ninforme, mediante oficio remitido a través del SEIM,\nindicando el número de ingreso e informando el plazo que\ntienen tales órganos para pronunciarse.\n\n     Los órganos consultados podrán examinar los\nantecedentes directamente en el SEIM y deberán utilizar\ndicha plataforma tecnológica para ingresar sus\nobservaciones, mediante un oficio fechado y firmado. Para\nello, tendrán un plazo máximo de treinta días corridos,\ncontado desde el envío del respectivo informe. Vencido\ndicho plazo, el órgano evaluador estará facultado para\npronunciarse directamente sobre el informe, aun en el evento\nque uno o más de los órganos consultados no hubiere\nremitido su respuesta.",
+    "transitory": false,
+    "repealed": false,
+    "version_date": "2019-05-17"
+   },
+   {
+    "norm_id": "1131679",
+    "norm_name": "Decreto 30",
+    "norm_type": "Decreto",
+    "part_id": "10024000",
+    "position": 91,
+    "level": 4,
+    "parent_part_id": "10023999",
+    "kind": "Artículo",
+    "name": "4.2.1.",
+    "heading": null,
+    "text": "     Artículo 4.2.1. Plazo para pronunciarse y consulta a\notros órganos competentes\n\n     Notificado el ingreso de un IMIV Básico, el Director\nde Tránsito y Transporte Público o el Secretario Regional\nMinisterial de Transportes y Telecomunicaciones respectivo,\nen caso que la municipalidad no contare con tal Director,\ntendrá un plazo máximo de cuarenta y cinco días corridos\npara aprobar, observar o rechazar el informe de mitigación\nmediante resolución fundada, previa consulta a la\nDirección de Obras Municipales y a los demás órganos que,\nconforme a la naturaleza del proyecto, sean competentes en\nlas materias específicas a evaluar en cada proyecto, tales\ncomo la referida Secretaría Regional Ministerial, la Unidad\nOperativa de Control del Tránsito, la Dirección de\nVialidad o el Servicio de Vivienda y Urbanización\nrespectivo, entre otros.\n\n     El órgano evaluador deberá enviar en consulta el\ninforme, mediante oficio remitido a través del SEIM,\nindicando el número de ingreso e informando el plazo que\ntienen tales órganos para pronunciarse.\n\n     Los órganos consultados podrán examinar los\nantecedentes directamente en el SEIM y deberán utilizar\ndicha plataforma tecnológica para ingresar sus\nobservaciones, mediante un oficio fechado y firmado. Para\nello, tendrán un plazo máximo de veinte días corridos,\ncontados desde el envío del respectivo oficio. Vencido\ndicho plazo, el órgano evaluador estará facultado para\npronunciarse directamente sobre el informe, aun en el evento\nque uno o más de los órganos consultados no hubiere\nremitido su respuesta.",
+    "transitory": false,
+    "repealed": false,
+    "version_date": "2019-05-17"
+   }
+  ]
+ }
+}

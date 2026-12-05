@@ -1,0 +1,1775 @@
+{
+ "cachedAt": "2026-12-05T22:13:03.644810+00:00",
+ "payload": {
+  "path": "/cl/red-movilidad/stops-search/v1",
+  "payload": {
+   "latitude": -33.36665,
+   "longitude": -70.69591,
+   "radius_m": 700,
+   "per_page": 50
+  }
+ },
+ "value": {
+  "as_of": "2026-11-16T14:01:47.000Z",
+  "query": "",
+  "route": null,
+  "kind": null,
+  "latitude": -33.36665,
+  "longitude": -70.69591,
+  "radius_m": 700,
+  "total": 35,
+  "total_is_exact": true,
+  "page": 1,
+  "per_page": 50,
+  "total_pages": 1,
+  "count": 35,
+  "stops": [
+   {
+    "stop_id": "PB503",
+    "code": "PB503",
+    "name": "Parada / Barrio Industrial El Cortijo",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36642100129788,
+    "longitude": -70.69660099646947,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "429",
+     "B07",
+     "B08"
+    ],
+    "route_codes": [
+     "429",
+     "B07",
+     "B08"
+    ],
+    "routes": [
+     {
+      "route_id": "429",
+      "short_name": "429",
+      "long_name": "Lo Echevers - Lo Hermida",
+      "system": "bus"
+     },
+     {
+      "route_id": "B07",
+      "short_name": "B07",
+      "long_name": "M) Los Libertadores - San Ignacio",
+      "system": "bus"
+     },
+     {
+      "route_id": "B08",
+      "short_name": "B08",
+      "long_name": "Lo Marcoleta - Mall Plaza Norte",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 69
+   },
+   {
+    "stop_id": "PB519",
+    "code": "PB519",
+    "name": "Parada / Barrio Industrial El Cortijo",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36562899797774,
+    "longitude": -70.69608899967977,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "308",
+     "425",
+     "428",
+     "429",
+     "429c",
+     "B07",
+     "B08",
+     "B11",
+     "B18",
+     "B37",
+     "B43"
+    ],
+    "route_codes": [
+     "308",
+     "425",
+     "428",
+     "429",
+     "429c",
+     "B07",
+     "B08",
+     "B11",
+     "B18",
+     "B37",
+     "B43"
+    ],
+    "routes": [
+     {
+      "route_id": "308",
+      "short_name": "308",
+      "long_name": "Lo Marcoleta - Mapocho",
+      "system": "bus"
+     },
+     {
+      "route_id": "425",
+      "short_name": "425",
+      "long_name": "Rigoberto Jara - Lo Hermida",
+      "system": "bus"
+     },
+     {
+      "route_id": "428",
+      "short_name": "428",
+      "long_name": "(M) Los Libertadores - (M) La Cisterna",
+      "system": "bus"
+     },
+     {
+      "route_id": "429",
+      "short_name": "429",
+      "long_name": "Lo Echevers - Lo Hermida",
+      "system": "bus"
+     },
+     {
+      "route_id": "429c",
+      "short_name": "429c",
+      "long_name": "Quilicura - (M) Tobalaba",
+      "system": "bus"
+     },
+     {
+      "route_id": "B07",
+      "short_name": "B07",
+      "long_name": "M) Los Libertadores - San Ignacio",
+      "system": "bus"
+     },
+     {
+      "route_id": "B08",
+      "short_name": "B08",
+      "long_name": "Lo Marcoleta - Mall Plaza Norte",
+      "system": "bus"
+     },
+     {
+      "route_id": "B11",
+      "short_name": "B11",
+      "long_name": "El Salto - Lo Marcoleta",
+      "system": "bus"
+     },
+     {
+      "route_id": "B18",
+      "short_name": "B18",
+      "long_name": "Villa Pucara - (M) Vespucio Norte",
+      "system": "bus"
+     },
+     {
+      "route_id": "B37",
+      "short_name": "B37",
+      "long_name": "(M) Los Libertadores - Parque Industrial",
+      "system": "bus"
+     },
+     {
+      "route_id": "B43",
+      "short_name": "B43",
+      "long_name": "(M) Vespucio Norte - Lo Marcoleta",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 115
+   },
+   {
+    "stop_id": "PB1979",
+    "code": "PB1979",
+    "name": "Parada 1 / Andén (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36525701543062,
+    "longitude": -70.69273489167409,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "307c",
+     "428",
+     "428e",
+     "B04",
+     "B05",
+     "B07",
+     "B18e",
+     "B26",
+     "B33",
+     "B35",
+     "B36",
+     "B37",
+     "B42"
+    ],
+    "route_codes": [
+     "307c",
+     "428",
+     "428e",
+     "B04",
+     "B05",
+     "B07",
+     "B18e",
+     "B26",
+     "B33",
+     "B35",
+     "B36",
+     "B37",
+     "B42"
+    ],
+    "routes": [
+     {
+      "route_id": "307c",
+      "short_name": "307c",
+      "long_name": "Lo Marcoleta - (M) Los Libertadores",
+      "system": "bus"
+     },
+     {
+      "route_id": "428",
+      "short_name": "428",
+      "long_name": "(M) Los Libertadores - (M) La Cisterna",
+      "system": "bus"
+     },
+     {
+      "route_id": "428e",
+      "short_name": "428e",
+      "long_name": "(M) Los Libertadores - (M) La Cisterna",
+      "system": "bus"
+     },
+     {
+      "route_id": "B04",
+      "short_name": "B04",
+      "long_name": "(M) Los Libertadores - Mapocho",
+      "system": "bus"
+     },
+     {
+      "route_id": "B05",
+      "short_name": "B05",
+      "long_name": "(M) Los Libertadores - Ciudad Empresarial",
+      "system": "bus"
+     },
+     {
+      "route_id": "B07",
+      "short_name": "B07",
+      "long_name": "M) Los Libertadores - San Ignacio",
+      "system": "bus"
+     },
+     {
+      "route_id": "B18e",
+      "short_name": "B18e",
+      "long_name": "Villa Pucara - (M) Los Libertadores",
+      "system": "bus"
+     },
+     {
+      "route_id": "B26",
+      "short_name": "B26",
+      "long_name": "(M) Los Libertadores - (M) Estacion Central",
+      "system": "bus"
+     },
+     {
+      "route_id": "B33",
+      "short_name": "B33",
+      "long_name": "(M) Los Libertadores - Buenaventura",
+      "system": "bus"
+     },
+     {
+      "route_id": "B35",
+      "short_name": "B35",
+      "long_name": "(M) Los Libertadores - (M) Zapadores",
+      "system": "bus"
+     },
+     {
+      "route_id": "B36",
+      "short_name": "B36",
+      "long_name": "(M) Los Libertadores - Pedro Fontova Norte",
+      "system": "bus"
+     },
+     {
+      "route_id": "B37",
+      "short_name": "B37",
+      "long_name": "(M) Los Libertadores - Parque Industrial",
+      "system": "bus"
+     },
+     {
+      "route_id": "B42",
+      "short_name": "B42",
+      "long_name": "(M) Los Libertadores - Valle Grande",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 333
+   },
+   {
+    "stop_id": "PB1991",
+    "code": "PB1991",
+    "name": "Parada 13 / Andén (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36542564022343,
+    "longitude": -70.69247162020268,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "B18e"
+    ],
+    "route_codes": [
+     "B18e"
+    ],
+    "routes": [
+     {
+      "route_id": "B18e",
+      "short_name": "B18e",
+      "long_name": "Villa Pucara - (M) Los Libertadores",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 347
+   },
+   {
+    "stop_id": "PB1990",
+    "code": "PB1990",
+    "name": "Parada 12 / Andén (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36544284129056,
+    "longitude": -70.69220219135019,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "B04",
+     "B26"
+    ],
+    "route_codes": [
+     "B04",
+     "B26"
+    ],
+    "routes": [
+     {
+      "route_id": "B04",
+      "short_name": "B04",
+      "long_name": "(M) Los Libertadores - Mapocho",
+      "system": "bus"
+     },
+     {
+      "route_id": "B26",
+      "short_name": "B26",
+      "long_name": "(M) Los Libertadores - (M) Estacion Central",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 370
+   },
+   {
+    "stop_id": "PB1981",
+    "code": "PB1981",
+    "name": "Parada 3 / Andén (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36527384701245,
+    "longitude": -70.69209574333368,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "B08"
+    ],
+    "route_codes": [
+     "B08"
+    ],
+    "routes": [
+     {
+      "route_id": "B08",
+      "short_name": "B08",
+      "long_name": "Lo Marcoleta - Mall Plaza Norte",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 386
+   },
+   {
+    "stop_id": "PB1989",
+    "code": "PB1989",
+    "name": "Parada 11 / Andén (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36545267443671,
+    "longitude": -70.69187780752432,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "307c"
+    ],
+    "route_codes": [
+     "307c"
+    ],
+    "routes": [
+     {
+      "route_id": "307c",
+      "short_name": "307c",
+      "long_name": "Lo Marcoleta - (M) Los Libertadores",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 397
+   },
+   {
+    "stop_id": "PB1881",
+    "code": "PB1881",
+    "name": "J. Montt Salamanca / esq. Forestal",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.366600013795974,
+    "longitude": -70.69147702587242,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "214",
+     "272",
+     "B04",
+     "B26"
+    ],
+    "route_codes": [
+     "214",
+     "272",
+     "B04",
+     "B26"
+    ],
+    "routes": [
+     {
+      "route_id": "214",
+      "short_name": "214",
+      "long_name": "Santa Olga - Los Libertadores",
+      "system": "bus"
+     },
+     {
+      "route_id": "272",
+      "short_name": "272",
+      "long_name": "Los Libertadores - Ciudad Empresarial",
+      "system": "bus"
+     },
+     {
+      "route_id": "B04",
+      "short_name": "B04",
+      "long_name": "(M) Los Libertadores - Mapocho",
+      "system": "bus"
+     },
+     {
+      "route_id": "B26",
+      "short_name": "B26",
+      "long_name": "(M) Los Libertadores - (M) Estacion Central",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 412
+   },
+   {
+    "stop_id": "PB447",
+    "code": "PB447",
+    "name": "Parada / Panamerica Norte Altura del 6100",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.37020738819724,
+    "longitude": -70.69723395151804,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "429",
+     "B06",
+     "B07",
+     "B08",
+     "B31N"
+    ],
+    "route_codes": [
+     "429",
+     "B06",
+     "B07",
+     "B08",
+     "B31n"
+    ],
+    "routes": [
+     {
+      "route_id": "429",
+      "short_name": "429",
+      "long_name": "Lo Echevers - Lo Hermida",
+      "system": "bus"
+     },
+     {
+      "route_id": "B06",
+      "short_name": "B06",
+      "long_name": "(M) Zapadores - Santa Laura",
+      "system": "bus"
+     },
+     {
+      "route_id": "B07",
+      "short_name": "B07",
+      "long_name": "M) Los Libertadores - San Ignacio",
+      "system": "bus"
+     },
+     {
+      "route_id": "B08",
+      "short_name": "B08",
+      "long_name": "Lo Marcoleta - Mall Plaza Norte",
+      "system": "bus"
+     },
+     {
+      "route_id": "B31N",
+      "short_name": "B31n",
+      "long_name": "Centro - Quilicura",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 414
+   },
+   {
+    "stop_id": "PB1982",
+    "code": "PB1982",
+    "name": "Parada 4 / Andén (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36527653211775,
+    "longitude": -70.69170028843796,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "B36"
+    ],
+    "route_codes": [
+     "B36"
+    ],
+    "routes": [
+     {
+      "route_id": "B36",
+      "short_name": "B36",
+      "long_name": "(M) Los Libertadores - Pedro Fontova Norte",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 420
+   },
+   {
+    "stop_id": "PB1988",
+    "code": "PB1988",
+    "name": "Parada 10 / Andén (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.365456789679115,
+    "longitude": -70.69157588266185,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "B42"
+    ],
+    "route_codes": [
+     "B42"
+    ],
+    "routes": [
+     {
+      "route_id": "B42",
+      "short_name": "B42",
+      "long_name": "(M) Los Libertadores - Valle Grande",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 424
+   },
+   {
+    "stop_id": "PB1983",
+    "code": "PB1983",
+    "name": "Parada 5 / Andén (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.365284098415096,
+    "longitude": -70.6913436188512,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "B05",
+     "B35"
+    ],
+    "route_codes": [
+     "B05",
+     "B35"
+    ],
+    "routes": [
+     {
+      "route_id": "B05",
+      "short_name": "B05",
+      "long_name": "(M) Los Libertadores - Ciudad Empresarial",
+      "system": "bus"
+     },
+     {
+      "route_id": "B35",
+      "short_name": "B35",
+      "long_name": "(M) Los Libertadores - (M) Zapadores",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 450
+   },
+   {
+    "stop_id": "PB1987",
+    "code": "PB1987",
+    "name": "Parada 9 / Andén (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36546554390989,
+    "longitude": -70.69126437478538,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "B33"
+    ],
+    "route_codes": [
+     "B33"
+    ],
+    "routes": [
+     {
+      "route_id": "B33",
+      "short_name": "B33",
+      "long_name": "(M) Los Libertadores - Buenaventura",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 451
+   },
+   {
+    "stop_id": "PB1984",
+    "code": "PB1984",
+    "name": "Parada 6 / Andén (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36529562397372,
+    "longitude": -70.6910934257785,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "428e"
+    ],
+    "route_codes": [
+     "428e"
+    ],
+    "routes": [
+     {
+      "route_id": "428e",
+      "short_name": "428e",
+      "long_name": "(M) Los Libertadores - (M) La Cisterna",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 472
+   },
+   {
+    "stop_id": "PB416",
+    "code": "PB416",
+    "name": "Parada / Fundición Quinta",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.37022900231506,
+    "longitude": -70.69882399956003,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "303",
+     "307",
+     "314",
+     "429",
+     "B06",
+     "B07",
+     "B08",
+     "B21",
+     "B31N"
+    ],
+    "route_codes": [
+     "303",
+     "307",
+     "314",
+     "429",
+     "B06",
+     "B07",
+     "B08",
+     "B21",
+     "B31n"
+    ],
+    "routes": [
+     {
+      "route_id": "303",
+      "short_name": "303",
+      "long_name": "Quilicura - Plaza Italia",
+      "system": "bus"
+     },
+     {
+      "route_id": "307",
+      "short_name": "307",
+      "long_name": "Lo Marcoleta - Plaza Italia",
+      "system": "bus"
+     },
+     {
+      "route_id": "314",
+      "short_name": "314",
+      "long_name": "Lo Marcoleta - Plaza Italia",
+      "system": "bus"
+     },
+     {
+      "route_id": "429",
+      "short_name": "429",
+      "long_name": "Lo Echevers - Lo Hermida",
+      "system": "bus"
+     },
+     {
+      "route_id": "B06",
+      "short_name": "B06",
+      "long_name": "(M) Zapadores - Santa Laura",
+      "system": "bus"
+     },
+     {
+      "route_id": "B07",
+      "short_name": "B07",
+      "long_name": "M) Los Libertadores - San Ignacio",
+      "system": "bus"
+     },
+     {
+      "route_id": "B08",
+      "short_name": "B08",
+      "long_name": "Lo Marcoleta - Mall Plaza Norte",
+      "system": "bus"
+     },
+     {
+      "route_id": "B21",
+      "short_name": "B21",
+      "long_name": "Plaza Chacabuco - Lo Marcoleta",
+      "system": "bus"
+     },
+     {
+      "route_id": "B31N",
+      "short_name": "B31n",
+      "long_name": "Centro - Quilicura",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 481
+   },
+   {
+    "stop_id": "PB1986",
+    "code": "PB1986",
+    "name": "Parada 8 / Andén (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36547310897949,
+    "longitude": -70.69090770433378,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "B07",
+     "B37"
+    ],
+    "route_codes": [
+     "B07",
+     "B37"
+    ],
+    "routes": [
+     {
+      "route_id": "B07",
+      "short_name": "B07",
+      "long_name": "M) Los Libertadores - San Ignacio",
+      "system": "bus"
+     },
+     {
+      "route_id": "B37",
+      "short_name": "B37",
+      "long_name": "(M) Los Libertadores - Parque Industrial",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 483
+   },
+   {
+    "stop_id": "PB1985",
+    "code": "PB1985",
+    "name": "Parada 7 / Andén (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36529624211651,
+    "longitude": -70.6908494700762,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "428"
+    ],
+    "route_codes": [
+     "428"
+    ],
+    "routes": [
+     {
+      "route_id": "428",
+      "short_name": "428",
+      "long_name": "(M) Los Libertadores - (M) La Cisterna",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 493
+   },
+   {
+    "stop_id": "LIB",
+    "code": null,
+    "name": "Los Libertadores",
+    "kind": "station",
+    "parent_station": null,
+    "latitude": -33.365575,
+    "longitude": -70.690667,
+    "wheelchair_boarding": "accessible",
+    "route_ids": [
+     "L3"
+    ],
+    "route_codes": [
+     "L3"
+    ],
+    "routes": [
+     {
+      "route_id": "L3",
+      "short_name": "L3",
+      "long_name": "Línea 3",
+      "system": "metro"
+     }
+    ],
+    "systems": [
+     "metro"
+    ],
+    "platforms": [
+     "LIB_L3_V1",
+     "LIB_L3_V2"
+    ],
+    "distance_m": 501
+   },
+   {
+    "stop_id": "LIB_L3_V1",
+    "code": null,
+    "name": "Los Libertadores Dirección Fernando Castillo Velasco",
+    "kind": "stop",
+    "parent_station": "LIB",
+    "latitude": -33.365575,
+    "longitude": -70.690667,
+    "wheelchair_boarding": "accessible",
+    "route_ids": [
+     "L3"
+    ],
+    "route_codes": [
+     "L3"
+    ],
+    "routes": [
+     {
+      "route_id": "L3",
+      "short_name": "L3",
+      "long_name": "Línea 3",
+      "system": "metro"
+     }
+    ],
+    "systems": [
+     "metro"
+    ],
+    "platforms": [],
+    "distance_m": 501
+   },
+   {
+    "stop_id": "LIB_L3_V2",
+    "code": null,
+    "name": "Los Libertadores Dirección Plaza Quilicura",
+    "kind": "stop",
+    "parent_station": "LIB",
+    "latitude": -33.365575,
+    "longitude": -70.690667,
+    "wheelchair_boarding": "accessible",
+    "route_ids": [
+     "L3"
+    ],
+    "route_codes": [
+     "L3"
+    ],
+    "routes": [
+     {
+      "route_id": "L3",
+      "short_name": "L3",
+      "long_name": "Línea 3",
+      "system": "metro"
+     }
+    ],
+    "systems": [
+     "metro"
+    ],
+    "platforms": [],
+    "distance_m": 501
+   },
+   {
+    "stop_id": "PB1894",
+    "code": "PB1894",
+    "name": "Parada 7 / (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36567719941215,
+    "longitude": -70.69062254492016,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "308",
+     "425",
+     "428",
+     "428e",
+     "429",
+     "429c",
+     "B05",
+     "B07",
+     "B11",
+     "B18",
+     "B35",
+     "B43"
+    ],
+    "route_codes": [
+     "308",
+     "425",
+     "428",
+     "428e",
+     "429",
+     "429c",
+     "B05",
+     "B07",
+     "B11",
+     "B18",
+     "B35",
+     "B43"
+    ],
+    "routes": [
+     {
+      "route_id": "308",
+      "short_name": "308",
+      "long_name": "Lo Marcoleta - Mapocho",
+      "system": "bus"
+     },
+     {
+      "route_id": "425",
+      "short_name": "425",
+      "long_name": "Rigoberto Jara - Lo Hermida",
+      "system": "bus"
+     },
+     {
+      "route_id": "428",
+      "short_name": "428",
+      "long_name": "(M) Los Libertadores - (M) La Cisterna",
+      "system": "bus"
+     },
+     {
+      "route_id": "428e",
+      "short_name": "428e",
+      "long_name": "(M) Los Libertadores - (M) La Cisterna",
+      "system": "bus"
+     },
+     {
+      "route_id": "429",
+      "short_name": "429",
+      "long_name": "Lo Echevers - Lo Hermida",
+      "system": "bus"
+     },
+     {
+      "route_id": "429c",
+      "short_name": "429c",
+      "long_name": "Quilicura - (M) Tobalaba",
+      "system": "bus"
+     },
+     {
+      "route_id": "B05",
+      "short_name": "B05",
+      "long_name": "(M) Los Libertadores - Ciudad Empresarial",
+      "system": "bus"
+     },
+     {
+      "route_id": "B07",
+      "short_name": "B07",
+      "long_name": "M) Los Libertadores - San Ignacio",
+      "system": "bus"
+     },
+     {
+      "route_id": "B11",
+      "short_name": "B11",
+      "long_name": "El Salto - Lo Marcoleta",
+      "system": "bus"
+     },
+     {
+      "route_id": "B18",
+      "short_name": "B18",
+      "long_name": "Villa Pucara - (M) Vespucio Norte",
+      "system": "bus"
+     },
+     {
+      "route_id": "B35",
+      "short_name": "B35",
+      "long_name": "(M) Los Libertadores - (M) Zapadores",
+      "system": "bus"
+     },
+     {
+      "route_id": "B43",
+      "short_name": "B43",
+      "long_name": "(M) Vespucio Norte - Lo Marcoleta",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 503
+   },
+   {
+    "stop_id": "PB1000",
+    "code": "PB1000",
+    "name": "Parada 5 / (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36638100065498,
+    "longitude": -70.69035200461386,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "B04",
+     "B08",
+     "B11",
+     "B18",
+     "B43"
+    ],
+    "route_codes": [
+     "B04",
+     "B08",
+     "B11",
+     "B18",
+     "B43"
+    ],
+    "routes": [
+     {
+      "route_id": "B04",
+      "short_name": "B04",
+      "long_name": "(M) Los Libertadores - Mapocho",
+      "system": "bus"
+     },
+     {
+      "route_id": "B08",
+      "short_name": "B08",
+      "long_name": "Lo Marcoleta - Mall Plaza Norte",
+      "system": "bus"
+     },
+     {
+      "route_id": "B11",
+      "short_name": "B11",
+      "long_name": "El Salto - Lo Marcoleta",
+      "system": "bus"
+     },
+     {
+      "route_id": "B18",
+      "short_name": "B18",
+      "long_name": "Villa Pucara - (M) Vespucio Norte",
+      "system": "bus"
+     },
+     {
+      "route_id": "B43",
+      "short_name": "B43",
+      "long_name": "(M) Vespucio Norte - Lo Marcoleta",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 517
+   },
+   {
+    "stop_id": "PB1001",
+    "code": "PB1001",
+    "name": "Parada / Cruce Quilicura",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36413699662834,
+    "longitude": -70.70070899905134,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "429c"
+    ],
+    "route_codes": [
+     "429c"
+    ],
+    "routes": [
+     {
+      "route_id": "429c",
+      "short_name": "429c",
+      "long_name": "Quilicura - (M) Tobalaba",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 526
+   },
+   {
+    "stop_id": "PB834",
+    "code": "PB834",
+    "name": "J. Montt Salamanca / esq. Heroes de Iquique",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.369784000444724,
+    "longitude": -70.69141600383888,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "214",
+     "272",
+     "B04",
+     "B26"
+    ],
+    "route_codes": [
+     "214",
+     "272",
+     "B04",
+     "B26"
+    ],
+    "routes": [
+     {
+      "route_id": "214",
+      "short_name": "214",
+      "long_name": "Santa Olga - Los Libertadores",
+      "system": "bus"
+     },
+     {
+      "route_id": "272",
+      "short_name": "272",
+      "long_name": "Los Libertadores - Ciudad Empresarial",
+      "system": "bus"
+     },
+     {
+      "route_id": "B04",
+      "short_name": "B04",
+      "long_name": "(M) Los Libertadores - Mapocho",
+      "system": "bus"
+     },
+     {
+      "route_id": "B26",
+      "short_name": "B26",
+      "long_name": "(M) Los Libertadores - (M) Estacion Central",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 544
+   },
+   {
+    "stop_id": "PB898",
+    "code": "PB898",
+    "name": "J. Montt Salamanca / esq. Heroes de Iquique",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36965265356589,
+    "longitude": -70.6912833351139,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "214",
+     "272",
+     "B04",
+     "B26"
+    ],
+    "route_codes": [
+     "214",
+     "272",
+     "B04",
+     "B26"
+    ],
+    "routes": [
+     {
+      "route_id": "214",
+      "short_name": "214",
+      "long_name": "Santa Olga - Los Libertadores",
+      "system": "bus"
+     },
+     {
+      "route_id": "272",
+      "short_name": "272",
+      "long_name": "Los Libertadores - Ciudad Empresarial",
+      "system": "bus"
+     },
+     {
+      "route_id": "B04",
+      "short_name": "B04",
+      "long_name": "(M) Los Libertadores - Mapocho",
+      "system": "bus"
+     },
+     {
+      "route_id": "B26",
+      "short_name": "B26",
+      "long_name": "(M) Los Libertadores - (M) Estacion Central",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 544
+   },
+   {
+    "stop_id": "PB504",
+    "code": "PB504",
+    "name": "Parada 4 / (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.366509000255625,
+    "longitude": -70.68981400393842,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "425",
+     "429",
+     "429c"
+    ],
+    "route_codes": [
+     "425",
+     "429",
+     "429c"
+    ],
+    "routes": [
+     {
+      "route_id": "425",
+      "short_name": "425",
+      "long_name": "Rigoberto Jara - Lo Hermida",
+      "system": "bus"
+     },
+     {
+      "route_id": "429",
+      "short_name": "429",
+      "long_name": "Lo Echevers - Lo Hermida",
+      "system": "bus"
+     },
+     {
+      "route_id": "429c",
+      "short_name": "429c",
+      "long_name": "Quilicura - (M) Tobalaba",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 566
+   },
+   {
+    "stop_id": "PB1902",
+    "code": "PB1902",
+    "name": "Av. Edo. Frei Montalva / esq. Av. A. Vespucio",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36621469227378,
+    "longitude": -70.70207706890722,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "303",
+     "307",
+     "429",
+     "B06",
+     "B21",
+     "B31N"
+    ],
+    "route_codes": [
+     "303",
+     "307",
+     "429",
+     "B06",
+     "B21",
+     "B31n"
+    ],
+    "routes": [
+     {
+      "route_id": "303",
+      "short_name": "303",
+      "long_name": "Quilicura - Plaza Italia",
+      "system": "bus"
+     },
+     {
+      "route_id": "307",
+      "short_name": "307",
+      "long_name": "Lo Marcoleta - Plaza Italia",
+      "system": "bus"
+     },
+     {
+      "route_id": "429",
+      "short_name": "429",
+      "long_name": "Lo Echevers - Lo Hermida",
+      "system": "bus"
+     },
+     {
+      "route_id": "B06",
+      "short_name": "B06",
+      "long_name": "(M) Zapadores - Santa Laura",
+      "system": "bus"
+     },
+     {
+      "route_id": "B21",
+      "short_name": "B21",
+      "long_name": "Plaza Chacabuco - Lo Marcoleta",
+      "system": "bus"
+     },
+     {
+      "route_id": "B31N",
+      "short_name": "B31n",
+      "long_name": "Centro - Quilicura",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 575
+   },
+   {
+    "stop_id": "PB1893",
+    "code": "PB1893",
+    "name": "Parada 8 / (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36549226458753,
+    "longitude": -70.68979914795531,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "B33"
+    ],
+    "route_codes": [
+     "B33"
+    ],
+    "routes": [
+     {
+      "route_id": "B33",
+      "short_name": "B33",
+      "long_name": "(M) Los Libertadores - Buenaventura",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 582
+   },
+   {
+    "stop_id": "PB242",
+    "code": "PB242",
+    "name": "Parada 6 / (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.366347053274765,
+    "longitude": -70.68961833976398,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "201",
+     "214",
+     "264N",
+     "272",
+     "B33"
+    ],
+    "route_codes": [
+     "201",
+     "214",
+     "264n",
+     "272",
+     "B33"
+    ],
+    "routes": [
+     {
+      "route_id": "201",
+      "short_name": "201",
+      "long_name": "Mall Plaza Norte - San Bernardo",
+      "system": "bus"
+     },
+     {
+      "route_id": "214",
+      "short_name": "214",
+      "long_name": "Santa Olga - Los Libertadores",
+      "system": "bus"
+     },
+     {
+      "route_id": "264N",
+      "short_name": "264n",
+      "long_name": "Pedro Fontova - Santo Tomas",
+      "system": "bus"
+     },
+     {
+      "route_id": "272",
+      "short_name": "272",
+      "long_name": "Los Libertadores - Ciudad Empresarial",
+      "system": "bus"
+     },
+     {
+      "route_id": "B33",
+      "short_name": "B33",
+      "long_name": "(M) Los Libertadores - Buenaventura",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 585
+   },
+   {
+    "stop_id": "PB446",
+    "code": "PB446",
+    "name": "Parada / Unilever Panamericana",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.37208824056437,
+    "longitude": -70.69635645297511,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "303",
+     "307",
+     "314",
+     "429",
+     "B06",
+     "B07",
+     "B31N"
+    ],
+    "route_codes": [
+     "303",
+     "307",
+     "314",
+     "429",
+     "B06",
+     "B07",
+     "B31n"
+    ],
+    "routes": [
+     {
+      "route_id": "303",
+      "short_name": "303",
+      "long_name": "Quilicura - Plaza Italia",
+      "system": "bus"
+     },
+     {
+      "route_id": "307",
+      "short_name": "307",
+      "long_name": "Lo Marcoleta - Plaza Italia",
+      "system": "bus"
+     },
+     {
+      "route_id": "314",
+      "short_name": "314",
+      "long_name": "Lo Marcoleta - Plaza Italia",
+      "system": "bus"
+     },
+     {
+      "route_id": "429",
+      "short_name": "429",
+      "long_name": "Lo Echevers - Lo Hermida",
+      "system": "bus"
+     },
+     {
+      "route_id": "B06",
+      "short_name": "B06",
+      "long_name": "(M) Zapadores - Santa Laura",
+      "system": "bus"
+     },
+     {
+      "route_id": "B07",
+      "short_name": "B07",
+      "long_name": "M) Los Libertadores - San Ignacio",
+      "system": "bus"
+     },
+     {
+      "route_id": "B31N",
+      "short_name": "B31n",
+      "long_name": "Centro - Quilicura",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 606
+   },
+   {
+    "stop_id": "PB583",
+    "code": "PB583",
+    "name": "Parada 3 / (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36739438341266,
+    "longitude": -70.68930359385834,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "308"
+    ],
+    "route_codes": [
+     "308"
+    ],
+    "routes": [
+     {
+      "route_id": "308",
+      "short_name": "308",
+      "long_name": "Lo Marcoleta - Mapocho",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 619
+   },
+   {
+    "stop_id": "PB236",
+    "code": "PB236",
+    "name": "Parada 2 / (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36684048263977,
+    "longitude": -70.68911789257233,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "201",
+     "230",
+     "264N",
+     "B12"
+    ],
+    "route_codes": [
+     "201",
+     "230",
+     "264n",
+     "B12"
+    ],
+    "routes": [
+     {
+      "route_id": "201",
+      "short_name": "201",
+      "long_name": "Mall Plaza Norte - San Bernardo",
+      "system": "bus"
+     },
+     {
+      "route_id": "230",
+      "short_name": "230",
+      "long_name": "Los Libertadores - Centro",
+      "system": "bus"
+     },
+     {
+      "route_id": "264N",
+      "short_name": "264n",
+      "long_name": "Pedro Fontova - Santo Tomas",
+      "system": "bus"
+     },
+     {
+      "route_id": "B12",
+      "short_name": "B12",
+      "long_name": "(M) Zapadores - Lo Marcoleta",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 631
+   },
+   {
+    "stop_id": "PB1895",
+    "code": "PB1895",
+    "name": "Parada 9 / (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.36566108390269,
+    "longitude": -70.68896453541103,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "B05",
+     "B12"
+    ],
+    "route_codes": [
+     "B05",
+     "B12"
+    ],
+    "routes": [
+     {
+      "route_id": "B05",
+      "short_name": "B05",
+      "long_name": "(M) Los Libertadores - Ciudad Empresarial",
+      "system": "bus"
+     },
+     {
+      "route_id": "B12",
+      "short_name": "B12",
+      "long_name": "(M) Zapadores - Lo Marcoleta",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 654
+   },
+   {
+    "stop_id": "PB835",
+    "code": "PB835",
+    "name": "J. Montt Salamanca / esq. Arturo Pérez Canto",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.37141300348917,
+    "longitude": -70.69132499842046,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "214",
+     "272",
+     "B04",
+     "B26"
+    ],
+    "route_codes": [
+     "214",
+     "272",
+     "B04",
+     "B26"
+    ],
+    "routes": [
+     {
+      "route_id": "214",
+      "short_name": "214",
+      "long_name": "Santa Olga - Los Libertadores",
+      "system": "bus"
+     },
+     {
+      "route_id": "272",
+      "short_name": "272",
+      "long_name": "Los Libertadores - Ciudad Empresarial",
+      "system": "bus"
+     },
+     {
+      "route_id": "B04",
+      "short_name": "B04",
+      "long_name": "(M) Los Libertadores - Mapocho",
+      "system": "bus"
+     },
+     {
+      "route_id": "B26",
+      "short_name": "B26",
+      "long_name": "(M) Los Libertadores - (M) Estacion Central",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 680
+   },
+   {
+    "stop_id": "PB1655",
+    "code": "PB1655",
+    "name": "Parada 10 / (M) Los Libertadores",
+    "kind": "stop",
+    "parent_station": null,
+    "latitude": -33.3645182520697,
+    "longitude": -70.68887361194582,
+    "wheelchair_boarding": null,
+    "route_ids": [
+     "214",
+     "B05",
+     "B12",
+     "B35",
+     "B36"
+    ],
+    "route_codes": [
+     "214",
+     "B05",
+     "B12",
+     "B35",
+     "B36"
+    ],
+    "routes": [
+     {
+      "route_id": "214",
+      "short_name": "214",
+      "long_name": "Santa Olga - Los Libertadores",
+      "system": "bus"
+     },
+     {
+      "route_id": "B05",
+      "short_name": "B05",
+      "long_name": "(M) Los Libertadores - Ciudad Empresarial",
+      "system": "bus"
+     },
+     {
+      "route_id": "B12",
+      "short_name": "B12",
+      "long_name": "(M) Zapadores - Lo Marcoleta",
+      "system": "bus"
+     },
+     {
+      "route_id": "B35",
+      "short_name": "B35",
+      "long_name": "(M) Los Libertadores - (M) Zapadores",
+      "system": "bus"
+     },
+     {
+      "route_id": "B36",
+      "short_name": "B36",
+      "long_name": "(M) Los Libertadores - Pedro Fontova Norte",
+      "system": "bus"
+     }
+    ],
+    "systems": [
+     "bus"
+    ],
+    "platforms": [],
+    "distance_m": 695
+   }
+  ]
+ }
+}

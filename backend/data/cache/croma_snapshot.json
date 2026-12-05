@@ -1,0 +1,250 @@
+{
+ "harvestedAt": "2026-12-05T22:14:29+00:00",
+ "provider": "Croma (api.croma.run)",
+ "tagTariffs2026": {
+  "verified": true,
+  "source": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/01/VESPUCIO-NORTE.pdf",
+  "note": "Valores categoría 1 (autos) presentes en el tarifario 2026 de Vespucio Norte publicado por el MOP. La asignación pórtico↔tramo viene del brief.",
+  "values": [
+   {
+    "gantry": "P8 Ruta 5 Norte – Condell (Km 26,64)",
+    "offPeakClp": 653.18,
+    "peakClp": 1306.36,
+    "saturationClp": 1959.54
+   },
+   {
+    "gantry": "P13 Recoleta – Pedro Fontova",
+    "offPeakClp": 412.0,
+    "peakClp": 824.01,
+    "saturationClp": 1236.01
+   }
+  ],
+  "checks": {
+   "653,18": true,
+   "1.306,36": true,
+   "1.959,54": true,
+   "412,00": true,
+   "824,01": true,
+   "1.236,01": true
+  }
+ },
+ "concession": {
+  "source": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/10/Diptico_VNE_2026_08.pdf",
+  "contract": "Sistema Américo Vespucio Nor-Poniente, Av. El Salto – Ruta 78 (DS MOP N°493 de 2002)",
+  "concessionaire": "Sociedad Concesionaria Vespucio Norte Express S.A.",
+  "startDate": "2003-04-23",
+  "termYears": 30,
+  "lengthKm": 28.5,
+  "investmentUf": 21794860,
+  "monthlyTransactionsAug2026": 26831290.0,
+  "heavyVehicleSharePct": 12.4,
+  "billableSharePct": 85.2,
+  "monthlyTollRevenueUfAug2026": 273114.0,
+  "topGantries": "P8, P9, P16 y P17 (Km 26,64; 27,46; 13,00; 8,97) = 38,9% de los ingresos",
+  "complementaryAgreements": [
+   "CC1 DS 1321/2005",
+   "CC2 DS 836/2007",
+   "CAR1 DS 270/2016",
+   "CAR2 DS 149/2019",
+   "CAR3 DS 218/2021",
+   "CAR4 DS 130/2023"
+  ],
+  "assistanceRoadworksSharePct": 19.59
+ },
+ "socialPrices2026": {
+  "source": "https://sni.gob.cl/wp-content/uploads/Precios-Sociales-2026.pdf",
+  "vstUrbanInVehicleClpPerPaxHour": 3338.0,
+  "vstUrbanWaitWalkClpPerPaxHour": 6676.0,
+  "vstFreightClpPerTruckHour": 12954.0,
+  "fuelCarClpPerLiter": 760.0,
+  "socialDiscountRatePct": 5.5
+ },
+ "legal": {
+  "imivLaw": {
+   "normId": "1095541",
+   "name": "Ley 20958",
+   "title": "ESTABLECE UN SISTEMA DE APORTES AL ESPACIO PÚBLICO",
+   "publicationDate": "2016-10-15",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=1095541"
+  },
+  "imivRegulation": {
+   "normId": "1131679",
+   "name": "Decreto 30",
+   "title": "REGLAMENTO SOBRE MITIGACIÓN DE IMPACTOS AL SISTEMA DE MOVILIDAD LOCAL DERIVADOS DE PROYECTOS DE CRECIMIENTO URBANO",
+   "publicationDate": "2019-05-17",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=1131679"
+  },
+  "imivDeadlineArticle": {
+   "article": "4.3.1.",
+   "text": "Artículo 4.3.1. Plazo para pronunciarse y consulta a otros órganos competentes Notificado el ingreso de un IMIV Intermedio o Mayor, el Secretario Regional Ministerial de Transportes y Telecomunicaciones tendrá un plazo máximo de sesenta días corridos para aprobar, observar o rechazar el informe de mitigación mediante resolución fundada, previa consulta a la Dirección de Obras Municipales y a los demás órganos que, co"
+  },
+  "imivCorrectedDeadlineArticle": {
+   "article": "del Artículo 1º",
+   "text": "TÍTULO I. DISPOSICIONES GENERALES CAPÍTULO I. ÁMBITO DE APLICACIÓN, DEFINICIONES Y FORMATOS Artículo 1.1.1. Objeto Artículo 1.1.2. Sistema de movilidad local y mitigación de impactos relevantes Artículo 1.1.3. Aportes al espacio público mediante ejecución de estudios, proyectos, obras o medidas Artículo 1.1.4. Definiciones, siglas y abreviaturas Artículo 1.1.5. Formatos CAPÍTULO II. ANTECEDENTES DEL PROYECTO Y DETERM"
+  },
+  "concessionModificationPrecedents": [
+   {
+    "normId": "1102702",
+    "name": "Decreto 270",
+    "title": "MODIFICA, POR RAZONES DE INTERÉS PÚBLICO, LAS CARACTERÍSTICAS DE LAS OBRAS Y SERVICIOS QUE INDICA DEL CONTRATO DE CONCESIÓN DE LA OBRA PÚBLICA FISCAL DENOMINADA \"SISTEMA AMÉRICO VESPUCIO NOR-PONIENTE, AV. EL SALTO - RUTA 78\" Y APRUEBA CONVENIO AD-REFERÉNDUM N° 1",
+    "publicationDate": "2017-05-12",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1102702",
+    "what": "Modifica por interés público las obras del contrato VNE y aprueba Convenio Ad-Referéndum N°1 (PID Obras Tramo 6). Cita DS MOP 900/1996 art. 19 y DS MOP 956/1997 art. 69.",
+    "timeline": "Oficio Inspector Fiscal 21-09-2016 → decreto 21-12-2016 → toma de razón CGR 03-05-2017 → publicación 12-05-2017 (≈ 8 meses)"
+   },
+   {
+    "normId": "1207653",
+    "name": "Decreto 127",
+    "title": "MODIFICA, POR RAZONES DE INTERÉS PÚBLICO, LAS CARACTERÍSTICAS DE LAS OBRAS Y SERVICIOS QUE INDICA DEL CONTRATO DE CONCESIÓN DE LA OBRA PÚBLICA FISCAL DENOMINADA “SISTEMA AMÉRICO VESPUCIO NOR-PONIENTE, AV. EL SALTO - RUTA 78”",
+    "publicationDate": "2024-10-22",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1207653",
+    "what": "Modifica obras del contrato VNE (demolición Pasarela Mercurio, Huechuraba): plazo de obra 60 días, multa 5 UTM/día de atraso.",
+    "timeline": "Oficio DOM Huechuraba 11-07-2016 → decreto 28-08-2024 (proceso largo)"
+   }
+  ]
+ },
+ "contraloria": {
+  "noCitizenConsultation": {
+   "id": "OF144352N26",
+   "issuedDate": "2026-07-30",
+   "subject": "El procedimiento previsto para la modificación de contratos de concesión de obras públicas no considera la realización de consultas ciudadanas obligatorias.",
+   "legalSources": "DTO 900/96 moopp art/19, DTO 900/96 moopp art/20, ley 18575 art/70, ley 18575 art/73"
+  }
+ },
+ "transit": {
+  "source": "Red Movilidad (DTPM) vía Croma",
+  "radiusM": 700,
+  "stopsCount": 35,
+  "frontStops": [
+   {
+    "stopId": "PB503",
+    "name": "Parada / Barrio Industrial El Cortijo",
+    "distanceM": 69,
+    "routes": [
+     "429",
+     "B07",
+     "B08"
+    ],
+    "lat": -33.36642100129788,
+    "lon": -70.69660099646947
+   },
+   {
+    "stopId": "PB519",
+    "name": "Parada / Barrio Industrial El Cortijo",
+    "distanceM": 115,
+    "routes": [
+     "308",
+     "425",
+     "428",
+     "429",
+     "429c",
+     "B07",
+     "B08",
+     "B11",
+     "B18",
+     "B37",
+     "B43"
+    ],
+    "lat": -33.36562899797774,
+    "lon": -70.69608899967977
+   }
+  ],
+  "routesAtFrontStops": [
+   "308",
+   "425",
+   "428",
+   "429",
+   "429c",
+   "B07",
+   "B08",
+   "B11",
+   "B18",
+   "B37",
+   "B43"
+  ],
+  "routesWithin700m": [
+   "201",
+   "214",
+   "230",
+   "264n",
+   "272",
+   "303",
+   "307",
+   "307c",
+   "308",
+   "314",
+   "425",
+   "428",
+   "428e",
+   "429",
+   "429c",
+   "B04",
+   "B05",
+   "B06",
+   "B07",
+   "B08",
+   "B11",
+   "B12",
+   "B18",
+   "B18e",
+   "B21",
+   "B26",
+   "B31n",
+   "B33",
+   "B35",
+   "B36",
+   "B37",
+   "B42",
+   "B43",
+   "L3"
+  ],
+  "metro": {
+   "name": "Parada 1 / Andén (M) Los Libertadores",
+   "distanceM": 333
+  }
+ },
+ "sponsor": {
+  "verified": true,
+  "summary": "Centro de Empresas El Cortijo (Av. Américo Vespucio 2680, Conchalí), desde 1992; Patagónica Holding nace en 1993 con el proyecto El Cortijo.",
+  "sources": [
+   "https://elcortijo.cl/",
+   "https://elcortijo.cl/nosotros/",
+   "https://linkedin.com/company/inmobiliaria-patagonica-s-a",
+   "https://elcortijo.cl/tipo-de-propiedad/oficina/",
+   "https://dkohome.cl/pages/sobre-nosotros",
+   "https://elcortijo.cl/propiedad/edificio-d3/"
+  ]
+ },
+ "roadworks": [
+  {
+   "title": "Puntos con trabajos en la Región Metropolitana que afectarán tránsito durante abril - Transporte Informa RM",
+   "url": "https://www.transporteinforma.cl/noticias/puntos-con-trabajos-en-la-region-metropolitana-que-afectaran-transito-durante-abril/",
+   "highlight": "23 de marzo de 2026 # Puntos con trabajos en la Región Metropolitana que afectarán tránsito durante abril Debido a obras en pavimentos, implementación de estructuras y renovación de estructura vial, varias arterias viales importantes en la Región Metropolitana tendrán durante el mes de abril y en al"
+  },
+  {
+   "title": "Puntos con trabajos en la Región Metropolitana que afectarán tránsito durante marzo - Transporte Informa RM",
+   "url": "https://www.transporteinforma.cl/noticias/puntos-con-trabajos-que-afectaran-vias-de-la-region-metropolitana-en-marzo/",
+   "highlight": "26 de febrero de 2026 # Puntos con trabajos en la Región Metropolitana que afectarán tránsito durante marzo Debido a obras en pavimentos, implementación de estructuras y renovación de estructura vial, varias arterias viales importantes en la Región Metropolitana tendrán durante el mes de marzo y en "
+  },
+  {
+   "title": "Obras AVN",
+   "url": "https://obrasavn.cl/desviostransito",
+   "highlight": "Obras AVN ## Desvíos de tránsito Apegados al Plan de Gestión Vial, durante la ejecución de las obras de Mejoramiento conexión Autopista Vespucio Norte –Ruta 68, se mantendrán condiciones de tránsito adecuadas, evitando realizar cortes del tránsito innecesarios. ### Activos | Fecha inicio | Desvíos d"
+  },
+  {
+   "title": "ESTE SÁBADO 16 DE FEBRERO COMIENZA A OPERAR DESVÍO EN AV. AMÉRICO VESPUCIO NORTE, ENTRE AV. PRESIDENTE RIESCO Y AV. KENNEDY, POR CONSTRUCCIÓ",
+   "url": "https://concesiones.mop.gob.cl/este-sabado-16-de-febrero-comienza-a-operar-desvio-en-av-americo-vespucio-norte-entre-av-presidente-riesco-y-av-kennedy-por-construccion-de-autopista-avo-i/",
+   "highlight": "La intervención, que se extenderá por aproximadamente un año, traslada el flujo vehicular en sentido sur-norte a una nueva vialidad construida en el Parque Vespucio, manteniendo la actual capacidad vial de tres pistas por sentido. Fecha: viernes, Feb 15 Debido a la construcción de la Autopista Améri"
+  },
+  {
+   "title": "MOP INFORMA CIERRE DE PISTA IZQUIERDA DE CALZADA PONIENTE DE AV. AMÉRICO VESPUCIO NORTE ENTRE CALLE CANDELARIA GOYENECHEA Y AV. VITACURA POR",
+   "url": "https://concesiones.mop.gob.cl/mop-informa-cierre-de-pista-izquierda-de-calzada-poniente-de-av-americo-vespucio-norte-entre-calle-candelaria-goyenechea-y-av-vitacura-por-construccion-de-autopista-avo-i/",
+   "highlight": "MOP INFORMA CIERRE DE PISTA IZQUIERDA DE CALZADA PONIENTE DE AV. AMÉRICO VESPUCIO NORTE ENTRE CALLE CANDELARIA GOYENECHEA Y AV. VITACURA POR CONSTRUCCIÓN DE AUTOPISTA AVO I Mientras duren los trabajos los vehículos particulares podrán transitar por las vías exclusivas para buses de Transantiago, sin"
+  },
+  {
+   "title": "Gran congestión en autopista Vespucio Norte tras volcamiento de camión en sector del enlace de Av. Independencia - La Tercera",
+   "url": "https://www.latercera.com/nacional/noticia/gran-congestion-en-autopista-vespucio-norte-tras-volcamiento-de-camion-en-sector-del-enlace-de-av-independencia/",
+   "highlight": "# Gran congestión en autopista Vespucio Norte tras volcamiento de camión en sector del enlace de Av. Independencia ## El corte se realizó debido a un procedimiento de emergencia tras el volcamietno de un vehículo. El flujo de la autopista al oriente está siendo desviado hacia la salida de Av. Indepe"
+  }
+ ]
+}

@@ -1,0 +1,825 @@
+{
+ "cachedAt": "2026-12-05T22:10:50.636730+00:00",
+ "payload": {
+  "path": "/cl/leychile/norms-search/v1",
+  "payload": {
+   "query": "ley de tránsito"
+  }
+ },
+ "value": {
+  "as_of": "2026-11-04T11:01:50.650Z",
+  "query": "ley de tránsito",
+  "type": null,
+  "number": null,
+  "year": null,
+  "from_date": null,
+  "to_date": null,
+  "status": null,
+  "modified_by": null,
+  "total": 48,
+  "total_is_exact": true,
+  "page": 1,
+  "per_page": 20,
+  "total_pages": 3,
+  "count": 20,
+  "results": [
+   {
+    "norm_id": "1191007",
+    "name": "Ley 21549",
+    "type": "Ley",
+    "number": "21549",
+    "title": "CREA UN SISTEMA DE TRATAMIENTO AUTOMATIZADO DE INFRACCIONES DEL TRÁNSITO Y MODIFICA LAS LEYES N° 18.287 Y N° 18.290",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2023-04-10",
+    "promulgation_date": "2023-03-30",
+    "year": 2023,
+    "current_version_date": null,
+    "version_kind": "Con Vigencia Diferida por Evento",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Sistema de Tratamiento Automatizado de Infracciones de Tránsito",
+     "Ley de Tránsito"
+    ],
+    "summary": "La presente ley establece la gestión electrónica del tratamiento de ciertas infracciones de tránsito mediante un sistema informático y administrativo, sustentado en una red de dispositivos capaces de registrar información visual y audiovisual en forma automática.\nCon este fin, la ley crea una entidad denominada \"División de Fiscalización del Transporte y Tratamiento Automatizado de Infracciones de Tránsito\" (en adelante \"la División\"), en la Subsecretaría de Transportes del Ministerio de Transportes y Telecomunicaciones, y señala sus funciones en el artículo 2°.\nDe acuerdo con el artículo 8° de la ley, las infracciones de tránsito que podrán detectarse por la red dispositivos automatizados, son las siguientes:\n1.- Exceder la velocidad máxima permitida.\n2.- Transitar en un área urbana donde exista restricción por razones de contaminación ambiental.\n3.- Infringir las normas de transporte terrestre dictadas por el Ministerio de Transportes y Telecomunicaciones conforme al Art. 201 N° 18 de la ley de tránsito, que sean susceptibles de ser captadas por dispositivos automatizados.\n4.- No respetar la luz roja de un semáforo.\nLa División deberá notificar las infracciones detectadas por los equipos de registro automatizado, así como las multas correspondientes, a los infractores, como también los derechos que les asisten, los plazos para el ejercicio de tales derechos y la rebaja asociada al pago anticipado, que conforme al artículo 11 será equivalente al treinta por ciento (30%). La ley regula el procedimiento para la notificación (artículo 9), su contenido (artículo 10), y su impugnación por parte del infractor (artículos 13, 14 y 15).\nLos siguientes casos de contravenciones, conforme a los artículos 12 y 16, deberán ser conocidos por el juzgado de policía local, debiendo la Subsecretaría de Transportes hacer la denuncia y aportar todos los antecedentes:\na)  Infracciones gravísimas, conforme a la ley de Tránsito.\nb)  Cuando la infracción ha dado lugar a un accidente de tránsito, o ha ocasionado daños a terceros.\nc)  Cuando la red de dispositivos detectase dos o mas infracciones graves por parte de un mismo infractor en los doce meses previos.\nLas zonas en donde los dispositivos automatizados sean instalados, ya sean fijos o móviles, deberán estar señalizadas de acuerdo con la ley de Tránsito, y entregarse información clara y precisa a los conductores sobre su ubicación, la cual no podrá comprometer las garantías fundamentales que establece la Constitución Política.\nFinalmente, la ley dispone que materias como la especificación de los requerimientos técnicos, de fiabilidad y certeza que deban cumplir los dispositivos automatizados, la metodología para determinar su cantidad y ubicación, como asimismo la estructura organizativa interna de la División, serán normadas mediante reglamentos emanados desde el Ministerio de Transportes y Telecomunicaciones.",
+    "categories": [
+     "Ley CATI"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "43522",
+    "cve": "2297565",
+    "version_count": 1,
+    "article_count": 38,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1191007",
+    "document_url": "https://files.croma.run/leychile/norms/1191007/2023-04-10/document.pdf?sig=2tvRABZXmgv8i-oe-wdQTTvm7b1pZ3sK",
+    "xml_url": "https://files.croma.run/leychile/norms/1191007/2023-04-10/document.xml?sig=muA1josycCBAgoFWQ7Y4Lhe1Z7U6Pe_Y",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1191007"
+   },
+   {
+    "norm_id": "1212334",
+    "name": "Ley 21733",
+    "type": "Ley",
+    "number": "21733",
+    "title": "MODIFICA LOS CUERPOS LEGALES QUE INDICA, ESTABLECIENDO COMO INHABILIDAD PARA OBTENER UNA LICENCIA DE CONDUCIR PROFESIONAL EL HABER SIDO CONDENADO POR DELITOS DE CONNOTACIÓN SEXUAL",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2025-04-05",
+    "promulgation_date": "2025-03-25",
+    "year": 2025,
+    "current_version_date": "2025-04-05",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Conductores Profesionales",
+     "Inhabilidades a Conductores Profesionales",
+     "Delitos Sexuales",
+     "Delitos de Connotación Sexual",
+     "Licencia de Conducir Profesional",
+     "Licencia de Conductor Profesional Clase A-1",
+     "Licencia de Conductor Profesional Clase A-2",
+     "Licencia de Conductor Profesional Clase A-3",
+     "Registro General de Condenas",
+     "Ley de Tránsito",
+     "Choferes",
+     "Choferes Profesionales"
+    ],
+    "summary": "La presente ley modifica la Ley de Tránsito (Ley N° 18.290, cuyo texto refundido, coordinado y sistematizado corresponde al DFL 1 del año 2009 del Ministerio de Transportes y Telecomunicaciones y del Ministerio de Justicia), en lo relativo al otorgamiento de licencias profesionales.\nRegula el otorgamiento y la mantención de licencias de conducir de clases profesionales (A1, A2 y A3) para impedir que personas condenadas por delitos sexuales puedan desempeñarse como conductores de transporte público de pasajeros.\nLa ley tiene por finalidad proteger a la ciudadanía, especialmente a niñas, niños y adolescentes, impidiendo que personas con antecedentes por delitos sexuales (previstos en los párrafos 5, 6 y 6 bis del Título VII del Libro Segundo del Código Penal) se desempeñen en funciones de conducción de transporte público, considerando la especial vulnerabilidad de los usuarios y la confianza que debe inspirar el servicio.\nLos postulantes a licencias clase A1, A2 y A3 deberán presentar un certificado de antecedentes para fines especiales emitido por el Registro General de Condenas, que acredite la inexistencia de condenas por los delitos indicados.\nSi un conductor ya licenciado es condenado por alguno de los delitos señalados, se procederá a la cancelación de su licencia conforme a lo dispuesto en la Ley de Tránsito.\nLos operadores de servicios de transporte público deberán exigir a sus conductores la presentación semestral de un certificado actualizado que confirme la inexistencia de inhabilidades, además de remitir estos antecedentes al Ministerio de Transportes y Telecomunicaciones e informar cualquier novedad en los antecedentes de sus conductores.\nEl Registro Nacional de Servicios de Transporte de Pasajeros deberá mantenerse actualizado y de acceso público. El Ministerio de Transportes podrá cancelar la inscripción en caso de incumplimiento de los requisitos.\nEsta ley rige desde su publicación en el Diario Oficial.",
+    "categories": [
+     "Inhabilita para obtener licencia de conducir profesional a condenados por delitos de connotación sexual"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "44118",
+    "cve": "2630755",
+    "version_count": 1,
+    "article_count": 4,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1212334",
+    "document_url": "https://files.croma.run/leychile/norms/1212334/2025-04-05/document.pdf?sig=9UaH5zjZ2WbnMZZyeIoz8U0l1ncGUpHh",
+    "xml_url": "https://files.croma.run/leychile/norms/1212334/2025-04-05/document.xml?sig=Xe8cnxv1fUtgW6I7SOYrzFyNTcWPfYtl",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1212334"
+   },
+   {
+    "norm_id": "1220283",
+    "name": "Ley 21793",
+    "type": "Ley",
+    "number": "21793",
+    "title": "MODIFICA LA LEY N° 18.290, DE TRÁNSITO, CON EL OBJETO DE FACULTAR AL MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES PARA AUTORIZAR ESTABLECIMIENTOS O TALLERES QUE REALICEN TRANSFORMACIÓN DE SISTEMAS DE PROPULSIÓN DE COMBUSTIÓN INTERNA A ELÉCTRICOS, Y OTRAS ADAPTACIONES, A VEHÍCULOS MOTORIZADOS EN USO",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2026-01-14",
+    "promulgation_date": "2025-12-17",
+    "year": 2026,
+    "current_version_date": "2026-01-14",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Talleres Mecánicos",
+     "Retrofit",
+     "Autos Eléctricos",
+     "Vehículos Motorizados",
+     "Ley de Tránsito"
+    ],
+    "summary": "La presente ley modifica la ley de Tránsito, ley 18.290, cuyo texto refundido, coordinado y sistematizado fue fijado por el DFL 1 del año 2009 del Ministerio de Transportes y Telecomunicaciones y del Ministerio de Justicia, con la finalidad de agregar un nuevo artículo 90 bis que faculta al Ministerio de Transportes para otorgar autorización a establecimientos o talleres que realicen transformaciones, adaptaciones o conversiones de vehículos con motor de combustión interna a eléctricos, como también, respecto a adaptaciones y transformaciones a dichos vehículos que incidan sobre la seguridad vial, la seguridad de las personas que intervienen en dichos procedimientos y la de los ocupantes de los vehículos. Todas estas transformaciones deben ajustarse a los procedimientos técnicos y cobros establecidos en los reglamentos que deberán dictarse para tal efecto.  Asimismo, la ley establece sanciones en el caso que  los establecimientos o talleres infrinjan lo regulado en esta ley, distingue: 1) si los talleres tienen autorización, sin embargo, realizan  transformaciones, adaptaciones o conversiones fuera de los modelos autorizados o sin cumplir con o establecido en el reglamento, serán sancionados con la revocación de dicha autorización y 2) si  los talleres no tienen autorización para realizar tales transformaciones a los vehículos serán sancionados con la multa prevista en el inciso segundo del artículo 180, esto es, multa de tres a veinte unidades tributarias mensuales.\nFinalmente, la ley establece que si un vehículo transformado, adaptado o convertido circula sin el certificado respectivo podrá ser retirado de circulación para ser puesto a disposición del tribunal competente y su conductor será sancionado con una multa de 1,5 a 3 unidades tributarias mensuales.",
+    "categories": [
+     "Faculta al Ministerio de Transportes para autorizar a talleres a realizar retrofit de vehículos"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "44348",
+    "cve": "2753398",
+    "version_count": 1,
+    "article_count": 3,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1220283",
+    "document_url": "https://files.croma.run/leychile/norms/1220283/2026-01-14/document.pdf?sig=9UhWhpIpK-NxoGM6gkHZMGC_Uun-JSPi",
+    "xml_url": "https://files.croma.run/leychile/norms/1220283/2026-01-14/document.xml?sig=42ROiBlJnKQf1923W9FC9ed6f61-RT1m",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1220283"
+   },
+   {
+    "norm_id": "1195774",
+    "name": "Ley 21601",
+    "type": "Ley",
+    "number": "21601",
+    "title": "MODIFICA LA LEY DE TRÁNSITO PARA PREVENIR LA VENTA DE VEHÍCULOS MOTORIZADOS ROBADOS Y SANCIONAR LAS CONDUCTAS QUE INDICA",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2023-09-11",
+    "promulgation_date": "2023-09-01",
+    "year": 2023,
+    "current_version_date": "2023-09-11",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Ley de Tránsito",
+     "Placa Patente Única",
+     "Vehículos",
+     "Vehículos Motorizados Nuevos",
+     "Seguros",
+     "Seguro Automotriz",
+     "Compañías de Seguros",
+     "Inscripción de Vehículos Motorizados",
+     "Circunstancias Agravantes",
+     "Vehículos Robados"
+    ],
+    "summary": "La presente ley, modifica la ley del tránsito; la ley 20.931 y el Código Penal con el objeto de prevenir la venta de vehículos motorizados robados.\nEn el evento que se declare la pérdida total de vehículos asegurados, debido a su destrucción o desarme total o parcial, la compañía de seguros debe solicitar la cancelación de la inscripción del vehículo en el Registro Nacional de Vehículos Motorizados (RNVM); debe informar al asegurado de esta acción y además, debe devolver las placas patentes correspondientes.\nEn caso que se declare la pérdida total de vehículos asegurados que pueden ser reparados, las compañías de seguros deben regularizar la propiedad de estos vehículos siniestrados, debe inscribirlos a nombre de la aseguradora o de los compradores en un plazo de treinta días a partir de la firma del acuerdo final por parte del asegurado o del pago de la indemnización, asumiendo la aseguradora la responsabilidad de dichos vehículos\nEn lo que respecta a la inscripción de vehículos nuevos, la factura de venta debe ser emitida por alguna de las empresas incluidas en la nómina de habilitados que el Servicio de Registro Civil llevará al efecto, y en caso de no encontrarse el vendedor en dicha nómina, el señalado Servicio no podrá efectuar la inscripción ni hacer entrega de las placas patentes respectivas.\nPor otra parte, serán retirados de circulación por Carabineros de Chile, los vehículos que circulen:\n- sin permiso de circulación vigente;\n- sin certificado vigente del seguro obligatorio;\n- sin revisión técnica o de homologación;\n- con  placa patente en mal estado u oculta, o\n- con el número de identificación del vehículo (VIN) o motor adulterado o borrado.\nAsimismo, la ley indica que los vehículos motorizados, deberán contar con su placa patente única grabada, de forma permanente en sus vidrios y espejos laterales. Esta obligación regirá para vehículos nuevos, cuatro meses después de que se publique el reglamento que determine cuales serán las características del grabado y para vehículos comercializados con anterioridad, regirá doce meses después de publicado el mencionado reglamento.\nAdemás, prohíbe el uso, adosamiento o la conducción con luces o focos distintos o adicionales a los permitidos por la ley o sus reglamentos.\nAdicionalmente, sanciona con presidio menor en su grado medio a máximo (541 días a 3 años) y, en su caso, con la suspensión de la licencia de conductor o inhabilidad para obtenerla, hasta por 5 años, y multa de 50 a 100 unidades tributarias mensuales, a quien:\n•\tConduzca, a sabiendas, un vehículo con placa patente falsa, alterada o que corresponda a otro vehículo, cuando ésta sea exigible.\n•\tAdquiera o solicite para sí o para otra persona la inscripción de un vehículo a sabiendas que el número de chasis o número de identificación del vehículo (VIN) esté adulterado o borrado, sea falso o no corresponda al declarado en el documento o que corresponda al de otro vehículo y por conducirlo conociendo dichas circunstancias.\nCataloga como infracciones o contravenciones graves:\ni).- Conducir un vehículo que no cuente con la placa patente grabada o impresa de forma permanente en los vidrios, cuando esto sea exigible conforme a esta ley y sus reglamentos, y\nii).- Tratándose de vendedores habituales, vender un vehículo sin la placa patente gravada o impresa de forma permanente en los vidrios, cuando esto sea exigible conforme a la ley y sus reglamentos.\n- Califica como infracción o contravención menos graves, la conducción de un vehículo con la placa patente en mal estado. Se entenderá que se encuentra en mal estado cuando posea un deterioro considerable o dificulte la identificación del vehículo.\n- Aumenta, de “3 a 50 UTM”, a “de 5 a 75 UTM”, el rango de multa aplicable al adquirente de un vehículo que no solicite la inscripción en el RNVM, dentro de los 30 días siguientes a la fecha de su adquisición, o que indique domicilio falso o inexistente.\nAsimismo, la ley prohíbe la venta y carga al público de combustible a los vehículos motorizados que no cuenten con su placa patente delantera o trasera.\nFinalmente, sanciona como circunstancia agravante, para el caso de los delitos de robo o hurto, ejecutar el delito usando un vehículo motorizado sin placa patente delantera, trasera o ambas; o con cualquiera oculta o con vidrios oscuros o polarizados, en contravención a la ley 18290, de Tránsito; o en el que se haya utilizado cualquier otra práctica, técnica, intervención, herramienta, dispositivo o condición que favorezca su impunidad.",
+    "categories": [
+     "Ley para prevenir la venta de vehículos robados y obliga el grabado de patente en vidrios y espejos"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "43650",
+    "cve": "2375331",
+    "version_count": 1,
+    "article_count": 9,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1195774",
+    "document_url": "https://files.croma.run/leychile/norms/1195774/2023-09-11/document.pdf?sig=Z35J4pCCMewh6NGCQ43EbojobETykDYP",
+    "xml_url": "https://files.croma.run/leychile/norms/1195774/2023-09-11/document.xml?sig=NYrzQwtmO5nwI4eGJ6UrKvzBeL4nckZ_",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1195774"
+   },
+   {
+    "norm_id": "1116754",
+    "name": "Ley 21083",
+    "type": "Ley",
+    "number": "21083",
+    "title": "ADOPTA MEDIDAS DE SEGURIDAD Y CONTROL EN MEDIOS DE PAGO DEL TRANSPORTE PÚBLICO DE PASAJEROS",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2018-04-05",
+    "promulgation_date": "2018-03-16",
+    "year": 2018,
+    "current_version_date": "2018-06-04",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Transporte Remunerado de Pasajeros",
+     "Evasión en el Transporte Público",
+     "Control de la Evasión",
+     "Programa Nacional de Fiscalización",
+     "Evasión por Uso del Pase Escolar",
+     "Evasión por Uso de Pase Escolar Educación Superior",
+     "Ley de Tránsito"
+    ],
+    "summary": "La presente ley modifica las disposiciones de la Leyes de Tránsito y la de Procedimiento ante los Juzgados de Policía Local con el fin de adoptar medidas de seguridad y control en lo relativo a los medios de pago del transporte público remunerado de pasajeros, establecer sanciones, crear un registro de pasajeros infractores y modifica normas procedimentales\nEn cuanto a la Ley de Tránsito:\na)\tEstablece como una infracción gravísima el acceder a los servicios de transporte público remunerado de pasajeros utilizando cualquier mecanismo o instrumento que permita su uso, como el pase escolar, sin ser el titular.\nb)\tSe establece como una infracción grave la de utilizar los servicios de transporte público remunerado de pasajeros sin pagar la tarifa correspondiente.\nc)\tSe eleva la sanción por no detener el vehículo en los correspondientes paraderos, de infracción leve a grave.\nd)\tEl Ministerio de Transportes y Telecomunicaciones podrá regular los distintos medios de acceso al transporte público, y podrá requerir al usuario su identificación y su domicilio, para llevar un registro de dichos antecedentes.\ne)\tSe sanciona con multa de hasta 10 UTM por señalar un domicilio falso o inexistente al momento de ser citado al Juzgado de Policía Local.\nf)\tCarabineros de Chile, inspectores fiscales y municipales y el personal autorizado de ferrocarriles están facultados para efectuar las tareas propias del control de la evasión, y se faculta a particulares interesados (concesionarios de uso de vías, los propietarios de buses y a los prestadores de servicio de transporte público remunerado de pasajeros), a constatar el cumplimiento de la obligación del pago de la tarifa por parte de los pasajeros, pudiendo para ello solicitar al evasor el abandono del vehículo, solicitando el auxilio de la fuerza pública.\ng)\tSe establece que el instrumento o mecanismo que permita el uso del transporte público remunerado de pasajeros con exención o rebaja tarifaria, es un documento de carácter público, personal e intransferible, estableciéndose el delito específico de falsificación de los instrumentos que permitan el uso de transporte público remunerado de pasajeros y se tipifican otras conductas ilícitas asociadas a la vulneración de los medios tecnológicos de acceso.\nh)\tAdicionalmente, se establece que se registra en la Hoja de Vida del Conductor, las anotaciones que consten en el Registro de Pasajeros Infractores. Dicho registro, será entregado al Ministerio de Transportes y Telecomunicaciones como una forma de dotarlo de efectos que generen los incentivos correctos para evitar la evasión del pago de la tarifa. Esta información estará a disposición de cualquier persona natural o jurídica que lo solicite, pudiendo la Tesorería General de la República acceder a dicha información para efectos de retener de la devolución de impuesto a la renta las multas impagas por evasión.\nEn cuanto a la Ley 18.287 de Procedimiento ante los Juzgados de Policía Local:\na)\tSimplifica los trámites de citación y notificación a los Juzgados de Policía Local.\nb)\tSe establece una rebaja de un 50% si el pago de la multa establecida por evasión es realizada dentro de los primeros cinco días de cursada la infracción.",
+    "categories": [
+     "Pago del transporte público y registro de infractores."
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "42024",
+    "cve": "1377588",
+    "version_count": 1,
+    "article_count": 9,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1116754",
+    "document_url": "https://files.croma.run/leychile/norms/1116754/2018-04-05/document.pdf?sig=ENrZslqRU23tf9LEChpY-uvngV0RREs-",
+    "xml_url": "https://files.croma.run/leychile/norms/1116754/2018-04-05/document.xml?sig=-npfsHM9YwOyggiaoP3HcDdjGjnb71cD",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1116754"
+   },
+   {
+    "norm_id": "1121440",
+    "name": "Ley 21103",
+    "type": "Ley",
+    "number": "21103",
+    "title": "MODIFICA LA LEY DE TRÁNSITO, EN LO RELATIVO A LA VELOCIDAD MÁXIMA DE CIRCULACIÓN EN ZONAS URBANAS",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2018-08-04",
+    "promulgation_date": "2018-07-17",
+    "year": 2018,
+    "current_version_date": "2018-08-04",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Ley de Tránsito",
+     "Velocidad Máxima",
+     "Zonas Urbanas",
+     "Velocidad 50 Kms"
+    ],
+    "summary": "La presente ley tiene por objetivo modificar el Decreto con Fuerza de Ley Nº 1, de los Ministerios de Transportes y Telecomunicaciones y Justicia, de 2007, en lo referente a la velocidad máxima en que deben circular los vehículos de menos de 3.860 kilos de peso bruto y las motocicletas en zonas urbanas.\nEsta normativa dispuso la modificación de la Ley de Tránsito, en su artículo 145, reduciendo de 60 kilómetros por hora a 50 kilómetros por hora la velocidad máxima para este tipo de vehículos.\nSegún cifras de la Organización para la Cooperación y Desarrollo Económicos, Chile es el país miembro de este organismo con mayor mortalidad en accidentes de tránsito, por lo que con esta ley se pretende disminuir el riesgo de muerte de peatones por exceso de velocidad de los conductores.",
+    "categories": [
+     "Establece límite de velocidad para circulación en zonas urbanas en 50 kilómetros por horas"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "42124",
+    "cve": "1442119",
+    "version_count": 1,
+    "article_count": 3,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1121440",
+    "document_url": "https://files.croma.run/leychile/norms/1121440/2018-08-04/document.pdf?sig=-K8SQexbsvcdJkKbONAllbEJlujGXm7A",
+    "xml_url": "https://files.croma.run/leychile/norms/1121440/2018-08-04/document.xml?sig=wbJghUUqRxZUURtymYCpTZMgw7buN_V0",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1121440"
+   },
+   {
+    "norm_id": "1141904",
+    "name": "Ley 21201",
+    "type": "Ley",
+    "number": "21201",
+    "title": "MODIFICA LA LEY Nº 18.290, DE TRÁNSITO, EN LO TOCANTE A LA INFRACCIÓN CONSISTENTE EN ESTACIONAR EN UN ESPACIO DESTINADO A VEHÍCULOS PARA PERSONAS CON DISCAPACIDAD, SIN DERECHO A ELLO",
+    "common_names": [
+     "Ley respeta mi lugar"
+    ],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2020-02-03",
+    "promulgation_date": "2020-01-23",
+    "year": 2020,
+    "current_version_date": "2020-02-03",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Estacionamiento Discapacitados",
+     "Estacionamiento Exclusivos para Personas con Discapacidad",
+     "Ley de Tránsito"
+    ],
+    "summary": "La presente ley elimina la contradicción en la calificación del tipo de infracción que significa el utilizar indebidamente un estacionamiento destinados legalmente para el uso de personas con discapacidad, existente entre el artículo 200 numeral 28 y el artículo 201 numeral primero, ambos de la Ley de Tránsito, por cuanto, previo a esta ley, la misma conducta se podía considerar como infracción grave o como menos grave.\nPara solucionar lo anterior, la presente ley, sustituye el numeral 28 del artículo 200, estableciendo como una infracción grave el  “Estacionarse en, usar u ocupar estacionamientos exclusivos para personas con discapacidad, sin derecho a ello;” y sustituye el numeral 1 del artículo 201, con el objeto de evitar la contradicción que se generaba.",
+    "categories": [
+     "Sanción por estacionar en espacio para personas con discapacidad"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "42569",
+    "cve": "1721111",
+    "version_count": 1,
+    "article_count": 3,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1141904",
+    "document_url": "https://files.croma.run/leychile/norms/1141904/2020-02-03/document.pdf?sig=W2jwYy5qsBmF0hZQogiSBQ0_FV9kzJjg",
+    "xml_url": "https://files.croma.run/leychile/norms/1141904/2020-02-03/document.xml?sig=jdphHNv5AyZcVW-PwL9CMIQpM8-QzPea",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1141904"
+   },
+   {
+    "norm_id": "1172583",
+    "name": "Ley 21425",
+    "type": "Ley",
+    "number": "21425",
+    "title": "MODIFICA LA LEY N° 18.290, DE TRÁNSITO, CON EL OBJETO DE FORTALECER LA REGULACIÓN DE TRANSPORTE, CARGA Y DESCARGA DE MINERALES Y DE CONCENTRADOS DE MINERALES",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2022-02-15",
+    "promulgation_date": "2022-02-03",
+    "year": 2022,
+    "current_version_date": "2022-08-14",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Ley de Tránsito",
+     "Transporte de Concentrados Minerales",
+     "Infracciones de tránsito"
+    ],
+    "summary": "La presente ley tiene por objeto fortalecer la regulación de transporte, carga y descarga de minerales y de concentrados de minerales para impedir la emisión de partículas al aire libre en el transporte de dichos elementos.\nEn este sentido, modifica la Ley de Tránsito, intercalando un nuevo párrafo 3 en el Título V de dicha norma, referido al transporte de concentrados minerales, que incluye dos artículos:\n- El artículo 67 bis, nuevo, que dice relación con la obligación de que el transporte de concentrados deberá realizarse siempre por medios herméticos y con los grados de humedad necesarios para evitar su volatilidad, y\n- El artículo 67 ter, nuevo, el que indica que un reglamento, que deberá dictarse 120 días después de publicada la ley, determinará la forma en que se realizará la carga, transporte y descarga de minerales y de concentrados de minerales como también las obligaciones del generador de la carga en tal procedimiento.\nAsimismo, modifica el artículo 200 de la citada ley, incorporando como infracciones o contravenciones graves infringir los señalados artículos 67 bis y 67 ter.\nA nivel de artículo transitorio, esta ley entrará en vigencia 180 días después de su publicación en el Diario Oficial.",
+    "categories": [
+     "Ley que regula el transporte, carga y descarga de minerales y concentrados de minerales"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "43179",
+    "cve": "2086710",
+    "version_count": 1,
+    "article_count": 4,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1172583",
+    "document_url": "https://files.croma.run/leychile/norms/1172583/2022-02-15/document.pdf?sig=58jQeiSgVehniAKfjyAWl8XtBMVbzRO_",
+    "xml_url": "https://files.croma.run/leychile/norms/1172583/2022-02-15/document.xml?sig=4DkFnLZklKflJ8HGYqvhlxBMvcytansJ",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1172583"
+   },
+   {
+    "norm_id": "1118358",
+    "name": "Ley 21088",
+    "type": "Ley",
+    "number": "21088",
+    "title": "MODIFICA LA LEY DE TRÁNSITO PARA INCORPORAR DISPOSICIONES SOBRE CONVIVENCIA DE LOS DISTINTOS MEDIOS DE TRANSPORTE",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2018-05-10",
+    "promulgation_date": "2018-04-30",
+    "year": 2018,
+    "current_version_date": "2018-11-11",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Ley de Tránsito",
+     "Medios de Transporte",
+     "Convivencia Medios de Transporte"
+    ],
+    "summary": "La presente ley modifica el decreto con fuerza de ley Nº 1, de 2007, que fija el texto refundido de la ley N° 18.290, de Tránsito, para regular el uso de bicicletas y ciclovías, posibilitando la convivencia de aquellas con el resto de los vehículos de transporte.\nEsta ley modifica e incorpora diversas definiciones legales, destacando las nuevas definiciones de “bicicleta” como aquel “ciclo de dos ruedas cuyos pedales transmiten el movimiento a la rueda trasera, generalmente por medio de un plato, un piñón y una cadena”; y de “ciclo”, comprensivo de bicicletas y triciclos, en el que incluye también a los vehículos de una o más ruedas que cuenten con un motor auxiliar eléctrico, los que se considerarán para los efectos de esta ley como vehículos no motorizados.\nDentro de las particularidades que incorpora esta ley, es que obliga a los ciclos a transitar por las ciclovías, y a falta de éstas, por la pista derecha de la calzada; con lo que queda limitada la posibilidad de circular por las aceras a los casos excepcionales que expresamente se establecen.\nLos conductores de ciclos o motocicletas contarán con una zona de espera especial, antes de un cruce regulado con semáforo, debidamente demarcada, que les permitirá moverse antes que el resto de los vehículos.\nEn caso de que un vehículo motorizado adelante o sobrepase a bicicletas u otros ciclos, deberá mantener una distancia prudente respecto al ciclo de aproximadamente 1,50 metros, durante toda la maniobra.\nLas condiciones de gestión y seguridad de tránsito que deberán cumplir las ciclovías, entendidas como sus requisitos de diseño y características técnicas, serán reguladas por el Ministerio de Transportes y Telecomunicaciones, mediante la dictación de un reglamento.\nFinalmente, la presente ley ha dispuesto su entrada en vigencia para el 11 de noviembre de 2018.",
+    "categories": [
+     "Ciclovías y convivencia de medios de transporte"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "42053",
+    "cve": "1396264",
+    "version_count": 1,
+    "article_count": 8,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1118358",
+    "document_url": "https://files.croma.run/leychile/norms/1118358/2018-05-10/document.pdf?sig=R2h4jPIznSNoMJKE0BGh8OTUxhB2vDGV",
+    "xml_url": "https://files.croma.run/leychile/norms/1118358/2018-05-10/document.xml?sig=UcbQHFiR1h1yY8jf8h25J6cbk0N3a1zK",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1118358"
+   },
+   {
+    "norm_id": "1123574",
+    "name": "Ley 21114",
+    "type": "Ley",
+    "number": "21114",
+    "title": "MODIFICA EL ARTÍCULO 12 DE LA LEY Nº 18.290, DE TRÁNSITO, EN LO RELATIVO A LA LICENCIA PROFESIONAL",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2018-10-04",
+    "promulgation_date": "2018-09-24",
+    "year": 2018,
+    "current_version_date": "2018-10-04",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Licencia Profesional",
+     "Ley de Tránsito",
+     "Ministerio de Transportes y Telecomunicaciones"
+    ],
+    "summary": "Esta ley tiene por objeto extender el ámbito de cobertura de la licencia profesional, clase A-2, con el propósito de que los  conductores que detentan dicha licencia profesional, puedan conducir vehículos motorizados de transporte público y privado de personas hasta 32 asientos, debiendo para  ello que  dicho conductor haya estado en posesión de dicha licencia por lo menos dos años, y siempre que el largo del vehículo no exceda de los nueve metros.\nSe trata de dar respuesta legislativa a la creciente demanda de conductores por las oportunidades laborales que se pueden generar, tanto en el ámbito del  transporte público de pasajeros, del rubro de la minería y para el transporte de carga.\nEsta ley es modificatoria del inciso primero del artículo 12 de la Ley del Tránsito, cuyo Texto Refundido, Coordinado y Sistematizado fue fijado por el Decreto con Fuerza de Ley N°1, publicado el 29 de octubre de 2009.",
+    "categories": [
+     "Modificación a licencia profesional A-2"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "42172",
+    "cve": "1473340",
+    "version_count": 1,
+    "article_count": 3,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1123574",
+    "document_url": "https://files.croma.run/leychile/norms/1123574/2018-10-04/document.pdf?sig=YIZL4acIUXLNBWAoYxqKsqc_dJt73tR8",
+    "xml_url": "https://files.croma.run/leychile/norms/1123574/2018-10-04/document.xml?sig=ypSXkRBXBZndnaVI2I82UhFBDZH7E-fH",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1123574"
+   },
+   {
+    "norm_id": "1229336",
+    "name": "Ley 21844",
+    "type": "Ley",
+    "number": "21844",
+    "title": "MODIFICA LA LEY DEL TRÁNSITO, PARA ESTABLECER LA RESERVA DE LOS DATOS REGISTRALES DE LOS VEHÍCULOS PERTENECIENTES A LAS FUERZAS DE ORDEN Y SEGURIDAD PÚBLICA",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2026-10-22",
+    "promulgation_date": "2026-10-14",
+    "year": 2026,
+    "current_version_date": "2026-10-22",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Antecedentes de Vehículos Policiales",
+     "Vehículos Policiales",
+     "Patentes de Vehículos Policiales",
+     "Ley de Tránsito",
+     "Inteligencia Policial",
+     "Registro de Vehículos Motorizados",
+     "Autos Policiales",
+     "Agentes Encubiertos",
+     "Seguridad Pública"
+    ],
+    "summary": "La presente ley modifica el artículo 47 del decreto con fuerza de ley Nº 1, promulgado en 2007 y publicado en 2009, del Ministerio de Transportes y Telecomunicaciones y del Ministerio de Justicia, que fija el texto refundido, coordinado y sistematizado de la Ley N° 18.290, de Tránsito, para establecer la reserva de la información registral de los vehículos utilizados por las Fuerzas de Orden y Seguridad Pública en labores de investigación, inteligencia y contrainteligencia.\nLa norma dispone que el Servicio de Registro Civil e Identificación deberá resguardar los antecedentes registrales de los vehículos utilizados en procedimientos bajo las modalidades de agente encubierto o agente revelador, así como de aquellos destinados a actividades de inteligencia y contrainteligencia de los organismos de inteligencia policial. Para estos efectos, autoriza la utilización de identidades, antecedentes registrales e historiales ficticios.\nAsimismo, establece que esta medida sólo podrá aplicarse mediante requerimiento reservado formulado por los directores o jefes de los organismos de inteligencia policial o por el fiscal a cargo de la investigación, según corresponda.\nFinalmente, la ley encarga a un reglamento la regulación de las condiciones para implementar este sistema y dispone que dicho reglamento deberá dictarse dentro del plazo de un año contado desde la publicación de la ley.",
+    "categories": [
+     "Reserva de información de patentes de vehículos policiales"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "44580",
+    "cve": "2888848",
+    "version_count": 1,
+    "article_count": 4,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1229336",
+    "document_url": "https://files.croma.run/leychile/norms/1229336/2026-10-22/document.pdf?sig=sAIYOWsvAiDjz4IC6bi844k4WA0G9tG6",
+    "xml_url": "https://files.croma.run/leychile/norms/1229336/2026-10-22/document.xml?sig=yv1eBu7ycXbSD-3QzPxYzAOzQsubYK81",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1229336"
+   },
+   {
+    "norm_id": "1182405",
+    "name": "Ley 21495",
+    "type": "Ley",
+    "number": "21495",
+    "title": "SANCIONA LA ORGANIZACIÓN Y PARTICIPACIÓN EN CARRERAS NO AUTORIZADAS DE VEHÍCULOS MOTORIZADOS Y OTRAS CONDUCTAS",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2022-10-04",
+    "promulgation_date": "2022-09-21",
+    "year": 2022,
+    "current_version_date": "2022-10-04",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Accidentes de Tránsito",
+     "Infracciones de Tránsito",
+     "Infracciones por exceso de velocidad",
+     "Ley de Tránsito",
+     "Penas",
+     "Sanción de Tránsito",
+     "Revisión Técnica",
+     "Carreras ilegales de autos",
+     "Vehículos",
+     "Carreras clandestinas de vehículos"
+    ],
+    "summary": "La presente ley modifica la ley 18.290, de Tránsito, cuyo texto refundido fue fijado por el decreto con fuerza de ley N° 1, de 2007, de los Ministerios de Justicia y de Transportes y Telecomunicaciones, en el sentido de sancionar la organización y participación en carreras no autorizadas de vehículos motorizados.\nConforme a esta ley, constituyen carreras no autorizadas las que se detallan a continuación, realizadas sin permiso de parte de la autoridad competente, con vehículos motorizados y en la vía pública:\n1.- Carreras que se efectúen contra otros vehículos, contra reloj o cualquier otro dispositivo para medir el tiempo, para medir velocidades máximas o hasta llegar o pasar un punto, meta o destino determinado.\n2.- Competencia de destrezas, deslizamientos o derrapes.\n3.- Competencias de maniobras o de velocidad que pongan en peligro la vida o integridad física de terceras personas.\nEn cuanto a las penas, la ley sanciona a quienes participen de las carreras no autorizadas, ya sea como conductores, facilitadores de vehículos, u organizadores. Para quienes participen como conductores o facilitadores de vehículos, las sanciones se sujetan a las siguientes reglas:\n1.-Si no se ocasionare daño alguno, o solamente daños materiales o lesiones leves, la pena será de presidio menor en su grado mínimo o multa de dos a diez unidades tributarias mensuales;\n2.- Si se causaren lesiones menos graves o graves, se impondrá la pena de presidio menor en su grado medio y multa de cuatro a doce unidades tributarias mensuales.\n3.- Si se causare alguna de las lesiones indicadas en el número 1° del artículo 397 del Código Penal - es decir, si de resultas de las lesiones queda el ofendido demente, inútil para el trabajo, impotente, impedido de algún miembro importante o notablemente deforme- se impondrá las penas de presidio menor en su grado máximo.\n4.- Si se causare la muerte de alguna persona, la pena será de de presidio menor en su grado máximo a presidio mayor en su grado mínimo.\nA los primeros dos casos se impondrá, además, la suspensión de la licencia para conducir vehículos motorizados por un término entre seis meses hasta dos años, si fuere sorprendido en una primera ocasión; hasta por cinco años, si fuere sorprendido por segunda vez; y con la cancelación del documento, de ser sorprendido en una tercera oportunidad. En los dos últimos casos, se aplicarán también las penas de multa de ocho a veinte unidades tributarias mensuales y de inhabilidad perpetua para conducir vehículos de tracción mecánica. Además, la ley impone siempre la pena de comiso del vehículo con que se ha cometido el delito.\nEn el caso de los facilitadores, la ley considera como tales a quienes, concertados para su ejecución, faciliten vehículos motorizados para la participación en carreras clandestinas, de acuerdo con el N° 3 del artículo 15 del Código Penal.\nRespecto del organizador de carreras no autorizadas, su sanción será con la pena de presidio menor en su grado mínimo y multa de 8 a 20 unidades tributarias mensuales; pero si de ello obtuviere algún beneficio económico para sí o para un tercero, se le aplicará la pena de presidio menor en su grado medio y multa de 20 unidades tributarias mensuales.\nEn cuanto a las circunstancias que atenúan la responsabilidad respecto de estos delitos, la ley considera especialmente la colaboración relevante en el esclarecimiento de la participación responsable de quienes organicen, participen en la organización o conduzcan vehículos motorizados en carreras no autorizadas, permitiendo al juez rebajar la pena en un grado.\nLa ley además incorpora nuevas normas sancionatorias respecto de la conducción de vehículos motorizados a exceso de velocidad, distinguiendo dos situaciones:\n1.- Si se excede entre 20 y 60 kilómetros por hora el límite máximo de velocidad establecido en la ley, constituirá infracción gravísima.\n2.- Si se sobrepasa en 60 kilómetros por hora el límite máximo de velocidad establecido en la ley, se aplicará una pena de prisión en su grado máximo o multa de 2 a 10  unidades tributarias mensuales, además de la suspensión de la licencia para conducir vehículos motorizados por el término de 6 meses hasta 2 años, si fuere sorprendido en una primera ocasión; la suspensión hasta por el término de 5 años si fuere sorprendido en un segundo evento; y finalmente, con la cancelación de la licencia, de ser sorprendido en una tercera ocasión.\nFinalmente, la ley establece que en caso de vehículos retirados de circulación con ocasión de su participación en carreras no autorizadas, el juez deberá siempre ordenar que su plazo de retiro no sea inferior a 30 días, y si las condiciones lo ameritan, sea revocado su certificado de revisión técnica.",
+    "categories": [
+     "Ley que sanciona la organización y participación en carreras no autorizadas de vehículos motorizados y otras conductas"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "43368",
+    "cve": "2196908",
+    "version_count": 1,
+    "article_count": 3,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1182405",
+    "document_url": "https://files.croma.run/leychile/norms/1182405/2022-10-04/document.pdf?sig=mmiAhdRC7vxq0F0MkRMON3ZWKsAohAGI",
+    "xml_url": "https://files.croma.run/leychile/norms/1182405/2022-10-04/document.xml?sig=XOV3aCnWCTDyKcmmb4bMoavSNZrzA4Vn",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1182405"
+   },
+   {
+    "norm_id": "1188953",
+    "name": "Ley 21539",
+    "type": "Ley",
+    "number": "21539",
+    "title": "MODIFICA LA LEY N° 18.290, DE TRÁNSITO, PARA SUPRIMIR LA EXCEPCIÓN A LA EXIGENCIA DE PATENTE ÚNICA PARA LA CIRCULACIÓN DE VEHÍCULOS NUEVOS ADQUIRIDOS EN CHILE",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2023-02-13",
+    "promulgation_date": "2023-02-01",
+    "year": 2023,
+    "current_version_date": "2023-03-21",
+    "version_kind": "Última Versión",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Permiso de Circulación",
+     "Patentes",
+     "Placa Patente Única"
+    ],
+    "summary": "La presente ley tiene por objeto, entre otros, suprimir la excepción a la exigencia de patente única para la circulación de vehículos nuevos adquiridos en Chile, la cual permitía circular sin patente hasta por cinco días con la factura de compra, disposición contenida en el numeral 3 del artículo 54° de la Ley 18.290, de Tránsito, cuyo texto refundido, coordinado y sistematizado fue fijado por el decreto con fuerza de ley N° 1, de 2007, de los Ministerios de Transportes y Telecomunicaciones y de Justicia. Por este motivo se le conoce desde su tramitación como “Ley patente cero días”.\nPor lo anterior, todo vehículo nuevo que circule en el país deberá entregarse por parte de la comercializadora con su respectiva patente instalada. En caso de infringir la norma, la sanción corresponderá a una multa de 10 a 50 UTM. Asimismo, conducir un vehículo nuevo sin patente será considerada una infracción gravísima (anteriormente era considerada una falta grave).\nA su vez, a nivel transitorio, esta norma otorga un plazo de doce meses a las motocicletas para obtener el certificado de revisión técnica, inscribirse en el Registro de Vehículos Motorizados del Registro Civil y obtener su placa patente para así queda habilitados para circular. Vencido el plazo, quienes circulen sin estos documentos serán sancionados por infringir la Ley de Tránsito.",
+    "categories": [
+     "Ley patente cero días."
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "43476",
+    "cve": "2271056",
+    "version_count": 2,
+    "article_count": 6,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1188953",
+    "document_url": "https://files.croma.run/leychile/norms/1188953/2023-03-21/document.pdf?sig=SNNfHV-BtIFyZBCwbu_-hBwi0smjPTRr",
+    "xml_url": "https://files.croma.run/leychile/norms/1188953/2023-03-21/document.xml?sig=u5yGUzSZrwYNWwP1knlG67LcnCH7n4Hw",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1188953"
+   },
+   {
+    "norm_id": "1096757",
+    "name": "Ley 20967",
+    "type": "Ley",
+    "number": "20967",
+    "title": "REGULA EL COBRO DE SERVICIOS DE ESTACIONAMIENTO",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE ECONOMÍA, FOMENTO Y TURISMO"
+    ],
+    "publication_date": "2016-11-17",
+    "promulgation_date": "2016-11-04",
+    "year": 2016,
+    "current_version_date": "2017-02-15",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Estacionamientos",
+     "Protección de los Derechos de los Consumidores",
+     "Ley de Tránsito"
+    ],
+    "summary": "Mediante la introducción de nuevos artículos en la ley 19.496, sobre protección de los derechos de los consumidores, la presente ley busca regular el cobro de servicio de estacionamientos.\nPor ejemplo entre algunas;\n- Cobro por minuto efectivo de uso del servicio.\n- El proveedor del servicio de estacionamientos, no podrá, bajo circunstancia alguna, redondear o aproximar la tarifa al alza.\n- Los proveedores de servicio de estacionamiento podrán fijar un periodo de uso del servicio sin cobro, de acuerdo a sus políticas comerciales o a las condiciones de uso de dicho servicio.\n- En caso de pérdida del comprobante de ingreso por parte del consumidor, corresponderá al proveedor consultar sus registros con el fin de determinar de manera fehaciente el tiempo efectivo de utilización del servicio.\nTambién, se modifica la Ley de Tránsito, cuyo texto refundido, coordinado y sistematizado fue fijado por el decreto con fuerza de ley Nº 1, de 2007.",
+    "categories": [
+     "Ley de estacionamientos públicos"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "41610",
+    "cve": "1136830",
+    "version_count": 1,
+    "article_count": 8,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1096757",
+    "document_url": "https://files.croma.run/leychile/norms/1096757/2016-11-17/document.pdf?sig=HqL_KNBD8hZDgnBvUG9tLxye8KKgejlB",
+    "xml_url": "https://files.croma.run/leychile/norms/1096757/2016-11-17/document.xml?sig=tQKq8CeFCUVwz3850E1jtFHIHdIr1FSh",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1096757"
+   },
+   {
+    "norm_id": "1132091",
+    "name": "Ley 21161",
+    "type": "Ley",
+    "number": "21161",
+    "title": "MODIFICA LA LEY DE TRÁNSITO PARA PRECISAR LAS AUTORIZACIONES REQUERIDAS PARA TRANSPORTAR DESECHOS",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2019-05-30",
+    "promulgation_date": "2019-05-23",
+    "year": 2019,
+    "current_version_date": "2019-05-30",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Trasporte de Desechos",
+     "Desechos",
+     "Autorización Municipal",
+     "Depósitos de Desechos"
+    ],
+    "summary": "La presente ley modifica la ley de Tránsito, cuyo texto refundido está contenido en el D.F.L. 1, de 2009, de los ministerios de Transportes y Telecomunicaciones y de Justicia, en el sentido de modificar su artículo 192 bis, por el que se regula la sanción a que se expone quien encargue o realice, mediante vehículos motorizados, no motorizados o a tracción animal, el transporte, traslado o depósito de basuras, desechos o residuos de cualquier tipo, hacia o en la vía pública, sitios eriazos, en vertederos o depósitos clandestinos o ilegales, o en los bienes nacionales de uso público.\nEl objetivo de esta modificación es establecer que el transporte de estos elementos se regirá por lo dispuesto en la ordenanza municipal correspondiente a la comuna en donde aquéllos son generados, en lo referente a los horarios, vías y demás reglas de tránsito. Con ello se circunscribe el ámbito de aplicación de tales ordenanzas a la regulación de materias viales, pero no al otorgamiento de autorizaciones.\nEsta ley establece que para verificar si el depósito de los residuos, basuras, escombros o desechos se realizará en un recinto legalmente habilitado, a los transportistas de carga sólo se les exigirá el documento tributario que acredite el origen y destino de su recorrido, ya sea boleta, factura o guía de despacho; con ello el transporte no queda sujeto a la obtención adicional de permisos municipales, con lo que se busca incentivar los traslados hacia los vertederos establecidos y simplificar la fiscalización.\nSin perjuicio de lo anterior, esta normativa no obsta a que, para el caso del retiro de residuos sanitarios u otros cuyo transporte esté sujeto a normas específicas, se requiera de una autorización o permiso especial.",
+    "categories": [
+     "Incentiva el Transporte de Desechos a establecimientos habilitados"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "42366",
+    "cve": "1598250",
+    "version_count": 1,
+    "article_count": 3,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1132091",
+    "document_url": "https://files.croma.run/leychile/norms/1132091/2019-05-30/document.pdf?sig=HX8TwgGC0yw4b0UhpEyAMz0Iqi2BN6OA",
+    "xml_url": "https://files.croma.run/leychile/norms/1132091/2019-05-30/document.xml?sig=H9XfFT8ma1WZkmEhV6FG_mx5u-vHwVbn",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1132091"
+   },
+   {
+    "norm_id": "1088402",
+    "name": "Ley 20904",
+    "type": "Ley",
+    "number": "20904",
+    "title": "AUMENTA LAS SANCIONES POR NO USO DE DISPOSITIVOS DE SEGURIDAD PARA MENORES DE EDAD EN VEHÍCULOS PARTICULARES",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2016-03-16",
+    "promulgation_date": "2016-02-29",
+    "year": 2016,
+    "current_version_date": "2016-03-16",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Ley del Tránsito",
+     "Menores de Edad",
+     "Sistemas de Retención Infantil",
+     "Vehículos Particulares"
+    ],
+    "summary": "Modifica la ley de Tránsito, principalmente con el objeto de aumentar las sanciones y de establecer nuevas condiciones en el uso de sistemas de retención infantil, como el aumento de 4 a 8 años de edad su uso obligatorio; o la extensión de la prohibición de trasladar en asientos delanteros a menores de 8 años a los menores de 12, entre otras.",
+    "categories": [
+     "Seguridad de menores en vehículos particulares"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "41409",
+    "cve": null,
+    "version_count": 1,
+    "article_count": 4,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1088402",
+    "document_url": "https://files.croma.run/leychile/norms/1088402/2016-03-16/document.pdf?sig=aWui2mA1H-atHw0rai7qZ-Dg9GztbU4v",
+    "xml_url": "https://files.croma.run/leychile/norms/1088402/2016-03-16/document.xml?sig=W6L5-cfCqVyiQk-7Of8kVG68QM9qNz2I",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1088402"
+   },
+   {
+    "norm_id": "1221210",
+    "name": "Ley 21797",
+    "type": "Ley",
+    "number": "21797",
+    "title": "MODIFICA LA LEY N° 18.290 Y OTROS CUERPOS LEGALES QUE INDICA, PARA HACER EFECTIVA LA EXIGENCIA DE CONTAR CON APTITUDES PARA CONDUCIR VEHÍCULOS MOTORIZADOS Y REGULAR OTRAS MATERIAS RELACIONADAS",
+    "common_names": [
+     "Ley Jacinta"
+    ],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2026-02-07",
+    "promulgation_date": "2026-01-20",
+    "year": 2026,
+    "current_version_date": "2026-02-07",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Seguridad Vial",
+     "Tránsito Público",
+     "Licencia de Conducir",
+     "Seguro Obligatorio de Accidentes Personales",
+     "Fuero Laboral"
+    ],
+    "summary": "La presente ley tiene por finalidad modificar la Ley N° 18.290 de Tránsito y otros cuerpos legales para hacer efectiva la exigencia de contar con aptitudes físicas y psíquicas para conducir vehículos motorizados, además de regular materias relativas a la seguridad vial y beneficios laborales. Su objetivo principal es fortalecer los mecanismos de acreditación de idoneidad de los conductores y actualizar normativas sobre equipamiento vehicular y seguros.\nEn lo relativo a la obtención y control de licencias, se establece la obligación para todo interesado de acreditar, mediante declaración jurada, que no padece enfermedades inhabilitantes o restrictivas según lo determine el reglamento. El proceso de evaluación de idoneidad física y psíquica, así como el procedimiento municipal para su acreditación, deberán ajustarse a un nuevo reglamento dictado por el Ministerio de Transportes y Telecomunicaciones y suscrito por el Ministerio de Salud. Se tipifica como infracción grave el declarar falsamente no padecer dichas patologías, sancionándose adicionalmente con la cancelación de la licencia de conductor.\nEn materia de seguridad y equipamiento vehicular, la ley actualiza las exigencias para vehículos de transporte de personas, carga y movilización colectiva, permitiendo el uso de cámaras con monitores u otros dispositivos tecnológicos en reemplazo o complemento de los espejos laterales externos para asegurar la visión indirecta. Respecto a las motocicletas (licencia clase C), se prohíbe que el acompañante se sitúe entre el conductor y el manubrio, exigiendo además que este tenga al menos doce años y mantenga los pies en los reposapiés laterales.\nAsimismo, se introducen modificaciones en la Ley N° 18.490 sobre el Seguro Obligatorio de Accidentes Personales (SOAP), duplicando los montos de indemnización en diversas categorías y reduciendo a siete días el plazo para el pago del seguro en caso de muerte de la víctima, contado desde la presentación de los documentos.\nEn el ámbito laboral, se modifica el Código del Trabajo para otorgar un fuero de un mes a los trabajadores que sufran el fallecimiento de un hijo o del cónyuge o conviviente civil, extendiendo este beneficio hasta el término del contrato en casos de plazos fijos u obras determinadas.\nFinalmente, las disposiciones transitorias establecen que el Ministerio de Transportes y Telecomunicaciones dispone de un plazo de doce meses para dictar el reglamento correspondiente. Las modificaciones a la Ley de Tránsito comenzarán a regir noventa días después de la publicación de dicho reglamento. Además, se mandata la creación de un protocolo para instituciones de salud referido al cobro de honorarios en caso de fallecimiento de niños, niñas o adolescentes.",
+    "categories": [
+     "Modifica la Ley N° 18.290 y otras leyes, para exigir que quienes conduzcan vehículos motorizados cumplan con las aptitudes necesarias para hacerlo"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "44370",
+    "cve": "2767382",
+    "version_count": 1,
+    "article_count": 8,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1221210",
+    "document_url": "https://files.croma.run/leychile/norms/1221210/2026-02-07/document.pdf?sig=5DZonrVRI3-CM6EBpeNXrZVkKAznJ-MT",
+    "xml_url": "https://files.croma.run/leychile/norms/1221210/2026-02-07/document.xml?sig=MTCtvoFtnIeKvNl3JjtEumEFxif0D6ZC",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1221210"
+   },
+   {
+    "norm_id": "1163383",
+    "name": "Ley 21363",
+    "type": "Ley",
+    "number": "21363",
+    "title": "ESTABLECE NORMAS EN MATERIA DE COMERCIALIZACIÓN Y PUBLICIDAD DE BEBIDAS ALCOHÓLICAS, Y OTRAS QUE INDICA",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DEL INTERIOR Y SEGURIDAD PÚBLICA"
+    ],
+    "publication_date": "2021-08-06",
+    "promulgation_date": "2021-07-27",
+    "year": 2021,
+    "current_version_date": "2024-07-05",
+    "version_kind": "Última Versión",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Bebidas Alcohólicas",
+     "Alcoholes",
+     "Etiquetado de Alcoholes",
+     "Ley de Alcoholes",
+     "Comercialización de Bebidas Alcohólicas",
+     "Publicidad de Bebidas Alcohólicas",
+     "Programa de Prevención , Tratamiento y Rehabilitación",
+     "Expendio de Bebidas Alcohólicas",
+     "Producción de Bebidas Alcohólicas"
+    ],
+    "summary": "La presente ley introduce diversas modificaciones a la ley N° 19.925, sobre expendio y consumo de bebidas alcohólicas, con el objeto de regular su etiquetado y normas sobre publicidad, entre otras materias, y en la ley del Tránsito en lo relativo a los requisitos para obtener la licencia de conducir.\nEn cuanto a las modificaciones a la ley 19.925, incorpora en la categoría I con una patente de 5 U.T.M. a los “APART HOTELES”.\nAsimismo, establece que en la patente se deberá anotar el nombre del adquirente, en caso de transferencia, o respecto del poseedor o tenedor a cualquier título de ella. Las patentes sólo pueden transferirse previa inscripción en la oficina municipal que corresponda, y a personas que no estén comprendidas en las prohibiciones establecidas en la ley.\nLa ley incorpora a las estaciones de servicio o bombas bencineras, entre los lugares prohibidos para la venta de alcohol, exceptuando a las que tengan establecimientos o restaurantes que cuenten con patente que permita su venta.\nLa ley prohíbe el ingreso de menores de 18 años a los cabarés, cantinas, bares y tabernas, como también a las discotecas cuando en ellas se expendan bebidas alcohólicas, estando obligado el administrador o dueño así como quien atienda en ellos, a exigir la cédula de identidad u otro documento de identificación expedido por la autoridad pública a todas las personas que deseen ingresar a ellos.\nSe incorpora entre los planes de “tratamiento y rehabilitación” que deben implementar los Servicios de Salud, los programas de “prevención” sobre el consumo perjudicial del alcohol y dependencia del mismo. De igual forma, establece que en el currículo de enseñanza se deberá incorporar la formación de hábitos de vida saludable y el desarrollo de factores protectores contra el abuso del alcohol. Dispone que sólo a petición del Centro General de Padres y Apoderados o con autorización de éste, la dirección del establecimiento, podrá autorizar se proporcionen bebidas alcohólicas durante Fiestas Patrias o actividades de beneficencia que se realicen hasta por tres veces en cada año calendario, debiendo contar asimismo, con la autorización de Carabineros de Chile y de la respectiva municipalidad, las que no se concederán durante el año escolar a establecimientos que cuenten con internado.\nLa ley incorpora un Título II bis respecto de la información al consumidor y de la publicidad, disponiendo que toda bebida de graduación alcohólica igual o mayor a 0.5 grados que esté destinada a su comercialización en Chile deberá llevar en el envase que la contenga una advertencia clara, precisa y visible sobre las consecuencias de su consumo nocivo, la que consistirá en una leyenda con frases, además de gráfica impresa, sobre los riesgos y consecuencias del consumo nocivo de alcohol, especialmente para poblaciones de riesgo, tales como embarazadas, menores de edad y conductores. Igual advertencia deberán contener las cajas o embalajes de carácter promocional destinadas al consumidor que las contengan. Las advertencias deberán ser fácilmente legibles y estar siempre a la vista en todos los puntos de venta de bebidas alcohólicas, las que no podrán ser removibles fácilmente, siendo responsable de la adhesión el productor o fabricante en el caso de los productos de origen nacional y el importador cuando las bebidas alcohólicas sean importadas. Se deben incluir las advertencias en toda acción gráfica o publicitaria que sea difundida a través de medios de comunicación escrita, o carteles o avisos publicitarios de todo tipo, sean ellos físicos o virtuales. La infracción se sancionará con multa de cinco a doscientas unidades tributarias mensuales y con el comiso de las bebidas.\nEn cuanto a la publicidad de bebidas alcohólicas en televisión sólo podrá realizarse entre las 22:00 y las 06:00 horas, debiendo proyectarse mientras dure el comercial y por el lapso no inferior a tres segundos una leyenda que cumpla con lo establecido para el etiquetado. Se prohíbe la publicidad, directa o indirecta, de bebidas alcohólicas en radios, entre las 16:00 y las 18:00. Asimismo, se prohíbe cualquier forma de publicidad comercial o no comercial, directa o indirecta, de bebidas alcohólicas en actividades deportivas, tales como la promoción, comunicación, recomendación o propaganda de dichas bebidas, sus marcas y productos, con excepción de mega eventos deportivos realizados en Chile, entendiendo por tales a aquellas competiciones deportivas internacionales de carácter mundial, continental o regional, según lo que se determine en el reglamento, prohibiendo que los artículos deportivos destinados a ser distribuidos masivamente, tales como camisetas y uniformes, y aquellos objetos promocionales vinculados a toda clase de actividades deportivas, contengan nombres, logotipos o imágenes de marcas de bebidas alcohólicas, incluido todo signo o alusión a sus marcas o productos. La infracción será sancionada con multa de veinte a doscientas unidades tributarias anuales.\nLa ley prohíbe cualquier forma de publicidad, comercial o no comercial, directa o indirecta, de bebidas alcohólicas en cualquier producto, publicación o actividad destinada, exclusivamente, a menores de edad. En todo caso, no podrá inducirse a menores de edad el consumo de bebidas alcohólicas, ni valerse de medios que se aprovechen de su credulidad. La venta de estos productos no podrá efectuarse mediante ganchos comerciales, tales como regalos, concursos, juegos y otros elementos de atracción infantil.\nIncorpora la “oferta o el proporcionar cualquier compensación, directa o indirecta” de alcohol a un menor de 18 años como delito, el que será sancionado con prisión (1 a 60 días de privación de libertad) y multa.\nEn cuanto al destino del dinero de las multas, la ley establece que el 40% será para que los Servicios de Salud financien y desarrollen programas de prevención, tratamiento y rehabilitación del consumo de bebidas alcohólicas, y a las Secretarías Regionales Ministeriales de Salud para medidas de protección de la salud pública en aspectos relativos al consumo nocivo de alcohol, y el otro 60%, a las municipalidades, para la fiscalización de dichas infracciones y para el desarrollo de los programas de prevención del consumo perjudicial de alcohol y rehabilitación social de personas alcohólicas.\nAdemás, modifica la Ley de Tránsito, agregando como requisito para obtener la licencia de conducir el no haber sido sorprendido por Carabineros de Chile consumiendo bebidas alcohólicas en calles, caminos, plazas, paseos y demás lugares de uso público o haber sido sorprendido en la vía pública o en lugares de libre acceso al público en manifiesto estado de ebriedad.\nFinalmente, la ley entrará a regir junto con su publicación el Diario Oficial sin perjuicio de que lo relacionado con el etiquetado regirá un año después de que se publique el reglamento y lo relativo a la publicidad en televisión, regirá treinta y seis meses después de que se publique el reglamento el que deberá dictarse dentro del plazo de un año, contado desde la publicación de esta ley. La obligación de los fabricantes, productores, distribuidores e importadores de bebidas alcohólicas de informar en los envases o etiquetas de éstas, la cantidad de energía presente en ellas entrará a regir  veinticuatro meses desde la publicación de la presente ley.",
+    "categories": [
+     "Ley de etiquetado y publicidad de alcoholes"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "43021",
+    "cve": "1988681",
+    "version_count": 2,
+    "article_count": 7,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1163383",
+    "document_url": "https://files.croma.run/leychile/norms/1163383/2024-07-05/document.pdf?sig=OXMpF_wLuQf6LObJsskax96CR51DBoGN",
+    "xml_url": "https://files.croma.run/leychile/norms/1163383/2024-07-05/document.xml?sig=HEQOp-11YijztCpOHAXiXMKGeJBwHB-4",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1163383"
+   },
+   {
+    "norm_id": "1194903",
+    "name": "Ley 21587",
+    "type": "Ley",
+    "number": "21587",
+    "title": "SANCIONA LOS DAÑOS EN LOS MEDIOS DE TRANSPORTE PÚBLICO DE PASAJEROS Y EN LOS BIENES E INFRAESTRUCTURA ASOCIADA A DICHA ACTIVIDAD",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2023-08-05",
+    "promulgation_date": "2023-07-28",
+    "year": 2023,
+    "current_version_date": "2023-08-05",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Ley de Tránsito",
+     "Vehículos",
+     "Delito de Daños",
+     "Transporte Público de Pasajeros",
+     "Daños a la Infraestructura"
+    ],
+    "summary": "La presente ley tiene por objeto sancionar los daños provocados por atentados en contra del transporte público y los bienes e infraestructura asociada, como lo son paraderos y vías, entre otros.\nMediante una modificación al artículo 198 de la Ley de Tránsito, a la causal de atentar en contra de un vehículo de transporte público que se encuentre en circulación se incorpora la de que éste no se encuentre en circulación, castigando a quien sea hallado culpable con la pena de presidio menor en su grado mínimo, esto es 61 a 540 días.\nAsimismo, incorpora en el artículo 485 del Código Penal este ilícito dentro de la sanción para quienes causaren daño por un importe que exceda las 40 UTM ($2.527.960, de acuerdo al valor de la UTM en agosto de 2023), a quien sea declarado culpable de dañar el transporte público, sus bienes y/o infraestructura recibirá la pena de reclusión menor en sus grados medio a máximo (541 días a los 3 años de cárcel y 3 años y un día a los 5 años, respectivamente) y una multa de 11 a 20 UTM ($695.189 a $1.263.980, de acuerdo al valor de la UTM en agosto de 2023).",
+    "categories": [
+     "Ley que sanciona los daños en el transporte público y los bienes e infraestructura asociada"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "43620",
+    "cve": "2357674",
+    "version_count": 1,
+    "article_count": 4,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1194903",
+    "document_url": "https://files.croma.run/leychile/norms/1194903/2023-08-05/document.pdf?sig=qeqrFMkqEhl879kDJtPdlkEV_lkP4H22",
+    "xml_url": "https://files.croma.run/leychile/norms/1194903/2023-08-05/document.xml?sig=MDGPevVMPkqrraYEKT3DDKsUDzsdjMuH",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1194903"
+   },
+   {
+    "norm_id": "1224696",
+    "name": "Ley 21816",
+    "type": "Ley",
+    "number": "21816",
+    "title": "MODIFICA LAS LEYES QUE INDICA PARA MEJORAR LA FISCALIZACIÓN Y AUMENTAR LAS SANCIONES POR EVASIÓN DEL PAGO DE TARIFAS EN EL TRANSPORTE PÚBLICO REMUNERADO DE PASAJEROS",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES"
+    ],
+    "publication_date": "2026-06-02",
+    "promulgation_date": "2026-05-18",
+    "year": 2026,
+    "current_version_date": "2026-06-02",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Transporte Público",
+     "Pago de Pasaje del Transporte",
+     "Evasión de Pago",
+     "Ley del Tránsito",
+     "Pasajeros de la Locomoción Colectiva",
+     "Registro de Pasajeros Infractores",
+     "Metro de Santiago",
+     "Red",
+     "Empresa de Ferrocarriles del Estado"
+    ],
+    "summary": "La presente ley modifica diversos cuerpos legales con el objeto de reforzar la fiscalización y aumentar las sanciones aplicables a la evasión del pago de tarifas en el transporte público remunerado de pasajeros.\nPara estos efectos, modifica la Ley de Tránsito, autorizando el uso de equipos de registro móviles o fijos para detectar infracciones, e incorpora mecanismos de autenticación biométrica para la identificación de infractores, conforme a la normativa sobre protección de datos personales. Asimismo, establece que el ingreso a los buses deberá efectuarse por la puerta delantera, salvo autorización expresa del Ministerio de Transportes y Telecomunicaciones, presumiéndose el no pago de la tarifa cuando el pasajero ingrese por accesos no habilitados.\nLa ley regula el uso indebido de instrumentos o mecanismos con beneficio tarifario, tales como pase escolar, pase de educación superior, tarjeta de adulto mayor u otros instrumentos nominativos, facultando su retención, inutilización y denuncia. En caso de una segunda anotación, se suspenderá el beneficio tarifario por un plazo de uno a dos años. También dispone que los prestadores de servicios de transporte público remunerado de pasajeros, Metro S.A. y la Empresa de los Ferrocarriles del Estado deberán presentar anualmente al Ministerio de Transportes y Telecomunicaciones un plan de fiscalización.\nAsimismo, incorpora la tarifa recargada, cuyo monto será determinado por resolución del Ministerio de Transportes y Telecomunicaciones, suscrita también por el Ministerio de Hacienda, y no podrá ser inferior a veinte veces la tarifa adulta vigente. Si el pasajero paga dicha tarifa al momento de la fiscalización, no se cursará la infracción por no pago; en caso contrario, se remitirán los antecedentes a la Subsecretaría de Transportes para el procedimiento administrativo sancionatorio correspondiente, sin perjuicio del abandono del vehículo o instalaciones cuando proceda.\nLa normativa modifica además el régimen del Registro de Pasajeros Infractores, ampliando los efectos asociados a la inscripción vigente, entre ellos restricciones vinculadas a espectáculos de fútbol profesional, devolución de impuestos, solicitud o renovación de pasaporte y permisos de residencia de extranjeros. También prohíbe el comercio ambulante o estacionado sin autorización en la infraestructura destinada a servicios de transporte público, incorpora sanciones por agresiones a conductores e inspectores municipales, y exige que las bases de licitación de vías para buses contemplen cabinas de seguridad para los conductores.\nLa ley entra en vigencia desde su publicación en el Diario Oficial. No obstante, la aplicación de los artículos relativos a la tarifa recargada y al procedimiento administrativo sancionatorio será gradual: la resolución respectiva para el Sistema de Transporte Público Metropolitano deberá dictarse dentro del plazo máximo de un año; la tarifa recargada podrá ser requerida por inspectores fiscales una vez transcurrido un año desde la publicación de dicha resolución, y por el resto del personal autorizado una vez transcurridos dos años; el procedimiento administrativo para aplicar la multa por no pago deberá implementarse dentro del plazo máximo de cuatro años contado desde la publicación de la ley.",
+    "categories": [
+     "Ley \"Paga tu pasaje\""
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "44464",
+    "cve": "2818151",
+    "version_count": 1,
+    "article_count": 9,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1224696",
+    "document_url": "https://files.croma.run/leychile/norms/1224696/2026-06-02/document.pdf?sig=JncMLZgb0x26gQ0a1AeIQENPxaiomqRm",
+    "xml_url": "https://files.croma.run/leychile/norms/1224696/2026-06-02/document.xml?sig=L30dwQMreGbkeEu3q5wlD_j5uQdMqbBA",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1224696"
+   }
+  ]
+ }
+}

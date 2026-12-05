@@ -119,7 +119,8 @@ economics:
   reinforcementDetourMClp: {value: 45, unit: MM CLP, source: "Pista auxiliar + señalética. Supuesto", verified: false}
   reinforcementTempSignalsMClp: {value: 25, unit: MM CLP, source: "Programación contingencia. Supuesto", verified: false}
   reinforcementTruckShiftMClpPerPct: {value: 1.2, unit: MM CLP / pct, source: "Incentivo a operadores logísticos por mover camiones fuera de punta. Supuesto", verified: false}
-  socialValueTimeClpPerHour: {value: 6500, unit: CLP/hora-persona, source: "Brief: precio social del tiempo MDS ~USD 6-9/h. POR VERIFICAR (MDSF precios sociales vigentes)", verified: false}
+  socialValueTimeClpPerHour: {value: 3338, unit: CLP/hora-pasajero, source: "MDSF Precios Sociales 2026, Tabla 2.1 VST urbano viaje en vehículo (https://sni.gob.cl/wp-content/uploads/Precios-Sociales-2026.pdf) vía Croma", verified: true}
+  socialValueTimeTruckClpPerHour: {value: 12954, unit: CLP/hora-camión, source: "MDSF Precios Sociales 2026, Tabla 2.6 VST de la carga (https://sni.gob.cl/wp-content/uploads/Precios-Sociales-2026.pdf) vía Croma", verified: true}
   fuelSavingsFactor: {value: 0.15, unit: x, source: "Ahorro de combustible ≈ 15% del ahorro de tiempo monetizado. Supuesto", verified: false}
   maxHorizonMonths: {value: 60, unit: meses, source: "Aclaración del equipo", verified: true}
   minHorizonMonths: {value: 24, unit: meses, source: "Aclaración del equipo", verified: true}
@@ -131,12 +132,15 @@ concession:
       - {gantry: "P8 Ruta 5 – Av. Condell", offPeakClp: 653, peakClp: 1306, saturationClp: 1959, url: "https://www.vespucionorte.cl"}
       - {gantry: "P13 Recoleta – Pedro Fontova", offPeakClp: 412, peakClp: 824, saturationClp: 1236, url: "https://www.vespucionorte.cl"}
     unit: CLP
-    source: "Brief 5.3. NO VERIFICADO: confirmar con Firecrawl sobre vespucionorte.cl"
-    verified: false
+    source: "Tarifario 2026 Vespucio Norte publicado por el MOP (https://concesiones.mop.gob.cl/uploads/sites/4/2026/01/VESPUCIO-NORTE.pdf), categoría 1, verificado vía Croma. Asignación pórtico↔tramo según brief"
+    verified: true
+  billableSharePct: {value: 85.2, unit: "%", source: "Díptico MOP VNE agosto 2026: transacciones facturables / totales (https://concesiones.mop.gob.cl/uploads/sites/4/2026/10/Diptico_VNE_2026_08.pdf)", verified: true}
+  heavyVehicleShareObservedPct: {value: 12.4, unit: "%", source: "Díptico MOP VNE agosto 2026 (referencia de calibración; el modelo usa ~7% pesados de paso + demanda del nudo)", verified: true}
+  concessionEndYear: {value: 2033, unit: año, source: "Inicio 23-04-2003, plazo 30 años (díptico MOP; DS MOP 493/2002)", verified: true}
   troncalShareThroughGantry: {value: 1.0, unit: fracción, source: "Supuesto: todo el flujo troncal pasa por un pórtico tarifado", verified: false}
   coFunding:
     value: {patagonicaPct: 50, concessionairePct: 30, publicImivPct: 20}
     unit: "%"
     source: "Propuesta del equipo (beneficiario directo paga más; IMIV Ley 20.958). Supuesto"
     verified: false
-  sponsorName: {value: "Patagónica Inmobiliaria / Centro de Empresas El Cortijo", unit: texto, source: "Brief. NO VERIFICADO públicamente", verified: false}
+  sponsorName: {value: "Inmobiliaria Patagónica S.A. (Patagónica Holding) / Centro de Empresas El Cortijo", unit: texto, source: "elcortijo.cl, dkohome.cl (Patagónica Holding nace en 1993 con El Cortijo), LinkedIn Inmobiliaria Patagónica S.A.; vía Croma web-search", verified: true}

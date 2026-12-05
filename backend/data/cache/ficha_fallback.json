@@ -72,12 +72,9 @@
   "economics.reinforcementDetourMClp: Pista auxiliar + señalética. Supuesto",
   "economics.reinforcementTempSignalsMClp: Programación contingencia. Supuesto",
   "economics.reinforcementTruckShiftMClpPerPct: Incentivo a operadores logísticos por mover camiones fuera de punta. Supuesto",
-  "economics.socialValueTimeClpPerHour: Brief: precio social del tiempo MDS ~USD 6-9/h. POR VERIFICAR (MDSF precios sociales vigentes)",
   "economics.fuelSavingsFactor: Ahorro de combustible ≈ 15% del ahorro de tiempo monetizado. Supuesto",
-  "concession.tagTariffs: Brief 5.3. NO VERIFICADO: confirmar con Firecrawl sobre vespucionorte.cl",
   "concession.troncalShareThroughGantry: Supuesto: todo el flujo troncal pasa por un pórtico tarifado",
-  "concession.coFunding: Propuesta del equipo (beneficiario directo paga más; IMIV Ley 20.958). Supuesto",
-  "concession.sponsorName: Brief. NO VERIFICADO públicamente"
+  "concession.coFunding: Propuesta del equipo (beneficiario directo paga más; IMIV Ley 20.958). Supuesto"
  ],
  "source": "template"
 }

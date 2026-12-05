@@ -1,0 +1,17 @@
+{
+ "cachedAt": "2026-12-05T22:11:08.711260+00:00",
+ "payload": {
+  "path": "/cl/leychile/norm/v1",
+  "payload": {
+   "norm_id": "1007469",
+   "offset": 0,
+   "limit": 2
+  }
+ },
+ "value": {
+  "as_of": "2026-11-04T11:01:50.650Z",
+  "found": false,
+  "norm_id": "1007469",
+  "norm": null
+ }
+}

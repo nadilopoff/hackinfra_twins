@@ -36,7 +36,10 @@ def main():
                    legalCitation="Competencia UOCT (MTT) — POR VERIFICAR con Croma", estimatedMonths="1", riskLevel="low"),
         ],
     )
-    w("ground_truth_snapshot.json", gt)
+    if (CACHE / "croma_snapshot.json").exists():
+        print("skip ground_truth_snapshot.json (ya existe la cosecha real de Croma: scripts/harvest_croma.py)")
+    else:
+        w("ground_truth_snapshot.json", gt)
 
     cands, best = [], None
     for k, p in PRESETS.items():

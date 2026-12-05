@@ -1,0 +1,297 @@
+{
+ "cachedAt": "2026-12-05T22:13:01.216283+00:00",
+ "payload": {
+  "path": "/cl/contraloria-cl/dictamenes-search/v1",
+  "payload": {
+   "query": "convenio ad referéndum concesión obras",
+   "per_page": 5
+  }
+ },
+ "value": {
+  "as_of": "2026-12-05T11:03:38.440Z",
+  "query": "convenio ad referéndum concesión obras",
+  "number": null,
+  "year": null,
+  "from_date": null,
+  "to_date": null,
+  "criterion": null,
+  "status": null,
+  "references": null,
+  "total": 182,
+  "total_is_exact": true,
+  "page": 1,
+  "per_page": 5,
+  "total_pages": 37,
+  "count": 5,
+  "results": [
+   {
+    "id": "OF216627N26",
+    "number": "OF216627",
+    "year": 2026,
+    "issued_date": "2026-11-13",
+    "subject": "Representa el decreto N° 200, de 2026, del Ministerio de Obras Públicas",
+    "descriptors": [
+     "Facultades CGR",
+     "toma de razón",
+     "convenio",
+     "abstención conflicto de interés"
+    ],
+    "legal_sources": "pol art/8, ley 18575 art/52, ley 18575 art/62, ley 19880 art/12, ley 19886 art/35 quinquies, ley 18575 art/3, ley 18575 art/5",
+    "criterion": "applies",
+    "statuses": [
+     "new"
+    ],
+    "status_flags": {
+     "new": true,
+     "applied": false,
+     "reconsidered": false,
+     "partially_reconsidered": false,
+     "clarified": false,
+     "altered": false,
+     "confirmed": false,
+     "complemented": false,
+     "reactivated": false
+    },
+    "related": [
+     {
+      "action": "Aplica",
+      "dictamen_id": "014165N12",
+      "number": "14165",
+      "year": 2012
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "005856N18",
+      "number": "5856",
+      "year": 2018
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "008730N20",
+      "number": "8730",
+      "year": 2020
+     }
+    ],
+    "action_text": "aplica dictámenes 14165/2012, 5856/2018, 8730/2020",
+    "recipients": "Ministro de Obras Públicas",
+    "attorneys": "GSG",
+    "origin": "División de Infraestructura y Regulación",
+    "origins": [
+     "DIR"
+    ],
+    "character": "NNN",
+    "protection_appeal": null,
+    "topic": null,
+    "relevant": false,
+    "bulletin": false,
+    "official_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/OF216627N26/html",
+    "document_url": null,
+    "source_document_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/OF216627N26/pdf"
+   },
+   {
+    "id": "OF77159N26",
+    "number": "OF77159",
+    "year": 2026,
+    "issued_date": "2026-04-21",
+    "subject": "Las obras del proyecto denominado “PID Ampliación de Edificio de Control”, del contrato de concesión de obra pública que se detalla, corresponden a obras de infraestructura ejecutadas por el Estado.",
+    "descriptors": [
+     "Concesión de obra pública",
+     "ejecución",
+     "obras de infraestructura ejecutadas por el Estado",
+     "excepción permisos de edificación",
+     "edificaciones",
+     "cumplimiento normativa urbanística y de construcciones"
+    ],
+    "legal_sources": "DFL 458/75 vivie art/116 inc/1, DFL 458/75 vivie art/116 inc/4, DTO 47/92 vivie art/2/1/9, DTO 956/97 moopp art/3 num/2, DTO 154/2018 moopp, ley 18695 art/24 lt/b",
+    "criterion": "generates",
+    "statuses": [
+     "new"
+    ],
+    "status_flags": {
+     "new": true,
+     "applied": false,
+     "reconsidered": false,
+     "partially_reconsidered": false,
+     "clarified": false,
+     "altered": false,
+     "confirmed": false,
+     "complemented": false,
+     "reactivated": false
+    },
+    "related": [
+     {
+      "action": "Aplica",
+      "dictamen_id": "017860N97",
+      "number": "17860",
+      "year": 1997
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "E210588N22",
+      "number": "E210588",
+      "year": 2022
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "E584465N24",
+      "number": "E584465",
+      "year": 2024
+     }
+    ],
+    "action_text": "Aplica dictámenes 17860/97, E210588/2022, E584465/2024",
+    "recipients": "Marco Antonio Contreras Fuentes",
+    "attorneys": "DVP PSA",
+    "origin": "División de Infraestructura y Regulación",
+    "origins": [
+     "DIR"
+    ],
+    "character": "NNN",
+    "protection_appeal": null,
+    "topic": null,
+    "relevant": false,
+    "bulletin": false,
+    "official_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/OF77159N26/html",
+    "document_url": null,
+    "source_document_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/OF77159N26/pdf"
+   },
+   {
+    "id": "E52611N25",
+    "number": "E52611",
+    "year": 2025,
+    "issued_date": "2025-04-01",
+    "subject": "Cursa con alcances el decreto N° 200, de 2024, del Ministerio de Obras Públicas",
+    "descriptors": [
+     "Facultades CGR",
+     "toma de razón",
+     "modifica contrato"
+    ],
+    "legal_sources": null,
+    "criterion": "applies",
+    "statuses": [
+     "new"
+    ],
+    "status_flags": {
+     "new": true,
+     "applied": false,
+     "reconsidered": false,
+     "partially_reconsidered": false,
+     "clarified": false,
+     "altered": false,
+     "confirmed": false,
+     "complemented": false,
+     "reactivated": false
+    },
+    "related": [],
+    "action_text": null,
+    "recipients": "Ministra de Obras Públicas",
+    "attorneys": "MJVC IAA",
+    "origin": "División de Infraestructura y Regulación",
+    "origins": [
+     "DIR"
+    ],
+    "character": "NNN",
+    "protection_appeal": null,
+    "topic": null,
+    "relevant": false,
+    "bulletin": false,
+    "official_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E52611N25/html",
+    "document_url": null,
+    "source_document_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E52611N25/pdf"
+   },
+   {
+    "id": "00E451N25",
+    "number": "E451",
+    "year": 2025,
+    "issued_date": "2025-01-02",
+    "subject": "El convenio para la ejecución del Programa de Agua Potable Rural de la Región del Biobío, suscrito entre la Dirección de Obras Hidráulicas y ESSBIO S.A.., estuvo vigente hasta la fecha que se indica",
+    "descriptors": [
+     "concesión servicios sanitarios",
+     "ampliación convenio"
+    ],
+    "legal_sources": "ley 20998 art/primero tran, ley 20998 art/9 tran, ley 19549 art/2 tran",
+    "criterion": "applies",
+    "statuses": [
+     "new"
+    ],
+    "status_flags": {
+     "new": true,
+     "applied": false,
+     "reconsidered": false,
+     "partially_reconsidered": false,
+     "clarified": false,
+     "altered": false,
+     "confirmed": false,
+     "complemented": false,
+     "reactivated": false
+    },
+    "related": [
+     {
+      "action": "Aplica",
+      "dictamen_id": "003595N17",
+      "number": "3595",
+      "year": 2017
+     }
+    ],
+    "action_text": "aplica dictamen 3595/2017",
+    "recipients": "Gonzalo Etcheberry Baquedano",
+    "attorneys": "SBT",
+    "origin": "División de Infraestructura y Regulación",
+    "origins": [
+     "DIR"
+    ],
+    "character": "NNN",
+    "protection_appeal": null,
+    "topic": null,
+    "relevant": false,
+    "bulletin": false,
+    "official_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/00E451N25/html",
+    "document_url": null,
+    "source_document_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/00E451N25/pdf"
+   },
+   {
+    "id": "00E343N25",
+    "number": "E343",
+    "year": 2025,
+    "issued_date": "2025-01-02",
+    "subject": "No se advierte reparos que formular respecto del proceso de participación ciudadana realizado en el marco del estudio de ingeniería \"Pid Variante a la ciudad de Curicó\", vinculado con la modificación al contrato \"Concesión Internacional Ruta 5 Tramo Santiago - Talca y Acceso Sur a Santiago\" que se indica",
+    "descriptors": [
+     "estudio de ingeniería",
+     "obras públicas",
+     "participación ciudadana"
+    ],
+    "legal_sources": "dto 900/96 moopp art/21 inc/1, dto 956/97 moopp art/64",
+    "criterion": "applies",
+    "statuses": [
+     "new"
+    ],
+    "status_flags": {
+     "new": true,
+     "applied": false,
+     "reconsidered": false,
+     "partially_reconsidered": false,
+     "clarified": false,
+     "altered": false,
+     "confirmed": false,
+     "complemented": false,
+     "reactivated": false
+    },
+    "related": [],
+    "action_text": null,
+    "recipients": "Rafael Castro Meza",
+    "attorneys": "JGC",
+    "origin": "División de Infraestructura y Regulación",
+    "origins": [
+     "DIR"
+    ],
+    "character": "NNN",
+    "protection_appeal": null,
+    "topic": null,
+    "relevant": false,
+    "bulletin": false,
+    "official_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/00E343N25/html",
+    "document_url": null,
+    "source_document_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/00E343N25/pdf"
+   }
+  ]
+ }
+}
