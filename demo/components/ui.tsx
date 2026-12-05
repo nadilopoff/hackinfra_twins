@@ -1,11 +1,11 @@
 "use client";
 import type { ReactNode } from "react";
 
-export function Card({ title, subtitle, right, children, className = "" }: {
-  title?: ReactNode; subtitle?: ReactNode; right?: ReactNode; children: ReactNode; className?: string;
+export function Card({ title, subtitle, right, children, className = "", id }: {
+  title?: ReactNode; subtitle?: ReactNode; right?: ReactNode; children: ReactNode; className?: string; id?: string;
 }) {
   return (
-    <section className={`rounded-xl border border-grid bg-surface p-4 ${className}`}>
+    <section id={id} className={`scroll-mt-20 rounded-xl border border-grid bg-surface p-4 ${className}`}>
       {(title || right) && (
         <header className="mb-3 flex items-start justify-between gap-3">
           <div>
@@ -86,7 +86,7 @@ export function Stat({ label, value, unit, foot, tag }: { label: string; value: 
         <span className="text-[11px] uppercase tracking-wide text-muted">{label}</span>
         {tag}
       </div>
-      <div className="mt-1 text-xl font-semibold tabular text-ink">
+      <div className="stat-value mt-1 text-xl font-semibold tabular text-ink">
         {value}{unit && <span className="ml-1 text-xs font-normal text-ink-2">{unit}</span>}
       </div>
       {foot && <div className="mt-1 text-[11px] text-muted">{foot}</div>}

@@ -19,10 +19,10 @@ function deltaTone(pct: number, better: "lower" | "higher"): Tone {
   return Math.abs(pct) > 25 ? "critical" : "serious";
 }
 
-export function KpiGrid({ res }: { res: CompareSimulationResponse }) {
+export function KpiGrid({ res, id }: { res: CompareSimulationResponse; id?: string }) {
   const base = res.phases.base.kpis;
   return (
-    <Card title="KPIs por fase · misma demanda y semilla" subtitle={`Hora punta de ${fmt(res.request.demandProfile.horizonSec / 60)} min · delta respecto a Hoy`}>
+    <Card id={id} title="KPIs por fase · misma demanda y semilla" subtitle={`Hora punta de ${fmt(res.request.demandProfile.horizonSec / 60)} min · delta respecto a Hoy`}>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] border-separate border-spacing-0 text-sm">
           <thead>
@@ -43,7 +43,7 @@ export function KpiGrid({ res }: { res: CompareSimulationResponse }) {
                   const pct = b ? ((v - b) / b) * 100 : 0;
                   return (
                     <td key={p} className="border-t border-grid py-2 pr-3 align-top">
-                      <div className="text-[15px] font-semibold tabular text-ink">{fmt(v, k.d ?? 0)}</div>
+                      <div className="kpi-value text-[15px] font-semibold tabular text-ink">{fmt(v, k.d ?? 0)}</div>
                       {p !== "base" && (
                         <Chip tone={deltaTone(pct, k.better)} icon={pct > 0 ? "▲" : pct < 0 ? "▼" : "●"} className="mt-0.5 tabular">
                           {fmtPct(pct)}

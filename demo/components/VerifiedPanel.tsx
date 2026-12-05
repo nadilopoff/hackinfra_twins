@@ -31,12 +31,13 @@ function Law({ l }: { l: LawRef }) {
   );
 }
 
-export function VerifiedPanel({ gt }: { gt: GroundTruth }) {
+export function VerifiedPanel({ gt, id }: { gt: GroundTruth; id?: string }) {
   const c = gt.concession, sp = gt.socialPrices, lg = gt.legal, tr = gt.transit;
   const laws = [lg?.imivLaw, lg?.imivRegulation, ...(lg?.concessionModificationPrecedents ?? [])].filter(Boolean) as LawRef[];
   const end = c ? Number(c.startDate.slice(0, 4)) + c.termYears : null;
   return (
     <Card
+      id={id}
       title="Datos verificados (Croma)"
       subtitle={`Fuentes públicas oficiales · ${gt.source === "live" ? "consulta en vivo" : "snapshot guardado"} ${gt.fetchedAt.slice(0, 10)}`}
       right={<div className="flex flex-wrap gap-1.5"><Chip tone="good" icon="✓">Verificado = dato con fuente</Chip><Chip tone="warning" icon="!">Supuesto = por validar</Chip></div>}

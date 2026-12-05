@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { CompareSimulationResponse, CorridorSpillback, SimulationPhase } from "@/lib/contract";
 import { fmt, fmtPct, PHASE_LABEL } from "@/lib/format";
 import { Card, Chip, Segmented } from "./ui";
@@ -12,14 +12,16 @@ const STATUS: Record<CorridorSpillback["status"], { tone: "good" | "neutral" | "
 
 const OPTS: SimulationPhase[] = ["construction_raw", "construction_reinforced", "post_construction"];
 
-export function SpillbackPanel({ res }: { res: CompareSimulationResponse }) {
+export function SpillbackPanel({ res, id, force }: { res: CompareSimulationResponse; id?: string; force?: { key: number; phase: SimulationPhase } | null }) {
   const [phase, setPhase] = useState<SimulationPhase>("post_construction");
+  useEffect(() => { if (force) setPhase(force.phase); }, [force]);
   const s = res.phases[phase].spillback;
   const moved = s.movedCongestion;
   const isPost = phase === "post_construction";
   const spill = s.spillbackScore;
   return (
     <Card
+      id={id}
       title="Auditoría Anti-Spillback"
       subtitle="Se mide en los 4 corredores conectados, no solo en el acceso"
       right={<Segmented size="sm" value={phase} onChange={setPhase} options={OPTS.map((p) => ({ value: p, label: PHASE_LABEL[p] }))} />}

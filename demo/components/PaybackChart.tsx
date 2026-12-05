@@ -6,7 +6,7 @@ import { Card, Chip, Stat } from "./ui";
 
 const kfmt = (v: number) => (Math.abs(v) >= 1000 ? `${fmt(v / 1000)} mil` : fmt(v));
 
-export function PaybackChart({ res }: { res: CompareSimulationResponse }) {
+export function PaybackChart({ res, id }: { res: CompareSimulationResponse; id?: string }) {
   const pb = res.payback;
   const dur = res.request.construction.durationMonths;
   const curve = pb.monthlyCurve;
@@ -16,6 +16,7 @@ export function PaybackChart({ res }: { res: CompareSimulationResponse }) {
 
   return (
     <Card
+      id={id}
       title="Valle de la Muerte de la obra"
       subtitle="Horas-persona netas acumuladas vs. no hacer nada (bajo 0 = la obra todavía cuesta más de lo que ahorra)"
     >

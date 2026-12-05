@@ -62,6 +62,38 @@ body {
 
 input[type="range"] { accent-color: var(--s1); }
 
+/* ---------- Modo demo de mesa: panel resaltado ---------- */
+.tour-focus {
+  outline: 2px solid var(--s1);
+  outline-offset: 4px;
+  border-radius: 14px;
+  box-shadow: 0 0 0 8px rgba(57, 135, 229, 0.12);
+  transition: outline-color .3s, box-shadow .3s;
+}
+
+/* ---------- Alto contraste (proyector con mala luz) ---------- */
+:root[data-contrast="high"] {
+  --page: #000000;
+  --surface: #0b0b0b;
+  --surface-2: #1a1a1a;
+  --ink: #ffffff;
+  --ink-2: #ecebe6;
+  --muted: #c3c2b7;
+  --grid: #4d4d48;
+  --axis: #77776f;
+}
+:root[data-contrast="high"] .text-muted { color: #d4d3ca; }
+
+/* ---------- Modo proyector: números grandes, legibles a 3 m ---------- */
+:root[data-projector="on"] .kpi-value { font-size: 24px; line-height: 1.15; }
+:root[data-projector="on"] .stat-value { font-size: 28px; }
+:root[data-projector="on"] main h1 { font-size: 28px; line-height: 1.2; }
+:root[data-projector="on"] main h2 { font-size: 17px; }
+:root[data-projector="on"] main table { font-size: 15px; }
+:root[data-projector="on"] main td .text-\[13px\] { font-size: 15px; }
+:root[data-projector="on"] .tour-body { font-size: 19px; }
+:root[data-projector="on"] .recharts-cartesian-axis-tick text { font-size: 13px; }
+
 /* ---------- Ficha imprimible ---------- */
 .print-only { display: none; }
 @media print {

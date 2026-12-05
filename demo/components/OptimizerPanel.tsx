@@ -1,11 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SimulationRequest } from "@/lib/contract";
 import { optimize, type OptimizeResponse } from "@/lib/api";
 import { fmt, fmtPayback, fmtPct } from "@/lib/format";
 import { Card, Chip } from "./ui";
 
-export function OptimizerPanel({ demand, onApply }: { demand: SimulationRequest["demandProfile"]; onApply: (r: SimulationRequest) => void }) {
+export function OptimizerPanel({ demand, onApply, id, runSignal = 0 }: { demand: SimulationRequest["demandProfile"]; onApply: (r: SimulationRequest) => void; id?: string; runSignal?: number }) {
   const [data, setData] = useState<OptimizeResponse | null>(null);
   const [note, setNote] = useState<string | undefined>();
   const [loading, setLoading] = useState(false);
@@ -21,8 +21,13 @@ export function OptimizerPanel({ demand, onApply }: { demand: SimulationRequest[
     setLoading(false);
   };
 
+  const runRef = useRef(run);
+  runRef.current = run;
+  useEffect(() => { if (runSignal > 0) runRef.current(); }, [runSignal]);
+
   return (
     <Card
+      id={id}
       title="Optimizador"
       subtitle="Barre combinaciones de diseño + Plan de Refuerzo contra el gemelo CTM, con la misma demanda y semilla"
       right={

@@ -1,5 +1,6 @@
 import type { CompareSimulationResponse, SimulationRequest } from "./contract";
 import { closestPreset, mockUrl, PRESETS, type PresetKey } from "./presets";
+import { sameRequest } from "./scenario";
 
 const API = process.env.NEXT_PUBLIC_API_BASE ?? "/nc-api";
 
@@ -107,6 +108,13 @@ export interface GroundTruth {
 export const getGroundTruth = () =>
   withFallback(() => fetchJson<GroundTruth>(`${API}/ground-truth`), () => loadStatic<GroundTruth>("/mock/ground_truth.json"));
 
+/** Índice de escenarios precalculados con el CTM real (presets + candidatos del optimizador). */
+export interface IndexEntry { key: string; file: string; hash: string; request: SimulationRequest }
+export const loadIndex = () => loadStatic<IndexEntry[]>("/mock/index.json").catch(() => [] as IndexEntry[]);
+export async function findPrecomputed(req: SimulationRequest): Promise<IndexEntry | undefined> {
+  return (await loadIndex()).find((e) => sameRequest(e.request, req));
+}
+
 export async function compare(req: SimulationRequest, presetHint?: PresetKey): Promise<Sourced<CompareSimulationResponse>> {
   const { phase: _omit, ...body } = req;
   void _omit;
@@ -115,6 +123,14 @@ export async function compare(req: SimulationRequest, presetHint?: PresetKey): P
     return { data: await fetchJson<CompareSimulationResponse>(`${API}/simulate/compare`, post(body), 6000), source: "live" };
   } catch {
     markDown();
+    const hit = await findPrecomputed(req);
+    if (hit) {
+      return {
+        data: await loadStatic<CompareSimulationResponse>(`/mock/${hit.file}`),
+        source: "offline",
+        note: "Sin backend: resultado precalculado del motor CTM para este escenario exacto.",
+      };
+    }
     const reqs = await loadPresetRequests();
     const k = presetHint ?? closestPreset(req, reqs);
     const exact = presetHint !== undefined;
@@ -168,3 +184,16 @@ export function decodeScenario(s: string): SimulationRequest | null {
     return null;
   }
 }
+
+export interface SensitivityCell { moved: boolean; paybackReinforced: number; postVsBasePct: number }
+export interface Sensitivity {
+  seeds: number[];
+  demandMultipliers: number[];
+  summary: Record<string, {
+    verdictStableAcrossSeeds: boolean; movedCongestionPost: boolean;
+    paybackReinforcedMin: number; paybackReinforcedMax: number;
+    byDemand: Record<string, SensitivityCell>;
+  }>;
+}
+export const getSensitivity = () =>
+  withFallback(() => fetchJson<Sensitivity>(`${API}/sensitivity`, undefined, 8000), () => loadStatic<Sensitivity>("/mock/sensitivity.json"));

@@ -8,7 +8,7 @@ import { Linkify } from "./Linkify";
 
 const RISK = { low: { tone: "good", label: "Bajo" }, medium: { tone: "warning", label: "Medio" }, high: { tone: "critical", label: "Alto" } } as const;
 
-export function CostPanel({ res, gt }: { res: CompareSimulationResponse; gt: GroundTruth | null }) {
+export function CostPanel({ res, gt, id }: { res: CompareSimulationResponse; gt: GroundTruth | null; id?: string }) {
   const pb = res.payback;
   const ci = pb.concessionImpact;
   const cf = ci.recommendedCoFunding;
@@ -19,7 +19,7 @@ export function CostPanel({ res, gt }: { res: CompareSimulationResponse; gt: Gro
     { name: "Público (IMIV)", value: cf.publicImivPct, color: "var(--s3)" },
   ];
   return (
-    <Card title="Costos, permisos e incentivos de la concesión" subtitle="Montos en millones de pesos (MM CLP)" right={<span className="flex items-center gap-1.5 text-[11px] text-muted">Montos <Unverified /></span>}>
+    <Card id={id} title="Costos, permisos e incentivos de la concesión" subtitle="Montos en millones de pesos (MM CLP)" right={<span className="flex items-center gap-1.5 text-[11px] text-muted">Montos <Unverified /></span>}>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Stat label="CAPEX obra civil" value={fmt(pb.capexMClp)} unit="MM CLP" />
         <Stat label="Plan de Refuerzo" value={fmt(pb.reinforcementCostMClp)} unit="MM CLP"

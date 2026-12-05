@@ -262,13 +262,26 @@ function PhaseKpiBadge({ res, phase }: { res: CompareSimulationResponse; phase: 
   );
 }
 
-export function SplitMap({ net, res, transit }: { net: NetworkGeoJSON | null; res: CompareSimulationResponse | null; transit?: Transit }) {
+export interface MapScene { key: number; left: SimulationPhase; right: SimulationPhase; t?: number; play?: boolean }
+
+export function SplitMap({ net, res, transit, scene, id }: {
+  net: NetworkGeoJSON | null; res: CompareSimulationResponse | null; transit?: Transit; scene?: MapScene | null; id?: string;
+}) {
   const busesEb = transit?.busesPerHourCaleteraEb;
   const [left, setLeft] = useState<SimulationPhase>("base");
   const [right, setRight] = useState<SimulationPhase>("post_construction");
   const [t, setT] = useState(1800);
   const [playing, setPlaying] = useState(false);
   const maps = useRef<[MLMap | null, MLMap | null]>([null, null]);
+
+  // Escena impuesta desde afuera (modo demo de mesa).
+  useEffect(() => {
+    if (!scene) return;
+    setLeft(scene.left);
+    setRight(scene.right);
+    if (scene.t !== undefined) setT(scene.t);
+    setPlaying(!!scene.play);
+  }, [scene]);
   const syncing = useRef(false);
 
   const seriesL = useMemo(() => (res ? buildSeries(res, left) : null), [res, left]);
@@ -309,7 +322,7 @@ export function SplitMap({ net, res, transit }: { net: NetworkGeoJSON | null; re
   const phaseOpts = PHASES.map((p) => ({ value: p as SimulationPhase, label: PHASE_LABEL[p] }));
 
   return (
-    <div className="flex flex-col gap-3">
+    <div id={id} className="flex scroll-mt-20 flex-col gap-3">
       <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
         {([[left, setLeft, seriesL, onLeft], [right, setRight, seriesR, onRight]] as const).map(([ph, setPh, ser, onMap], idx) => (
           <div key={idx} className="relative h-[420px] overflow-hidden rounded-xl border border-grid bg-[#121211]">
