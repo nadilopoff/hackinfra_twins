@@ -112,11 +112,16 @@ def optimize(body: OptimizeRequest, template: SimulationRequest) -> tuple[Optimi
         w = min(mv, key=lambda r: r["totalCost"])
         cands.append(ParetoCandidate(label="Contraejemplo: " + _label(w["req"].intervention, w["req"].construction), config=w["req"],
                                      delayDeltaPct=w["postDelayDeltaPct"], movedCongestion=True, paybackMonths=w["payback"], capexMClp=w["capex"]))
+    def n(x: float) -> str:
+        return f"{x:,.0f}".replace(",", ".")
+
+    no_works = not (best["req"].intervention.directAccessRamp or best["req"].intervention.decelerationLane)
+    pb_txt = "beneficio inmediato (sin obra vial)" if no_works else f"payback {str(best['payback']).replace('.', ',')} meses tras la obra"
     reasoning = (
         f"Se evaluaron {len(rows)} combinaciones (3 diseños de acceso × semáforos × bahía × 16 planes de refuerzo) contra el gemelo CTM "
         f"con la misma demanda y semilla. {moved_count} combinaciones mueven el taco y se descartan. "
-        f"La mejor sin traslado de fila: {_label(best['req'].intervention, best['req'].construction)} → payback {best['payback']} meses tras la obra, "
-        f"demora post-obra {best['postDelayDeltaPct']:+.0f}% vs hoy, impacto en obra {best['worksDelayDeltaPct']:+.0f}%, costo total "
-        f"{best['totalCost']:,.0f} MM CLP.".replace(",", ".")
+        f"La mejor sin traslado de fila: {_label(best['req'].intervention, best['req'].construction)} → {pb_txt}; "
+        f"demora post-obra {best['postDelayDeltaPct']:+.0f}% vs hoy; impacto en obra {best['worksDelayDeltaPct']:+.0f}%; "
+        f"costo total {n(best['totalCost'])} MM CLP."
     )
     return OptimizeResponse(evaluatedCount=len(rows), bestConfig=best["req"], paretoCandidates=cands, reasoning=reasoning), rows
