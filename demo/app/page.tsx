@@ -154,6 +154,7 @@ export default function Home() {
       document.querySelectorAll(".tour-focus").forEach((e) => e.classList.remove("tour-focus"));
       const el = document.getElementById(st.target);
       el?.classList.add("tour-focus");
+      st.alsoFocus?.forEach((x) => document.getElementById(x)?.classList.add("tour-focus"));
       el?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 250);
     return () => clearTimeout(id);

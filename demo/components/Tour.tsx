@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { CompareSimulationResponse, SimulationPhase } from "@/lib/contract";
 import type { PresetKey } from "@/lib/presets";
 import type { SequenceResponse } from "@/lib/api";
@@ -13,6 +13,8 @@ export interface TourStep {
   scene?: Omit<MapScene, "key">;
   spill?: SimulationPhase;
   target: string;
+  /** Otros paneles a resaltar sin hacer scroll (p. ej. Croma junto al precedente Walmart). */
+  alsoFocus?: string[];
   runOptimizer?: boolean;
 }
 
@@ -75,8 +77,9 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     title: "6 · Datos verificados y cómo se financia",
-    target: "sec-verified",
-    body: () => "Operación de Vespucio Norte (MOP), valor social del tiempo (MDSF 2026), buses de Red Movilidad y Ley Chile vía Croma, cada uno con su fuente. Financiamiento: precedente Walmart – Autopista Central (DS MOP 133), donde el privado pagó la mitigación y se incorporó a la concesión.",
+    target: "sec-walmart",
+    alsoFocus: ["sec-verified"],
+    body: () => "Financiamiento con precedente real: Walmart – Autopista Central (DS MOP 133), donde el privado pagó la mitigación y se incorporó a la concesión. Más abajo, los datos verificados vía Croma: operación de Vespucio Norte (MOP), valor social del tiempo (MDSF 2026), buses de Red Movilidad y Ley Chile, cada uno con su fuente.",
   },
 ];
 
@@ -86,12 +89,12 @@ export function Tour({ step, res, seq, onStep, onExit }: {
   step: number; res: CompareSimulationResponse | null; seq: SequenceResponse | null; onStep: (n: number) => void; onExit: () => void;
 }) {
   const [paused, setPaused] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
-  const last = useRef(step);
+  // El contador va atado al paso: al cambiar de paso, `elapsed` vale 0 en el mismo render
+  // (si se reiniciara en un efecto aparte, el avance automático se dispara dos veces y salta un paso).
+  const [timer, setTimer] = useState({ step, t: 0 });
+  const elapsed = timer.step === step ? timer.t : 0;
   const s = TOUR_STEPS[step];
   const lastStep = step === TOUR_STEPS.length - 1;
-
-  useEffect(() => { if (last.current !== step) { last.current = step; setElapsed(0); } }, [step]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -107,7 +110,7 @@ export function Tour({ step, res, seq, onStep, onExit }: {
 
   useEffect(() => {
     if (paused || lastStep) return;
-    const id = setInterval(() => setElapsed((e) => e + 0.25), 250);
+    const id = setInterval(() => setTimer((p) => ({ step, t: (p.step === step ? p.t : 0) + 0.25 })), 250);
     return () => clearInterval(id);
   }, [paused, lastStep, step]);
 

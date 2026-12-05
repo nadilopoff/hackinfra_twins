@@ -53,7 +53,7 @@ export function CostPanel({ res, gt, id }: { res: CompareSimulationResponse; gt:
         <div className="space-y-3">
           <p className="rounded-lg border border-grid bg-page/60 p-3 text-[13px] leading-relaxed text-ink-2">{ci.incentiveSummary}</p>
           {precedent && (
-            <div className="rounded-lg border border-good/40 bg-good/10 p-3">
+            <div id="sec-walmart" className="scroll-mt-24 rounded-lg border border-good/40 bg-good/10 p-3">
               <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-wide text-[#5fd35f]">
                 <span>Precedente legal para el co-financiamiento</span><Chip tone="good" icon="✓">Verificado</Chip>
               </div>

@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Video webm del tour (~23 MB): no se versiona; el mp4 sí
+/screenshots/tour.webm

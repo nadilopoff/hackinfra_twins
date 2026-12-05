@@ -12,6 +12,26 @@ npm run build && npx next start -p 3100     # demo de mesa (recomendado: build d
 Abrir http://localhost:3100. Backend opcional (desde la raíz del repo):
 `.venv/bin/uvicorn backend.app.main:app --port 8000`.
 
+## Checklist de mesa
+
+1. **Backend** (desde la raíz del repo): `.venv/bin/uvicorn backend.app.main:app --port 8000`.
+   Comprobar: `curl localhost:8000/api/health` → `"status":"ok"`.
+2. **Front** (en `demo/`): `npm run build && npx next start -p 3100` (el build se hace antes, con internet).
+   Abrir http://localhost:3100. Arriba a la derecha debe decir **"Motor CTM en vivo"**.
+3. **Proyector**: botón "Proyector" (y "Alto contraste" si hay mucha luz). También `?proyector=1&contraste=1`.
+   Se recuerda entre recargas.
+4. **Tour**: botón "▶ Demo de mesa" o http://localhost:3100/?tour=1. Avanza solo cada 30 s (unos 3 min).
+   ← → para mover, espacio para pausar, Esc para salir. Para preguntas del jurado: Esc y usar los controles.
+5. **Si se cae el wifi**: no hay que hacer nada. Los arcos, paraderos y datos son locales y el mapa pasa a fondo liso.
+   El tour completo funciona igual (probado bloqueando todo dominio externo).
+6. **Si se cae el backend**: el encabezado cambia a "Sin backend". Presets, tour, optimizador, robustez,
+   secuencia y ficha siguen funcionando con resultados precalculados del mismo motor. Solo "¿Qué pasa si…?" queda
+   deshabilitado. Reiniciar uvicorn: el front lo detecta solo en ≤15 s.
+7. **Plan C**: video del tour sin backend ni internet: `screenshots/tour.mp4` (2 min 44 s, 1366×768).
+
+Prueba automatizada sin internet + grabación: `node scripts/offline-tour.js <ruta a playwright-core> <carpeta de salida>`
+(con el front corriendo en :3100; usa Chrome del sistema).
+
 ## Cómo obtiene los datos
 
 - El navegador llama a `/nc-api/*` y Next lo reenvía a `http://localhost:8000/api/*` (rewrite en
@@ -73,7 +93,8 @@ Capturas: `screenshots/con-backend-pagina-completa.png`, `screenshots/sin-backen
   localStorage). En modo proyector los KPIs y las cifras son más grandes y los paneles van en una sola columna.
   Revisado a 1366×768 (encabezado en una línea; en el tour se oculta la barra lateral) y a 1920×1080.
 
-Capturas: `screenshots/tour/paso-{1..6}-1366x768-sin-backend.png`, `screenshots/proyector-alto-contraste-1080p.png`.
+Capturas: `screenshots/tour/paso-{1..6}-1366x768-sin-backend.png`, `screenshots/proyector-alto-contraste-1080p.png`,
+`screenshots/sin-internet-mapa-fondo-liso.png` (mapa con todos los dominios externos bloqueados). Video: `screenshots/tour.mp4`.
 
 ## Piezas (para copiar al front oficial)
 
