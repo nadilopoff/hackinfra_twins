@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Cpu,
   Flame,
   Layers,
   Loader2,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import {
   API_URL_CHANGE_EVENT,
+  BackendEngineInfo,
   BackendHealthDetails,
   BackendMode,
   PerkId,
@@ -126,6 +128,12 @@ function getPerkBadgeStyle(status: PerkStatus): {
   }
 }
 
+function formatKeyDetailsTooltip(details?: Record<string, string>): string {
+  if (!details) return "";
+  const pairs = Object.entries(details).map(([k, v]) => `${k}: ${v}`);
+  return pairs.length > 0 ? ` · Keys: ${pairs.join(", ")}` : "";
+}
+
 export function PerksStatusBar({
   backendMode,
   onConnectionChange,
@@ -136,6 +144,8 @@ export function PerksStatusBar({
   const [urlInput, setUrlInput] = useState<string>(defaultUrl);
   const [mode, setMode] = useState<BackendMode>(backendMode ?? "local_demo");
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
+  const [engineInfo, setEngineInfo] = useState<BackendEngineInfo | null>(null);
+  const [perkKeyDetails, setPerkKeyDetails] = useState<Partial<Record<PerkId, Record<string, string>>>>({});
   const [isChecking, setIsChecking] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{ tone: "emerald" | "amber"; text: string } | null>(null);
   const [perkStates, setPerkStates] = useState<Record<PerkId, PerkStatus>>(INITIAL_PERK_STATES);
@@ -151,60 +161,62 @@ export function PerksStatusBar({
     }
   }, [backendMode]);
 
-  const runProbe = useCallback(
-    async (targetUrl?: string, announce = false) => {
-      setIsChecking(true);
-      try {
-        const effectiveUrl = targetUrl !== undefined ? setApiBaseUrl(targetUrl) : getApiBaseUrl();
-        setActiveUrl(effectiveUrl);
-        setUrlInput(effectiveUrl);
+  const runProbe = useCallback(async (targetUrl?: string, announce = false) => {
+    setIsChecking(true);
+    try {
+      const effectiveUrl = targetUrl !== undefined ? setApiBaseUrl(targetUrl) : getApiBaseUrl();
+      setActiveUrl(effectiveUrl);
+      setUrlInput(effectiveUrl);
 
-        const [backendHealth, frontendPerks]: [
-          BackendHealthDetails,
-          Awaited<ReturnType<typeof checkFrontendPerksHealth>>,
-        ] = await Promise.all([checkBackendHealthDetails(effectiveUrl), checkFrontendPerksHealth()]);
+      const [backendHealth, frontendPerks]: [
+        BackendHealthDetails,
+        Awaited<ReturnType<typeof checkFrontendPerksHealth>>,
+      ] = await Promise.all([checkBackendHealthDetails(effectiveUrl), checkFrontendPerksHealth()]);
 
-        const elevenLabsStatus: PerkStatus = frontendPerks.elevenlabsConfigured
+      const elevenLabsStatus: PerkStatus = frontendPerks.elevenlabsConfigured
+        ? "live"
+        : backendHealth.backendElevenLabs === "live"
           ? "live"
-          : backendHealth.backendElevenLabs === "live"
-            ? "live"
-            : "fallback";
+          : "fallback";
 
-        setMode(backendHealth.mode);
-        setLatencyMs(backendHealth.latencyMs);
-        setPerkStates({
-          velum: backendHealth.perks.velum,
-          croma: backendHealth.perks.croma,
-          firecrawl: backendHealth.perks.firecrawl,
-          mistral: backendHealth.perks.mistral,
-          elevenlabs: elevenLabsStatus,
-        });
+      setMode(backendHealth.mode);
+      setLatencyMs(backendHealth.latencyMs);
+      setEngineInfo(backendHealth.mode === "fastapi_live" ? (backendHealth.engine ?? null) : null);
+      setPerkKeyDetails(backendHealth.perkKeyDetails ?? {});
+      setPerkStates({
+        velum: backendHealth.perks.velum,
+        croma: backendHealth.perks.croma,
+        firecrawl: backendHealth.perks.firecrawl,
+        mistral: backendHealth.perks.mistral,
+        elevenlabs: elevenLabsStatus,
+      });
 
-        if (announce) {
-          if (backendHealth.mode === "fastapi_live") {
-            setFeedback({
-              tone: "emerald",
-              text: `FastAPI OK (${backendHealth.latencyMs ?? 1}ms)`,
-            });
-          } else {
-            setFeedback({
-              tone: "amber",
-              text: "Sin respuesta · Motor local activo",
-            });
-          }
+      if (announce) {
+        if (backendHealth.mode === "fastapi_live") {
+          const engineTag = backendHealth.engine?.compare
+            ? ` · ${backendHealth.engine.compare.toUpperCase()}`
+            : "";
+          setFeedback({
+            tone: "emerald",
+            text: `FastAPI OK${engineTag} (${backendHealth.latencyMs ?? 1}ms)`,
+          });
+        } else {
+          setFeedback({
+            tone: "amber",
+            text: "Sin respuesta · Motor local activo",
+          });
         }
-
-        onConnectionChangeRef.current?.({
-          mode: backendHealth.mode,
-          apiBaseUrl: effectiveUrl,
-          latencyMs: backendHealth.latencyMs,
-        });
-      } finally {
-        setIsChecking(false);
       }
-    },
-    []
-  );
+
+      onConnectionChangeRef.current?.({
+        mode: backendHealth.mode,
+        apiBaseUrl: effectiveUrl,
+        latencyMs: backendHealth.latencyMs,
+      });
+    } finally {
+      setIsChecking(false);
+    }
+  }, []);
 
   // Hydrate runtime URL from localStorage on mount & run initial probe
   useEffect(() => {
@@ -240,6 +252,16 @@ export function PerksStatusBar({
 
   const isCustomUrl = activeUrl !== defaultUrl;
   const isDirty = urlInput.trim().replace(/\/+$/, "") !== activeUrl;
+  const ctmCount = engineInfo?.simulatePhasesCtm?.length ?? 0;
+  const engineLabel =
+    mode === "fastapi_live" && engineInfo?.compare
+      ? `${engineInfo.compare.toUpperCase()}${ctmCount > 0 ? ` ${ctmCount}/4` : ""}`
+      : null;
+  const engineTooltip = engineInfo
+    ? `Motor ${engineInfo.compare?.toUpperCase() ?? "CTM"}${engineInfo.version ? ` v${engineInfo.version}` : ""}${
+        ctmCount > 0 ? ` · Fases CTM: ${engineInfo.simulatePhasesCtm.join(", ")}` : ""
+      }`
+    : undefined;
 
   return (
     <section
@@ -247,7 +269,7 @@ export function PerksStatusBar({
       className={`no-print rounded-xl border border-slate-800/90 bg-[#0d121c] px-3 py-2 ${className}`.trim()}
     >
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        {/* LEFT: FASTAPI LIVE STATUS + 1-CLICK SEBA LAN URL SWITCHER */}
+        {/* LEFT: FASTAPI LIVE STATUS + ENGINE BADGE + 1-CLICK SEBA LAN URL SWITCHER */}
         <div className="flex flex-wrap items-center gap-2">
           <div
             aria-live="polite"
@@ -274,6 +296,16 @@ export function PerksStatusBar({
                   : "FASTAPI OFFLINE · LOCAL"}
             </span>
           </div>
+
+          {engineLabel && (
+            <div
+              title={engineTooltip}
+              className="inline-flex items-center gap-1 rounded-md border border-cyan-500/35 bg-cyan-500/10 px-2 py-1 font-mono text-[10px] font-semibold text-cyan-200"
+            >
+              <Cpu className="h-3 w-3 shrink-0" />
+              <span>{engineLabel}</span>
+            </div>
+          )}
 
           <form onSubmit={handleTestSubmit} className="flex items-center gap-1.5">
             <label htmlFor="nudocero-api-url-input" className="sr-only">
@@ -340,7 +372,8 @@ export function PerksStatusBar({
             const status = perkStates[perk.id];
             const style = getPerkBadgeStyle(status);
             const shortState = status === "fallback" ? perk.fallbackLabel : style.text;
-            const tooltip = `${perk.label} — ${perk.role} · Estado: ${shortState}`;
+            const keyDetailStr = formatKeyDetailsTooltip(perkKeyDetails[perk.id]);
+            const tooltip = `${perk.label} — ${perk.role} · Estado: ${shortState}${keyDetailStr}`;
 
             return (
               <div

@@ -24,7 +24,7 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="font-display text-sm font-semibold text-slate-100">
-            Curva del “Valle de la Muerte” y Payback Vial (24 meses)
+            Curva del “Valle de la Muerte” y Payback Vial ({Math.max(24, payback.monthlyCurve.length - 1)} meses)
           </h3>
           <p className="text-xs text-slate-400">
             Balance acumulado de horas-persona perdidas en obra vs. recuperadas post-obra
@@ -33,11 +33,11 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
         <div className="flex items-center gap-3 font-mono text-[11px]">
           <span className="inline-flex items-center gap-1.5 text-red-300">
             <span className="h-2 w-2 rounded-full bg-red-500" />
-            Sin refuerzo ({payback.paybackMonthsRaw}m)
+            Sin refuerzo ({payback.paybackMonthsRaw >= 999 ? ">60m" : `${payback.paybackMonthsRaw}m`})
           </span>
           <span className="inline-flex items-center gap-1.5 text-emerald-300">
             <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            Con Plan Refuerzo ({payback.paybackMonthsReinforced}m)
+            Con Plan Refuerzo ({payback.paybackMonthsReinforced >= 999 ? ">60m" : `${payback.paybackMonthsReinforced}m`})
           </span>
         </div>
       </div>

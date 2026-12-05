@@ -173,15 +173,17 @@ export function NudoCeroWorkspace() {
     };
   }, [request]);
 
+  const totalFrames = Math.max(1, sim.phases.base.frames.length);
+
   // Advance timeline frame smoothly when playing
   useEffect(() => {
     if (!isPlaying) return;
     const ms = Math.max(120, Math.round(520 / playbackSpeed));
     const iv = setInterval(() => {
-      setFrameIdx((prev) => (prev + 1) % 60);
+      setFrameIdx((prev) => (prev + 1) % totalFrames);
     }, ms);
     return () => clearInterval(iv);
-  }, [isPlaying, playbackSpeed]);
+  }, [isPlaying, playbackSpeed, totalFrames]);
 
   const basePhase = sim.phases.base;
   const activePhaseData = sim.phases[selectedPhase];
@@ -323,12 +325,15 @@ export function NudoCeroWorkspace() {
             </div>
 
             {/* Reproducible hash & seed */}
-            <div className="hidden items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1 font-mono text-[10px] text-slate-300 sm:inline-flex">
+            <div
+              className="hidden items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1 font-mono text-[10px] text-slate-300 sm:inline-flex"
+              title={`Hash SHA-256 completo: ${sim.reproducibleHash}`}
+            >
               <span>SEED #{request.seed}</span>
               <span className="text-slate-600">|</span>
-              <span className="text-cyan-300">{sim.reproducibleHash}</span>
+              <span className="text-cyan-300">{sim.reproducibleHash.slice(0, 12)}</span>
               <span className="text-slate-600">|</span>
-              <span>{sim.computeTimeMs}ms</span>
+              <span>{Math.round(sim.computeTimeMs)}ms</span>
             </div>
 
             {/* ElevenLabs Voice Brief Button */}
@@ -530,8 +535,8 @@ export function NudoCeroWorkspace() {
                 <input
                   type="range"
                   min={0}
-                  max={59}
-                  value={frameIdx}
+                  max={Math.max(1, totalFrames - 1)}
+                  value={Math.min(frameIdx, Math.max(0, totalFrames - 1))}
                   onChange={(e) => setFrameIdx(Number(e.target.value))}
                   className="h-1.5 flex-1 cursor-pointer appearance-none rounded-lg bg-slate-800 accent-cyan-400"
                 />
@@ -773,19 +778,19 @@ export function NudoCeroWorkspace() {
                     <div className="rounded-xl border border-red-500/30 bg-red-950/20 p-2.5">
                       <div className="text-[10px] text-red-300/80">PAYBACK SIN PLAN</div>
                       <div className="mt-1 text-lg font-bold text-red-300">
-                        {sim.payback.paybackMonthsRaw} meses
+                        {sim.payback.paybackMonthsRaw >= 999 ? ">60 meses" : `${sim.payback.paybackMonthsRaw} meses`}
                       </div>
                       <div className="text-[10px] text-slate-400">
-                        -{sim.payback.constructionLostHoursRaw.toLocaleString("es-CL")} h obra
+                        -{Math.round(sim.payback.constructionLostHoursRaw).toLocaleString("es-CL")} h obra
                       </div>
                     </div>
                     <div className="rounded-xl border border-emerald-500/35 bg-emerald-950/20 p-2.5">
                       <div className="text-[10px] text-emerald-300/80">PAYBACK C/ REFUERZO</div>
                       <div className="mt-1 text-lg font-bold text-emerald-300">
-                        {sim.payback.paybackMonthsReinforced} meses
+                        {sim.payback.paybackMonthsReinforced >= 999 ? ">60 meses" : `${sim.payback.paybackMonthsReinforced} meses`}
                       </div>
                       <div className="text-[10px] text-slate-400">
-                        -{sim.payback.constructionLostHoursReinforced.toLocaleString("es-CL")} h obra
+                        -{Math.round(sim.payback.constructionLostHoursReinforced).toLocaleString("es-CL")} h obra
                       </div>
                     </div>
                     <div className="rounded-xl border border-slate-800 bg-[#0f1522] p-2.5">
