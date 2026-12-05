@@ -108,6 +108,14 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
         bt = np.array([ratios(pp.turn_trucks, i) for i in ins])
         node_data.append((np.array(ins), np.array(outs), bc, bt))
 
+    Ql = Q.tolist()
+    first_l, last_l = first.tolist(), last.tolist()
+    node_py = [
+        (list(map(int, ins)), [last_l[i] for i in ins], list(map(int, outs)), [first_l[j] for j in outs],
+         bc.tolist(), bt.tolist(), [Ql[last_l[i]] for i in ins], [E[i].corridor for i in ins], [E[j].corridor for j in outs])
+        for ins, outs, bc, bt in node_data
+    ]
+
     # ---- demanda determinista ----
     steps = int(round(horizon_sec / dt))
     rng = np.random.default_rng(seed)
@@ -128,8 +136,8 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
     # ---- estado ----
     nc = np.zeros(C)  # autos (veh)
     nt = np.zeros(C)  # camiones (veh)
-    qc = np.zeros(len(E))  # cola vertical en la entrada (veh)
-    qt = np.zeros(len(E))
+    qc = [0.0] * len(E)  # cola vertical en la entrada (veh)
+    qt = [0.0] * len(E)
     src_k = {s: eid[s] for s in src_ids if s in eid}
 
     corr = [e.corridor for e in E]
@@ -140,7 +148,7 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
     in_nudo = np.array([e.in_nudo for e in E])
     sink_cap = np.array([(e.sink_cap_pce_s if e.sink_cap_pce_s is not None else math.inf) for e in E])
 
-    out_e = np.zeros(len(E))  # vehículos salidos de cada arco
+    out_l = [0.0] * len(E)  # vehículos salidos de cada arco
     served = {c: 0.0 for c in corr_names}
     veh_s_corr = {c: 0.0 for c in corr_names}
     qmax_corr = {c: 0.0 for c in corr_names}
@@ -149,8 +157,11 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
     veh_s = 0.0
     done_c = done_t = 0.0
     gen = 0.0
-    sink_out = np.zeros(len(E))
+    sink_l = [0.0] * len(E)
+    src_py = [(k, first_l[k], E[k].corridor) for k in src_k.values()]
+    sink_py = [(k, last_l[k], float(sink_cap[k])) for k in sinks]
     frames = []
+    corr_of_edge = np.array([corr_names.index(c) for c in corr])
     corr_idx = {c: np.array([k for k in range(len(E)) if corr[k] == c]) for c in corr_names}
 
     def edge_state(F_cell_out):
@@ -200,77 +211,80 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
         dnc[dn] += fc
         dnt[dn] += ft
         F_out[up] = F
-        R_left = R.copy()
-        # nodos
-        for ins, outs, bc, bt in node_data:
-            li = last[ins]
-            Si = S[li]
-            # β por PCE según composición de la última celda
-            pc = share_c[li][:, None] * bc
-            pt = share_t[li][:, None] * pce_t * bt
-            beta = pc + pt  # [in,out], filas suman 1 (si la celda tiene vehículos)
-            fo = first[outs]
-            Rj = R_left[fo]
-            D = (Si[:, None] * beta).sum(axis=0)
-            phi = np.ones(len(ins))
-            qi = Q[li]
-            for jj in range(len(outs)):
-                if D[jj] <= Rj[jj] + 1e-12:
+        # --- nodos, fuentes y sumideros en floats de Python (arreglos chicos: más rápido que numpy) ---
+        Sl, Rl, scl, stl = S.tolist(), R.tolist(), share_c.tolist(), share_t.tolist()
+        bd_c = [0.0] * C  # deltas de borde (autos)
+        bd_t = [0.0] * C
+        bF = [0.0] * C
+        for ins, li, outs, fo, bc, bt, qi, ci_corr, co_corr in node_py:
+            ni, no = len(ins), len(outs)
+            Si = [Sl[c] for c in li]
+            beta = [[scl[li[i]] * bc[i][j] + stl[li[i]] * pce_t * bt[i][j] for j in range(no)] for i in range(ni)]
+            Rj = [Rl[c] for c in fo]
+            phi = [1.0] * ni
+            for j in range(no):
+                D = 0.0
+                for i in range(ni):
+                    D += Si[i] * beta[i][j]
+                if D <= Rj[j] + 1e-12:
                     continue
-                users = beta[:, jj] > 1e-12
-                p = np.where(users, qi, 0.0)
-                p = p / p.sum()
-                for ii in np.nonzero(users)[0]:
-                    want = Si[ii] * beta[ii, jj]
-                    allowed = max(p[ii] * Rj[jj], Rj[jj] - (D[jj] - want))
-                    phi[ii] = min(phi[ii], allowed / want)
-            Fi = phi * Si
-            for a_i, ci in enumerate(li):
-                if Fi[a_i] <= 0:
+                qs = 0.0
+                for i in range(ni):
+                    if beta[i][j] > 1e-12:
+                        qs += qi[i]
+                for i in range(ni):
+                    if beta[i][j] > 1e-12:
+                        want = Si[i] * beta[i][j]
+                        allowed = max(qi[i] / qs * Rj[j], Rj[j] - (D - want))
+                        r_ = allowed / want
+                        if r_ < phi[i]:
+                            phi[i] = r_
+            for i in range(ni):
+                Fi = phi[i] * Si[i]
+                if Fi <= 0:
                     continue
-                vc, vt_ = Fi[a_i] * share_c[ci], Fi[a_i] * share_t[ci]
-                dnc[ci] -= vc
-                dnt[ci] -= vt_
-                F_out[ci] += Fi[a_i]
-                out_e[ins[a_i]] += vc + vt_
-                ki = ins[a_i]
-                for jj, kj_ in enumerate(outs):
-                    tc_, tt_ = vc * bc[a_i, jj], vt_ * bt[a_i, jj]
+                c0 = li[i]
+                vc, vt_ = Fi * scl[c0], Fi * stl[c0]
+                bd_c[c0] -= vc
+                bd_t[c0] -= vt_
+                bF[c0] += Fi
+                out_l[ins[i]] += vc + vt_
+                for j in range(no):
+                    tc_, tt_ = vc * bc[i][j], vt_ * bt[i][j]
                     if tc_ + tt_ <= 0:
                         continue
-                    f0 = first[kj_]
-                    dnc[f0] += tc_
-                    dnt[f0] += tt_
-                    R_left[f0] -= tc_ + pce_t * tt_
-                    if corr[kj_] != corr[ki]:
-                        served[corr[kj_]] += tc_ + tt_
-        # fuentes
-        for k in src_k.values():
-            f0 = first[k]
+                    f0 = fo[j]
+                    bd_c[f0] += tc_
+                    bd_t[f0] += tt_
+                    Rl[f0] -= tc_ + pce_t * tt_
+                    if co_corr[j] != ci_corr[i]:
+                        served[co_corr[j]] += tc_ + tt_
+        for k, f0, ck in src_py:
             qp = qc[k] + pce_t * qt[k]
             if qp <= 1e-12:
                 continue
-            fin = min(qp, Q[f0] * dt, max(0.0, R_left[f0]))
+            fin = min(qp, Ql[f0] * dt, max(0.0, Rl[f0]))
             r = fin / qp
             ic, it = qc[k] * r, qt[k] * r
             qc[k] -= ic
             qt[k] -= it
-            dnc[f0] += ic
-            dnt[f0] += it
-            R_left[f0] -= fin
-            served[corr[k]] += ic + it
-        # sumideros
-        for k in sinks:
-            lc_ = last[k]
-            f = min(S[lc_], sink_cap[k] * dt)
-            vc, vt_ = f * share_c[lc_], f * share_t[lc_]
-            dnc[lc_] -= vc
-            dnt[lc_] -= vt_
-            F_out[lc_] += f
-            out_e[k] += vc + vt_
-            sink_out[k] += vc + vt_
+            bd_c[f0] += ic
+            bd_t[f0] += it
+            Rl[f0] -= fin
+            served[ck] += ic + it
+        for k, lc_, cap in sink_py:
+            f = min(Sl[lc_], cap * dt)
+            vc, vt_ = f * scl[lc_], f * stl[lc_]
+            bd_c[lc_] -= vc
+            bd_t[lc_] -= vt_
+            bF[lc_] += f
+            out_l[k] += vc + vt_
+            sink_l[k] += vc + vt_
             done_c += vc
             done_t += vt_
+        dnc += np.array(bd_c)
+        dnt += np.array(bd_t)
+        F_out += np.array(bF)
 
         nc = np.maximum(nc + dnc, 0.0)
         nt = np.maximum(nt + dnt, 0.0)
@@ -278,11 +292,13 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
         # métricas
         Nn, spd, queued = edge_state(F_out)
         veh_cell = nc + nt
-        veh_edge = np.bincount(cell_edge, weights=veh_cell, minlength=len(E)) + qc + qt
+        qca, qta = np.array(qc), np.array(qt)
+        veh_edge = np.bincount(cell_edge, weights=veh_cell, minlength=len(E)) + qca + qta
         veh_s += float(veh_edge.sum()) * dt
-        for c in corr_names:
-            veh_s_corr[c] += float(veh_edge[corr_idx[c]].sum()) * dt
-        q_pce_edge = np.bincount(cell_edge, weights=queued, minlength=len(E)) + (qc + pce_t * qt)
+        vsc = np.bincount(corr_of_edge, weights=veh_edge, minlength=len(corr_names)) * dt
+        for ci_, c in enumerate(corr_names):
+            veh_s_corr[c] += vsc[ci_]
+        q_pce_edge = np.bincount(cell_edge, weights=queued, minlength=len(E)) + (qca + pce_t * qta)
         q_m_edge = q_pce_edge / lanes_e * qm
         qmax_edge = np.maximum(qmax_edge, q_m_edge)
         vm = q_m_edge * lanes_e
@@ -294,18 +310,19 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
             if s == 0:
                 frames.append((0.0, _frame_edges(E, first, last, nc * 0, nt * 0, NMAX, L, V, np.zeros(len(E)))))
             if int(round(t_now)) % frame_every_sec == 0:
-                frames.append((t_now, _frame_edges(E, first, last, nc, nt, NMAX, L, spd, q_m_edge, qc, qt, pce_t)))
+                frames.append((t_now, _frame_edges(E, first, last, nc, nt, NMAX, L, spd, q_m_edge, qca, qta, pce_t)))
 
+    out_e = np.array(out_l)
     for c in corr_names:
         qmax_corr[c] = float(qmax_edge[corr_idx[c]].max())
     excess = {c: veh_s_corr[c] - float((out_e[corr_idx[c]] * tff_e[corr_idx[c]]).sum()) for c in corr_names}
-    pending = float((nc + nt).sum() + (qc + qt).sum())
+    pending = float((nc + nt).sum() + sum(qc) + sum(qt))
     return RunOutput(
         frames=frames, completed_cars=done_c, completed_trucks=done_t, pending=pending, veh_seconds=veh_s,
         tff_seconds=float((out_e * tff_e).sum()), veh_km=float((out_e * len_e).sum() / 1000), corridor_excess_s=excess,
         corridor_served=served, corridor_queue_max_m=qmax_corr, edge_queue_max_m={E[k].id: float(qmax_edge[k]) for k in range(len(E))},
         queue_vm_outside=vm_out, queue_vm_total=vm_tot, max_queue_m=float(qmax_edge.max()),
-        sink_out={E[k].id: float(sink_out[k]) for k in sinks}, generated=gen,
+        sink_out={E[k].id: float(sink_l[k]) for k in sinks}, generated=gen,
         edge_out={E[k].id: float(out_e[k]) for k in range(len(E))},
     )
 

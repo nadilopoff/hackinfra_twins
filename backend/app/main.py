@@ -36,9 +36,9 @@ def _mock(key: str) -> C.CompareSimulationResponse:
     return C.CompareSimulationResponse.model_validate_json((MOCK / f"{key}.json").read_text())
 
 
-# Fases que ya salen del CTM real. El resto usa el mock del preset más cercano hasta calibrar (checkpoint 01:00).
-CTM_PHASES = {"base"}
-CTM_COMPARE = False
+# Fases servidas por el CTM real. Si el motor fallara, poner CTM_COMPARE=False devuelve el mock del preset más cercano.
+CTM_PHASES = {"base", "construction_raw", "construction_reinforced", "post_construction"}
+CTM_COMPARE = True
 
 
 def _engine():

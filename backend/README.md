@@ -11,11 +11,13 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | `GET /api/health` | ok (keys presente/ausente, cachés) |
 | `GET /api/network` | GeoJSON real (OSM) — 23 arcos + semáforos. Copia offline: `public/mock/network.geojson` |
 | `GET /api/presets` | los 3 presets de la demo (request listo para POST) |
-| `POST /api/simulate` | `phase=base` sale del **CTM real**; otras fases: mock del preset más cercano |
-| `POST /api/simulate/compare` | mock del preset más cercano (contrato exacto, hash real) hasta calibrar el CTM (01:00) |
+| `POST /api/simulate` | **CTM real**, las 4 fases |
+| `POST /api/simulate/compare` | **CTM real** (~260 ms). Interruptor de emergencia: `CTM_COMPARE=False` en `main.py` → mock del preset más cercano |
 | `POST /api/optimize` · `/api/what-if` · `GET /api/ground-truth` · `POST /api/ficha` | fallbacks deterministas desde `backend/data/cache/*.json` |
 
-Mocks: `public/mock/preset{1,2,3}_*.json` (CompareSimulationResponse, 61 frames c/u).
+Mocks: `public/mock/preset{1,2,3}_*.json` = salida precalculada del CTM real (CompareSimulationResponse, 61 frames c/u).
+
+Nota frontend: el arco `acc_direct_ramp` solo aparece en los frames de `post_construction` cuando `directAccessRamp=true`.
 
 Regenerar: `python -m backend.scripts.build_network` (red) · `make_mocks` · `make_fallbacks` · `probe` (diagnóstico CTM).
 Supuestos: `backend/data/assumptions.yaml` (`verified: false` = no presentar como dato duro).

@@ -51,7 +51,7 @@ def test_api_compare_deterministic_and_contract():
     C.CompareSimulationResponse.model_validate({**r1, "computeTimeMs": 0})
 
 
-def test_api_simulate_base_from_ctm():
+def test_api_simulate_phase_from_ctm():
     body = {**PRESETS["preset3_nudocero_refuerzo"]["request"], "phase": "base"}
     r = client.post("/api/simulate", json=body)
     assert r.status_code == 200
@@ -68,3 +68,30 @@ def test_api_other_endpoints():
     C.WhatIfResponse.model_validate(client.post("/api/what-if", json={"text": "obra diurna de 10 meses"}).json())
     C.FichaResponse.model_validate(client.post("/api/ficha", json=PRESETS["preset3_nudocero_refuerzo"]["request"]).json())
     assert client.post("/api/simulate", json=PRESETS["preset3_nudocero_refuerzo"]["request"]).status_code == 422
+
+
+def test_presets_give_expected_verdicts():
+    r1 = S.compare(preset_request("preset1_acceso_sin_desaceleracion"))
+    r2 = S.compare(preset_request("preset2_obra_diurna_sin_refuerzo"))
+    r3 = S.compare(preset_request("preset3_nudocero_refuerzo"))
+    # 1: acceso sin pista de desaceleración mueve el taco
+    assert r1.phases.post_construction.spillback.movedCongestion
+    # 2: post-obra excelente, colapso en obra, payback largo
+    assert r2.phases.post_construction.kpis.avgDelaySec < r2.phases.base.kpis.avgDelaySec
+    assert r2.phases.construction_raw.kpis.avgDelaySec > 2 * r2.phases.base.kpis.avgDelaySec
+    assert r2.payback.paybackMonthsReinforced >= 18
+    # 3: cero spillback y payback mínimo
+    post3 = r3.phases.post_construction.spillback
+    assert not post3.movedCongestion and post3.spillbackScore == 0
+    assert r3.phases.construction_reinforced.spillback.spillbackScore == 0
+    assert r3.payback.paybackMonthsReinforced < 12
+    assert r3.payback.paybackMonthsReinforced < r2.payback.paybackMonthsReinforced
+    assert all(p.paybackMonthsReinforced <= p.paybackMonthsRaw for p in (r2.payback, r3.payback))
+
+
+def test_compare_performance():
+    import time
+    S._run_cached.cache_clear()
+    t = time.perf_counter()
+    S.compare(preset_request("preset2_obra_diurna_sin_refuerzo"))
+    assert (time.perf_counter() - t) < 0.6  # meta 300 ms; margen para máquinas lentas

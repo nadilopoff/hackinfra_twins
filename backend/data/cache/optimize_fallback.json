@@ -49,7 +49,7 @@
      "tempSignalsActive": false
     }
    },
-   "delayDeltaPct": 25.3,
+   "delayDeltaPct": 329.6,
    "movedCongestion": true,
    "paybackMonths": 999.0,
    "capexMClp": 1850.0
@@ -79,9 +79,9 @@
      "tempSignalsActive": false
     }
    },
-   "delayDeltaPct": -48.0,
+   "delayDeltaPct": -69.3,
    "movedCongestion": false,
-   "paybackMonths": 29.4,
+   "paybackMonths": 33.1,
    "capexMClp": 2690.0
   },
   {
@@ -109,9 +109,9 @@
      "tempSignalsActive": true
     }
    },
-   "delayDeltaPct": -50.9,
+   "delayDeltaPct": -69.3,
    "movedCongestion": false,
-   "paybackMonths": 1.5,
+   "paybackMonths": 4.6,
    "capexMClp": 2690.0
   }
  ],
