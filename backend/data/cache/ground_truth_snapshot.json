@@ -1,6 +1,6 @@
 {
  "source": "cached_snapshot",
- "fetchedAt": "2026-12-05T22:22:23+00:00",
+ "fetchedAt": "2026-12-05T22:23:01+00:00",
  "activeRoadworks": [
   {
    "title": "Puntos con trabajos en la Región Metropolitana que afectarán tránsito durante abril - Transporte Informa RM",
@@ -209,8 +209,14 @@
   ],
   "metro": {
    "name": "Parada 1 / Andén (M) Los Libertadores",
-   "distanceM": 333
-  }
+   "distanceM": 333,
+   "lat": -33.36525701543062,
+   "lon": -70.69273489167409,
+   "stopId": "PB1979"
+  },
+  "busesPerHourCaleteraEb": 20.0,
+  "busesPerHourCaleteraWb": 54.5,
+  "busesSource": "Red Movilidad vía Croma: salidas programadas lunes 07-12-2026 07:00-09:00. PB503 = caletera oriente (zona de obra); PB519 = caletera poniente."
  },
  "socialPrices": {
   "source": "https://sni.gob.cl/wp-content/uploads/Precios-Sociales-2026.pdf",

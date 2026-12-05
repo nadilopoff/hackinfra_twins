@@ -1,5 +1,5 @@
 {
- "harvestedAt": "2026-12-05T22:22:23+00:00",
+ "harvestedAt": "2026-12-05T22:23:01+00:00",
  "provider": "Croma (api.croma.run)",
  "tagTariffs2026": {
   "verified": true,
@@ -211,8 +211,14 @@
   ],
   "metro": {
    "name": "Parada 1 / Andén (M) Los Libertadores",
-   "distanceM": 333
-  }
+   "distanceM": 333,
+   "lat": -33.36525701543062,
+   "lon": -70.69273489167409,
+   "stopId": "PB1979"
+  },
+  "busesPerHourCaleteraEb": 20.0,
+  "busesPerHourCaleteraWb": 54.5,
+  "busesSource": "Red Movilidad vía Croma: salidas programadas lunes 07-12-2026 07:00-09:00. PB503 = caletera oriente (zona de obra); PB519 = caletera poniente."
  },
  "sponsor": {
   "verified": true,

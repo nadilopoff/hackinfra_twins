@@ -174,8 +174,17 @@ def harvest() -> dict:
         "frontStops": [{"stopId": s["stop_id"], "name": s["name"], "distanceM": s["distance_m"], "routes": s["route_codes"], "lat": s["latitude"], "lon": s["longitude"]} for s in front],
         "routesAtFrontStops": routes_front,
         "routesWithin700m": routes_all,
-        "metro": next(({"name": s["name"], "distanceM": s["distance_m"]} for s in st if "(M)" in s["name"]), None),
+        "metro": next(({"name": s["name"], "distanceM": s["distance_m"], "lat": s["latitude"], "lon": s["longitude"], "stopId": s["stop_id"]}
+                       for s in st if "(M)" in s["name"]), None),
     }
+    # Frecuencia real en punta mañana (día hábil 07:00-09:00) en los paraderos frente a El Cortijo
+    def buses_per_hour(stop_id: str) -> float:
+        r = call(client.post, "/cl/red-movilidad/stop-departures/v1", {"stop_id": stop_id, "date": "2026-12-07", "from_time": "07:00", "limit": 200})
+        return len([d for d in r.get("departures", []) if "07:00" <= d["time"] < "09:00"]) / 2.0
+    facts["transit"]["busesPerHourCaleteraEb"] = buses_per_hour("PB503")
+    facts["transit"]["busesPerHourCaleteraWb"] = buses_per_hour("PB519")
+    facts["transit"]["busesSource"] = ("Red Movilidad vía Croma: salidas programadas lunes 07-12-2026 07:00-09:00. PB503 = caletera oriente "
+                                       "(zona de obra); PB519 = caletera poniente.")
 
     # 7) Sponsor / caso
     ws = call(client.web_search, "Centro de Empresas El Cortijo Patagónica Conchalí", limit=6)["results"]
