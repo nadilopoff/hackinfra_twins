@@ -1,7 +1,9 @@
 """Ficha Breve por plantilla (fallback sin IA), rellenada SOLO con KPIs calculados y supuestos marcados."""
 from __future__ import annotations
 
-from .config import unverified_assumptions
+import json
+
+from .config import CACHE, unverified_assumptions
 from .contract import CompareSimulationResponse, FichaResponse, FichaSection
 
 
@@ -13,8 +15,15 @@ def _pb(m: float) -> str:
     return "no se recupera en 60 meses" if m >= 999 else f"{_n(m, 1)} meses tras la obra"
 
 
+def _facts() -> dict:
+    f = CACHE / "croma_snapshot.json"
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
 def build_template_ficha(r: CompareSimulationResponse) -> FichaResponse:
     p, pb, q = r.phases, r.payback, r.request
+    f = _facts()
+    tr, con, sp, lg = f.get("transit", {}), f.get("concession", {}), f.get("socialPrices2026", {}), f.get("legal", {})
     b, raw, rei, post = p.base.kpis, p.construction_raw.kpis, p.construction_reinforced.kpis, p.post_construction.kpis
     sec = [
         FichaSection(title="Caso", body="Nudo Vespucio Norte / El Cortijo (Conchalí). Acceso al Centro de Empresas El Cortijo, caletera y Enlace Ruta 5. "
@@ -27,9 +36,18 @@ def build_template_ficha(r: CompareSimulationResponse) -> FichaResponse:
         FichaSection(title="Payback Vial", body=(
             f"Horas-persona perdidas en obra: {_n(pb.constructionLostHoursRaw)} sin plan vs {_n(pb.constructionLostHoursReinforced)} con refuerzo. "
             f"Ahorro post-obra: {_n(pb.monthlySavedHoursPost)} h-persona/mes. Payback: {_pb(pb.paybackMonthsRaw)} sin plan; {_pb(pb.paybackMonthsReinforced)} con refuerzo.")),
-        FichaSection(title="Costos, permisos e incentivos (supuestos por verificar)", body=(
-            f"CAPEX {_n(pb.capexMClp)} MM CLP + Plan de Refuerzo {_n(pb.reinforcementCostMClp)} MM CLP. "
-            f"Beneficio social {_n(pb.socialBenefitAnnualMClp)} MM CLP/año. {pb.concessionImpact.incentiveSummary}")),
+        FichaSection(title="Personas afectadas (datos verificados)", body=(
+            f"Frente a El Cortijo paran {len(tr.get('routesAtFrontStops', []))} recorridos de buses ({', '.join(tr.get('routesAtFrontStops', []))}); "
+            f"la caletera en obra recibe ~20 buses/h en punta (Red Movilidad). Metro {(tr.get('metro') or {}).get('name', 'Los Libertadores')} "
+            f"a {_n((tr.get('metro') or {}).get('distanceM', 0))} m. Vespucio Norte: {_n(con.get('monthlyTransactionsAug2026') or 0)} pasadas/mes, "
+            f"{con.get('heavyVehicleSharePct', '–')}% pesados (MOP, ago 2026).") if f else "Sin snapshot de Croma."),
+        FichaSection(title="Costos, permisos e incentivos", body=(
+            f"CAPEX {_n(pb.capexMClp)} MM CLP + Plan de Refuerzo {_n(pb.reinforcementCostMClp)} MM CLP (SUPUESTOS, por verificar). "
+            f"Beneficio social {_n(pb.socialBenefitAnnualMClp)} MM CLP/año con VST MDSF 2026 = {_n(sp.get('vstUrbanInVehicleClpPerPaxHour') or 0)} CLP/h-pasajero "
+            f"y {_n(sp.get('vstFreightClpPerTruckHour') or 0)} CLP/h-camión. "
+            "Permiso clave: modificación por interés público del contrato de concesión (DS MOP 900/1996 art. 19; precedente DS MOP 270/2016 en Vespucio Norte, ≈ 8 meses con toma de razón). "
+            f"IMIV según Ley 20.958 y DS 30 MTT ({(lg.get('imivRegulation') or {}).get('url', '')}). "
+            f"{pb.concessionImpact.incentiveSummary}")),
     ]
     return FichaResponse(title="NudoCero · Ficha Breve · Nudo El Cortijo / Vespucio Norte",
                          subtitle=f"Hash reproducible {r.reproducibleHash[:12]} · cifras de costos y tarifas no verificadas",

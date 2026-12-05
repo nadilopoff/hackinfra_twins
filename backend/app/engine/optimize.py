@@ -57,7 +57,9 @@ def evaluate(req: SimulationRequest) -> dict:
                             post.queue_vm_outside, post.queue_vm_total, base.corridor_queue_max_m, base.queue_vm_outside)
     tr = sum(post.edge_out.get(s, 0) for s in ("vt_eb_w", "vt_wb_e")) - sum(base.edge_out.get(s, 0) for s in ("vt_eb_w", "vt_wb_e"))
     pb = compute_payback(req, {"base": kb.avgDelaySec, "construction_raw": kr.avgDelaySec, "construction_reinforced": ki.avgDelaySec,
-                               "post_construction": kp.avgDelaySec}, base.completed_cars, base.completed_trucks, tr)
+                               "post_construction": kp.avgDelaySec}, base.completed_cars, base.completed_trucks, tr,
+                         {"base": _corridor_delay(base)["caletera"], "construction_raw": _corridor_delay(raw)["caletera"],
+                          "construction_reinforced": _corridor_delay(rei)["caletera"], "post_construction": _corridor_delay(post)["caletera"]})
     return {
         "req": req,
         "postDelayDeltaPct": round((kp.avgDelaySec - kb.avgDelaySec) / max(kb.avgDelaySec, 1e-9) * 100, 1),

@@ -27,6 +27,9 @@ demand:
   peakHoursPerDay: {value: 3, unit: h/día, source: "Horas punta equivalentes por día hábil (mañana + tarde)", verified: false}
   workingDaysPerMonth: {value: 22, unit: días, source: "Brief 5.3", verified: true}
   inducedDemandPostPct: {value: 3, unit: "%", source: "CARB 2025: +3-8% corto plazo. NO se aplica en /compare (misma demanda); solo sensibilidad", verified: false}
+  busesPerHourCaleteraEb: {value: 20, unit: buses/h, source: "Red Movilidad vía Croma: salidas 07:00-09:00 día hábil en paradero PB503 'Barrio Industrial El Cortijo' (caletera oriente; recorridos 429, B07, B08)", verified: true}
+  busesPerHourCaleteraWb: {value: 54.5, unit: buses/h, source: "Red Movilidad vía Croma: paradero PB519 (caletera poniente; 10 recorridos). No está en la zona de obra", verified: true}
+  busOccupancyPax: {value: 40, unit: pasajeros/bus, source: "Supuesto de carga media en punta (DTPM no publica carga por paradero). POR VERIFICAR", verified: false}
   # Tráfico de paso (no incluido en demandProfile, que es la demanda del nudo/El Cortijo). Igual en las 4 fases.
   backgroundCarsPerHour:
     value: {vt_eb_w: 3200, vt_wb_e: 3300, r5_sb_in: 2600, ac_nb_in: 2400, cal_eb_w: 650, cal_wb_e: 400}

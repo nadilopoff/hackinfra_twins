@@ -55,6 +55,7 @@ def compute_payback(
     cars_peak: float,
     trucks_peak: float,
     troncal_trips_delta_peak: float,
+    caletera_delay_sec: dict[str, float] | None = None,
 ) -> PaybackAnalysis:
     """delay_sec: avgDelaySec por fase. cars_peak / trucks_peak: viajes completados en la hora punta base.
 
@@ -71,6 +72,15 @@ def compute_payback(
     loss_raw_m = (delay_sec["construction_raw"] - delay_sec["base"]) * per_month
     loss_rei_m = (delay_sec["construction_reinforced"] - delay_sec["base"]) * per_month
     saved_m = (delay_sec["base"] - delay_sec["post_construction"]) * per_month
+    # Pasajeros de bus en la caletera oriente (Red Movilidad): sufren la demora del corredor caletera.
+    bus_saved_m = 0.0
+    if caletera_delay_sec:
+        bus_month = dm.busesPerHourCaleteraEb * dm.busOccupancyPax * dm.peakHoursPerDay * dm.workingDaysPerMonth / 3600.0
+        cb = caletera_delay_sec["base"]
+        loss_raw_m += (caletera_delay_sec["construction_raw"] - cb) * bus_month
+        loss_rei_m += (caletera_delay_sec["construction_reinforced"] - cb) * bus_month
+        bus_saved_m = (cb - caletera_delay_sec["post_construction"]) * bus_month
+        saved_m += bus_saved_m
 
     lost_raw, lost_rei = max(0.0, loss_raw_m * dur), max(0.0, loss_rei_m * dur)
     max_h, min_h, sentinel = int(ec.maxHorizonMonths), int(ec.minHorizonMonths), float(ec.noPaybackSentinel)
@@ -91,6 +101,7 @@ def compute_payback(
     sec_saved = max(0.0, delay_sec["base"] - delay_sec["post_construction"])
     veh_month = dm.peakHoursPerDay * dm.workingDaysPerMonth / 3600.0 * sec_saved
     clp_month = veh_month * (cars_peak * dm.occupancyPersonsPerCar * ec.socialValueTimeClpPerHour + trucks_peak * ec.socialValueTimeTruckClpPerHour)
+    clp_month += max(0.0, bus_saved_m) * ec.socialValueTimeClpPerHour
     social = clp_month * 12 * (1 + ec.fuelSavingsFactor) / 1e6
     tariffs = a.concession.tagTariffs
     avg_peak = sum(t["peakClp"] for t in tariffs) / len(tariffs)

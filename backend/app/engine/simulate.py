@@ -97,5 +97,6 @@ def compare(req: SimulationRequest) -> CompareSimulationResponse:
     dm = A().demand
     b = outs["base"]
     tr_delta = sum(outs["post_construction"].edge_out.get(s, 0) for s in TRONCAL_ENTRIES) - sum(b.edge_out.get(s, 0) for s in TRONCAL_ENTRIES)
-    pb = compute_payback(req, {ph: r.kpis.avgDelaySec for ph, r in results.items()}, b.completed_cars, b.completed_trucks, tr_delta)
+    pb = compute_payback(req, {ph: r.kpis.avgDelaySec for ph, r in results.items()}, b.completed_cars, b.completed_trucks, tr_delta,
+                        {ph: _corridor_delay(o)["caletera"] for ph, o in outs.items()})
     return CompareSimulationResponse(reproducibleHash=request_hash(req), request=req, phases=PhaseResults(**results), payback=pb, computeTimeMs=0)
