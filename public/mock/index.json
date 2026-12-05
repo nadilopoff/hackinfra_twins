@@ -1,0 +1,142 @@
+[
+ {
+  "key": "preset1_acceso_sin_desaceleracion",
+  "file": "preset1_acceso_sin_desaceleracion.json",
+  "hash": "1c83760ed1460607e0be0d30fabfdfdfb403f2af331323348807f7589bf737dc",
+  "request": {
+   "seed": 42,
+   "scenarioId": "el_cortijo_vespucio",
+   "demandProfile": {
+    "carsPerHour": 2400.0,
+    "trucksPerHour": 380.0,
+    "horizonSec": 3600.0
+   },
+   "intervention": {
+    "directAccessRamp": true,
+    "decelerationLane": false,
+    "adaptiveSignals": false,
+    "dedicatedTruckBay": false
+   },
+   "construction": {
+    "durationMonths": 6.0,
+    "closedLanes": 1,
+    "nightWorkOnly": true,
+    "truckOffPeakShiftPct": 20.0,
+    "tempDetourActive": true,
+    "tempSignalsActive": false
+   }
+  }
+ },
+ {
+  "key": "preset2_obra_diurna_sin_refuerzo",
+  "file": "preset2_obra_diurna_sin_refuerzo.json",
+  "hash": "96c45a4cd7cfda96a23fd4db38b847b5bca37dba1de51b4f21cb742d55f72367",
+  "request": {
+   "seed": 42,
+   "scenarioId": "el_cortijo_vespucio",
+   "demandProfile": {
+    "carsPerHour": 2400.0,
+    "trucksPerHour": 380.0,
+    "horizonSec": 3600.0
+   },
+   "intervention": {
+    "directAccessRamp": true,
+    "decelerationLane": true,
+    "adaptiveSignals": true,
+    "dedicatedTruckBay": true
+   },
+   "construction": {
+    "durationMonths": 8.0,
+    "closedLanes": 2,
+    "nightWorkOnly": false,
+    "truckOffPeakShiftPct": 0.0,
+    "tempDetourActive": false,
+    "tempSignalsActive": false
+   }
+  }
+ },
+ {
+  "key": "preset3_nudocero_refuerzo",
+  "file": "preset3_nudocero_refuerzo.json",
+  "hash": "0dfe08c46a7d3579fb47beff6048a7b4ced814bb46ae47299e939f31dfd866cf",
+  "request": {
+   "seed": 42,
+   "scenarioId": "el_cortijo_vespucio",
+   "demandProfile": {
+    "carsPerHour": 2400.0,
+    "trucksPerHour": 380.0,
+    "horizonSec": 3600.0
+   },
+   "intervention": {
+    "directAccessRamp": true,
+    "decelerationLane": true,
+    "adaptiveSignals": true,
+    "dedicatedTruckBay": true
+   },
+   "construction": {
+    "durationMonths": 8.0,
+    "closedLanes": 1,
+    "nightWorkOnly": true,
+    "truckOffPeakShiftPct": 35.0,
+    "tempDetourActive": true,
+    "tempSignalsActive": true
+   }
+  }
+ },
+ {
+  "key": "optimize_best",
+  "file": "scenario_e234ce43b3d6.json",
+  "hash": "e234ce43b3d677301ca13c1f454f5cc313adfec36ad2031c1eccad5d1fdd4da3",
+  "request": {
+   "seed": 42,
+   "scenarioId": "el_cortijo_vespucio",
+   "demandProfile": {
+    "carsPerHour": 2400.0,
+    "trucksPerHour": 380.0,
+    "horizonSec": 3600.0
+   },
+   "intervention": {
+    "directAccessRamp": false,
+    "decelerationLane": false,
+    "adaptiveSignals": false,
+    "dedicatedTruckBay": true
+   },
+   "construction": {
+    "durationMonths": 8.0,
+    "closedLanes": 1,
+    "nightWorkOnly": false,
+    "truckOffPeakShiftPct": 0.0,
+    "tempDetourActive": false,
+    "tempSignalsActive": false
+   }
+  }
+ },
+ {
+  "key": "pareto_1",
+  "file": "scenario_baaa44b03a7a.json",
+  "hash": "baaa44b03a7a118629d137f7446631a0c82c269b070fcc7f8c18b8ecc2d09662",
+  "request": {
+   "seed": 42,
+   "scenarioId": "el_cortijo_vespucio",
+   "demandProfile": {
+    "carsPerHour": 2400.0,
+    "trucksPerHour": 380.0,
+    "horizonSec": 3600.0
+   },
+   "intervention": {
+    "directAccessRamp": true,
+    "decelerationLane": false,
+    "adaptiveSignals": false,
+    "dedicatedTruckBay": false
+   },
+   "construction": {
+    "durationMonths": 8.0,
+    "closedLanes": 1,
+    "nightWorkOnly": false,
+    "truckOffPeakShiftPct": 0.0,
+    "tempDetourActive": false,
+    "tempSignalsActive": false
+   }
+  }
+ }
+]
