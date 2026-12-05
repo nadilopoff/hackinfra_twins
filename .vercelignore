@@ -1,0 +1,10 @@
+.venv
+node_modules
+public
+demo
+docs
+src
+.playwright-mcp
+backend/tests
+backend/data/cache/osm_raw.json
+.env

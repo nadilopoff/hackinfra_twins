@@ -137,6 +137,10 @@ def _optimize_cached(body_json: str) -> C.OptimizeResponse:
 @app.post("/api/optimize", response_model=C.OptimizeResponse, response_model_exclude_none=True)
 def optimize(body: C.OptimizeRequest):
     """Barrido determinista (192 combinaciones) contra el CTM. Velum, cuando esté disponible, redacta el razonamiento."""
+    default = C.OptimizeRequest(demandProfile=preset_request("preset3_nudocero_refuerzo").demandProfile)
+    snap = CACHE / "optimize_fallback.json"
+    if C.dump(body) == C.dump(default) and snap.exists():  # caso por defecto: precalculado (instantáneo en la mesa y en Vercel)
+        return ai.optimize_reasoning(C.OptimizeResponse.model_validate_json(snap.read_text()))
     try:
         det = _optimize_cached(json.dumps(C.dump(body), sort_keys=True))
     except Exception:  # noqa: BLE001 — la mesa nunca se cae: último recurso, snapshot

@@ -37,8 +37,14 @@ class Integration:
 
     def cache_put(self, payload: Any, value: Any) -> None:
         p = self._cache_path(payload)
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps({"cachedAt": datetime.now(timezone.utc).isoformat(), "payload": payload, "value": value}, ensure_ascii=False, indent=1))
+        try:  # en Vercel el disco es de solo lectura: el caché es una optimización, nunca un punto de falla
+            p.parent.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            return
+        try:
+            p.write_text(json.dumps({"cachedAt": datetime.now(timezone.utc).isoformat(), "payload": payload, "value": value}, ensure_ascii=False, indent=1))
+        except OSError:
+            pass
 
     def snapshot(self, filename: str) -> Any | None:
         p = CACHE / filename
