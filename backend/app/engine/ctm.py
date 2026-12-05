@@ -41,6 +41,7 @@ class RunOutput:
     queue_vm_total: float
     max_queue_m: float
     sink_out: dict  # vehículos salidos por arco sumidero
+    edge_out: dict  # vehículos salidos por arco
     generated: float
 
 
@@ -175,7 +176,7 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
                 cells = slice(first[k], last[k] + 1)
                 qin = float((nc[cells] + pce_t * nt[cells]).sum())
                 g = qin / (qin + float(ph.adaptiveCrossQueuePce)) if qin > 0 else g0
-                green[k] = min(float(ph.adaptiveGreenMax), max(float(ph.adaptiveGreenMin), g + pp.green_boost))
+                green[k] = min(float(ph.adaptiveGreenMax), max(float(ph.adaptiveGreenMin), g0, g + pp.green_boost))  # adaptativo nunca da menos verde que el plan fijo
 
         N = nc + pce_t * nt
         Qs = Q.copy()
@@ -305,6 +306,7 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
         corridor_served=served, corridor_queue_max_m=qmax_corr, edge_queue_max_m={E[k].id: float(qmax_edge[k]) for k in range(len(E))},
         queue_vm_outside=vm_out, queue_vm_total=vm_tot, max_queue_m=float(qmax_edge.max()),
         sink_out={E[k].id: float(sink_out[k]) for k in sinks}, generated=gen,
+        edge_out={E[k].id: float(out_e[k]) for k in range(len(E))},
     )
 
 

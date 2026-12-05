@@ -17,7 +17,7 @@ physics:
   adaptiveCrossQueuePce: {value: 20, unit: PCE, source: "Cola nominal del movimiento transversal (no modelado) para repartir verde adaptativo", verified: false}
   adaptiveGreenMax: {value: 0.7, unit: fracción, source: "Verde máximo con semáforo adaptativo", verified: false}
   exitCapacityFactor: {value: 1.0, unit: x, source: "Arcos sumidero descargan a su capacidad", verified: true}
-  yardCapacityPcePerSec: {value: 0.12, unit: PCE/s, source: "Capacidad de recepción interna El Cortijo sin bahía (portería/control)", verified: false}
+  yardCapacityPcePerSec: {value: 0.085, unit: PCE/s, source: "Capacidad de recepción interna El Cortijo sin bahía (portería/control)", verified: false}
   yardCapacityWithBayPcePerSec: {value: 0.30, unit: PCE/s, source: "Con bahía de pre-acumulación de camiones", verified: false}
 
 demand:
@@ -29,7 +29,7 @@ demand:
   inducedDemandPostPct: {value: 3, unit: "%", source: "CARB 2025: +3-8% corto plazo. NO se aplica en /compare (misma demanda); solo sensibilidad", verified: false}
   # Tráfico de paso (no incluido en demandProfile, que es la demanda del nudo/El Cortijo). Igual en las 4 fases.
   backgroundCarsPerHour:
-    value: {vt_eb_w: 3900, vt_wb_e: 3600, r5_sb_in: 3000, ac_nb_in: 2600, cal_eb_w: 450, cal_wb_e: 400}
+    value: {vt_eb_w: 3200, vt_wb_e: 3300, r5_sb_in: 2600, ac_nb_in: 2400, cal_eb_w: 650, cal_wb_e: 400}
     unit: veh/h
     source: "Supuesto de orden de magnitud para autopista urbana de 3 pistas en punta. REEMPLAZAR con aforos Vespucio Norte / UOCT"
     verified: false
@@ -54,7 +54,7 @@ demand:
     value:
       vt_eb_w: {vt_eb_nudo: 0.82, ramp_vt_r5: 0.18}
       r5_sb_in: {ac_sb_out: 0.75, ramp_r5_vt: 0.25}
-      cal_eb_nudo: {cal_eb_e: 0.80, acc_in: 0.20}
+      cal_eb_nudo: {cal_eb_e: 0.70, acc_in: 0.30}
       vt_eb_nudo: {vt_eb_e: 1.0, acc_direct_ramp: 0.0}
       ramp_r5_vt: {vt_eb_nudo: 1.0, ramp_vt_r5: 0.0}
       acc_out: {cal_eb_e: 1.0, acc_in: 0.0}
@@ -65,7 +65,7 @@ demand:
     value:
       vt_eb_w: {vt_eb_nudo: 0.70, ramp_vt_r5: 0.30}
       r5_sb_in: {ac_sb_out: 0.60, ramp_r5_vt: 0.40}
-      cal_eb_nudo: {cal_eb_e: 0.55, acc_in: 0.45}
+      cal_eb_nudo: {cal_eb_e: 0.40, acc_in: 0.60}
       vt_eb_nudo: {vt_eb_e: 1.0, acc_direct_ramp: 0.0}
       ramp_r5_vt: {vt_eb_nudo: 1.0, ramp_vt_r5: 0.0}
       acc_out: {cal_eb_e: 1.0, acc_in: 0.0}
@@ -87,10 +87,16 @@ construction:
   nightWorkFreeFlowKmh: {value: 60, unit: km/h, source: "Supuesto: zona de obra señalizada", verified: false}
   tempDetourCapacityGainPce: {value: 0.25, unit: PCE/s, source: "Pista auxiliar temporal en caletera", verified: false}
   tempSignalsGreenBoost: {value: 0.1, unit: fracción, source: "Ajuste semafórico de contingencia (+10% verde al movimiento crítico)", verified: false}
-  closedLanesAppliesTo: {value: [vt_eb_nudo, vt_wb_nudo, cal_eb_nudo, cal_wb_nudo, acc_in], unit: arcos, source: "Arcos underConstruction de la red", verified: false}
+  closedLanesAppliesTo: {value: [vt_eb_nudo, cal_eb_nudo, acc_in], unit: arcos, source: "La obra del acceso es en el costado sur (sentido oriente): troncal oriente, caletera oriente y acceso", verified: false}
+  troncalMaxClosedLanes: {value: 0, unit: pistas, source: "En punta no se cierran pistas expresas de la troncal (la faena usa la berma); la troncal sufre fricción y baja de velocidad", verified: false}
+  rawTroncalCapacityFactor: {value: 0.85, unit: x, source: "Fricción de faena junto a la troncal en punta (-15%)", verified: false}
+  rawTroncalFreeFlowKmh: {value: 60, unit: km/h, source: "Velocidad señalizada en zona de obra de autopista", verified: false}
 
 spillback:
   improvedPct: {value: -5, unit: "%", source: "Umbral de mejora del corredor", verified: true}
+  minBaseDelaySecForPct: {value: 5, unit: s, source: "Piso de demora base para calcular deltaDelayPct (evita % explosivos con demoras ~0)", verified: true}
+  queueGrowthFactor: {value: 1.1, unit: x, source: "La cola cuenta como derrame solo si supera el umbral Y creció >10% vs base", verified: true}
+  minRiskDeltaSec: {value: 10, unit: s, source: "Además del %, el empeoramiento debe superar 10 s por vehículo para contar como derrame", verified: true}
   riskPct: {value: 12, unit: "%", source: "Brief 5.3", verified: true}
   interventionImprovesPct: {value: -10, unit: "%", source: "Brief 5.3", verified: true}
   corridorQueueThresholdM:

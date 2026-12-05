@@ -82,11 +82,16 @@ def build_phase(req: SimulationRequest, phase: str) -> PhaseParams:
         )
         if works and e["underConstruction"] and e["id"] in closed_set:
             p.under_construction = True
-            if night:
+            if p.corridor == "vespucio_troncal" and not night:
+                p.lanes = max(1, p.lanes - min(int(c.closedLanes), int(cons.troncalMaxClosedLanes)))
+                p.cap_factor = cons.rawTroncalCapacityFactor
+                p.vfree_kmh = min(p.vfree_kmh, cons.rawTroncalFreeFlowKmh)
+            elif night:
                 p.cap_factor = cons.nightWorkCapacityFactor
                 p.vfree_kmh = min(p.vfree_kmh, cons.nightWorkFreeFlowKmh)
             else:
-                p.lanes = max(1, p.lanes - int(c.closedLanes))
+                closed = min(int(c.closedLanes), int(cons.troncalMaxClosedLanes)) if p.corridor == "vespucio_troncal" else int(c.closedLanes)
+                p.lanes = max(1, p.lanes - closed)
                 p.cap_factor = cons.rawCapacityFactor
                 p.vfree_kmh = min(p.vfree_kmh, cons.rawFreeFlowKmh)
             if reinforced and c.tempDetourActive and p.corridor == "caletera":

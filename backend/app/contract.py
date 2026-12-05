@@ -6,10 +6,13 @@ contract.ts y avisa en #dev-contrato. Ningún float admite NaN ni Infinity (allo
 Definiciones (aclaraciones al brief acordadas con el equipo):
 - deltaDelayPct: cambio % de la demora media del corredor vs. la fase `base`, con la misma demanda y semilla.
   Negativo = mejora.
-- status: "improved" si deltaDelayPct <= -5; "spillback_risk" si deltaDelayPct > +12 o la cola del corredor
-  supera su umbral de derrame; "neutral" en otro caso (umbrales en assumptions.yaml).
-- movedCongestion: true si algún corredor queda en spillback_risk mientras otro mejora (traslado de fila).
-- spillbackScore: 0..1 = veh·m de cola fuera del nudo (inNudo=false) / veh·m de cola totales.
+- status: "spillback_risk" si (deltaDelayPct > +12 y la demora sube > 10 s) o la cola supera el umbral del corredor
+  y creció > 10% vs base; "improved" si deltaDelayPct <= -5; "neutral" en otro caso (umbrales en assumptions.yaml).
+  deltaDelayPct usa un piso de 5 s en la demora base.
+- movedCongestion: solo en post_construction (efecto de la intervención): true si un corredor mejora > 10% y otro
+  queda en spillback_risk. En las fases de obra es false y el `verdict` describe el derrame de la obra.
+- spillbackScore: 0..1 = fracción de la cola fuera del nudo (veh·m, arcos inNudo=false + colas de entrada) que es
+  NUEVA respecto de base. 0 = no se trasladó fila; 1 = toda la cola exterior es nueva.
 - Horas-persona: vehículos × ocupación (occupancyPersonsPerCar / occupancyPersonsPerTruck).
 - monthlyCurve: curvas ACUMULADAS de horas-persona netas vs. no hacer nada, desde el mes 0 hasta el primer
   mes en que ambas (raw y reinforced) son >= 0; mínimo 24, máximo 60 meses.

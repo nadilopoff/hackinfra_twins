@@ -9,9 +9,8 @@ INTERVENED = ("acceso_cortijo", "caletera")  # corredores que la intervención b
 
 
 def _pct(base: float, phase: float) -> float:
-    if base <= 1e-9:
-        return 0.0
-    return round((phase - base) / base * 100.0, 1)
+    b = max(base, float(A().spillback.minBaseDelaySecForPct))
+    return round((max(phase, 0.0) - max(base, 0.0)) / b * 100.0, 1)
 
 
 def build_spillback(
@@ -21,6 +20,8 @@ def build_spillback(
     corridor_queue_m: dict[str, float],
     queue_vm_outside: float,
     queue_vm_total: float,
+    base_queue_m: dict[str, float] | None = None,
+    base_vm_outside: float | None = None,
 ) -> SpillbackSummary:
     s = A().spillback
     thr, names = s.corridorQueueThresholdM, s.corridorNames
@@ -28,7 +29,9 @@ def build_spillback(
     for c in CORRIDORS:
         d = _pct(base_delay[c], phase_delay[c])
         q = corridor_queue_m.get(c, 0.0)
-        if d > s.riskPct or q > thr[c]:
+        qb = (base_queue_m or {}).get(c, 0.0)
+        queue_spill = q > thr[c] and (phase == "base" or q > qb * s.queueGrowthFactor)
+        if (d > s.riskPct and phase_delay[c] - base_delay[c] > s.minRiskDeltaSec) or queue_spill:
             st = "spillback_risk"
         elif d <= s.improvedPct:
             st = "improved"
@@ -42,8 +45,12 @@ def build_spillback(
         )
     improved = [r for r in rows if r.deltaDelayPct < s.interventionImprovesPct]
     risky = [r for r in rows if r.status == "spillback_risk"]
-    moved = bool(improved) and any(r.id not in {i.id for i in improved} for r in risky)
-    score = 0.0 if queue_vm_total <= 1e-9 else max(0.0, min(1.0, queue_vm_outside / queue_vm_total))
+    # Traslado de fila = efecto de la INTERVENCIÓN: solo se evalúa en post_construction (en obra no hay intervención).
+    moved = phase == "post_construction" and bool(improved) and any(r.id not in {i.id for i in improved} for r in risky)
+    # spillbackScore: fracción de la cola fuera del nudo (veh·m) que es NUEVA respecto de base. 0 = no se trasladó fila.
+    bo = queue_vm_outside if base_vm_outside is None else base_vm_outside
+    new_out = max(0.0, queue_vm_outside - bo)
+    score = 0.0 if phase == "base" or new_out <= 1e-9 else max(0.0, min(1.0, new_out / max(queue_vm_outside, 1e-9)))
 
     if phase == "base":
         verdict = "Situación actual: referencia para comparar con la misma demanda."
@@ -54,6 +61,9 @@ def build_spillback(
             "Movió el taco: mejora " + ", ".join(f"{r.name} ({r.deltaDelayPct:+.0f}%)" for r in improved)
             + " pero empeora " + ", ".join(f"{r.name} ({r.deltaDelayPct:+.0f}%)" for r in risky) + "."
         )
+    elif risky and phase.startswith("construction"):
+        verdict = "La obra derrama fila hacia: " + ", ".join(
+            f"{r.name} ({r.deltaDelayPct:+.0f}%, cola {r.maxQueueM:.0f} m)" for r in risky) + "."
     elif risky:
         verdict = "Sin traslado neto de fila, pero hay riesgo de derrame en: " + ", ".join(
             f"{r.name} ({r.deltaDelayPct:+.0f}%, cola {r.maxQueueM:.0f} m)" for r in risky) + "."

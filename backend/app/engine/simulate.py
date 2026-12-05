@@ -15,7 +15,7 @@ from .kpis import CORRIDORS, build_spillback
 from .payback import compute_payback
 from .phases import build_phase
 
-TRONCAL_SINKS = ("vt_eb_e", "vt_wb_w")
+TRONCAL_ENTRIES = ("vt_eb_w", "vt_wb_e")  # todo viaje por la troncal pasa por un pórtico (supuesto)
 
 
 def canonical(req: SimulationRequest) -> str:
@@ -56,7 +56,7 @@ def _kpis(o: RunOutput) -> BriefKPIs:
 
 
 def _phase_result(req: SimulationRequest, phase: str, base: RunOutput, o: RunOutput) -> SinglePhaseResult:
-    spill = build_spillback(phase, _corridor_delay(base), _corridor_delay(o), o.corridor_queue_max_m, o.queue_vm_outside, o.queue_vm_total)
+    spill = build_spillback(phase, _corridor_delay(base), _corridor_delay(o), o.corridor_queue_max_m, o.queue_vm_outside, o.queue_vm_total, base.corridor_queue_max_m, base.queue_vm_outside)
     frames = [SimulationFrame(tSec=t, edges=[EdgeFrameState(**e) for e in es]) for t, es in o.frames]
     return SinglePhaseResult(phase=phase, kpis=_kpis(o), spillback=spill, frames=frames)
 
@@ -72,6 +72,6 @@ def compare(req: SimulationRequest) -> CompareSimulationResponse:
     dm = A().demand
     b = outs["base"]
     persons = b.completed_cars * dm.occupancyPersonsPerCar + b.completed_trucks * dm.occupancyPersonsPerTruck
-    tr_delta = sum(outs["post_construction"].sink_out.get(s, 0) for s in TRONCAL_SINKS) - sum(b.sink_out.get(s, 0) for s in TRONCAL_SINKS)
+    tr_delta = sum(outs["post_construction"].edge_out.get(s, 0) for s in TRONCAL_ENTRIES) - sum(b.edge_out.get(s, 0) for s in TRONCAL_ENTRIES)
     pb = compute_payback(req, {ph: r.kpis.avgDelaySec for ph, r in results.items()}, persons, tr_delta)
     return CompareSimulationResponse(reproducibleHash=request_hash(req), request=req, phases=PhaseResults(**results), payback=pb, computeTimeMs=0)
