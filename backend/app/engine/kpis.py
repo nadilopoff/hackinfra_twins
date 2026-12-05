@@ -45,12 +45,24 @@ def build_spillback(
         )
     improved = [r for r in rows if r.deltaDelayPct < s.interventionImprovesPct]
     risky = [r for r in rows if r.status == "spillback_risk"]
+    improved_ids = {r.id for r in improved}
     # Traslado de fila = efecto de la INTERVENCIÓN: solo se evalúa en post_construction (en obra no hay intervención).
-    moved = phase == "post_construction" and bool(improved) and any(r.id not in {i.id for i in improved} for r in risky)
-    # spillbackScore: fracción de la cola fuera del nudo (veh·m) que es NUEVA respecto de base. 0 = no se trasladó fila.
-    bo = queue_vm_outside if base_vm_outside is None else base_vm_outside
-    new_out = max(0.0, queue_vm_outside - bo)
-    score = 0.0 if phase == "base" or new_out <= 1e-9 else max(0.0, min(1.0, new_out / max(queue_vm_outside, 1e-9)))
+    moved = phase == "post_construction" and bool(improved) and any(r.id not in improved_ids for r in risky)
+
+    # spillbackScore (0..1): de la fila máxima total (suma de corredores), qué fracción es fila NUEVA vs base
+    # en corredores en spillback_risk que no mejoraron. 0 = no se trasladó ni se derramó fila.
+    qb = base_queue_m or {}
+    total_q = sum(r.maxQueueM for r in rows)
+    new_q = sum(max(0.0, r.maxQueueM - qb.get(r.id, 0.0)) for r in risky if r.id not in improved_ids)
+    score = 0.0 if phase == "base" or total_q <= 1e-9 else max(0.0, min(1.0, new_q / total_q))
+
+    def why(r) -> str:
+        reasons = []
+        if r.deltaDelayPct > s.riskPct and r.phaseDelaySec - r.baseDelaySec > s.minRiskDeltaSec:
+            reasons.append(f"demora {r.deltaDelayPct:+.0f}%")
+        if r.maxQueueM > thr[r.id] and r.maxQueueM > qb.get(r.id, 0.0) * s.queueGrowthFactor:
+            reasons.append(f"fila {r.maxQueueM:.0f} m vs {qb.get(r.id, 0.0):.0f} m hoy")
+        return f"{r.name} ({', '.join(reasons) or 'riesgo'})"
 
     if phase == "base":
         verdict = "Situación actual: referencia para comparar con la misma demanda."
@@ -59,14 +71,12 @@ def build_spillback(
     elif moved:
         verdict = (
             "Movió el taco: mejora " + ", ".join(f"{r.name} ({r.deltaDelayPct:+.0f}%)" for r in improved)
-            + " pero empeora " + ", ".join(f"{r.name} ({r.deltaDelayPct:+.0f}%)" for r in risky) + "."
+            + " pero empeora " + ", ".join(why(r) for r in risky if r.id not in improved_ids) + "."
         )
     elif risky and phase.startswith("construction"):
-        verdict = "La obra derrama fila hacia: " + ", ".join(
-            f"{r.name} ({r.deltaDelayPct:+.0f}%, cola {r.maxQueueM:.0f} m)" for r in risky) + "."
+        verdict = "La obra derrama fila hacia: " + ", ".join(why(r) for r in risky) + "."
     elif risky:
-        verdict = "Sin traslado neto de fila, pero hay riesgo de derrame en: " + ", ".join(
-            f"{r.name} ({r.deltaDelayPct:+.0f}%, cola {r.maxQueueM:.0f} m)" for r in risky) + "."
+        verdict = "Sin traslado neto de fila, pero hay riesgo de derrame en: " + ", ".join(why(r) for r in risky) + "."
     elif improved:
         verdict = "No movió el taco: mejora " + ", ".join(r.name for r in improved) + " sin empeorar otros corredores."
     else:
