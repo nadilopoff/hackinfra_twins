@@ -174,6 +174,17 @@ def what_if(body: C.WhatIfRequest):
     return C.WhatIfResponse(request=req, explanation=explanation, source=src)
 
 
+@app.get("/api/sensitivity")
+def sensitivity():
+    """Robustez: veredictos de los 3 presets con 5 semillas y 5 niveles de demanda (precalculado; no es parte del contrato 6.2)."""
+    f = CACHE / "sensitivity.json"
+    if f.exists():
+        return json.loads(f.read_text())
+    from .engine.sensitivity import run_sensitivity
+
+    return run_sensitivity()
+
+
 @app.get("/api/ground-truth", response_model=C.GroundTruthResponse, response_model_exclude_none=True)
 def ground_truth():
     return C.GroundTruthResponse.model_validate_json((CACHE / "ground_truth_snapshot.json").read_text())

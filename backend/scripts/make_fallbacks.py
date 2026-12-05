@@ -49,6 +49,11 @@ def main():
     res, _ = optimize(OptimizeRequest(demandProfile=tpl.demandProfile), tpl)
     w("optimize_fallback.json", res)
 
+    from backend.app.engine.sensitivity import run_sensitivity
+
+    (CACHE / "sensitivity.json").write_text(json.dumps(run_sensitivity(), ensure_ascii=False, indent=1))
+    print("ok sensitivity.json")
+
     w("ficha_fallback.json", FichaResponse(
         title="NudoCero · Ficha Breve · Nudo El Cortijo / Vespucio Norte",
         subtitle="Plantilla sin IA: se completa con los KPIs reales de /api/simulate/compare",
