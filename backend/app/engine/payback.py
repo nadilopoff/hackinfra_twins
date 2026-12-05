@@ -119,6 +119,7 @@ def compute_payback(
         f"Patagónica capta el beneficio directo de accesibilidad; la concesionaria ve {n(tag_delta, True)} MM CLP/año en flujo pagado; "
         f"el aporte público se canaliza vía mitigación IMIV (Ley 20.958). La concesión vence en {a.concession.concessionEndYear}: "
         f"la concesionaria tiene poco horizonte para recuperar inversión, lo que justifica el co-financiamiento. "
+        f"Precedente real: las 'Obras de Mitigación Walmart' en Autopista Central (DS MOP 133/2019) las pagó el privado y se incorporaron a la concesión. "
         f"Valor social del tiempo y tarifas: MDSF/MOP 2026 (verificados); CAPEX y costos de refuerzo: supuestos."
     )
 
