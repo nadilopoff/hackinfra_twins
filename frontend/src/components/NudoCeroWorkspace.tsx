@@ -4,12 +4,14 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   Activity,
   AlertTriangle,
+  Check,
   CheckCircle2,
   Columns2,
   Construction,
   FileText,
   HardHat,
   Layers,
+  Link2,
   Pause,
   Play,
   Radio,
@@ -40,6 +42,7 @@ import {
   runWhatIf,
 } from "@/lib/api";
 import { buildLocalFicha, runLocalComparison } from "@/lib/localSim";
+import { buildShareableScenarioUrl, decodeScenarioFromSearchParams } from "@/lib/reproUrl";
 import {
   CompareSimulationResponse,
   FichaResponse,
@@ -135,8 +138,25 @@ export function NudoCeroWorkspace() {
   const [fichaData, setFichaData] = useState<FichaResponse>(() =>
     buildLocalFicha(runLocalComparison(initialPreset.request))
   );
+  const [copiedLink, setCopiedLink] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Hydrate reproducible scenario from URL query params if shared
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.location.search) return;
+    const decoded = decodeScenarioFromSearchParams(
+      window.location.search,
+      initialPreset.request,
+      "post_construction"
+    );
+    if (decoded.hasScenarioParams) {
+      setRequest(decoded.request);
+      setActivePresetId("custom");
+      if (decoded.phase) setSelectedPhase(decoded.phase);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Initial backend probe & network/ground-truth fetch
   useEffect(() => {
@@ -335,6 +355,31 @@ export function NudoCeroWorkspace() {
               <span className="text-slate-600">|</span>
               <span>{Math.round(sim.computeTimeMs)}ms</span>
             </div>
+
+            {/* Copy Reproducible URL Button */}
+            <button
+              onClick={async () => {
+                if (typeof window === "undefined") return;
+                const url = buildShareableScenarioUrl(
+                  `${window.location.origin}${window.location.pathname}`,
+                  request,
+                  selectedPhase
+                );
+                window.history.replaceState(null, "", url);
+                try {
+                  await navigator.clipboard.writeText(url);
+                } catch {
+                  // Clipboard unavailable in insecure context
+                }
+                setCopiedLink(true);
+                setTimeout(() => setCopiedLink(false), 1800);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-slate-200 transition hover:border-cyan-500/50 hover:text-cyan-200"
+              title="Copiar URL reproducible con esta semilla, demanda e intervención"
+            >
+              {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Link2 className="h-3.5 w-3.5" />}
+              {copiedLink ? "Copiado" : "Link"}
+            </button>
 
             {/* ElevenLabs Voice Brief Button */}
             <button

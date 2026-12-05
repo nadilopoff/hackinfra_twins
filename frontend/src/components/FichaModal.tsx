@@ -12,6 +12,18 @@ interface FichaModalProps {
   groundTruth: GroundTruthResponse;
 }
 
+function formatInt(value: number): string {
+  return Math.round(value).toLocaleString("es-CL");
+}
+
+function formatPaybackMonths(months: number): string {
+  if (!Number.isFinite(months) || months >= 999) {
+    return ">60 meses (No recupera)";
+  }
+  const rounded = Math.round(months * 10) / 10;
+  return `${rounded.toLocaleString("es-CL", { maximumFractionDigits: 1 })} meses`;
+}
+
 export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModalProps) {
   if (!open) return null;
 
@@ -24,6 +36,12 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
   const totalCars = Math.round(sim.request.demandProfile.carsPerHour * mult);
   const totalTrucks = Math.round(sim.request.demandProfile.trucksPerHour * mult);
   const coFunding = sim.payback.concessionImpact.recommendedCoFunding;
+  const shortHash =
+    ficha.reproducibleHash.length > 16
+      ? ficha.reproducibleHash.slice(0, 12)
+      : ficha.reproducibleHash;
+  const paybackRawLabel = formatPaybackMonths(sim.payback.paybackMonthsRaw);
+  const paybackReinfLabel = formatPaybackMonths(sim.payback.paybackMonthsReinforced);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm print:static print:inset-auto print:z-auto print:block print:bg-white print:p-0 print:backdrop-blur-none">
@@ -65,8 +83,8 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
             <span className="rounded-md border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-cyan-300">
               FICHA BREVE REPRODUCIBLE
             </span>
-            <span className="font-mono text-xs text-slate-400">
-              Hash: {ficha.reproducibleHash} · Seed #{sim.request.seed}
+            <span className="font-mono text-xs text-slate-400" title={ficha.reproducibleHash}>
+              Hash: {shortHash} · Seed #{Math.round(sim.request.seed)}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -103,8 +121,8 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
             </div>
           </div>
           <div className="text-right font-mono text-[10px] text-slate-700">
-            <div className="font-bold text-slate-950">Hash: {ficha.reproducibleHash}</div>
-            <div>Seed #{sim.request.seed} · Determinista</div>
+            <div className="font-bold text-slate-950">Hash: {shortHash}</div>
+            <div>Seed #{Math.round(sim.request.seed)} · Determinista</div>
           </div>
         </div>
 
@@ -159,26 +177,26 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
                   <td className="px-3.5 py-2.5 font-sans font-medium print:px-3 print:py-2 print:text-slate-900">
                     0. Escenario Base (Hoy)
                   </td>
-                  <td className="px-3.5 py-2.5 text-right print:px-3 print:py-2">{base.avgDelaySec} s</td>
-                  <td className="px-3.5 py-2.5 text-right print:px-3 print:py-2">{base.maxQueueMeters} m</td>
-                  <td className="px-3.5 py-2.5 text-right print:px-3 print:py-2">{base.completedTrips}</td>
-                  <td className="px-3.5 py-2.5 text-right print:px-3 print:py-2">{base.pendingTrips}</td>
+                  <td className="px-3.5 py-2.5 text-right print:px-3 print:py-2">{formatInt(base.avgDelaySec)} s</td>
+                  <td className="px-3.5 py-2.5 text-right print:px-3 print:py-2">{formatInt(base.maxQueueMeters)} m</td>
+                  <td className="px-3.5 py-2.5 text-right print:px-3 print:py-2">{formatInt(base.completedTrips)}</td>
+                  <td className="px-3.5 py-2.5 text-right print:px-3 print:py-2">{formatInt(base.pendingTrips)}</td>
                 </tr>
                 <tr className="bg-red-950/15 print:bg-red-50">
                   <td className="px-3.5 py-2.5 font-sans font-medium text-red-300 print:px-3 print:py-2 print:text-red-900">
                     1A. En Obra (Sin Refuerzo)
                   </td>
                   <td className="px-3.5 py-2.5 text-right text-red-300 print:px-3 print:py-2 print:font-semibold print:text-red-900">
-                    {raw.avgDelaySec} s
+                    {formatInt(raw.avgDelaySec)} s
                   </td>
                   <td className="px-3.5 py-2.5 text-right text-red-300 print:px-3 print:py-2 print:font-semibold print:text-red-900">
-                    {raw.maxQueueMeters} m
+                    {formatInt(raw.maxQueueMeters)} m
                   </td>
                   <td className="px-3.5 py-2.5 text-right print:px-3 print:py-2 print:text-slate-900">
-                    {raw.completedTrips}
+                    {formatInt(raw.completedTrips)}
                   </td>
                   <td className="px-3.5 py-2.5 text-right text-red-300 print:px-3 print:py-2 print:font-semibold print:text-red-900">
-                    {raw.pendingTrips}
+                    {formatInt(raw.pendingTrips)}
                   </td>
                 </tr>
                 <tr className="bg-amber-950/15 print:bg-amber-50">
@@ -186,16 +204,16 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
                     1B. En Obra (Con Plan Refuerzo)
                   </td>
                   <td className="px-3.5 py-2.5 text-right text-amber-200 print:px-3 print:py-2 print:font-semibold print:text-amber-950">
-                    {reinf.avgDelaySec} s
+                    {formatInt(reinf.avgDelaySec)} s
                   </td>
                   <td className="px-3.5 py-2.5 text-right text-amber-200 print:px-3 print:py-2 print:font-semibold print:text-amber-950">
-                    {reinf.maxQueueMeters} m
+                    {formatInt(reinf.maxQueueMeters)} m
                   </td>
                   <td className="px-3.5 py-2.5 text-right print:px-3 print:py-2 print:text-slate-900">
-                    {reinf.completedTrips}
+                    {formatInt(reinf.completedTrips)}
                   </td>
                   <td className="px-3.5 py-2.5 text-right text-amber-200 print:px-3 print:py-2 print:font-semibold print:text-amber-950">
-                    {reinf.pendingTrips}
+                    {formatInt(reinf.pendingTrips)}
                   </td>
                 </tr>
                 <tr className="bg-emerald-950/20 print:bg-emerald-50">
@@ -203,16 +221,16 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
                     2. Post-Obra (Solución Activa)
                   </td>
                   <td className="px-3.5 py-2.5 text-right font-bold text-emerald-300 print:px-3 print:py-2 print:text-emerald-950">
-                    {post.avgDelaySec} s
+                    {formatInt(post.avgDelaySec)} s
                   </td>
                   <td className="px-3.5 py-2.5 text-right font-bold text-emerald-300 print:px-3 print:py-2 print:text-emerald-950">
-                    {post.maxQueueMeters} m
+                    {formatInt(post.maxQueueMeters)} m
                   </td>
                   <td className="px-3.5 py-2.5 text-right font-bold text-emerald-300 print:px-3 print:py-2 print:text-emerald-950">
-                    {post.completedTrips}
+                    {formatInt(post.completedTrips)}
                   </td>
                   <td className="px-3.5 py-2.5 text-right font-bold text-emerald-300 print:px-3 print:py-2 print:text-emerald-950">
-                    {post.pendingTrips}
+                    {formatInt(post.pendingTrips)}
                   </td>
                 </tr>
               </tbody>
@@ -232,22 +250,32 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
                 <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-2 print:border-slate-300 print:bg-slate-50">
                   <div className="text-[10px] text-slate-400 print:text-[9px] print:text-slate-600">CAPEX OBRA</div>
                   <div className="font-bold text-slate-100 print:text-slate-950">
-                    ${sim.payback.capexMClp.toLocaleString("es-CL")}M CLP
+                    ${formatInt(sim.payback.capexMClp)}M CLP
                   </div>
                 </div>
                 <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-2 print:border-slate-300 print:bg-slate-50">
                   <div className="text-[10px] text-slate-400 print:text-[9px] print:text-slate-600">PLAN REFUERZO</div>
                   <div className="font-bold text-emerald-300 print:text-emerald-800">
-                    ${sim.payback.reinforcementCostMClp.toLocaleString("es-CL")}M CLP
+                    ${formatInt(sim.payback.reinforcementCostMClp)}M CLP
                   </div>
                 </div>
               </div>
-              <div className="mt-2 hidden grid-cols-2 gap-2 font-mono text-[10px] print:grid">
-                <div className="rounded border border-red-200 bg-red-50 px-2 py-1 text-red-900">
-                  Payback sin plan: <span className="font-bold">{sim.payback.paybackMonthsRaw} meses</span>
+              <div className="mt-2 grid grid-cols-2 gap-2 font-mono text-[10px]">
+                <div className="rounded-lg border border-red-500/30 bg-red-950/20 px-2 py-1.5 text-red-200 print:rounded print:border-red-200 print:bg-red-50 print:py-1 print:text-red-900">
+                  <div>
+                    Payback sin plan: <span className="font-bold">{paybackRawLabel}</span>
+                  </div>
+                  <div className="text-[9px] text-slate-400 print:text-red-800/80">
+                    -{formatInt(sim.payback.constructionLostHoursRaw)} h obra
+                  </div>
                 </div>
-                <div className="rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-emerald-900">
-                  Payback c/ refuerzo: <span className="font-bold">{sim.payback.paybackMonthsReinforced} meses</span>
+                <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/20 px-2 py-1.5 text-emerald-200 print:rounded print:border-emerald-200 print:bg-emerald-50 print:py-1 print:text-emerald-900">
+                  <div>
+                    Payback c/ refuerzo: <span className="font-bold">{paybackReinfLabel}</span>
+                  </div>
+                  <div className="text-[9px] text-slate-400 print:text-emerald-800/80">
+                    -{formatInt(sim.payback.constructionLostHoursReinforced)} h obra · +{formatInt(sim.payback.monthlySavedHoursPost)} h/mes
+                  </div>
                 </div>
               </div>
             </div>
@@ -281,10 +309,10 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
           {/* Print-only executive audit footer */}
           <div className="hidden items-center justify-between border-t border-slate-300 pt-2.5 font-mono text-[9px] text-slate-600 print:flex">
             <span>
-              Cofinanciamiento sugerido: Patagónica {coFunding.patagonicaPct}% · Vespucio Norte {coFunding.concessionairePct}% · IMIV {coFunding.publicImivPct}%
+              Cofinanciamiento sugerido: Patagónica {Math.round(coFunding.patagonicaPct)}% · Vespucio Norte {Math.round(coFunding.concessionairePct)}% · IMIV {Math.round(coFunding.publicImivPct)}%
             </span>
             <span>
-              Beneficio social estimado: ${sim.payback.socialBenefitAnnualMClp.toLocaleString("es-CL")}M CLP/año
+              Beneficio social estimado: ${formatInt(sim.payback.socialBenefitAnnualMClp)}M CLP/año
             </span>
           </div>
         </div>
