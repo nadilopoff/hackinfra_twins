@@ -59,6 +59,15 @@ def main():
     (CACHE / "sequence.json").write_text(json.dumps(run_sequence(tpl), ensure_ascii=False, indent=1))
     print("ok sequence.json")
 
+    # Fichas redactadas por Mistral para los 3 presets: quedan en el caché de disco (offline en la mesa).
+    from backend.app import ai
+    from backend.app.engine.simulate import compare
+    from backend.app.ficha import build_template_ficha
+
+    for k in PRESETS:
+        f = ai.ficha(build_template_ficha(compare(preset_request(k))))
+        print("ficha", k, f.source)
+
     w("ficha_fallback.json", FichaResponse(
         title="NudoCero · Ficha Breve · Nudo El Cortijo / Vespucio Norte",
         subtitle="Plantilla sin IA: se completa con los KPIs reales de /api/simulate/compare",

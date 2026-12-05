@@ -19,6 +19,15 @@ pregunta pide. Campos y rangos:
 - demandProfile: carsPerHour (100-6000), trucksPerHour (0-1500), horizonSec (3600), peakMultiplier (0.5-2.0, opcional)
 - intervention: directAccessRamp, decelerationLane, adaptiveSignals, dedicatedTruckBay (booleanos)
 - construction: durationMonths (1-36), closedLanes (1 o 2), nightWorkOnly, truckOffPeakShiftPct (0-60), tempDetourActive, tempSignalsActive
+Reglas de traducción (obligatorias):
+- "X% más demanda", "mall", "demanda futura" → demandProfile.peakMultiplier = 1 + X/100 (mall sin %: 1.25). NO cambies carsPerHour por eso.
+- "N autos por hora" → carsPerHour = N. "N camiones" → trucksPerHour = N.
+- "sin refuerzo" / "sin plan" → nightWorkOnly=false, truckOffPeakShiftPct=0, tempDetourActive=false, tempSignalsActive=false.
+- "de día" / "diurna" → nightWorkOnly=false. "de noche" / "nocturna" → nightWorkOnly=true.
+- "sin pista de desaceleración" → decelerationLane=false. "sin acceso" → directAccessRamp=false. "con bahía" → dedicatedTruckBay=true.
+- "N meses" → construction.durationMonths = N. "dos pistas" → closedLanes=2.
+Ejemplo: "mall +25% y obra de 12 meses de día sin refuerzo" → peakMultiplier 1.25, durationMonths 12, nightWorkOnly false,
+truckOffPeakShiftPct 0, tempDetourActive false, tempSignalsActive false (todo lo demás igual al base).
 Responde SOLO un objeto JSON {"request": <SimulationRequest>, "explanation": "<una frase en español de Chile>"}.
 No inventes campos. seed y scenarioId se mantienen."""
 
@@ -38,10 +47,25 @@ def _nums(text: str) -> set[str]:
     return {n.strip(".,") for n in _NUM.findall(text)}
 
 
+def _deterministic_overrides(text: str, req: C.SimulationRequest) -> C.SimulationRequest:
+    """Palabras clave inequívocas se aplican siempre, gane lo que gane el LLM (red de seguridad)."""
+    t = text.lower()
+    c, d = req.construction.model_dump(), req.demandProfile.model_dump()
+    if "sin refuerzo" in t or "sin plan" in t:
+        c.update(nightWorkOnly=False, truckOffPeakShiftPct=0, tempDetourActive=False, tempSignalsActive=False)
+    if "diurn" in t or "de día" in t or "de dia" in t:
+        c["nightWorkOnly"] = False
+    m = re.search(r"(\d+(?:[.,]\d+)?)\s*%\s*(?:más|mas)?", t)
+    if m and ("demanda" in t or "mall" in t or "más" in t or "mas" in t):
+        d["peakMultiplier"] = 1 + float(m.group(1).replace(",", ".")) / 100
+    return req.model_copy(update={"construction": C.ConstructionConfig(**c), "demandProfile": C.DemandProfile(**d)})
+
+
 def what_if(text: str, base: C.SimulationRequest, rule_based: C.SimulationRequest) -> tuple[C.SimulationRequest, str, str]:
     try:
         out = mistral.chat_json(WHATIF_SYSTEM, json.dumps({"base": C.dump(base), "pregunta": text}, ensure_ascii=False))
         req = C.SimulationRequest.model_validate({**out["request"], "seed": base.seed, "scenarioId": base.scenarioId, "phase": None})
+        req = _deterministic_overrides(text, req)
         return req, str(out.get("explanation", "Interpretado con Mistral.")), "live"
     except (LLMError, KeyError, TypeError, ValidationError):
         return rule_based, "Interpretación por reglas (respaldo sin IA).", "rule_based"
@@ -49,7 +73,7 @@ def what_if(text: str, base: C.SimulationRequest, rule_based: C.SimulationReques
 
 def ficha(tpl: C.FichaResponse) -> C.FichaResponse:
     try:
-        out = mistral.chat_json(FICHA_SYSTEM, json.dumps(C.dump(tpl), ensure_ascii=False))
+        out = mistral.chat_json(FICHA_SYSTEM, json.dumps(C.dump(tpl), ensure_ascii=False), timeout=20)
         cand = C.FichaResponse.model_validate({**out, "unverifiedAssumptions": tpl.unverifiedAssumptions, "source": "live"})
         allowed = _nums(json.dumps(C.dump(tpl), ensure_ascii=False))
         if not _nums(" ".join(s.body for s in cand.sections)) <= allowed:  # cifras inventadas → plantilla
