@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
-import { Crosshair } from "lucide-react";
+import { Crosshair, Pin, X } from "lucide-react";
 import {
   CorridorId,
   EdgeFrameState,
@@ -37,8 +37,53 @@ interface HoveredRoadState {
   y: number;
 }
 
+interface PinnedRoadState {
+  edgeId: string;
+  lngLat: [number, number];
+  x: number;
+  y: number;
+}
+
 const DEFAULT_PITCH = 24;
 const DEFAULT_BEARING = -8;
+const PITCH_2D = 0;
+const PITCH_3D = 42;
+
+function createFlowChevronImageData(fillColor: string): ImageData | null {
+  if (typeof document === "undefined") return null;
+  const size = 24;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.clearRect(0, 0, size, size);
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+
+  // Crisp directional chevron pointing east (+x) to match MapLibre line direction
+  const drawChevron = () => {
+    ctx.beginPath();
+    ctx.moveTo(7, 5);
+    ctx.lineTo(17, 12);
+    ctx.lineTo(7, 19);
+  };
+
+  // Dark contrast halo for legibility over green/amber/red lines
+  drawChevron();
+  ctx.strokeStyle = "rgba(8, 11, 17, 0.92)";
+  ctx.lineWidth = 5.2;
+  ctx.stroke();
+
+  // Sharp inner chevron
+  drawChevron();
+  ctx.strokeStyle = fillColor;
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+
+  return ctx.getImageData(0, 0, size, size);
+}
 
 const CORRIDOR_LABELS: Record<CorridorId, string> = {
   vespucio_troncal: "Vespucio Troncal",
@@ -164,6 +209,8 @@ const DARK_RASTER_STYLE: maplibregl.StyleSpecification = {
         "https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
       ],
       tileSize: 256,
+      minzoom: 0,
+      maxzoom: 19,
       attribution: "© OpenStreetMap · © CARTO",
     },
   },
@@ -219,8 +266,14 @@ function buildRoadsGeoJSON(
     type: "FeatureCollection",
     features: edges
       .filter((edge) => {
+        if (!Array.isArray(edge.coordinates) || edge.coordinates.length < 2) return false;
         const st = stateById.get(edge.id);
-        return st ? st.carsCount + st.trucksCount > 0 || st.occupancy > 0 : !edge.isProposedRamp && !edge.isDetour;
+        if (edge.isProposedRamp || edge.isDetour) {
+          return Boolean(
+            st && (st.carsCount + st.trucksCount > 0 || st.occupancy > 0 || st.underConstruction)
+          );
+        }
+        return true;
       })
       .map((edge) => {
         const st = stateById.get(edge.id);
@@ -256,12 +309,13 @@ function buildVehiclesGeoJSON(
   const features: GeoJSON.Feature<GeoJSON.Point>[] = [];
 
   for (const edge of edges) {
+    if (!Array.isArray(edge.coordinates) || edge.coordinates.length < 2) continue;
     const st = stateById.get(edge.id);
-    if (!st || (st.carsCount === 0 && st.trucksCount === 0)) continue;
+    if (!st || (st.carsCount <= 0.05 && st.trucksCount <= 0.05)) continue;
 
     // Render capped number of sharp particles proportional to real vehicle density
-    const carDots = Math.min(14, Math.max(2, Math.round(st.carsCount / 4)));
-    const truckDots = Math.min(6, Math.max(st.trucksCount > 0 ? 1 : 0, Math.round(st.trucksCount / 3)));
+    const carDots = st.carsCount > 0.05 ? Math.min(14, Math.max(1, Math.round(st.carsCount / 4))) : 0;
+    const truckDots = st.trucksCount > 0.05 ? Math.min(6, Math.max(1, Math.round(st.trucksCount / 3))) : 0;
     const speedFactor = Math.max(0.08, st.speedKmh / 75);
 
     for (let i = 0; i < carDots; i++) {
@@ -328,6 +382,7 @@ export function TrafficMapCanvas({
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const readyRef = useRef(false);
   const syncingRef = useRef(false);
+  const phaseRef = useRef(0);
   const lastEmittedCameraRef = useRef<CameraState | null>(null);
   const onCameraMoveRef = useRef(onCameraMove);
   const edgeStatesRef = useRef(edgeStates);
@@ -335,6 +390,27 @@ export function TrafficMapCanvas({
   const speedRef = useRef(playbackSpeed);
   const networkRef = useRef(network);
   const [hoveredRoad, setHoveredRoad] = useState<HoveredRoadState | null>(null);
+  const [pinnedRoad, setPinnedRoad] = useState<PinnedRoadState | null>(null);
+  const [is3DView, setIs3DView] = useState<boolean>(true);
+  const pinnedRoadRef = useRef<PinnedRoadState | null>(null);
+
+  pinnedRoadRef.current = pinnedRoad;
+
+  const networkSignature = useMemo(() => {
+    const firstId = network.edges[0]?.id ?? "";
+    const lastId = network.edges[network.edges.length - 1]?.id ?? "";
+    return [
+      network.scenarioId,
+      network.edges.length,
+      firstId,
+      lastId,
+      network.center[0].toFixed(5),
+      network.center[1].toFixed(5),
+      network.zoom.toFixed(2),
+    ].join("|");
+  }, [network]);
+
+  const prevNetworkSigRef = useRef(networkSignature);
 
   onCameraMoveRef.current = onCameraMove;
   edgeStatesRef.current = edgeStates;
@@ -365,16 +441,18 @@ export function TrafficMapCanvas({
 
       map.addSource("roads", {
         type: "geojson",
+        promoteId: "id",
         data: buildRoadsGeoJSON(networkRef.current.edges, stateMap),
       });
 
       map.addSource("vehicles", {
         type: "geojson",
-        data: buildVehiclesGeoJSON(networkRef.current.edges, stateMap, 0),
+        data: buildVehiclesGeoJSON(networkRef.current.edges, stateMap, phaseRef.current),
       });
 
       map.addSource("landmarks", {
         type: "geojson",
+        promoteId: "id",
         data: buildLandmarksGeoJSON(networkRef.current),
       });
 
@@ -385,9 +463,9 @@ export function TrafficMapCanvas({
         source: "roads",
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
-          "line-width": ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 8, 0.95, 16],
-          "line-blur": 8,
-          "line-opacity": 0.42,
+          "line-width": ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 7, 0.95, 14],
+          "line-blur": 7,
+          "line-opacity": 0.36,
           "line-color": [
             "interpolate",
             ["linear"],
@@ -417,6 +495,34 @@ export function TrafficMapCanvas({
         },
       });
 
+      // Pinned road crisp cyan tactical highlight
+      map.addLayer({
+        id: "roads-pinned",
+        type: "line",
+        source: "roads",
+        filter: ["==", ["get", "id"], ""],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-width": 14,
+          "line-color": "#22d3ee",
+          "line-blur": 2.5,
+          "line-opacity": 0.65,
+        },
+      });
+
+      // Dark casing separates parallel dual carriageways cleanly on real OSM geometry
+      map.addLayer({
+        id: "roads-casing",
+        type: "line",
+        source: "roads",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-width": ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 4.6, 0.95, 7.6],
+          "line-color": "#080b11",
+          "line-opacity": 0.85,
+        },
+      });
+
       // Main crisp corridor line
       map.addLayer({
         id: "roads-core",
@@ -424,8 +530,8 @@ export function TrafficMapCanvas({
         source: "roads",
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
-          "line-width": ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 3.5, 0.95, 7],
-          "line-opacity": 0.95,
+          "line-width": ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 2.8, 0.95, 5.8],
+          "line-opacity": 0.96,
           "line-color": [
             "interpolate",
             ["linear"],
@@ -484,7 +590,7 @@ export function TrafficMapCanvas({
         },
       });
 
-      // Invisible wide hit-target layer for responsive hover inspection
+      // Invisible wide hit-target layer for responsive hover and click-to-pin inspection
       map.addLayer({
         id: "roads-hit",
         type: "line",
@@ -495,6 +601,61 @@ export function TrafficMapCanvas({
           "line-opacity": 0,
         },
       });
+
+      // Runtime directional flow chevrons (no external sprite/glyphs required)
+      const baseChevron = createFlowChevronImageData("rgba(248, 250, 252, 0.92)");
+      const activeChevron = createFlowChevronImageData("#22d3ee");
+      if (baseChevron && !map.hasImage("flow-chevron")) {
+        map.addImage("flow-chevron", baseChevron, { pixelRatio: 2 });
+      }
+      if (activeChevron && !map.hasImage("flow-chevron-active")) {
+        map.addImage("flow-chevron-active", activeChevron, { pixelRatio: 2 });
+      }
+
+      if (map.hasImage("flow-chevron")) {
+        map.addLayer({
+          id: "roads-flow-arrows",
+          type: "symbol",
+          source: "roads",
+          layout: {
+            "symbol-placement": "line",
+            "symbol-spacing": 96,
+            "icon-image": "flow-chevron",
+            "icon-size": 0.72,
+            "icon-rotation-alignment": "map",
+            "icon-pitch-alignment": "map",
+            "icon-keep-upright": false,
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true,
+          },
+          paint: {
+            "icon-opacity": 0.44,
+          },
+        });
+      }
+
+      if (map.hasImage("flow-chevron-active")) {
+        map.addLayer({
+          id: "roads-flow-arrows-active",
+          type: "symbol",
+          source: "roads",
+          filter: ["==", ["get", "id"], ""],
+          layout: {
+            "symbol-placement": "line",
+            "symbol-spacing": 52,
+            "icon-image": "flow-chevron-active",
+            "icon-size": 0.95,
+            "icon-rotation-alignment": "map",
+            "icon-pitch-alignment": "map",
+            "icon-keep-upright": false,
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true,
+          },
+          paint: {
+            "icon-opacity": 0.96,
+          },
+        });
+      }
 
       // Live vehicle particles: Cars
       map.addLayer({
@@ -567,13 +728,47 @@ export function TrafficMapCanvas({
         map.getCanvas().style.cursor = "";
         setHoveredRoad(null);
       });
+
+      map.on("click", (e) => {
+        const hits = map.getLayer("roads-hit")
+          ? map.queryRenderedFeatures(e.point, { layers: ["roads-hit"] })
+          : [];
+        const feat = hits[0];
+        const edgeId = feat?.properties?.id ? String(feat.properties.id) : null;
+        if (edgeId) {
+          setPinnedRoad((prev) =>
+            prev?.edgeId === edgeId
+              ? null
+              : {
+                  edgeId,
+                  lngLat: [e.lngLat.lng, e.lngLat.lat],
+                  x: e.point.x,
+                  y: e.point.y,
+                }
+          );
+        } else {
+          setPinnedRoad(null);
+        }
+      });
     });
 
     map.on("dragstart", () => {
       setHoveredRoad(null);
     });
 
+    map.on("pitchend", () => {
+      setIs3DView(map.getPitch() > 8);
+    });
+
     map.on("move", () => {
+      const pinned = pinnedRoadRef.current;
+      if (pinned) {
+        const pt = map.project(pinned.lngLat);
+        if (Math.abs(pt.x - pinned.x) >= 0.5 || Math.abs(pt.y - pinned.y) >= 0.5) {
+          setPinnedRoad((prev) => (prev ? { ...prev, x: pt.x, y: pt.y } : null));
+        }
+      }
+
       const cb = onCameraMoveRef.current;
       if (syncingRef.current || !cb) return;
       const c = map.getCenter();
@@ -621,12 +816,36 @@ export function TrafficMapCanvas({
     };
   }, [network, compact]);
 
-  // Update hovered road highlight layer
+  // Update hovered, pinned, and active flow-chevron highlight layers
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !readyRef.current || !map.getLayer("roads-hover")) return;
-    map.setFilter("roads-hover", ["==", ["get", "id"], hoveredRoad?.edgeId ?? ""]);
-  }, [hoveredRoad?.edgeId]);
+    if (!map || !readyRef.current) return;
+    const hoverId = hoveredRoad?.edgeId ?? "";
+    const pinnedId = pinnedRoad?.edgeId ?? "";
+    const activeArrowId = pinnedId || hoverId;
+
+    if (map.getLayer("roads-hover")) {
+      map.setFilter("roads-hover", ["==", ["get", "id"], hoverId !== pinnedId ? hoverId : ""]);
+    }
+    if (map.getLayer("roads-pinned")) {
+      map.setFilter("roads-pinned", ["==", ["get", "id"], pinnedId]);
+    }
+    if (map.getLayer("roads-flow-arrows-active")) {
+      map.setFilter("roads-flow-arrows-active", ["==", ["get", "id"], activeArrowId]);
+    }
+  }, [hoveredRoad?.edgeId, pinnedRoad?.edgeId]);
+
+  // Allow Escape key to release a pinned road tooltip quickly
+  useEffect(() => {
+    if (!pinnedRoad) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPinnedRoad(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [pinnedRoad]);
 
   // Sync camera from peer split-screen map
   useEffect(() => {
@@ -639,23 +858,88 @@ export function TrafficMapCanvas({
       bearing: syncedCamera.bearing,
       pitch: syncedCamera.pitch,
     });
+    setIs3DView(syncedCamera.pitch > 8);
+    if (pinnedRoadRef.current) {
+      const pt = map.project(pinnedRoadRef.current.lngLat);
+      setPinnedRoad((prev) => (prev ? { ...prev, x: pt.x, y: pt.y } : null));
+    }
     syncingRef.current = false;
   }, [syncedCamera]);
 
-  // Update road occupancy layers whenever frame changes
+  // Update road, vehicle, and landmark GeoJSON sources whenever frame or network changes
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
-    const src = map.getSource("roads") as maplibregl.GeoJSONSource | undefined;
-    if (!src) return;
     const stateMap = new Map(edgeStates.map((e) => [e.edgeId, e]));
-    src.setData(buildRoadsGeoJSON(network.edges, stateMap));
+
+    const roadsSrc = map.getSource("roads") as maplibregl.GeoJSONSource | undefined;
+    if (roadsSrc) {
+      roadsSrc.setData(buildRoadsGeoJSON(network.edges, stateMap));
+    }
+
+    const vehiclesSrc = map.getSource("vehicles") as maplibregl.GeoJSONSource | undefined;
+    if (vehiclesSrc) {
+      vehiclesSrc.setData(buildVehiclesGeoJSON(network.edges, stateMap, phaseRef.current));
+    }
+
+    const landmarksSrc = map.getSource("landmarks") as maplibregl.GeoJSONSource | undefined;
+    if (landmarksSrc) {
+      landmarksSrc.setData(buildLandmarksGeoJSON(network));
+    }
   }, [edgeStates, network]);
+
+  // Smoothly re-frame map and clear stale hover when network topology changes (e.g. fallback -> OSM)
+  useEffect(() => {
+    if (networkSignature === prevNetworkSigRef.current) return;
+    prevNetworkSigRef.current = networkSignature;
+
+    setHoveredRoad(null);
+    setPinnedRoad(null);
+    const map = mapRef.current;
+    if (!map) return;
+
+    map.getCanvas().style.cursor = "";
+    if (readyRef.current) {
+      if (map.getLayer("roads-hover")) {
+        map.setFilter("roads-hover", ["==", ["get", "id"], ""]);
+      }
+      if (map.getLayer("roads-pinned")) {
+        map.setFilter("roads-pinned", ["==", ["get", "id"], ""]);
+      }
+      if (map.getLayer("roads-flow-arrows-active")) {
+        map.setFilter("roads-flow-arrows-active", ["==", ["get", "id"], ""]);
+      }
+    }
+
+    // Suppress peer-sync echo while both split-screen instances re-frame to the same new network
+    syncingRef.current = true;
+    let releaseTimer = 0;
+    const releaseSync = () => {
+      syncingRef.current = false;
+      if (releaseTimer) {
+        window.clearTimeout(releaseTimer);
+        releaseTimer = 0;
+      }
+    };
+    map.once("moveend", releaseSync);
+    releaseTimer = window.setTimeout(releaseSync, 750);
+    map.easeTo({
+      center: network.center,
+      zoom: compact ? network.zoom - 0.35 : network.zoom,
+      bearing: DEFAULT_BEARING,
+      pitch: DEFAULT_PITCH,
+      duration: 600,
+    });
+
+    return () => {
+      map.off("moveend", releaseSync);
+      releaseSync();
+    };
+  }, [networkSignature, network.center, network.zoom, compact]);
 
   // Smooth 30-60fps particle animation loop
   useEffect(() => {
     let rafId = 0;
-    let phase = 0;
     let lastTs = performance.now();
 
     const tick = (now: number) => {
@@ -663,13 +947,13 @@ export function TrafficMapCanvas({
       lastTs = now;
 
       if (playingRef.current) {
-        phase = (phase + dt * 0.14 * speedRef.current) % 1;
+        phaseRef.current = (phaseRef.current + dt * 0.14 * speedRef.current) % 1;
         const map = mapRef.current;
         if (map && readyRef.current) {
           const vSrc = map.getSource("vehicles") as maplibregl.GeoJSONSource | undefined;
           if (vSrc) {
             const stateMap = new Map(edgeStatesRef.current.map((e) => [e.edgeId, e]));
-            vSrc.setData(buildVehiclesGeoJSON(networkRef.current.edges, stateMap, phase));
+            vSrc.setData(buildVehiclesGeoJSON(networkRef.current.edges, stateMap, phaseRef.current));
           }
         }
       }
@@ -680,57 +964,76 @@ export function TrafficMapCanvas({
     return () => cancelAnimationFrame(rafId);
   }, []);
 
+  const handleTogglePitch = useCallback(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const go3D = map.getPitch() < 15;
+    setIs3DView(go3D);
+    map.easeTo({
+      pitch: go3D ? PITCH_3D : PITCH_2D,
+      bearing: go3D ? DEFAULT_BEARING : 0,
+      duration: 520,
+    });
+  }, []);
+
   const handleRecenter = useCallback(() => {
     const map = mapRef.current;
     if (!map) return;
+    setHoveredRoad(null);
+    const keep2D = map.getPitch() < 15;
     map.easeTo({
-      center: networkRef.current.center,
-      zoom: compact ? networkRef.current.zoom - 0.35 : networkRef.current.zoom,
-      bearing: DEFAULT_BEARING,
-      pitch: DEFAULT_PITCH,
+      center: network.center,
+      zoom: compact ? network.zoom - 0.35 : network.zoom,
+      bearing: keep2D ? 0 : DEFAULT_BEARING,
+      pitch: keep2D ? PITCH_2D : DEFAULT_PITCH,
       duration: 500,
     });
-  }, [compact]);
+  }, [network.center, network.zoom, compact]);
 
-  const hoveredRoadDetail = useMemo(() => {
-    if (!hoveredRoad) return null;
-    const edge = network.edges.find((e) => e.id === hoveredRoad.edgeId);
+  const activeRoad = pinnedRoad ?? hoveredRoad;
+  const isRoadPinned = Boolean(pinnedRoad);
+
+  const inspectedRoadDetail = useMemo(() => {
+    if (!activeRoad) return null;
+    const edge = network.edges.find((e) => e.id === activeRoad.edgeId);
     if (!edge) return null;
-    const st = edgeStates.find((s) => s.edgeId === hoveredRoad.edgeId);
-    if (!st && (edge.isProposedRamp || edge.isDetour)) return null;
+    const st = edgeStates.find((s) => s.edgeId === activeRoad.edgeId);
+    if ((edge.isProposedRamp || edge.isDetour) && (!st || (st.carsCount + st.trucksCount <= 0 && st.occupancy <= 0 && !st.underConstruction))) {
+      return null;
+    }
     return {
       edge,
       occupancyPct: Math.round((st?.occupancy ?? 0.2) * 100),
       speedKmh: Math.round(st?.speedKmh ?? edge.freeFlowKmh),
       queueMeters: Math.round(st?.queueMeters ?? 0),
-      carsCount: st?.carsCount ?? 0,
-      trucksCount: st?.trucksCount ?? 0,
+      carsCount: Math.round(st?.carsCount ?? 0),
+      trucksCount: Math.round(st?.trucksCount ?? 0),
       underConstruction: Boolean(st?.underConstruction),
-      x: hoveredRoad.x,
-      y: hoveredRoad.y,
+      x: activeRoad.x,
+      y: activeRoad.y,
     };
-  }, [hoveredRoad, network.edges, edgeStates]);
+  }, [activeRoad, network.edges, edgeStates]);
 
   const tooltipPosition = useMemo(() => {
-    if (!hoveredRoadDetail) return null;
-    const tooltipW = 244;
-    const tooltipH = hoveredRoadDetail.underConstruction ? 176 : 152;
+    if (!inspectedRoadDetail) return null;
+    const tooltipW = 248;
+    const tooltipH = inspectedRoadDetail.underConstruction ? 196 : 172;
     const cw = containerRef.current?.clientWidth ?? 600;
     const ch = containerRef.current?.clientHeight ?? 400;
 
-    let left = hoveredRoadDetail.x + 14;
+    let left = inspectedRoadDetail.x + 14;
     if (left + tooltipW > cw - 8) {
-      left = Math.max(8, hoveredRoadDetail.x - tooltipW - 14);
+      left = Math.max(8, inspectedRoadDetail.x - tooltipW - 14);
     }
 
-    let top = hoveredRoadDetail.y - 18;
+    let top = inspectedRoadDetail.y - 18;
     if (top + tooltipH > ch - 8) {
       top = Math.max(8, ch - tooltipH - 8);
     }
     top = Math.max(8, top);
 
     return { left, top };
-  }, [hoveredRoadDetail]);
+  }, [inspectedRoadDetail]);
 
   const hasWorkzone = edgeStates.some((e) => e.underConstruction);
   const avgSpeed =
@@ -787,40 +1090,82 @@ export function TrafficMapCanvas({
             <div className="text-sm font-bold text-slate-100">{avgSpeed} km/h</div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleRecenter}
-            title="Centrar vista en el nudo El Cortijo"
-            aria-label="Centrar mapa"
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-slate-800/90 bg-[#080b11]/85 px-2 py-1 font-mono text-[10px] font-medium text-slate-300 backdrop-blur-md transition-colors hover:border-cyan-500/60 hover:bg-slate-900/95 hover:text-cyan-200 active:scale-[0.98]"
-          >
-            <Crosshair className="h-3 w-3 text-cyan-400" />
-            Centrar
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleTogglePitch}
+              title={
+                is3DView
+                  ? "Cambiar a planta cenital 2D (pitch 0°)"
+                  : "Cambiar a perspectiva táctica 3D (pitch 42°)"
+              }
+              aria-label="Alternar vista 2D y 3D"
+              aria-pressed={is3DView}
+              className="pointer-events-auto inline-flex items-center gap-1 rounded-md border border-slate-800/90 bg-[#080b11]/85 px-2 py-1 font-mono text-[10px] font-medium text-slate-400 backdrop-blur-md transition-colors hover:border-cyan-500/60 hover:bg-slate-900/95 hover:text-cyan-200 active:scale-[0.98]"
+            >
+              <span className={!is3DView ? "font-bold text-cyan-300" : "text-slate-500"}>2D</span>
+              <span className="text-slate-600">/</span>
+              <span className={is3DView ? "font-bold text-cyan-300" : "text-slate-500"}>3D</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleRecenter}
+              title="Centrar vista en el nudo El Cortijo"
+              aria-label="Centrar mapa"
+              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-slate-800/90 bg-[#080b11]/85 px-2 py-1 font-mono text-[10px] font-medium text-slate-300 backdrop-blur-md transition-colors hover:border-cyan-500/60 hover:bg-slate-900/95 hover:text-cyan-200 active:scale-[0.98]"
+            >
+              <Crosshair className="h-3 w-3 text-cyan-400" />
+              Centrar
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Interactive Road Segment Hover Tooltip */}
-      {hoveredRoadDetail && tooltipPosition && (
+      {/* Interactive Road Segment Hover / Pinned Tooltip */}
+      {inspectedRoadDetail && tooltipPosition && (
         <div
-          className="pointer-events-none absolute z-20 w-[244px] rounded-lg border border-slate-700/90 bg-[#080b11]/95 p-2.5 font-mono shadow-2xl backdrop-blur-md"
+          className={`absolute z-20 w-[248px] rounded-lg border bg-[#080b11]/95 p-2.5 font-mono shadow-2xl backdrop-blur-md ${
+            isRoadPinned
+              ? "pointer-events-auto border-cyan-500/70 shadow-cyan-950/50"
+              : "pointer-events-none border-slate-700/90"
+          }`}
           style={{ left: tooltipPosition.left, top: tooltipPosition.top }}
         >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-[10px] uppercase tracking-[0.12em] text-slate-400">
-                {CORRIDOR_LABELS[hoveredRoadDetail.edge.corridor]}
+              <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-slate-400">
+                <span className="truncate">{CORRIDOR_LABELS[inspectedRoadDetail.edge.corridor]}</span>
+                {isRoadPinned && (
+                  <span className="inline-flex shrink-0 items-center gap-0.5 rounded border border-cyan-500/50 bg-cyan-500/15 px-1 py-[1px] text-[8.5px] font-bold tracking-wider text-cyan-300">
+                    <Pin className="h-2.5 w-2.5" />
+                    FIJADO
+                  </span>
+                )}
               </div>
               <div className="mt-0.5 text-[11px] font-semibold leading-snug text-slate-100">
-                {hoveredRoadDetail.edge.name}
+                {inspectedRoadDetail.edge.name}
               </div>
             </div>
-            {hoveredRoadDetail.underConstruction && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded border border-amber-500/50 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-amber-300">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
-                EN OBRA
-              </span>
-            )}
+            <div className="flex shrink-0 items-center gap-1">
+              {inspectedRoadDetail.underConstruction && (
+                <span className="inline-flex items-center gap-1 rounded border border-amber-500/50 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-amber-300">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
+                  EN OBRA
+                </span>
+              )}
+              {isRoadPinned && (
+                <button
+                  type="button"
+                  onClick={() => setPinnedRoad(null)}
+                  title="Soltar tramo fijado"
+                  aria-label="Cerrar inspección de tramo"
+                  className="inline-flex h-5 w-5 items-center justify-center rounded border border-slate-700/80 bg-slate-900/90 text-slate-400 transition-colors hover:border-cyan-500/60 hover:text-cyan-200"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Occupancy bar */}
@@ -829,26 +1174,26 @@ export function TrafficMapCanvas({
               <span className="text-slate-400">OCUPACIÓN</span>
               <span
                 className={
-                  hoveredRoadDetail.occupancyPct >= 80
+                  inspectedRoadDetail.occupancyPct >= 80
                     ? "font-bold text-red-400"
-                    : hoveredRoadDetail.occupancyPct >= 52
+                    : inspectedRoadDetail.occupancyPct >= 52
                       ? "font-bold text-amber-400"
                       : "font-bold text-emerald-400"
                 }
               >
-                {hoveredRoadDetail.occupancyPct}%
+                {inspectedRoadDetail.occupancyPct}%
               </span>
             </div>
             <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
               <div
                 className={
-                  hoveredRoadDetail.occupancyPct >= 80
+                  inspectedRoadDetail.occupancyPct >= 80
                     ? "h-full rounded-full bg-red-500"
-                    : hoveredRoadDetail.occupancyPct >= 52
+                    : inspectedRoadDetail.occupancyPct >= 52
                       ? "h-full rounded-full bg-amber-500"
                       : "h-full rounded-full bg-emerald-500"
                 }
-                style={{ width: `${Math.min(100, Math.max(4, hoveredRoadDetail.occupancyPct))}%` }}
+                style={{ width: `${Math.min(100, Math.max(4, inspectedRoadDetail.occupancyPct))}%` }}
               />
             </div>
           </div>
@@ -857,26 +1202,31 @@ export function TrafficMapCanvas({
           <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-slate-800/90 pt-2 text-[10px]">
             <div className="rounded bg-slate-900/75 px-2 py-1">
               <div className="text-[9px] text-slate-400">VELOCIDAD</div>
-              <div className="font-bold text-slate-100">{hoveredRoadDetail.speedKmh} km/h</div>
+              <div className="font-bold text-slate-100">{inspectedRoadDetail.speedKmh} km/h</div>
             </div>
             <div className="rounded bg-slate-900/75 px-2 py-1">
               <div className="text-[9px] text-slate-400">COLA</div>
-              <div className="font-bold text-slate-100">{hoveredRoadDetail.queueMeters} m</div>
+              <div className="font-bold text-slate-100">{inspectedRoadDetail.queueMeters} m</div>
             </div>
             <div className="flex items-center justify-between rounded bg-slate-900/75 px-2 py-1">
               <span className="inline-flex items-center gap-1 text-[9px] text-slate-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-slate-200" />
                 AUTOS
               </span>
-              <span className="font-bold text-slate-100">{hoveredRoadDetail.carsCount}</span>
+              <span className="font-bold text-slate-100">{inspectedRoadDetail.carsCount}</span>
             </div>
             <div className="flex items-center justify-between rounded bg-slate-900/75 px-2 py-1">
               <span className="inline-flex items-center gap-1 text-[9px] text-slate-400">
                 <span className="h-2 w-2 rounded-full bg-amber-400" />
                 CAMIONES
               </span>
-              <span className="font-bold text-amber-300">{hoveredRoadDetail.trucksCount}</span>
+              <span className="font-bold text-amber-300">{inspectedRoadDetail.trucksCount}</span>
             </div>
+          </div>
+
+          <div className="mt-1.5 flex items-center justify-between border-t border-slate-800/70 pt-1 text-[9px] text-slate-500">
+            <span>{isRoadPinned ? "Clic fuera o Esc para soltar" : "Clic en tramo para fijar"}</span>
+            <span className="text-cyan-400/80">→ sentido flujo</span>
           </div>
         </div>
       )}

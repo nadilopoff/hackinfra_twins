@@ -52,6 +52,7 @@ import {
   SimulationPhase,
   SimulationRequest,
 } from "@/types/contract";
+import { DemoGuideOverlay } from "@/components/DemoGuideOverlay";
 import { FichaModal } from "@/components/FichaModal";
 import { PaybackChart } from "@/components/PaybackChart";
 import { PerksStatusBar } from "@/components/PerksStatusBar";
@@ -1228,6 +1229,9 @@ export function NudoCeroWorkspace() {
         ficha={fichaData}
         groundTruth={groundTruth}
       />
+
+      {/* DISCRETE PRESENTER GUIDE OVERLAY (TOGGLE WITH KEY 'G') */}
+      <DemoGuideOverlay activePresetId={activePresetId} onSelectPreset={handleApplyPreset} />
     </div>
   );
 }
