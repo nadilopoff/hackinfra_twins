@@ -66,7 +66,11 @@ def snippet(text: str, n: int = 420) -> str:
 
 
 def harvest() -> dict:
-    facts: dict = {"harvestedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"), "provider": "Croma (api.croma.run)"}
+    prev = CACHE / "croma_snapshot.json"
+    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    if not REFRESH and prev.exists():  # sin --refresh los datos vienen del caché: conservar la fecha real de cosecha
+        stamp = json.loads(prev.read_text()).get("harvestedAt", stamp)
+    facts: dict = {"harvestedAt": stamp, "provider": "Croma (api.croma.run)"}
 
     # 1) Tarifas TAG 2026 (MOP, tarifario oficial)
     md = call(client.extract_markdown, MOP_TARIFF_PDF)["markdown"]
@@ -194,6 +198,26 @@ def harvest() -> dict:
         "sources": [x["url"] for x in ws if any(k in x["url"] for k in ("elcortijo.cl", "dkohome.cl", "linkedin.com/company/inmobiliaria-patagonica"))],
     }
 
+    # 7b) Proyecto mall abierto (demanda futura) y diagnóstico oficial del sector
+    mall = call(client.web_search, "El Cortijo Conchalí mall Patagónica inversión proyecto 2026", limit=6)["results"]
+    facts["sponsor"]["mallProject"] = {
+        "summary": "Holding Patagónica proyecta invertir US$ 25,2 millones en un mall abierto en el frontis del parque industrial El Cortijo; "
+                   "proyecto ingresado a la Municipalidad de Conchalí, a la espera del permiso de inicio de obras (enero 2026).",
+        "investmentMUsd": 25.2,
+        "sources": [x["url"] for x in mall if any(k in x["url"] for k in ("df.cl", "adnradio.cl", "radiopolar.com", "laprensaaustral.cl"))],
+        "implication": "Un mall en el frontis genera viajes nuevos (peakMultiplier 1,25 en la demo) y probablemente exige IMIV: "
+                       "las obras de acceso pueden ser su medida de mitigación, financiadas por el titular (modelo Walmart).",
+    }
+    eae = "https://eae.mma.gob.cl/storage/documents/02_IAC%20PS_El%20Cortijo_Conchal%C3%AD.pdf.pdf"
+    eae_md = call(client.extract_markdown, eae)["markdown"]
+    m = re.search(r"el nivel de flujo es tal que supera su capacidad[^.]*\.", eae_md)
+    m2 = re.search(r"los vehículos de ca[r]?ga mediana y pesada generan mayor tráfico lo que retrasa el transporte público", eae_md)
+    facts["officialDiagnosis"] = {
+        "source": eae,
+        "document": "Informe Ambiental Complementario, EAE Plan Seccional Zona de Remodelación Sector El Cortijo (SEREMI MINVU RM, abril 2024)",
+        "quotes": [q for q in [m and " ".join(m.group(0).split()), m2 and m2.group(0)] if q],
+    }
+
     # 8) Obras / desvíos reales (búsqueda web)
     rw = call(client.web_search, "obras viales Vespucio Norte Conchalí 2026 desvío cierre pistas", limit=6)["results"]
     facts["roadworks"] = [
@@ -235,7 +259,7 @@ def ground_truth(f: dict) -> GroundTruthResponse:
     tariffs = [TagTariff(**v, url=f["tagTariffs2026"]["source"]) for v in f["tagTariffs2026"]["values"]]
     return GroundTruthResponse(source="cached_snapshot", fetchedAt=f["harvestedAt"], activeRoadworks=roads, tagTariffs=tariffs, permits=permits,
                                concession=f["concession"], transit=f["transit"], socialPrices=f["socialPrices2026"],
-                               sponsor=f["sponsor"], legal=legal)
+                               sponsor={**f["sponsor"], "officialDiagnosis": f.get("officialDiagnosis")}, legal=legal)
 
 
 def main():

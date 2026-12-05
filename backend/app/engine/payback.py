@@ -41,10 +41,10 @@ def reinforcement_mclp(req: SimulationRequest) -> float:
 
 
 def _payback_after_works(lost: float, saved: float, duration: float, max_h: int, sentinel: float) -> float:
+    if saved <= 0:  # sin ahorro post-obra la inversión nunca se recupera (aunque la obra no cueste horas)
+        return sentinel
     if lost <= 0:
         return 0.0
-    if saved <= 0:
-        return sentinel
     m = lost / saved
     return round(m, 1) if duration + m <= max_h else sentinel
 

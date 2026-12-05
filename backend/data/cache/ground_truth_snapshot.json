@@ -1,6 +1,6 @@
 {
  "source": "cached_snapshot",
- "fetchedAt": "2026-12-05T22:23:01+00:00",
+ "fetchedAt": "2026-12-05T22:24:44+00:00",
  "activeRoadworks": [
   {
    "title": "Puntos con trabajos en la Región Metropolitana que afectarán tránsito durante abril - Transporte Informa RM",
@@ -236,7 +236,26 @@
    "https://elcortijo.cl/tipo-de-propiedad/oficina/",
    "https://dkohome.cl/pages/sobre-nosotros",
    "https://elcortijo.cl/propiedad/edificio-d3/"
-  ]
+  ],
+  "mallProject": {
+   "summary": "Holding Patagónica proyecta invertir US$ 25,2 millones en un mall abierto en el frontis del parque industrial El Cortijo; proyecto ingresado a la Municipalidad de Conchalí, a la espera del permiso de inicio de obras (enero 2026).",
+   "investmentMUsd": 25.2,
+   "sources": [
+    "https://www.df.cl/regiones/magallanes/holding-patagonica-de-magallanes-proyecta-invertir-us-25-millones-para",
+    "https://www.adnradio.cl/2026/01/23/este-es-el-nuevo-mall-abierto-que-podria-abrir-en-santiago-inversion-de-us-25-millones/",
+    "https://laprensaaustral.cl/2026/01/24/sanchez-y-sanchez-invierte-37-millones-de-dolares-para-competir-en-el-retail-capitalino/",
+    "https://www.radiopolar.com/holding-patagonica-magallanes-proyecta-invertir-us-25-millones-construir-mall-abierto-parque-industrial-cortijo-conchali"
+   ],
+   "implication": "Un mall en el frontis genera viajes nuevos (peakMultiplier 1,25 en la demo) y probablemente exige IMIV: las obras de acceso pueden ser su medida de mitigación, financiadas por el titular (modelo Walmart)."
+  },
+  "officialDiagnosis": {
+   "source": "https://eae.mma.gob.cl/storage/documents/02_IAC%20PS_El%20Cortijo_Conchal%C3%AD.pdf.pdf",
+   "document": "Informe Ambiental Complementario, EAE Plan Seccional Zona de Remodelación Sector El Cortijo (SEREMI MINVU RM, abril 2024)",
+   "quotes": [
+    "el nivel de flujo es tal que supera su capacidad, aumentando los tiempos en desplazamiento considerablemente.",
+    "los vehículos de caga mediana y pesada generan mayor tráfico lo que retrasa el transporte público"
+   ]
+  }
  },
  "legal": {
   "imivLaw": {

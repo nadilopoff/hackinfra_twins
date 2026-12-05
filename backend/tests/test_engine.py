@@ -126,3 +126,13 @@ def test_spillback_consistency():
         if ph != "post_construction":
             assert not sp.movedCongestion
         assert "(-" not in sp.verdict.split("empeora")[-1] if "empeora" in sp.verdict else True
+
+
+def test_verdicts_stable_across_seeds_and_payback_rule():
+    from backend.app.engine.sensitivity import run_sensitivity
+    r = run_sensitivity()
+    assert all(v["verdictStableAcrossSeeds"] for v in r["summary"].values())
+    for row in r["rows"]:  # sin ahorro post-obra no hay payback
+        if row["delayPostSec"] >= row["delayBaseSec"]:
+            assert row["paybackReinforced"] == 999
+    assert client.get("/api/sensitivity").status_code == 200
