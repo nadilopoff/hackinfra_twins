@@ -1,0 +1,177 @@
+{
+ "cachedAt": "2026-12-05T22:11:10.498105+00:00",
+ "payload": {
+  "path": "/cl/leychile/norm/v1",
+  "payload": {
+   "norm_id": "1131679",
+   "offset": 0,
+   "limit": 2
+  }
+ },
+ "value": {
+  "as_of": "2026-11-04T11:01:50.650Z",
+  "found": true,
+  "norm_id": "1131679",
+  "norm": {
+   "norm_id": "1131679",
+   "name": "Decreto 30",
+   "type": "Decreto",
+   "number": "30",
+   "title": "REGLAMENTO SOBRE MITIGACIÓN DE IMPACTOS AL SISTEMA DE MOVILIDAD LOCAL DERIVADOS DE PROYECTOS DE CRECIMIENTO URBANO",
+   "common_names": [],
+   "issuing_bodies": [
+    "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES",
+    "SUBSECRETARÍA DE TRANSPORTES"
+   ],
+   "publication_date": "2019-05-17",
+   "promulgation_date": "2017-04-12",
+   "year": 2019,
+   "current_version_date": "2022-12-07",
+   "version_kind": "Última Versión",
+   "repealed": false,
+   "repeal_date": null,
+   "treaty": false,
+   "subjects": [],
+   "summary": null,
+   "categories": [],
+   "gazette": "Diario Oficial",
+   "gazette_number": "42356",
+   "cve": "1590067",
+   "versions": [
+    {
+     "kind": "Última Versión",
+     "from_date": "2022-12-07",
+     "to_date": null,
+     "url": "https://www.leychile.cl/N?i=1131679&f=2022-12-07",
+     "modified_by": []
+    },
+    {
+     "kind": "Intermedio",
+     "from_date": "2021-09-14",
+     "to_date": "2022-12-06",
+     "url": "https://www.leychile.cl/N?i=1131679&f=2021-09-14",
+     "modified_by": [
+      {
+       "norm_id": "1184631",
+       "type": "RES",
+       "number": "4865 EXENTA",
+       "title": "ACTUALIZA LAS TASAS PROMEDIO DE INDUCCIÓN DE FLUJOS DEL DECRETO SUPREMO Nº 30, DE 2017, DE LOS MINISTERIOS DE TRANSPORTES Y TELECOMUNICACIONES Y VIVIENDA Y URBANISMO, QUE REGLAMENTA SOBRE MITIGACIÓN DE IMPACTOS AL SISTEMA DE MOVILIDAD LOCAL DERIVADOS DE PROYECTOS DE CRECIMIENTO URBANO, EN EL SENTIDO QUE INDICA",
+       "change": "MODIFICACION",
+       "publication_date": "2022-11-22",
+       "effective_date": "2022-12-07"
+      }
+     ]
+    },
+    {
+     "kind": "Intermedio",
+     "from_date": "2021-03-11",
+     "to_date": "2021-09-13",
+     "url": "https://www.leychile.cl/N?i=1131679&f=2021-03-11",
+     "modified_by": [
+      {
+       "norm_id": "1164990",
+       "type": "DTO",
+       "number": "12",
+       "title": "MODIFICA DIVERSOS CUERPOS NORMATIVOS, EN MATERIA DE ESTUDIOS DE IMPACTO SOBRE EL SISTEMA DE TRANSPORTE URBANO Y TRANSICIÓN HACIA EL NUEVO SISTEMA DE EVALUACIÓN DE IMPACTOS EN LA MOVILIDAD",
+       "change": "MODIFICACION",
+       "publication_date": "2021-09-14",
+       "effective_date": "2021-09-14"
+      }
+     ]
+    },
+    {
+     "kind": "Intermedio",
+     "from_date": "2020-11-20",
+     "to_date": "2021-03-10",
+     "url": "https://www.leychile.cl/N?i=1131679&f=2020-11-20",
+     "modified_by": [
+      {
+       "norm_id": "1156814",
+       "type": "RES",
+       "number": "641 EXENTA",
+       "title": "MODIFICA RESOLUCIÓN EXENTA Nº 2.625 DE 2020, DEL MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES, QUE ACTUALIZA LAS TASAS PROMEDIO DE INDUCCIÓN DE FLUJOS DEL DECRETO SUPREMO Nº 30, DE 2017, DEL MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES, QUE ESTABLECE EL \"REGLAMENTO SOBRE MITIGACIÓN DE IMPACTOS AL SISTEMA DE MOVILIDAD LOCAL DERIVADOS DE PROYECTOS DE CRECIMIENTO URBANO\"",
+       "change": "MODIFICACION",
+       "publication_date": "2021-03-11",
+       "effective_date": "2021-03-11"
+      }
+     ]
+    },
+    {
+     "kind": "Texto Original",
+     "from_date": "2019-05-17",
+     "to_date": "2020-11-19",
+     "url": "https://www.leychile.cl/N?i=1131679&f=2019-05-17",
+     "modified_by": [
+      {
+       "norm_id": "1151945",
+       "type": "RES",
+       "number": "2625 EXENTA",
+       "title": "ACTUALIZA LAS TASAS PROMEDIO DE INDUCCIÓN DE FLUJOS DEL DECRETO SUPREMO Nº 30, DE 2017, DEL MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES, QUE ESTABLECE EL \"REGLAMENTO SOBRE MITIGACIÓN DE IMPACTOS AL SISTEMA DE MOVILIDAD LOCAL DERIVADOS DE PROYECTOS DE CRECIMIENTO URBANO\"",
+       "change": "MODIFICACION",
+       "publication_date": "2020-11-20",
+       "effective_date": "2020-11-20"
+      }
+     ]
+    }
+   ],
+   "version_count": 5,
+   "modified_by_ids": [
+    "1184631",
+    "1164990",
+    "1156814",
+    "1151945"
+   ],
+   "article_count": 136,
+   "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1131679",
+   "document_url": "https://files.croma.run/leychile/norms/1131679/2022-11-22/document.pdf?sig=obLwAVjRSxSPSIySAejc7j2Pgtt1miYu",
+   "xml_url": "https://files.croma.run/leychile/norms/1131679/2022-11-22/document.xml?sig=IGIEc8NLJodPIx8-ARbSXcLw8LG-pjxH",
+   "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1131679",
+   "document_versions": [
+    {
+     "version_date": "2022-11-22",
+     "document_url": "https://files.croma.run/leychile/norms/1131679/2022-11-22/document.pdf?sig=obLwAVjRSxSPSIySAejc7j2Pgtt1miYu",
+     "xml_url": "https://files.croma.run/leychile/norms/1131679/2022-11-22/document.xml?sig=IGIEc8NLJodPIx8-ARbSXcLw8LG-pjxH",
+     "bytes": 6588534
+    }
+   ],
+   "modifies": [],
+   "articles": [
+    {
+     "norm_id": "1131679",
+     "norm_name": "Decreto 30",
+     "norm_type": "Decreto",
+     "part_id": "encabezado",
+     "position": 0,
+     "level": 0,
+     "parent_part_id": null,
+     "kind": "Encabezado",
+     "name": null,
+     "heading": null,
+     "text": "REGLAMENTO SOBRE MITIGACIÓN DE IMPACTOS AL SISTEMA DE\nMOVILIDAD LOCAL DERIVADOS DE PROYECTOS DE CRECIMIENTO URBANO\n\n     Núm. 30.- Santiago, 12 de abril de 2017.\n\n     Vistos:\n\n     La facultad que me confiere el numeral 6° del\nartículo 32 de la Constitución Política de la República\nde Chile y lo dispuesto en la Ley N° 20.958, de 2016, que\nestablece un sistema de aportes al espacio público; en el\nD.F.L. N° 458, de 1975, del Ministerio de Vivienda y\nUrbanismo, Ley General de Urbanismo y Construcciones; en el\nDecreto Supremo N° 47, de 1992, del Ministerio de Vivienda\ny Urbanismo, Ordenanza General de Urbanismo y\nConstrucciones; en la Ley N° 16.391, que crea el Ministerio\nde Vivienda y Urbanismo; en el Decreto Ley N° 1.305, de\n1975, que reestructuró y regionalizó el Ministerio de\nVivienda y Urbanismo; en el D.F.L. N° 343, de 1953, del\nMinisterio de Hacienda, que determinó la organización y\natribuciones de la Subsecretaría de Transportes; en el\nD.F.L. N° 279, de 1960, del Ministerio de Hacienda, que\nreestructuró la Subsecretaría de Transportes; en el\nDecreto Ley N° 557, de 1974, del Ministerio del Interior,\nque creó el Ministerio de Transportes; en la Ley N°\n19.880, de 2003, que establece bases de los procedimientos\nadministrativos que rigen los actos de los órganos de la\nAdministración del Estado; en la Resolución N° 1.600 de\n2008, de la Contraloría General de la República, que fija\nnormas sobre exención de trámite de toma de razón; y en\nla demás normativa aplicable, como la Ley N° 18.059, la\nLey de Tránsito y la Ley Orgánica Constitucional de\nMunicipalidades.\n\n     Considerando:\n\n     1° Que mediante Ley N° 20.958, se modificaron\ndiversos cuerpos legales con el objeto de establecer un\nSistema de Aportes al Espacio Público. La principal\nmodificación consistió en la incorporación de un nuevo\nTítulo V en la Ley General de Urbanismo y Construcciones,\ncitada en el Visto, titulado \"De las Mitigaciones y Aportes\nal Espacio Público\", dentro del cual se incluyó un\nCapítulo II, titulado \"De las Mitigaciones Directas\",\nconformado por los nuevos artículos 170 a 174.\n\n     2° Que, entre otros aspectos, la aludida ley establece\nque los proyectos que conlleven crecimiento urbano por\nextensión o por densificación y ocasionen impactos\nrelevantes sobre la movilidad local deberán ser mitigados a\ntravés de la ejecución de medidas relacionadas con la\ngestión e infraestructura del transporte público y privado\ny los modos no motorizados, y sus servicios conexos. Agrega\nla ley que tales medidas de mitigación considerarán los\nimpactos del proyecto sobre el sistema de movilidad local,\ndentro de su área de influencia, y propenderán a que, tras\nsu puesta en operación, aquél mantenga sus estándares de\nservicio en un nivel semejante al existente, considerando\nlas características de la zona en que se emplaza y\nresguardando la circulación segura de peatones y medios de\ntransporte, las condiciones de accesibilidad del proyecto,\nsu interacción con el sistema de movilidad y su inserción\narmónica con el entorno urbano.\n\n     3° Que, asimismo, dispone que en aquellos casos en los\nque un proyecto requiera de la elaboración de un informe de\nmitigación, éste deberá ser elaborado y evaluado conforme\nal procedimiento y a la metodología que fije el reglamento,\nel cual deberá ser expedido por decreto del Ministerio de\nTransportes y Telecomunicaciones y suscrito, además, por el\nMinistro de Vivienda y Urbanismo, aplicando los principios\nde celeridad, economía procedimental y no formalización.\n\n     Asimismo, la ley precisa que, atendiendo a las\ncaracterísticas y al impacto que pueda producir el proyecto\nen área de influencia, el reglamento: a) Establecerá\ncategorías diferenciadas de informes en función de los\nflujos vehiculares y peatonales inducidos por el proyecto,\ny, fundadamente, podrá reducir, para una o todas las\ncategorías, los plazos máximos contemplados en el\nartículo 172; b) Fijará las condiciones para que dos o\nmás proyectos que sean cercanos en su localización puedan\nrealizar un informe de mitigación conjunto, a propuesta de\nlos interesados o de la autoridad respectiva; c)\nDeterminará en qué categorías los informes podrán ser\nconfeccionados por los proyectistas, y deberán ser\npresentados, a través del sistema electrónico, ante la\nunidad municipal encargada de la función de tránsito y\ntransporte públicos o ante la Secretaría Regional\nMinisterial de Transportes y Telecomunicaciones, y\nelaborados por un consultor inscrito en el registro que,\npara estos efectos, llevará la Subsecretaría de\nTransportes; d) Definirá los proyectos en los que no se\nrequerirá elaborar informes de mitigación por no producir\nalteraciones significativas en el estándar de servicio del\nsistema de movilidad local; y e) Detallará el contenido del\ninforme de mitigación del proyecto, que deberá incluir sus\ncaracterísticas y área de influencia y la justificación\nde las medidas de mitigación propuestas, representadas\ngráficamente, todo ello de conformidad a la metodología\ndefinida por este reglamento.\n\n     4° Que, por otra parte, el nuevo artículo 179 de la\nLey General de Urbanismo y Construcciones, incluido en el\nCapítulo III del nuevo Título V, titulado \"De los Aportes\nal Espacio Público\", dispone que los aportes –referidos\nen el artículo 175 de la misma ley– deberán pagarse en\ndinero, en forma previa a la recepción municipal del\nproyecto o del otorgamiento de la autorización respectiva,\nsegún corresponda. En lo que interesa a este reglamento, la\nnorma dispone que, alternativamente, el interesado podrá\nsolicitar que el aporte se materialice a través de la\nejecución de determinados estudios, proyectos, obras o\nmedidas. Al respecto, la norma dispone que tal solicitud de\nejecución alternativa deberá presentarse a través del\nsistema electrónico especificado en el artículo 170 de la\nLey General de Urbanismo y Construcciones, se podrá\ntramitar en conjunto con el informe de mitigación e\nincluirá un presupuesto detallado del costo de ejecución,\nen los términos que establezca este reglamento.\n\n     5° Que, en consecuencia, resulta necesario reglamentar\nel procedimiento y metodología conforme a los cuales se\nelaborarán y evaluarán los informes de mitigación que\ndeberán presentar los titulares de los proyectos en\naquellos casos en los que su presentación resulte\nobligatoria; así como reglamentar los términos en que se\ndeben presentar las solicitudes de ejecución alternativa de\naportes al espacio público.\n\n     6° Que, conforme a lo establecido en los artículos\n1° y 2° de la Ley N° 18.059, citada en el Visto, el\nMinisterio de Transportes y Telecomunicaciones es el\norganismo normativo nacional encargado de proponer las\npolíticas en materia de tránsito por calles y caminos y\ndemás vías públicas o abiertas al uso público y de\ncoordinar, evaluar y controlar su cumplimiento. En tal\ncalidad le corresponde, entre otras atribuciones, dictar,\npor orden del Presidente de la República, las normas\nnecesarias e impartir las instrucciones correspondientes\npara el adecuado cumplimiento de las disposiciones relativas\nal tránsito terrestre por calles y caminos, así como\ncoordinar la acción de las diversas autoridades en materia\nde tránsito y fiscalizar la adopción de las resoluciones y\nmedidas administrativas que ellas dicten en estas materias.\n\n     7° Que el artículo 2 del texto refundido, coordinado\ny sistematizado de la Ley de Tránsito, citada en el Visto,\ndefine \"tránsito\" en los siguientes términos:\n\"Desplazamiento de peatones, animales o vehículos por vías\nde uso público\".\n\n     8° Que en la letra d) del artículo 3 del texto\nrefundido, coordinado y sistematizado de la Ley Orgánica\nConstitucional de Municipalidades, citada en el Visto, se\nestablece que corresponde a las municipalidades, en el\námbito de su territorio, aplicar las disposiciones sobre\ntransporte y tránsito públicos, dentro de la comuna, en la\nforma que determinen las leyes y las normas técnicas de\ncarácter general que dicte el ministerio respectivo.\nAsimismo, el artículo 26 de dicho cuerpo legal dispone que,\na la unidad encargada de la función de tránsito y\ntransporte públicos de cada municipalidad, le corresponde,\nentre otras funciones, aprobar, observar o rechazar los\ninformes de mitigación de impacto vial o emitir opinión\nsobre ellos y, en general, aplicar las normas generales\nsobre tránsito y transporte públicos en la comuna.\n\n     9° Que la Política Nacional de Desarrollo Urbano,\naprobada mediante Decreto Supremo N° 78, de 2013, del\nMinisterio de Vivienda y Urbanismo, considera como uno de\nsus principios rectores la participación de la ciudadanía\nen las decisiones sobre las ciudades y como uno de sus\nobjetivos garantizar una participación ciudadana efectiva\nen la construcción del lugar que las personas habitan o\naspiran habitar, propósitos plenamente coherentes con lo\nestablecido en el Programa de Gobierno, que señala que \"la\nconstrucción de la ciudad debe considerar la democracia y\nla participación\".\n\n     10° Que, por las razones descritas, el Ministerio de\nTransportes y Telecomunicaciones y el Ministerio de Vivienda\ny Urbanismo sometieron, tanto el proyecto de reglamento\nobjeto de este decreto, como el proyecto de modificación a\nla Ordenanza General de Urbanismo y Construcciones, a un\nproceso de Consulta Ciudadana de alta convocatoria, en el\ncual participaron más de 45 personas naturales y jurídicas\nde todo el territorio nacional, haciendo llegar sus\nobservaciones. Lo anterior denota el alto interés que\nconcita esta materia en la comunidad, reafirmando el acierto\nde incluir a la ciudadanía en su debate, lo que ha\npermitido arribar a un texto más consensuado y preciso.\n\n     Decreto:",
+     "transitory": false,
+     "repealed": false,
+     "version_date": "2019-05-17"
+    },
+    {
+     "norm_id": "1131679",
+     "norm_name": "Decreto 30",
+     "norm_type": "Decreto",
+     "part_id": "10023910",
+     "position": 1,
+     "level": 0,
+     "parent_part_id": null,
+     "kind": "Artículo",
+     "name": "1º",
+     "heading": null,
+     "text": "     1° Apruébase el siguiente reglamento sobre\nmitigación de impactos al sistema de movilidad local\nderivados de proyectos de crecimiento urbano, el que se\nestructura bajo el siguiente índice de materias:",
+     "transitory": false,
+     "repealed": false,
+     "version_date": "2019-05-17"
+    }
+   ],
+   "offset": 0,
+   "has_more": true,
+   "next_offset": 2
+  }
+ }
+}

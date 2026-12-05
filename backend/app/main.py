@@ -116,11 +116,24 @@ def simulate_compare(req: C.SimulationRequest):
     return _compare(req)
 
 
+@lru_cache(maxsize=32)
+def _optimize_cached(body_json: str) -> C.OptimizeResponse:
+    from .engine.optimize import optimize as run_opt
+
+    body = C.OptimizeRequest.model_validate_json(body_json)
+    res, _rows = run_opt(body, preset_request("preset3_nudocero_refuerzo"))
+    return res
+
+
 @app.post("/api/optimize", response_model=C.OptimizeResponse, response_model_exclude_none=True)
 def optimize(body: C.OptimizeRequest):
-    fb = C.OptimizeResponse.model_validate_json((CACHE / "optimize_fallback.json").read_text())
-    out, _src = velum.client.propose_variants(C.dump(body), fb)
-    return out
+    """Barrido determinista (192 combinaciones) contra el CTM. Velum, cuando esté disponible, redacta el razonamiento."""
+    try:
+        det = _optimize_cached(json.dumps(C.dump(body), sort_keys=True))
+    except Exception:  # noqa: BLE001 — la mesa nunca se cae: último recurso, snapshot
+        det = C.OptimizeResponse.model_validate_json((CACHE / "optimize_fallback.json").read_text())
+    out, _src = velum.client.propose_variants(C.dump(body), det)
+    return C.OptimizeResponse.model_validate(out) if isinstance(out, dict) else out
 
 
 _NUM = r"(\d+(?:[.,]\d+)?)"

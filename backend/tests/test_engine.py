@@ -83,7 +83,8 @@ def test_presets_give_expected_verdicts():
     # 3: cero spillback y payback mínimo
     post3 = r3.phases.post_construction.spillback
     assert not post3.movedCongestion and post3.spillbackScore == 0
-    assert r3.phases.construction_reinforced.spillback.spillbackScore == 0
+    # el refuerzo derrama menos fila que la obra sin plan
+    assert r3.phases.construction_reinforced.spillback.spillbackScore < r3.phases.construction_raw.spillback.spillbackScore
     assert r3.payback.paybackMonthsReinforced < 12
     assert r3.payback.paybackMonthsReinforced < r2.payback.paybackMonthsReinforced
     assert all(p.paybackMonthsReinforced <= p.paybackMonthsRaw for p in (r2.payback, r3.payback))
@@ -95,3 +96,33 @@ def test_compare_performance():
     t = time.perf_counter()
     S.compare(preset_request("preset2_obra_diurna_sin_refuerzo"))
     assert (time.perf_counter() - t) < 0.6  # meta 300 ms; margen para máquinas lentas
+
+
+def test_optimize_endpoint_real():
+    r = client.post("/api/optimize", json={"demandProfile": {"carsPerHour": 2400, "trucksPerHour": 380, "horizonSec": 3600}})
+    assert r.status_code == 200
+    res = C.OptimizeResponse.model_validate(r.json())
+    assert res.evaluatedCount == 192
+    assert any(c.movedCongestion for c in res.paretoCandidates)  # contraejemplo incluido
+    best = [c for c in res.paretoCandidates if not c.movedCongestion]
+    assert best and best[0].delayDeltaPct < 0
+
+
+def test_no_road_works_means_no_construction_impact():
+    req = REQ.model_copy(update={"intervention": REQ.intervention.model_copy(update={"directAccessRamp": False, "decelerationLane": False})})
+    r = S.compare(req)
+    assert r.phases.construction_raw.kpis.avgDelaySec == r.phases.base.kpis.avgDelaySec
+
+
+def test_spillback_consistency():
+    """El veredicto, el score y movedCongestion no se contradicen."""
+    r = preset_request("preset1_acceso_sin_desaceleracion")
+    r = r.model_copy(update={"intervention": r.intervention.model_copy(update={"decelerationLane": True})})
+    res = S.compare(r)
+    for ph in C.PHASES:
+        sp = getattr(res.phases, ph).spillback
+        if sp.movedCongestion:
+            assert sp.spillbackScore > 0 and sp.verdict.startswith("Movió el taco")
+        if ph != "post_construction":
+            assert not sp.movedCongestion
+        assert "(-" not in sp.verdict.split("empeora")[-1] if "empeora" in sp.verdict else True

@@ -1,0 +1,111 @@
+{
+ "cachedAt": "2026-12-05T22:14:29.629218+00:00",
+ "payload": {
+  "path": "/cl/leychile/norm/v1",
+  "payload": {
+   "norm_id": "1095541",
+   "offset": 0,
+   "limit": 1
+  }
+ },
+ "value": {
+  "as_of": "2026-11-04T11:01:50.650Z",
+  "found": true,
+  "norm_id": "1095541",
+  "norm": {
+   "norm_id": "1095541",
+   "name": "Ley 20958",
+   "type": "Ley",
+   "number": "20958",
+   "title": "ESTABLECE UN SISTEMA DE APORTES AL ESPACIO PÚBLICO",
+   "common_names": [],
+   "issuing_bodies": [
+    "MINISTERIO DE VIVIENDA Y URBANISMO"
+   ],
+   "publication_date": "2016-10-15",
+   "promulgation_date": "2016-10-06",
+   "year": 2016,
+   "current_version_date": "2020-11-12",
+   "version_kind": "Última Versión",
+   "repealed": false,
+   "repeal_date": null,
+   "treaty": false,
+   "subjects": [
+    "Ley General de Urbanismo y Construcción",
+    "Sistema de Aportes al Espacio Público"
+   ],
+   "summary": "La presente ley se funda en la necesidad de que todo proyecto de construcción contribuya en la conformación de ciudades equilibradas.\nEn tal sentido, se establece una serie de modificaciones en la Ley General de Urbanismo y Construcciones, y otras normas complementarias, para establecer un sistema de aportes al espacio público.\nDestaca, la redacción del texto del nuevo artículo 168 del decreto con fuerza de ley N° 458, de 1975, Ley General de   Urbanismo y Construcciones, que señala los principios relacionados con la mitigación y aportes al espacio público, frente a proyectos de construcción:\na) Universalidad: todos los proyectos inmobiliarios públicos y privados deberán mitigar y/o aportar conforme a las reglas del presente Título.\nb) Proporcionalidad: las mitigaciones deberán ser equivalentes a las externalidades efectivamente generadas por el proyecto, y no se harán cargo de los déficits históricos de infraestructura. Los aportes se ajustarán a la densidad y al destino del proyecto.\nc) Predictibilidad: las mitigaciones y aportes se calcularán según métodos objetivos y en base a procedimientos y plazos predefinidos y estandarizados. La Administración velará porque puedan conocerse en forma oportuna las obras y aportes que se exigirán.",
+   "categories": [
+    "Construcción y aporte al espacio público"
+   ],
+   "gazette": "Diario Oficial",
+   "gazette_number": "41584",
+   "cve": "1123890",
+   "versions": [
+    {
+     "kind": "Última Versión",
+     "from_date": "2020-11-12",
+     "to_date": null,
+     "url": "https://www.leychile.cl/N?i=1095541&f=2020-11-12",
+     "modified_by": []
+    },
+    {
+     "kind": "Texto Original",
+     "from_date": "2016-10-15",
+     "to_date": "2020-11-11",
+     "url": "https://www.leychile.cl/N?i=1095541&f=2016-10-15",
+     "modified_by": [
+      {
+       "norm_id": "1151532",
+       "type": "LEY",
+       "number": "21284",
+       "title": "MODIFICA LA LEY N° 20.958, QUE ESTABLECE UN SISTEMA DE APORTES AL ESPACIO PÚBLICO, EN LO QUE RESPECTA A LA ENTRADA EN VIGENCIA DE LAS MITIGACIONES DIRECTAS EN EL SISTEMA DE MOVILIDAD LOCAL",
+       "change": "MODIFICACION",
+       "publication_date": "2020-11-12",
+       "effective_date": "2020-11-12"
+      }
+     ]
+    }
+   ],
+   "version_count": 2,
+   "modified_by_ids": [
+    "1151532"
+   ],
+   "article_count": 13,
+   "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1095541",
+   "document_url": "https://files.croma.run/leychile/norms/1095541/2020-11-12/document.pdf?sig=4lsJqc2vjquCVRFE-oRd0nFRmZ56cnvt",
+   "xml_url": "https://files.croma.run/leychile/norms/1095541/2020-11-12/document.xml?sig=gzHyqlLJFWddftjQZUzZhcJc-lvP72hL",
+   "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1095541",
+   "document_versions": [
+    {
+     "version_date": "2020-11-12",
+     "document_url": "https://files.croma.run/leychile/norms/1095541/2020-11-12/document.pdf?sig=4lsJqc2vjquCVRFE-oRd0nFRmZ56cnvt",
+     "xml_url": "https://files.croma.run/leychile/norms/1095541/2020-11-12/document.xml?sig=gzHyqlLJFWddftjQZUzZhcJc-lvP72hL",
+     "bytes": 86196
+    }
+   ],
+   "modifies": [],
+   "articles": [
+    {
+     "norm_id": "1095541",
+     "norm_name": "Ley 20958",
+     "norm_type": "Ley",
+     "part_id": "encabezado",
+     "position": 0,
+     "level": 0,
+     "parent_part_id": null,
+     "kind": "Encabezado",
+     "name": null,
+     "heading": null,
+     "text": "LEY NÚM. 20.958\n\nESTABLECE UN SISTEMA DE APORTES AL ESPACIO PÚBLICO\n\n     Tengo a honra comunicar a V.E. que el Congreso Nacional\nha dado su aprobación al siguiente\n\n     Proyecto de ley:",
+     "transitory": false,
+     "repealed": false,
+     "version_date": "2016-10-15"
+    }
+   ],
+   "offset": 0,
+   "has_more": true,
+   "next_offset": 1
+  }
+ }
+}

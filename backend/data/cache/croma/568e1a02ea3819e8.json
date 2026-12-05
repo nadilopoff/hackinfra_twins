@@ -1,0 +1,355 @@
+{
+ "cachedAt": "2026-12-05T22:13:01.700655+00:00",
+ "payload": {
+  "path": "/cl/contraloria-cl/dictamenes-search/v1",
+  "payload": {
+   "query": "modificación contrato concesión interés público obras adicionales",
+   "per_page": 5
+  }
+ },
+ "value": {
+  "as_of": "2026-12-05T11:03:38.440Z",
+  "query": "modificación contrato concesión interés público obras adicionales",
+  "number": null,
+  "year": null,
+  "from_date": null,
+  "to_date": null,
+  "criterion": null,
+  "status": null,
+  "references": null,
+  "total": 60,
+  "total_is_exact": true,
+  "page": 1,
+  "per_page": 5,
+  "total_pages": 12,
+  "count": 5,
+  "results": [
+   {
+    "id": "OF170470N26",
+    "number": "OF170470",
+    "year": 2026,
+    "issued_date": "2026-09-07",
+    "subject": "Representa la resolución N° 54, de 2026, de la Dirección General de Concesiones de Obras Públicas",
+    "descriptors": [
+     "Facultades CGR",
+     "toma de razón",
+     "contrato asesoría inspección fiscal"
+    ],
+    "legal_sources": "dfl 850/97 moopp art/22 ter lt/n, ley 18575 art/41 lt/a, ley 18575 art/41 inc/1, pol art/8, ley 18575 art/52, ley 18575 art/53, ley 18575 art/62 num/6, ley 19880 art/12, ley 18834 art/61 lt/a, ley 18834 art/64 lt/a",
+    "criterion": "applies",
+    "statuses": [
+     "new"
+    ],
+    "status_flags": {
+     "new": true,
+     "applied": false,
+     "reconsidered": false,
+     "partially_reconsidered": false,
+     "clarified": false,
+     "altered": false,
+     "confirmed": false,
+     "complemented": false,
+     "reactivated": false
+    },
+    "related": [
+     {
+      "action": "Aplica",
+      "dictamen_id": "020772N08",
+      "number": "20772",
+      "year": 2008
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "074996N16",
+      "number": "74996",
+      "year": 2016
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "005856N18",
+      "number": "5856",
+      "year": 2018
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "022989N19",
+      "number": "22989",
+      "year": 2019
+     }
+    ],
+    "action_text": "aplica dictámenes 20772/2008, 74996/2016, 5856/2018, 22989/2019",
+    "recipients": "Ministro de Obras Públicas",
+    "attorneys": "ACM OCF",
+    "origin": "División de Infraestructura y Regulación",
+    "origins": [
+     "DIR"
+    ],
+    "character": "NNN",
+    "protection_appeal": null,
+    "topic": null,
+    "relevant": false,
+    "bulletin": false,
+    "official_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/OF170470N26/html",
+    "document_url": null,
+    "source_document_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/OF170470N26/pdf"
+   },
+   {
+    "id": "OF144352N26",
+    "number": "OF144352",
+    "year": 2026,
+    "issued_date": "2026-07-30",
+    "subject": "El procedimiento previsto para la modificación de contratos de concesión de obras públicas no considera la realización de consultas ciudadanas obligatorias.",
+    "descriptors": [
+     "MOOPP",
+     "modificación contratos de concesión pública",
+     "improcedencia realización de consultas ciudadanas"
+    ],
+    "legal_sources": "DTO 900/96 moopp art/19, DTO 900/96 moopp art/20, ley 18575 art/70, ley 18575 art/73",
+    "criterion": "applies",
+    "statuses": [
+     "new"
+    ],
+    "status_flags": {
+     "new": true,
+     "applied": false,
+     "reconsidered": false,
+     "partially_reconsidered": false,
+     "clarified": false,
+     "altered": false,
+     "confirmed": false,
+     "complemented": false,
+     "reactivated": false
+    },
+    "related": [],
+    "action_text": null,
+    "recipients": "Eduardo Cordero Quinzacara",
+    "attorneys": "SBT",
+    "origin": "División de Infraestructura y Regulación",
+    "origins": [
+     "DIR"
+    ],
+    "character": "NNN",
+    "protection_appeal": null,
+    "topic": null,
+    "relevant": false,
+    "bulletin": false,
+    "official_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/OF144352N26/html",
+    "document_url": null,
+    "source_document_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/OF144352N26/pdf"
+   },
+   {
+    "id": "OF95067N26",
+    "number": "OF95067",
+    "year": 2026,
+    "issued_date": "2026-05-18",
+    "subject": "Sobre la procedencia de complementar, en la situación que indica, la garantía de fiel cumplimiento regulada en el artículo 55 del Reglamento para Contratación de Trabajos de Consultoría del Ministerio de Obras Públicas.",
+    "descriptors": [
+     "DGC",
+     "obra pública",
+     "contrato de asesoría a la inspección fiscal",
+     "modificación que incrementa monto del contrato sin extender plazo de ejecución",
+     "procedencia de complementar la garantía de fiel cumplimiento",
+     "garantías adicionales"
+    ],
+    "legal_sources": "DTO 48/94 moopp art/55",
+    "criterion": "applies",
+    "statuses": [
+     "new"
+    ],
+    "status_flags": {
+     "new": true,
+     "applied": false,
+     "reconsidered": false,
+     "partially_reconsidered": false,
+     "clarified": false,
+     "altered": false,
+     "confirmed": false,
+     "complemented": false,
+     "reactivated": false
+    },
+    "related": [],
+    "action_text": null,
+    "recipients": "Director General de Concesiones de Obras Públicas",
+    "attorneys": "SBT",
+    "origin": "División de Infraestructura y Regulación",
+    "origins": [
+     "DIR"
+    ],
+    "character": "NNN",
+    "protection_appeal": null,
+    "topic": null,
+    "relevant": false,
+    "bulletin": false,
+    "official_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/OF95067N26/html",
+    "document_url": null,
+    "source_document_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/OF95067N26/pdf"
+   },
+   {
+    "id": "E223571N25",
+    "number": "E223571",
+    "year": 2025,
+    "issued_date": "2025-12-29",
+    "subject": "Representa el decreto N° 117, de 2025, del Ministerio de Obras Públicas.",
+    "descriptors": [
+     "Facultades CGR",
+     "toma de razón",
+     "obra pública",
+     "concesión Centro de Justicia de Santiago"
+    ],
+    "legal_sources": "DTO 900/96 moopp art/5",
+    "criterion": "generates",
+    "statuses": [
+     "new"
+    ],
+    "status_flags": {
+     "new": true,
+     "applied": false,
+     "reconsidered": false,
+     "partially_reconsidered": false,
+     "clarified": false,
+     "altered": false,
+     "confirmed": false,
+     "complemented": false,
+     "reactivated": false
+    },
+    "related": [
+     {
+      "action": "Aplica",
+      "dictamen_id": "E192775N22",
+      "number": "E192775",
+      "year": 2022
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "E284135N22",
+      "number": "E284135",
+      "year": 2022
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "E367270N23",
+      "number": "E367270",
+      "year": 2023
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "E497568N24",
+      "number": "E497568",
+      "year": 2024
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "E557569N24",
+      "number": "E557569",
+      "year": 2024
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "E129273N25",
+      "number": "E129273",
+      "year": 2025
+     }
+    ],
+    "action_text": "Aplica dictámenes E192775/2022, E284135/2022, E367270/2023, E497568/2024, E557569/2024, E129273/2025",
+    "recipients": "Ministra de Obras Públicas",
+    "attorneys": "JPMI FUR OCF APT CGC",
+    "origin": "Gabinete Contralor General",
+    "origins": [
+     "CGR"
+    ],
+    "character": "NNN",
+    "protection_appeal": null,
+    "topic": null,
+    "relevant": false,
+    "bulletin": true,
+    "official_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E223571N25/html",
+    "document_url": null,
+    "source_document_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E223571N25/pdf"
+   },
+   {
+    "id": "E129273N25",
+    "number": "E129273",
+    "year": 2025,
+    "issued_date": "2025-08-01",
+    "subject": "Cursa con alcances el decreto N° 49, de 2025, del Ministerio de Obras Públicas.",
+    "descriptors": [
+     "Facultades CGR",
+     "toma de razón",
+     "modificación contrato de obra pública",
+     "puerto terrestre",
+     "razones de interés público"
+    ],
+    "legal_sources": "DTO 900/96 moopp art/25,",
+    "criterion": "applies",
+    "statuses": [
+     "applied",
+     "reactivated"
+    ],
+    "status_flags": {
+     "new": false,
+     "applied": true,
+     "reconsidered": false,
+     "partially_reconsidered": false,
+     "clarified": false,
+     "altered": false,
+     "confirmed": false,
+     "complemented": false,
+     "reactivated": true
+    },
+    "related": [
+     {
+      "action": "Aplica",
+      "dictamen_id": "E81772N25",
+      "number": "E81772",
+      "year": 2025
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "E192775N22",
+      "number": "E192775",
+      "year": 2022
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "E284135N22",
+      "number": "E284135",
+      "year": 2022
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "E367270N23",
+      "number": "E367270",
+      "year": 2023
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "E497568N24",
+      "number": "E497568",
+      "year": 2024
+     },
+     {
+      "action": "Aplica",
+      "dictamen_id": "E557569N24",
+      "number": "E557569",
+      "year": 2024
+     }
+    ],
+    "action_text": "Aplica dictámenes E81772/2025, E192775/2022, E284135/2022, E367270/2023, E497568/2024, E557569/2024",
+    "recipients": "Ministra de Obras Públicas",
+    "attorneys": "ACM OCF",
+    "origin": "División de Infraestructura y Regulación",
+    "origins": [
+     "DIR"
+    ],
+    "character": "NNN",
+    "protection_appeal": null,
+    "topic": null,
+    "relevant": false,
+    "bulletin": false,
+    "official_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E129273N25/html",
+    "document_url": null,
+    "source_document_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E129273N25/pdf"
+   }
+  ]
+ }
+}

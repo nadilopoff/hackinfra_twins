@@ -1,0 +1,103 @@
+{
+ "cachedAt": "2026-12-05T22:10:36.775005+00:00",
+ "payload": {
+  "path": "/cl/leychile/norms-search/v1",
+  "payload": {
+   "query": "informe de mitigación de impacto vial reglamento"
+  }
+ },
+ "value": {
+  "as_of": "2026-11-04T11:01:50.650Z",
+  "query": "informe de mitigación de impacto vial reglamento",
+  "type": null,
+  "number": null,
+  "year": null,
+  "from_date": null,
+  "to_date": null,
+  "status": null,
+  "modified_by": null,
+  "total": 2,
+  "total_is_exact": true,
+  "page": 1,
+  "per_page": 20,
+  "total_pages": 1,
+  "count": 2,
+  "results": [
+   {
+    "norm_id": "1162948",
+    "name": "Decreto 47",
+    "type": "Decreto",
+    "number": "47",
+    "title": "REGLAMENTA LOS REQUISITOS Y PROCEDIMIENTOS DEL REGISTRO DE CONSULTORES EN INFORMES DE MITIGACIÓN DE IMPACTO VIAL",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE TRANSPORTES Y TELECOMUNICACIONES",
+     "SUBSECRETARÍA DE TRANSPORTES"
+    ],
+    "publication_date": "2021-07-26",
+    "promulgation_date": "2020-07-14",
+    "year": 2021,
+    "current_version_date": "2021-07-26",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [],
+    "summary": null,
+    "categories": [],
+    "gazette": "Diario Oficial",
+    "gazette_number": "43011",
+    "cve": "1980988",
+    "version_count": 1,
+    "article_count": 19,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1162948",
+    "document_url": "https://files.croma.run/leychile/norms/1162948/2021-07-26/document.pdf?sig=3QCGUOWapxAaUJiqnPpYyALstXOR8a-R",
+    "xml_url": "https://files.croma.run/leychile/norms/1162948/2021-07-26/document.xml?sig=CZ95hEvHbMtjPTfzODBoTZ3C8nGG467f",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1162948"
+   },
+   {
+    "norm_id": "1151532",
+    "name": "Ley 21284",
+    "type": "Ley",
+    "number": "21284",
+    "title": "MODIFICA LA LEY N° 20.958, QUE ESTABLECE UN SISTEMA DE APORTES AL ESPACIO PÚBLICO, EN LO QUE RESPECTA A LA ENTRADA EN VIGENCIA DE LAS MITIGACIONES DIRECTAS EN EL SISTEMA DE MOVILIDAD LOCAL",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE VIVIENDA Y URBANISMO"
+    ],
+    "publication_date": "2020-11-12",
+    "promulgation_date": "2020-11-09",
+    "year": 2020,
+    "current_version_date": "2020-11-12",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Sistema de Aportes al Espacio Público",
+     "Sistema de Movilidad Local",
+     "Ley General de Urbanismo y Construcciones",
+     "Informe de Mitigación",
+     "Reglamento de Sistema de Evaluación",
+     "Evaluación de Impacto de la Movilidad",
+     "CORONAVIRUS COVID-19",
+     "CORONAVIRUS",
+     "COVID-19"
+    ],
+    "summary": "La presente ley modifica el artículo primero transitorio de la ley N°20.958, que crea un sistema en que los proyectos inmobiliarios deban mitigar los impactos que generen en sus entornos, con el fin de ampliar en 12 meses el plazo para su entrada en vigencia.\nAl respecto, la citada ley 20.958 establece un \"Informe de Mitigación de Impacto Vial (\"IMIV\")\" que se elaborará y evaluará conforme al procedimiento y a la metodología fijados mediante un reglamento, el que está contenido en el decreto Nº 30, de 2017, del Ministerio de Transportes y Telecomunicaciones, suscrito además por el Ministerio de Vivienda y Urbanismo, el que se publicó en el Diario Oficial con fecha 17 de mayo de 2019, el que con la modificación que se aprueba con la presente ley, sólo será exigible transcurridos treinta meses de la publicación del reglamento señalado.\nLa modificación se fundamenta en que para preparar los informes se requiere analizar la situación de la movilidad en el entorno donde se ubica un proyecto, incluyendo mediciones de flujos vehiculares, de peatones, de ciclos y de actividad en el transporte público, cuya ponderación debe hacerse en condiciones de normalidad, lo que no es posible por la actual situación de pandemia por COVID-19, lo que justifica la prórroga del plazo de entrada en vigencia de este Sistema. Con todo, el plazo original se mantiene respecto de los aportes al espacio público.",
+    "categories": [
+     "Nuevo plazo para mitigaciones en ley de aportes al espacio público"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "42803",
+    "cve": "1847254",
+    "version_count": 1,
+    "article_count": 3,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1151532",
+    "document_url": "https://files.croma.run/leychile/norms/1151532/2020-11-12/document.pdf?sig=8tXJ-yY5JR8M9_zGLtsJo7m-25xR4_WV",
+    "xml_url": "https://files.croma.run/leychile/norms/1151532/2020-11-12/document.xml?sig=XXAT9vgzxh11CmtVFkVA935UFb6HxqgP",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1151532"
+   }
+  ]
+ }
+}

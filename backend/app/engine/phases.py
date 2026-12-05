@@ -1,6 +1,7 @@
 """Traduce (request, fase) → parámetros del CTM: arcos activos, pistas, capacidad, velocidad, demanda y giros.
 
 Reglas (brief 5.2):
+- Si la intervención no incluye obra vial (acceso directo o pista de desaceleración), las fases de obra = base.
 - base: red actual. Sin acceso directo, sin intervención.
 - construction_raw: arcos underConstruction con max(1, pistas − closedLanes), capacidad × rawCapacityFactor y
   v_libre = rawFreeFlowKmh. Ningún refuerzo.
@@ -64,7 +65,10 @@ def build_phase(req: SimulationRequest, phase: str) -> PhaseParams:
     ph, dm, cons, itv = a.physics, a.demand, a.construction, a.intervention
     net = network()
     post = phase == "post_construction"
-    works = phase.startswith("construction")
+    # Solo hay obra en la vía si se construye el acceso directo o la pista de desaceleración. La bahía de camiones es
+    # interna a El Cortijo y los semáforos adaptativos se instalan sin cerrar pistas en punta.
+    road_works = req.intervention.directAccessRamp or req.intervention.decelerationLane
+    works = phase.startswith("construction") and road_works
     reinforced = phase == "construction_reinforced"
     c, i = req.construction, req.intervention
     night = reinforced and c.nightWorkOnly

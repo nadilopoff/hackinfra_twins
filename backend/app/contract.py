@@ -10,9 +10,10 @@ Definiciones (aclaraciones al brief acordadas con el equipo):
   y creció > 10% vs base; "improved" si deltaDelayPct <= -5; "neutral" en otro caso (umbrales en assumptions.yaml).
   deltaDelayPct usa un piso de 5 s en la demora base.
 - movedCongestion: solo en post_construction (efecto de la intervención): true si un corredor mejora > 10% y otro
-  queda en spillback_risk. En las fases de obra es false y el `verdict` describe el derrame de la obra.
-- spillbackScore: 0..1 = fracción de la cola fuera del nudo (veh·m, arcos inNudo=false + colas de entrada) que es
-  NUEVA respecto de base. 0 = no se trasladó fila; 1 = toda la cola exterior es nueva.
+  queda en spillback_risk. En las fases de obra es false y el `verdict` describe el derrame de la obra (el score
+  sí puede ser > 0 en obra: mide el derrame, no el traslado). El `verdict` dice si el riesgo es por demora o por fila.
+- spillbackScore: 0..1 = de la fila máxima total (suma de los 4 corredores), fracción que es fila NUEVA vs base en
+  corredores en spillback_risk que no mejoraron. 0 = no se trasladó ni se derramó fila. Consistente con `status`.
 - Horas-persona: vehículos × ocupación (occupancyPersonsPerCar / occupancyPersonsPerTruck).
 - monthlyCurve: curvas ACUMULADAS de horas-persona netas vs. no hacer nada, desde el mes 0 hasta el primer
   mes en que ambas (raw y reinforced) son >= 0; mínimo 24, máximo 60 meses.
@@ -218,6 +219,12 @@ class GroundTruthResponse(Model):
     activeRoadworks: list[Roadwork]
     tagTariffs: list[TagTariff]
     permits: list[Permit]
+    # Extras opcionales (aditivos, no rompen la forma 6.3): hechos verificados vía Croma con su fuente.
+    concession: Optional[dict] = None
+    transit: Optional[dict] = None
+    socialPrices: Optional[dict] = None
+    sponsor: Optional[dict] = None
+    legal: Optional[dict] = None
 
 
 # ---------- extras no tipados en el brief (forma provisoria, avisar en #dev-contrato) ----------

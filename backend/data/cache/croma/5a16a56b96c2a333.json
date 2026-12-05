@@ -1,0 +1,154 @@
+{
+ "cachedAt": "2026-12-05T22:10:49.488064+00:00",
+ "payload": {
+  "path": "/cl/leychile/norms-search/v1",
+  "payload": {
+   "query": "concesiones obras públicas texto refundido"
+  }
+ },
+ "value": {
+  "as_of": "2026-11-04T11:01:50.650Z",
+  "query": "concesiones obras públicas texto refundido",
+  "type": null,
+  "number": null,
+  "year": null,
+  "from_date": null,
+  "to_date": null,
+  "status": null,
+  "modified_by": null,
+  "total": 3,
+  "total_is_exact": true,
+  "page": 1,
+  "per_page": 20,
+  "total_pages": 1,
+  "count": 3,
+  "results": [
+   {
+    "norm_id": "1190824",
+    "name": "Ley 21547",
+    "type": "Ley",
+    "number": "21547",
+    "title": "ESTABLECE UN SITIO ELECTRÓNICO UNIFICADO DE TARIFAS Y PEAJES CORRESPONDIENTES AL USO DE DISTINTAS AUTOPISTAS Y CONSAGRA UN BENEFICIO PARA LOS USUARIOS",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE OBRAS PÚBLICAS"
+    ],
+    "publication_date": "2023-03-30",
+    "promulgation_date": "2023-03-20",
+    "year": 2023,
+    "current_version_date": "2023-03-30",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Peajes",
+     "Peajes en Autopistas Concesionadas",
+     "Infracciones de Tránsito",
+     "Concesión de Obras Públicas",
+     "TAG"
+    ],
+    "summary": "La presente ley establece para las concesionarias de obras viales el deber de implementar, mantener y administrar, a su costa y responsabilidad, un sitio electrónico unificado para el pago de cuentas, que permita a los usuarios, con o sin contrato de televía, realizar el pago de tarifas o peajes de las distintas concesionarias de manera conjunta o separada.\nEste sitio permitirá que los usuarios de las autopistas concesionadas y los funcionarios municipales autorizados, puedan consultar los estados de deuda para los efectos que señala la propia ley, quedando sus requerimientos técnicos operativos, de contenido, autenticación, seguridad y privacidad, y los demás necesarios para su adecuado funcionamiento, supeditados a la dictación de un reglamento, el cual deberá ser dictado por el Ministerio de Obras Públicas en un plazo de nueve meses contado desde la publicación de esta ley. En dicho reglamento se deberá indicar el plazo para el inicio de operación del sitio electrónico unificado, el que no podrá ser superior a seis meses desde que se publique.\nAdicionalmente, la ley establece una serie de reglas y beneficios relacionadas con el pago de multas. Entre estas, la posibilidad de pagarlas con una rebaja en su valor de un 80% hasta antes de que se denuncie la infracción al tribunal competente, si el funcionario municipal autorizado constata que el solicitante no se encuentra en mora respecto de sus obligaciones con ninguna de las sociedades concesionarias al día en que se solicita la rebaja. En términos similares, se permite al infractor poner término al proceso hasta antes de la notificación de la sentencia definitiva, mediante el pago de la multa correspondiente reducido su valor en un 80%, siempre que el funcionario del juzgado de policía local autorizado\nconstate que el solicitante no se encuentra en mora respecto de sus obligaciones con ninguna de las concesionarias de obras viales al día en que presenta su solicitud.\nPara llevar a cabo sus objetivos, la ley modifica los siguientes cuerpos legales:\n- Decreto Supremo Nº 900 de 1996, del Ministerio de Obras Públicas, que fija el texto refundido, coordinado y sistematizado del decreto con fuerza de ley Nº 164, del Ministerio de Obras Públicas, de 1991, Ley de Concesiones de Obras Públicas.\n- Ley Nº 18.287, que establece procedimientos ante Juzgados de Policía Local.\n- DFL N° 1, de 2007, que fija el texto refundido, coordinado y sistematizado de la Ley de Tránsito.",
+    "categories": [
+     "Ley que crea un sitio electrónico unificado de tarifas y peajes de autopistas y rebaja multas del TAG"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "43515-B",
+    "cve": "2294965",
+    "version_count": 1,
+    "article_count": 8,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1190824",
+    "document_url": "https://files.croma.run/leychile/norms/1190824/2023-03-30/document.pdf?sig=vPaChcOPheIBqe2HeTn4XfCS2Yq2SPGc",
+    "xml_url": "https://files.croma.run/leychile/norms/1190824/2023-03-30/document.xml?sig=BVV5ic0VkH6Pou7j9t1de-L6kF5PoAl4",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1190824"
+   },
+   {
+    "norm_id": "1111297",
+    "name": "Ley 21044",
+    "type": "Ley",
+    "number": "21044",
+    "title": "CREA LA DIRECCIÓN GENERAL DE CONCESIONES DE OBRAS PÚBLICAS",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE OBRAS PÚBLICAS"
+    ],
+    "publication_date": "2017-11-25",
+    "promulgation_date": "2017-11-17",
+    "year": 2017,
+    "current_version_date": "2017-11-25",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Dirección General de Concesiones de Obras Públicas (DGCOP)",
+     "Ministerio de Obras Públicas",
+     "Dirección General al Interior del Ministerio de Obras Públicas",
+     "Sistema de Alta Dirección Pública",
+     "Dirección General de Obras Públicas (DGOP)",
+     "Ley de Presupuesto del Sector Pública",
+     "Sector Público"
+    ],
+    "summary": "Esta  ley tiene por objeto crear la Dirección General de Concesiones de Obras Públicas, que se incorporará al Ministerio de Obras Públicas, encargada de llevar a cabo la ejecución, reparación, mantención, conservación y explotación de obras públicas fiscales, implementar el programa de concesiones de manera ágil  y flexible.\nDentro de los lineamientos para este trabajo de fortalecimiento institucional, se encuentran la implementación de una gestión estratégica, la definición de los modelos de operación y procesos para la nueva orgánica, y el refuerzo de las capacidades y sistemas de la organización.\nContempla una asignación especial para los funcionarios pertenecientes a la planta de profesionales de la Dirección General de Concesiones de Obras Públicas, o que se encuentren asimilados a ella, en razón del desempeño de las funciones de regulación y fiscalización de la Dirección.\nPara lograr estos objetivos, se modifican: Ley Orgánica del Ministerio de Obras Públicas, contenida en el Decreto con Fuerza de Ley N° 850, de 1997, del Ministerio de Obras Públicas; y en Decreto Supremo N° 900, de 1996, del Ministerio de Obras Públicas, que fija el Texto Refundido, Coordinado y Sistematizado del Decreto con Fuerza de Ley N° 164, de 1991, del Ministerio de Obras Públicas, Ley de Concesiones de Obras Públicas.",
+    "categories": [
+     "Dirección General de Concesiones de Obras Públicas"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "41917",
+    "cve": "1307948",
+    "version_count": 1,
+    "article_count": 16,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1111297",
+    "document_url": "https://files.croma.run/leychile/norms/1111297/2017-11-25/document.pdf?sig=zr0x4YVvpYMhXkPMi_xcuqFe-jQq4ME5",
+    "xml_url": "https://files.croma.run/leychile/norms/1111297/2017-11-25/document.xml?sig=sq-Ng9zgiT5UHpjFACpmRy90Z6_BJqwH",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1111297"
+   },
+   {
+    "norm_id": "1215190",
+    "name": "Ley 21750",
+    "type": "Ley",
+    "number": "21750",
+    "title": "MODIFICA LA LEY DE CONCESIONES DE OBRAS PÚBLICAS PARA ESTABLECER LA OBLIGACIÓN DE ADOPTAR MEDIDAS DE SEGURIDAD A LAS CONCESIONARIAS DE OBRAS PÚBLICAS VIALES",
+    "common_names": [],
+    "issuing_bodies": [
+     "MINISTERIO DE OBRAS PÚBLICAS"
+    ],
+    "publication_date": "2025-07-26",
+    "promulgation_date": "2025-07-17",
+    "year": 2025,
+    "current_version_date": "2025-07-26",
+    "version_kind": "Única",
+    "repealed": false,
+    "repeal_date": null,
+    "treaty": false,
+    "subjects": [
+     "Ley de Concesiones de Obras Públicas",
+     "Autopistas",
+     "Carreteras",
+     "Carreteras Concesionadas",
+     "Seguridad Vial",
+     "Seguridad Pública",
+     "Investigación del Delito",
+     "Delincuencia",
+     "Concesionarios de Obras Viales",
+     "Robo de Vehículos",
+     "Patentes",
+     "Alteración de Placas Patentes"
+    ],
+    "summary": "La presente ley modifica la Ley de Concesiones de Obras Públicas, fijada a través del Decreto Supremo Nº 900, de 1996, del Ministerio de Obras Públicas, que fija texto refundido, coordinado y sistematizado del decreto con fuerza de ley Nº 164, de 1991, del Ministerio de Obras Públicas, con el objetivo de exigir que las concesionarias de obras viales adopten medidas de vigilancia, seguridad y asistencia que contribuyan en la prevención y protección contra el delito en autopistas y carreteras.\nEsta normativa establece que dichas medidas deberán definirse en las bases de licitación e incluir elementos como cámaras de seguridad, cámaras térmicas, iluminación adecuada y lectores de patentes, entre otros dispositivos. Asimismo, se deberán establecer sanciones en caso de incumplimiento de estas obligaciones.\nLa ley también incorpora una nueva disposición que obliga a las concesionarias que utilizan sistemas electrónicos o manuales de cobro de tarifas o peajes a permitir el acceso del Ministerio Público a información e imágenes cuando estas sean requeridas en investigaciones penales. Además, deberá compartir en tiempo real y de forma automatizada datos relevantes con las policías, como las patentes, marcas, modelos y colores de los vehículos que transiten por sus rutas, para facilitar la detección de vehículos robados, alterados o involucrados en delitos.\nCabe destacar que los convenios que se celebren entre concesionarias y policías deberán asegurar la interoperabilidad de los sistemas de información. Toda esta actividad deberá respetar la normativa vigente en materia de protección de datos personales.\nFinalmente, a nivel transitorio, esta norma establece que el Ministerio de Obras Públicas junto al Ministerio de Seguridad Pública, deberán modificar en un plazo máximo de cinco años todos los contratos vigentes que no cuenten con medidas de seguridad, incorporando las nuevas obligaciones legales. El avance de estas modificaciones deberá informarse anualmente a la Comisión de Obras Públicas, Transportes y Telecomunicaciones de la Cámara de Diputados y a la Comisión de Obras Públicas del Senado.",
+    "categories": [
+     "Obliga a concesionarias a adoptar medidas para prevenir delitos en autopistas y carreteras"
+    ],
+    "gazette": "Diario Oficial",
+    "gazette_number": "44208",
+    "cve": "2676491",
+    "version_count": 1,
+    "article_count": 4,
+    "official_url": "https://www.bcn.cl/leychile/navegar?idNorma=1215190",
+    "document_url": "https://files.croma.run/leychile/norms/1215190/2025-07-26/document.pdf?sig=h4F8uvdng4d0bviNS2ZiDJz8ZvVCindl",
+    "xml_url": "https://files.croma.run/leychile/norms/1215190/2025-07-26/document.xml?sig=oCUgS7uQGI_WxFEsjL_v3Ll73zzXrwz4",
+    "source_document_url": "https://www.bcn.cl/leychile/navegar?idNorma=1215190"
+   }
+  ]
+ }
+}

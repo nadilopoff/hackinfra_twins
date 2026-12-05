@@ -42,6 +42,7 @@
   "demand.occupancyPersonsPerTruck: Supuesto",
   "demand.peakHoursPerDay: Horas punta equivalentes por día hábil (mañana + tarde)",
   "demand.inducedDemandPostPct: CARB 2025: +3-8% corto plazo. NO se aplica en /compare (misma demanda); solo sensibilidad",
+  "demand.busOccupancyPax: Supuesto de carga media en punta (DTPM no publica carga por paradero). POR VERIFICAR",
   "demand.backgroundCarsPerHour: Supuesto de orden de magnitud para autopista urbana de 3 pistas en punta. REEMPLAZAR con aforos Vespucio Norte / UOCT",
   "demand.backgroundTrucksPerHour: Supuesto (~7% pesados)",
   "demand.sourceShareCars: Supuesto calibrado a ojo; reemplazar con aforos de la concesionaria / UOCT",
@@ -72,12 +73,9 @@
   "economics.reinforcementDetourMClp: Pista auxiliar + señalética. Supuesto",
   "economics.reinforcementTempSignalsMClp: Programación contingencia. Supuesto",
   "economics.reinforcementTruckShiftMClpPerPct: Incentivo a operadores logísticos por mover camiones fuera de punta. Supuesto",
-  "economics.socialValueTimeClpPerHour: Brief: precio social del tiempo MDS ~USD 6-9/h. POR VERIFICAR (MDSF precios sociales vigentes)",
   "economics.fuelSavingsFactor: Ahorro de combustible ≈ 15% del ahorro de tiempo monetizado. Supuesto",
-  "concession.tagTariffs: Brief 5.3. NO VERIFICADO: confirmar con Firecrawl sobre vespucionorte.cl",
   "concession.troncalShareThroughGantry: Supuesto: todo el flujo troncal pasa por un pórtico tarifado",
-  "concession.coFunding: Propuesta del equipo (beneficiario directo paga más; IMIV Ley 20.958). Supuesto",
-  "concession.sponsorName: Brief. NO VERIFICADO públicamente"
+  "concession.coFunding: Propuesta del equipo (beneficiario directo paga más; IMIV Ley 20.958). Supuesto"
  ],
  "source": "template"
 }

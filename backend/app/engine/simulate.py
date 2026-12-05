@@ -32,8 +32,33 @@ def _run_cached(canon: str, phase: str) -> RunOutput:
     return run(build_phase(req, phase), req.seed, req.demandProfile.horizonSec)
 
 
+_NEUTRAL_INTERVENTION = {"directAccessRamp": False, "decelerationLane": False, "adaptiveSignals": False, "dedicatedTruckBay": False}
+_NEUTRAL_CONSTRUCTION = {"durationMonths": 1, "closedLanes": 1, "nightWorkOnly": False, "truckOffPeakShiftPct": 0, "tempDetourActive": False, "tempSignalsActive": False}
+
+
+def phase_key(req: SimulationRequest, phase: str) -> str:
+    """Request reducido a lo que la fase realmente usa (mismo resultado, más aciertos de caché).
+
+    base: demanda + semilla · raw: + pistas cerradas + si hay obra vial · reinforced: + obra completa + si hay obra vial ·
+    post: + intervención. durationMonths no afecta la simulación (solo el payback).
+    """
+    i, c = req.intervention, req.construction
+    road = {"directAccessRamp": i.directAccessRamp, "decelerationLane": i.decelerationLane}
+    if phase == "base":
+        inter, cons = _NEUTRAL_INTERVENTION, _NEUTRAL_CONSTRUCTION
+    elif phase == "construction_raw":
+        inter, cons = {**_NEUTRAL_INTERVENTION, **road}, {**_NEUTRAL_CONSTRUCTION, "closedLanes": c.closedLanes}
+    elif phase == "construction_reinforced":
+        inter, cons = {**_NEUTRAL_INTERVENTION, **road}, {**c.model_dump(), "durationMonths": 1}
+    else:
+        inter, cons = i.model_dump(), _NEUTRAL_CONSTRUCTION
+    reduced = req.model_copy(update={"phase": None, "intervention": req.intervention.model_validate(inter),
+                                     "construction": req.construction.model_validate(cons)})
+    return canonical(reduced)
+
+
 def _run(req: SimulationRequest, phase: str) -> RunOutput:
-    return _run_cached(canonical(req), phase)
+    return _run_cached(phase_key(req, phase), phase)
 
 
 def _corridor_delay(o: RunOutput) -> dict[str, float]:
@@ -71,7 +96,7 @@ def compare(req: SimulationRequest) -> CompareSimulationResponse:
     results = {ph: _phase_result(req, ph, outs["base"], outs[ph]) for ph in PHASES}
     dm = A().demand
     b = outs["base"]
-    persons = b.completed_cars * dm.occupancyPersonsPerCar + b.completed_trucks * dm.occupancyPersonsPerTruck
     tr_delta = sum(outs["post_construction"].edge_out.get(s, 0) for s in TRONCAL_ENTRIES) - sum(b.edge_out.get(s, 0) for s in TRONCAL_ENTRIES)
-    pb = compute_payback(req, {ph: r.kpis.avgDelaySec for ph, r in results.items()}, persons, tr_delta)
+    pb = compute_payback(req, {ph: r.kpis.avgDelaySec for ph, r in results.items()}, b.completed_cars, b.completed_trucks, tr_delta,
+                        {ph: _corridor_delay(o)["caletera"] for ph, o in outs.items()})
     return CompareSimulationResponse(reproducibleHash=request_hash(req), request=req, phases=PhaseResults(**results), payback=pb, computeTimeMs=0)
