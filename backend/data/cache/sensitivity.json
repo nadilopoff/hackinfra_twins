@@ -50,32 +50,32 @@
   "preset2_obra_diurna_sin_refuerzo": {
    "verdictStableAcrossSeeds": true,
    "movedCongestionPost": false,
-   "paybackReinforcedMin": 27.4,
-   "paybackReinforcedMax": 29.9,
+   "paybackReinforcedMin": 32.8,
+   "paybackReinforcedMax": 35.7,
    "byDemand": {
     "1.0": {
      "moved": false,
-     "paybackReinforced": 29.9,
+     "paybackReinforced": 35.7,
      "postVsBasePct": -69.3
     },
     "0.8": {
      "moved": false,
-     "paybackReinforced": 44.7,
+     "paybackReinforced": 999.0,
      "postVsBasePct": -93.8
     },
     "0.9": {
      "moved": false,
-     "paybackReinforced": 29.1,
+     "paybackReinforced": 36.9,
      "postVsBasePct": -96.5
     },
     "1.1": {
      "moved": true,
-     "paybackReinforced": 26.5,
+     "paybackReinforced": 30.8,
      "postVsBasePct": -39.9
     },
     "1.25": {
      "moved": false,
-     "paybackReinforced": 22.8,
+     "paybackReinforced": 25.8,
      "postVsBasePct": -23.8
     }
    }
@@ -240,10 +240,10 @@
    "spillbackScorePost": 0.0,
    "delayBaseSec": 44.9,
    "delayPostSec": 13.8,
-   "delayRawSec": 173.5,
-   "delayReinforcedSec": 173.5,
-   "paybackRaw": 29.9,
-   "paybackReinforced": 29.9
+   "delayRawSec": 193.3,
+   "delayReinforcedSec": 193.3,
+   "paybackRaw": 35.7,
+   "paybackReinforced": 35.7
   },
   {
    "preset": "preset2_obra_diurna_sin_refuerzo",
@@ -253,10 +253,10 @@
    "spillbackScorePost": 0.0,
    "delayBaseSec": 45.4,
    "delayPostSec": 12.9,
-   "delayRawSec": 174.0,
-   "delayReinforcedSec": 174.0,
-   "paybackRaw": 28.7,
-   "paybackReinforced": 28.7
+   "delayRawSec": 193.7,
+   "delayReinforcedSec": 193.7,
+   "paybackRaw": 34.2,
+   "paybackReinforced": 34.2
   },
   {
    "preset": "preset2_obra_diurna_sin_refuerzo",
@@ -266,10 +266,10 @@
    "spillbackScorePost": 0.0,
    "delayBaseSec": 41.4,
    "delayPostSec": 9.4,
-   "delayRawSec": 167.6,
-   "delayReinforcedSec": 167.6,
-   "paybackRaw": 28.8,
-   "paybackReinforced": 28.8
+   "delayRawSec": 187.3,
+   "delayReinforcedSec": 187.3,
+   "paybackRaw": 34.4,
+   "paybackReinforced": 34.4
   },
   {
    "preset": "preset2_obra_diurna_sin_refuerzo",
@@ -279,10 +279,10 @@
    "spillbackScorePost": 0.0,
    "delayBaseSec": 41.8,
    "delayPostSec": 8.4,
-   "delayRawSec": 166.1,
-   "delayReinforcedSec": 166.1,
-   "paybackRaw": 27.4,
-   "paybackReinforced": 27.4
+   "delayRawSec": 185.7,
+   "delayReinforcedSec": 185.7,
+   "paybackRaw": 32.8,
+   "paybackReinforced": 32.8
   },
   {
    "preset": "preset2_obra_diurna_sin_refuerzo",
@@ -292,10 +292,10 @@
    "spillbackScorePost": 0.0,
    "delayBaseSec": 42.4,
    "delayPostSec": 10.1,
-   "delayRawSec": 169.6,
-   "delayReinforcedSec": 169.6,
-   "paybackRaw": 28.7,
-   "paybackReinforced": 28.7
+   "delayRawSec": 189.3,
+   "delayReinforcedSec": 189.3,
+   "paybackRaw": 34.2,
+   "paybackReinforced": 34.2
   },
   {
    "preset": "preset2_obra_diurna_sin_refuerzo",
@@ -305,10 +305,10 @@
    "spillbackScorePost": 0.0,
    "delayBaseSec": 14.4,
    "delayPostSec": 0.9,
-   "delayRawSec": 78.5,
-   "delayReinforcedSec": 78.5,
-   "paybackRaw": 44.7,
-   "paybackReinforced": 44.7
+   "delayRawSec": 100.9,
+   "delayReinforcedSec": 100.9,
+   "paybackRaw": 999.0,
+   "paybackReinforced": 999.0
   },
   {
    "preset": "preset2_obra_diurna_sin_refuerzo",
@@ -318,10 +318,10 @@
    "spillbackScorePost": 0.0,
    "delayBaseSec": 25.8,
    "delayPostSec": 0.9,
-   "delayRawSec": 115.3,
-   "delayReinforcedSec": 115.3,
-   "paybackRaw": 29.1,
-   "paybackReinforced": 29.1
+   "delayRawSec": 135.9,
+   "delayReinforcedSec": 135.9,
+   "paybackRaw": 36.9,
+   "paybackReinforced": 36.9
   },
   {
    "preset": "preset2_obra_diurna_sin_refuerzo",
@@ -331,10 +331,10 @@
    "spillbackScorePost": 0.137,
    "delayBaseSec": 99.9,
    "delayPostSec": 60.0,
-   "delayRawSec": 251.5,
-   "delayReinforcedSec": 251.5,
-   "paybackRaw": 26.5,
-   "paybackReinforced": 26.5
+   "delayRawSec": 270.8,
+   "delayReinforcedSec": 270.8,
+   "paybackRaw": 30.8,
+   "paybackReinforced": 30.8
   },
   {
    "preset": "preset2_obra_diurna_sin_refuerzo",
@@ -344,10 +344,10 @@
    "spillbackScorePost": 0.0,
    "delayBaseSec": 240.8,
    "delayPostSec": 183.4,
-   "delayRawSec": 430.6,
-   "delayReinforcedSec": 430.6,
-   "paybackRaw": 22.8,
-   "paybackReinforced": 22.8
+   "delayRawSec": 450.6,
+   "delayReinforcedSec": 450.6,
+   "paybackRaw": 25.8,
+   "paybackReinforced": 25.8
   },
   {
    "preset": "preset3_nudocero_refuerzo",

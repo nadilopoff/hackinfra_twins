@@ -136,3 +136,14 @@ def test_verdicts_stable_across_seeds_and_payback_rule():
         if row["delayPostSec"] >= row["delayBaseSec"]:
             assert row["paybackReinforced"] == 999
     assert client.get("/api/sensitivity").status_code == 200
+
+
+def test_sequence_endpoint():
+    r = client.post("/api/sequence", json=PRESETS["preset3_nudocero_refuerzo"]["request"])
+    assert r.status_code == 200
+    d = r.json()
+    p = d["paths"]
+    assert len(p["allAtOnce"]["curve"]) == 61
+    # la secuencia empieza a rendir antes que hacer todo junto
+    assert p["nudoceroSequence"]["firstPositiveMonth"] < p["allAtOnce"]["firstPositiveMonth"]
+    assert "Con la misma demanda," in d["verdict"]

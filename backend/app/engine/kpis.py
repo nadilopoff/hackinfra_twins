@@ -59,7 +59,7 @@ def build_spillback(
     def why(r) -> str:
         reasons = []
         if r.deltaDelayPct > s.riskPct and r.phaseDelaySec - r.baseDelaySec > s.minRiskDeltaSec:
-            reasons.append(f"demora {r.deltaDelayPct:+.0f}%")
+            reasons.append(f"demora {r.deltaDelayPct:+.0f}%, {r.baseDelaySec:.0f}→{r.phaseDelaySec:.0f} s/veh")
         if r.maxQueueM > thr[r.id] and r.maxQueueM > qb.get(r.id, 0.0) * s.queueGrowthFactor:
             reasons.append(f"fila {r.maxQueueM:.0f} m vs {qb.get(r.id, 0.0):.0f} m hoy")
         return f"{r.name} ({', '.join(reasons) or 'riesgo'})"
@@ -70,7 +70,7 @@ def build_spillback(
             verdict += " Hoy ya hay fila sobre el umbral en: " + ", ".join(r.name for r in risky) + "."
     elif moved:
         verdict = (
-            "Movió el taco: mejora " + ", ".join(f"{r.name} ({r.deltaDelayPct:+.0f}%)" for r in improved)
+            "Movió el taco: mejora " + ", ".join(f"{r.name} ({r.deltaDelayPct:+.0f}%, {r.baseDelaySec:.0f}→{r.phaseDelaySec:.0f} s/veh)" for r in improved)
             + " pero empeora " + ", ".join(why(r) for r in risky if r.id not in improved_ids) + "."
         )
     elif risky and phase.startswith("construction"):

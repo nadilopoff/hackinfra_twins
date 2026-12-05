@@ -24,6 +24,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+@app.on_event("startup")
+def _warm():
+    """Precalcula los 3 presets para que el primer clic en la mesa sea instantáneo."""
+    if CTM_COMPARE:
+        for k in PRESETS:
+            _engine().compare(preset_request(k))
+
+
 INTEGRATIONS = (velum.client, croma.client, firecrawl.client, mistral.client, elevenlabs.client)
 
 
@@ -172,6 +180,14 @@ def what_if(body: C.WhatIfRequest):
     rb = _rule_based_what_if(body.text)
     req, explanation, src = ai.what_if(body.text, preset_request("preset3_nudocero_refuerzo"), rb)
     return C.WhatIfResponse(request=req, explanation=explanation, source=src)
+
+
+@app.post("/api/sequence")
+def sequence(req: C.SimulationRequest):
+    """'No elijas una obra, elige una secuencia': curvas acumuladas de 3 caminos (no es parte del contrato 6.2)."""
+    from .engine.sequence import run_sequence
+
+    return run_sequence(req)
 
 
 @app.get("/api/sensitivity")

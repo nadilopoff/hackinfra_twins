@@ -85,6 +85,7 @@ intervention:
 
 construction:
   rawCapacityFactor: {value: 0.5, unit: x, source: "Brief 5.2: faena diurna en punta, -50% capacidad en arcos en obra (además de pistas cerradas)", verified: false}
+  fullClosureCapacityFactor: {value: 0.6, unit: x, source: "Si closedLanes >= pistas del arco, queda 1 pista de contingencia compartida con maquinaria (-40% adicional). Supuesto", verified: false}
   rawFreeFlowKmh: {value: 25, unit: km/h, source: "Brief 5.2", verified: false}
   nightWorkCapacityFactor: {value: 0.85, unit: x, source: "Brief 5.2: solo fricción menor en punta con faena nocturna (-15%)", verified: false}
   nightWorkFreeFlowKmh: {value: 60, unit: km/h, source: "Supuesto: zona de obra señalizada", verified: false}
@@ -147,3 +148,7 @@ concession:
     source: "Propuesta del equipo (beneficiario directo paga más; IMIV Ley 20.958). Supuesto"
     verified: false
   sponsorName: {value: "Inmobiliaria Patagónica S.A. (Patagónica Holding) / Centro de Empresas El Cortijo", unit: texto, source: "elcortijo.cl, dkohome.cl (Patagónica Holding nace en 1993 con El Cortijo), LinkedIn Inmobiliaria Patagónica S.A.; vía Croma web-search", verified: true}
+
+sequence:
+  truckBayImplementationMonths: {value: 2, unit: meses, source: "Bahía de pre-acumulación interna de El Cortijo (obra dentro del predio, sin cerrar pistas). Supuesto", verified: false}
+  rampStartMonthAfterBay: {value: 6, unit: mes, source: "La obra del acceso parte en el mes 6 (tramitación de la modificación del contrato ≈ 8 meses según el precedente DS 270, en paralelo a la bahía). Supuesto", verified: false}
