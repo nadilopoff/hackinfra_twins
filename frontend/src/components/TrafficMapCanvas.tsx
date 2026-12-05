@@ -1,0 +1,904 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import maplibregl from "maplibre-gl";
+import { Crosshair } from "lucide-react";
+import {
+  CorridorId,
+  EdgeFrameState,
+  NetworkEdge,
+  NetworkGraph,
+  NetworkLandmark,
+} from "@/types/contract";
+
+interface CameraState {
+  center: [number, number];
+  zoom: number;
+  bearing: number;
+  pitch: number;
+}
+
+interface TrafficMapCanvasProps {
+  title: string;
+  badgeText: string;
+  badgeTone: "neutral" | "red" | "amber" | "emerald" | "cyan";
+  network: NetworkGraph;
+  edgeStates: EdgeFrameState[];
+  isPlaying: boolean;
+  playbackSpeed: number;
+  syncedCamera?: CameraState | null;
+  onCameraMove?: (cam: CameraState) => void;
+  compact?: boolean;
+}
+
+interface HoveredRoadState {
+  edgeId: string;
+  x: number;
+  y: number;
+}
+
+const DEFAULT_PITCH = 24;
+const DEFAULT_BEARING = -8;
+
+const CORRIDOR_LABELS: Record<CorridorId, string> = {
+  vespucio_troncal: "Vespucio Troncal",
+  caletera: "Caletera Vespucio",
+  acceso_cortijo: "Acceso El Cortijo",
+  enlace_ruta5: "Enlace Ruta 5",
+};
+
+const LANDMARK_COMPACT_LABELS: Record<string, string> = {
+  el_cortijo_hub: "El Cortijo",
+  nudo_quilicura: "Nudo Quilicura",
+  portico_p8: "Pórtico TAG P8",
+  metro_libertadores: "Metro Los Libertadores",
+};
+
+const LANDMARK_ACCENTS: Record<
+  NetworkLandmark["kind"],
+  { dot: string; border: string; glow: string; anchor: maplibregl.PositionAnchor; offset: [number, number] }
+> = {
+  hub: {
+    dot: "#22d3ee",
+    border: "rgba(6, 182, 212, 0.55)",
+    glow: "0 0 8px rgba(34, 211, 238, 0.75)",
+    anchor: "top",
+    offset: [0, 10],
+  },
+  junction: {
+    dot: "#38bdf8",
+    border: "rgba(56, 189, 248, 0.5)",
+    glow: "0 0 8px rgba(56, 189, 248, 0.65)",
+    anchor: "bottom",
+    offset: [0, -10],
+  },
+  gantry: {
+    dot: "#fbbf24",
+    border: "rgba(245, 158, 11, 0.55)",
+    glow: "0 0 8px rgba(251, 191, 36, 0.7)",
+    anchor: "bottom",
+    offset: [0, -10],
+  },
+  metro: {
+    dot: "#c084fc",
+    border: "rgba(168, 85, 247, 0.55)",
+    glow: "0 0 8px rgba(192, 132, 252, 0.7)",
+    anchor: "top",
+    offset: [0, 10],
+  },
+  workzone: {
+    dot: "#f59e0b",
+    border: "rgba(245, 158, 11, 0.55)",
+    glow: "0 0 8px rgba(245, 158, 11, 0.7)",
+    anchor: "bottom",
+    offset: [0, -10],
+  },
+};
+
+function createLandmarkMarkerElement(landmark: NetworkLandmark, compact: boolean): HTMLDivElement {
+  const accent = LANDMARK_ACCENTS[landmark.kind] ?? LANDMARK_ACCENTS.junction;
+
+  const wrapper = document.createElement("div");
+  wrapper.style.pointerEvents = "none";
+  wrapper.style.userSelect = "none";
+  wrapper.style.display = "flex";
+  wrapper.style.flexDirection = "column";
+  wrapper.style.gap = "1px";
+  wrapper.style.padding = compact ? "2px 6px" : "4px 8px";
+  wrapper.style.borderRadius = "6px";
+  wrapper.style.background = "rgba(8, 11, 17, 0.88)";
+  wrapper.style.border = `1px solid ${accent.border}`;
+  wrapper.style.boxShadow = "0 4px 14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05)";
+  wrapper.style.backdropFilter = "blur(6px)";
+  wrapper.style.fontFamily =
+    'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace';
+  wrapper.style.whiteSpace = "nowrap";
+  wrapper.style.lineHeight = "1.2";
+
+  const titleRow = document.createElement("div");
+  titleRow.style.display = "flex";
+  titleRow.style.alignItems = "center";
+  titleRow.style.gap = "5px";
+
+  const dot = document.createElement("span");
+  dot.style.width = compact ? "5px" : "6px";
+  dot.style.height = compact ? "5px" : "6px";
+  dot.style.borderRadius = "9999px";
+  dot.style.backgroundColor = accent.dot;
+  dot.style.boxShadow = accent.glow;
+  dot.style.flexShrink = "0";
+
+  const label = document.createElement("span");
+  label.textContent = compact
+    ? (LANDMARK_COMPACT_LABELS[landmark.id] ?? landmark.label)
+    : landmark.label;
+  label.style.fontSize = compact ? "9.5px" : "10.5px";
+  label.style.fontWeight = "700";
+  label.style.letterSpacing = "0.02em";
+  label.style.color = "#f1f5f9";
+
+  titleRow.appendChild(dot);
+  titleRow.appendChild(label);
+  wrapper.appendChild(titleRow);
+
+  if (!compact && landmark.sublabel) {
+    const sub = document.createElement("div");
+    sub.textContent = landmark.sublabel;
+    sub.style.fontSize = "9px";
+    sub.style.color = "#94a3b8";
+    sub.style.paddingLeft = "11px";
+    wrapper.appendChild(sub);
+  }
+
+  return wrapper;
+}
+
+const DARK_RASTER_STYLE: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    cartoDark: {
+      type: "raster",
+      tiles: [
+        "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+        "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+        "https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+      ],
+      tileSize: 256,
+      attribution: "© OpenStreetMap · © CARTO",
+    },
+  },
+  layers: [
+    {
+      id: "carto-dark-base",
+      type: "raster",
+      source: "cartoDark",
+      paint: {
+        "raster-opacity": 0.92,
+        "raster-contrast": 0.08,
+      },
+    },
+  ],
+};
+
+function interpolatePolyline(coords: [number, number][], t: number): [number, number] {
+  if (coords.length === 0) return [-70.6959, -33.3666];
+  if (coords.length === 1) return coords[0];
+  const clamped = ((t % 1) + 1) % 1;
+
+  // Compute segment lengths
+  const segLengths: number[] = [];
+  let total = 0;
+  for (let i = 0; i < coords.length - 1; i++) {
+    const dx = coords[i + 1][0] - coords[i][0];
+    const dy = coords[i + 1][1] - coords[i][1];
+    const len = Math.hypot(dx, dy);
+    segLengths.push(len);
+    total += len;
+  }
+  if (total === 0) return coords[0];
+
+  let target = clamped * total;
+  for (let i = 0; i < segLengths.length; i++) {
+    if (target <= segLengths[i] || i === segLengths.length - 1) {
+      const ratio = segLengths[i] > 0 ? target / segLengths[i] : 0;
+      return [
+        coords[i][0] + (coords[i + 1][0] - coords[i][0]) * ratio,
+        coords[i][1] + (coords[i + 1][1] - coords[i][1]) * ratio,
+      ];
+    }
+    target -= segLengths[i];
+  }
+  return coords[coords.length - 1];
+}
+
+function buildRoadsGeoJSON(
+  edges: NetworkEdge[],
+  stateById: Map<string, EdgeFrameState>
+): GeoJSON.FeatureCollection<GeoJSON.LineString> {
+  return {
+    type: "FeatureCollection",
+    features: edges
+      .filter((edge) => {
+        const st = stateById.get(edge.id);
+        return st ? st.carsCount + st.trucksCount > 0 || st.occupancy > 0 : !edge.isProposedRamp && !edge.isDetour;
+      })
+      .map((edge) => {
+        const st = stateById.get(edge.id);
+        return {
+          type: "Feature",
+          properties: {
+            id: edge.id,
+            name: edge.name,
+            corridor: edge.corridor,
+            occupancy: st?.occupancy ?? 0.2,
+            speedKmh: st?.speedKmh ?? edge.freeFlowKmh,
+            queueMeters: st?.queueMeters ?? 0,
+            carsCount: st?.carsCount ?? 0,
+            trucksCount: st?.trucksCount ?? 0,
+            underConstruction: st?.underConstruction ? 1 : 0,
+            isProposedRamp: edge.isProposedRamp ? 1 : 0,
+            isDetour: edge.isDetour ? 1 : 0,
+          },
+          geometry: {
+            type: "LineString",
+            coordinates: edge.coordinates,
+          },
+        };
+      }),
+  };
+}
+
+function buildVehiclesGeoJSON(
+  edges: NetworkEdge[],
+  stateById: Map<string, EdgeFrameState>,
+  phaseOffset: number
+): GeoJSON.FeatureCollection<GeoJSON.Point> {
+  const features: GeoJSON.Feature<GeoJSON.Point>[] = [];
+
+  for (const edge of edges) {
+    const st = stateById.get(edge.id);
+    if (!st || (st.carsCount === 0 && st.trucksCount === 0)) continue;
+
+    // Render capped number of sharp particles proportional to real vehicle density
+    const carDots = Math.min(14, Math.max(2, Math.round(st.carsCount / 4)));
+    const truckDots = Math.min(6, Math.max(st.trucksCount > 0 ? 1 : 0, Math.round(st.trucksCount / 3)));
+    const speedFactor = Math.max(0.08, st.speedKmh / 75);
+
+    for (let i = 0; i < carDots; i++) {
+      const t = (i / carDots + phaseOffset * speedFactor) % 1;
+      features.push({
+        type: "Feature",
+        properties: { kind: "car", occ: st.occupancy },
+        geometry: {
+          type: "Point",
+          coordinates: interpolatePolyline(edge.coordinates, t),
+        },
+      });
+    }
+
+    for (let i = 0; i < truckDots; i++) {
+      const t = (i / truckDots + 0.13 + phaseOffset * speedFactor * 0.78) % 1;
+      features.push({
+        type: "Feature",
+        properties: { kind: "truck", occ: st.occupancy },
+        geometry: {
+          type: "Point",
+          coordinates: interpolatePolyline(edge.coordinates, t),
+        },
+      });
+    }
+  }
+
+  return { type: "FeatureCollection", features };
+}
+
+function buildLandmarksGeoJSON(network: NetworkGraph): GeoJSON.FeatureCollection<GeoJSON.Point> {
+  return {
+    type: "FeatureCollection",
+    features: network.landmarks.map((lm) => ({
+      type: "Feature",
+      properties: {
+        id: lm.id,
+        label: lm.label,
+        sublabel: lm.sublabel,
+        kind: lm.kind,
+      },
+      geometry: {
+        type: "Point",
+        coordinates: lm.coordinates,
+      },
+    })),
+  };
+}
+
+export function TrafficMapCanvas({
+  title,
+  badgeText,
+  badgeTone,
+  network,
+  edgeStates,
+  isPlaying,
+  playbackSpeed,
+  syncedCamera,
+  onCameraMove,
+  compact = false,
+}: TrafficMapCanvasProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const markersRef = useRef<maplibregl.Marker[]>([]);
+  const readyRef = useRef(false);
+  const syncingRef = useRef(false);
+  const lastEmittedCameraRef = useRef<CameraState | null>(null);
+  const onCameraMoveRef = useRef(onCameraMove);
+  const edgeStatesRef = useRef(edgeStates);
+  const playingRef = useRef(isPlaying);
+  const speedRef = useRef(playbackSpeed);
+  const networkRef = useRef(network);
+  const [hoveredRoad, setHoveredRoad] = useState<HoveredRoadState | null>(null);
+
+  onCameraMoveRef.current = onCameraMove;
+  edgeStatesRef.current = edgeStates;
+  playingRef.current = isPlaying;
+  speedRef.current = playbackSpeed;
+  networkRef.current = network;
+
+  // Initialize MapLibre once
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = new maplibregl.Map({
+      container: containerRef.current,
+      style: DARK_RASTER_STYLE,
+      center: network.center,
+      zoom: compact ? network.zoom - 0.35 : network.zoom,
+      pitch: DEFAULT_PITCH,
+      bearing: DEFAULT_BEARING,
+      attributionControl: { compact: true },
+    });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+    mapRef.current = map;
+
+    map.on("load", () => {
+      readyRef.current = true;
+      const stateMap = new Map(edgeStatesRef.current.map((e) => [e.edgeId, e]));
+
+      map.addSource("roads", {
+        type: "geojson",
+        data: buildRoadsGeoJSON(networkRef.current.edges, stateMap),
+      });
+
+      map.addSource("vehicles", {
+        type: "geojson",
+        data: buildVehiclesGeoJSON(networkRef.current.edges, stateMap, 0),
+      });
+
+      map.addSource("landmarks", {
+        type: "geojson",
+        data: buildLandmarksGeoJSON(networkRef.current),
+      });
+
+      // Soft congestion halo
+      map.addLayer({
+        id: "roads-glow",
+        type: "line",
+        source: "roads",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-width": ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 8, 0.95, 16],
+          "line-blur": 8,
+          "line-opacity": 0.42,
+          "line-color": [
+            "interpolate",
+            ["linear"],
+            ["get", "occupancy"],
+            0.15,
+            "#10b981",
+            0.55,
+            "#f59e0b",
+            0.82,
+            "#ef4444",
+          ],
+        },
+      });
+
+      // Hovered road subtle luminous highlight
+      map.addLayer({
+        id: "roads-hover",
+        type: "line",
+        source: "roads",
+        filter: ["==", ["get", "id"], ""],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-width": 12,
+          "line-color": "#e2e8f0",
+          "line-blur": 2,
+          "line-opacity": 0.45,
+        },
+      });
+
+      // Main crisp corridor line
+      map.addLayer({
+        id: "roads-core",
+        type: "line",
+        source: "roads",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-width": ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 3.5, 0.95, 7],
+          "line-opacity": 0.95,
+          "line-color": [
+            "interpolate",
+            ["linear"],
+            ["get", "occupancy"],
+            0.15,
+            "#10b981",
+            0.52,
+            "#f59e0b",
+            0.8,
+            "#ef4444",
+          ],
+        },
+      });
+
+      // Proposed ramp cyan outline highlight
+      map.addLayer({
+        id: "roads-proposed-outline",
+        type: "line",
+        source: "roads",
+        filter: ["==", ["get", "isProposedRamp"], 1],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-width": 11,
+          "line-color": "#06b6d4",
+          "line-opacity": 0.35,
+        },
+      });
+
+      // Construction zone striped warning overlay
+      map.addLayer({
+        id: "roads-workzone",
+        type: "line",
+        source: "roads",
+        filter: ["==", ["get", "underConstruction"], 1],
+        layout: { "line-cap": "butt", "line-join": "round" },
+        paint: {
+          "line-width": 4,
+          "line-color": "#fbbf24",
+          "line-dasharray": [2.2, 1.8],
+          "line-opacity": 0.95,
+        },
+      });
+
+      // Temporary reinforcement detour dashed cyan overlay
+      map.addLayer({
+        id: "roads-detour",
+        type: "line",
+        source: "roads",
+        filter: ["==", ["get", "isDetour"], 1],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-width": 3,
+          "line-color": "#22d3ee",
+          "line-dasharray": [3, 2],
+          "line-opacity": 0.9,
+        },
+      });
+
+      // Invisible wide hit-target layer for responsive hover inspection
+      map.addLayer({
+        id: "roads-hit",
+        type: "line",
+        source: "roads",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-width": 18,
+          "line-opacity": 0,
+        },
+      });
+
+      // Live vehicle particles: Cars
+      map.addLayer({
+        id: "vehicles-cars",
+        type: "circle",
+        source: "vehicles",
+        filter: ["==", ["get", "kind"], "car"],
+        paint: {
+          "circle-radius": 2.7,
+          "circle-color": "#e2e8f0",
+          "circle-stroke-width": 1,
+          "circle-stroke-color": "#080b11",
+          "circle-opacity": 0.95,
+        },
+      });
+
+      // Live vehicle particles: Heavy Trucks (El Cortijo logistics!)
+      map.addLayer({
+        id: "vehicles-trucks",
+        type: "circle",
+        source: "vehicles",
+        filter: ["==", ["get", "kind"], "truck"],
+        paint: {
+          "circle-radius": 4.4,
+          "circle-color": "#fbbf24",
+          "circle-stroke-width": 1.4,
+          "circle-stroke-color": "#080b11",
+          "circle-opacity": 0.98,
+        },
+      });
+
+      // Key landmarks pins
+      map.addLayer({
+        id: "landmarks-dots",
+        type: "circle",
+        source: "landmarks",
+        paint: {
+          "circle-radius": 6,
+          "circle-color": [
+            "match",
+            ["get", "kind"],
+            "hub",
+            "#06b6d4",
+            "junction",
+            "#38bdf8",
+            "gantry",
+            "#f59e0b",
+            "metro",
+            "#a855f7",
+            "#64748b",
+          ],
+          "circle-stroke-width": 2,
+          "circle-stroke-color": "#080b11",
+        },
+      });
+
+      map.on("mousemove", "roads-hit", (e) => {
+        const feat = e.features?.[0];
+        const edgeId = feat?.properties?.id;
+        if (!edgeId) return;
+        map.getCanvas().style.cursor = "pointer";
+        setHoveredRoad({
+          edgeId: String(edgeId),
+          x: e.point.x,
+          y: e.point.y,
+        });
+      });
+
+      map.on("mouseleave", "roads-hit", () => {
+        map.getCanvas().style.cursor = "";
+        setHoveredRoad(null);
+      });
+    });
+
+    map.on("dragstart", () => {
+      setHoveredRoad(null);
+    });
+
+    map.on("move", () => {
+      const cb = onCameraMoveRef.current;
+      if (syncingRef.current || !cb) return;
+      const c = map.getCenter();
+      const nextCam: CameraState = {
+        center: [c.lng, c.lat],
+        zoom: map.getZoom(),
+        bearing: map.getBearing(),
+        pitch: map.getPitch(),
+      };
+      lastEmittedCameraRef.current = nextCam;
+      cb(nextCam);
+    });
+
+    return () => {
+      readyRef.current = false;
+      for (const m of markersRef.current) m.remove();
+      markersRef.current = [];
+      map.remove();
+      mapRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Render dark tactical HUD HTML markers for network landmarks
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    for (const m of markersRef.current) m.remove();
+    markersRef.current = network.landmarks.map((lm) => {
+      const accent = LANDMARK_ACCENTS[lm.kind] ?? LANDMARK_ACCENTS.junction;
+      const el = createLandmarkMarkerElement(lm, compact);
+      return new maplibregl.Marker({
+        element: el,
+        anchor: accent.anchor,
+        offset: accent.offset,
+      })
+        .setLngLat(lm.coordinates)
+        .addTo(map);
+    });
+
+    return () => {
+      for (const m of markersRef.current) m.remove();
+      markersRef.current = [];
+    };
+  }, [network, compact]);
+
+  // Update hovered road highlight layer
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !readyRef.current || !map.getLayer("roads-hover")) return;
+    map.setFilter("roads-hover", ["==", ["get", "id"], hoveredRoad?.edgeId ?? ""]);
+  }, [hoveredRoad?.edgeId]);
+
+  // Sync camera from peer split-screen map
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !syncedCamera || syncedCamera === lastEmittedCameraRef.current) return;
+    syncingRef.current = true;
+    map.jumpTo({
+      center: syncedCamera.center,
+      zoom: syncedCamera.zoom,
+      bearing: syncedCamera.bearing,
+      pitch: syncedCamera.pitch,
+    });
+    syncingRef.current = false;
+  }, [syncedCamera]);
+
+  // Update road occupancy layers whenever frame changes
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !readyRef.current) return;
+    const src = map.getSource("roads") as maplibregl.GeoJSONSource | undefined;
+    if (!src) return;
+    const stateMap = new Map(edgeStates.map((e) => [e.edgeId, e]));
+    src.setData(buildRoadsGeoJSON(network.edges, stateMap));
+  }, [edgeStates, network]);
+
+  // Smooth 30-60fps particle animation loop
+  useEffect(() => {
+    let rafId = 0;
+    let phase = 0;
+    let lastTs = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, (now - lastTs) / 1000);
+      lastTs = now;
+
+      if (playingRef.current) {
+        phase = (phase + dt * 0.14 * speedRef.current) % 1;
+        const map = mapRef.current;
+        if (map && readyRef.current) {
+          const vSrc = map.getSource("vehicles") as maplibregl.GeoJSONSource | undefined;
+          if (vSrc) {
+            const stateMap = new Map(edgeStatesRef.current.map((e) => [e.edgeId, e]));
+            vSrc.setData(buildVehiclesGeoJSON(networkRef.current.edges, stateMap, phase));
+          }
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  const handleRecenter = useCallback(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.easeTo({
+      center: networkRef.current.center,
+      zoom: compact ? networkRef.current.zoom - 0.35 : networkRef.current.zoom,
+      bearing: DEFAULT_BEARING,
+      pitch: DEFAULT_PITCH,
+      duration: 500,
+    });
+  }, [compact]);
+
+  const hoveredRoadDetail = useMemo(() => {
+    if (!hoveredRoad) return null;
+    const edge = network.edges.find((e) => e.id === hoveredRoad.edgeId);
+    if (!edge) return null;
+    const st = edgeStates.find((s) => s.edgeId === hoveredRoad.edgeId);
+    if (!st && (edge.isProposedRamp || edge.isDetour)) return null;
+    return {
+      edge,
+      occupancyPct: Math.round((st?.occupancy ?? 0.2) * 100),
+      speedKmh: Math.round(st?.speedKmh ?? edge.freeFlowKmh),
+      queueMeters: Math.round(st?.queueMeters ?? 0),
+      carsCount: st?.carsCount ?? 0,
+      trucksCount: st?.trucksCount ?? 0,
+      underConstruction: Boolean(st?.underConstruction),
+      x: hoveredRoad.x,
+      y: hoveredRoad.y,
+    };
+  }, [hoveredRoad, network.edges, edgeStates]);
+
+  const tooltipPosition = useMemo(() => {
+    if (!hoveredRoadDetail) return null;
+    const tooltipW = 244;
+    const tooltipH = hoveredRoadDetail.underConstruction ? 176 : 152;
+    const cw = containerRef.current?.clientWidth ?? 600;
+    const ch = containerRef.current?.clientHeight ?? 400;
+
+    let left = hoveredRoadDetail.x + 14;
+    if (left + tooltipW > cw - 8) {
+      left = Math.max(8, hoveredRoadDetail.x - tooltipW - 14);
+    }
+
+    let top = hoveredRoadDetail.y - 18;
+    if (top + tooltipH > ch - 8) {
+      top = Math.max(8, ch - tooltipH - 8);
+    }
+    top = Math.max(8, top);
+
+    return { left, top };
+  }, [hoveredRoadDetail]);
+
+  const hasWorkzone = edgeStates.some((e) => e.underConstruction);
+  const avgSpeed =
+    edgeStates.length > 0
+      ? Math.round(
+          edgeStates
+            .filter((e) => e.carsCount + e.trucksCount > 0)
+            .reduce((acc, e) => acc + e.speedKmh, 0) /
+            Math.max(1, edgeStates.filter((e) => e.carsCount + e.trucksCount > 0).length)
+        )
+      : 0;
+
+  const badgeStyles: Record<TrafficMapCanvasProps["badgeTone"], string> = {
+    neutral: "border-slate-700 bg-slate-900/90 text-slate-200",
+    red: "border-red-500/50 bg-red-950/90 text-red-200",
+    amber: "border-amber-500/50 bg-amber-950/90 text-amber-200",
+    emerald: "border-emerald-500/50 bg-emerald-950/90 text-emerald-200",
+    cyan: "border-cyan-500/50 bg-cyan-950/90 text-cyan-200",
+  };
+
+  return (
+    <div
+      className="relative h-full w-full overflow-hidden rounded-xl border border-slate-800/90 bg-[#0a0f18]"
+      onMouseLeave={() => setHoveredRoad(null)}
+    >
+      <div ref={containerRef} className="h-full w-full" />
+
+      {/* Top HUD overlay */}
+      <div className="pointer-events-none absolute top-3 left-3 right-3 z-10 flex items-start justify-between gap-2">
+        <div className="rounded-lg border border-slate-800/90 bg-[#080b11]/88 px-3 py-2 backdrop-blur-md">
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-slate-400 uppercase">
+              {title}
+            </span>
+          </div>
+          <div className="mt-1 flex items-center gap-2">
+            <span
+              className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold ${badgeStyles[badgeTone]}`}
+            >
+              {badgeText}
+            </span>
+            {hasWorkzone && (
+              <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
+                FAENA ACTIVA
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col items-end gap-1.5">
+          <div className="rounded-lg border border-slate-800/90 bg-[#080b11]/88 px-2.5 py-1.5 text-right font-mono backdrop-blur-md">
+            <div className="text-[10px] text-slate-400">VEL. RED</div>
+            <div className="text-sm font-bold text-slate-100">{avgSpeed} km/h</div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleRecenter}
+            title="Centrar vista en el nudo El Cortijo"
+            aria-label="Centrar mapa"
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-slate-800/90 bg-[#080b11]/85 px-2 py-1 font-mono text-[10px] font-medium text-slate-300 backdrop-blur-md transition-colors hover:border-cyan-500/60 hover:bg-slate-900/95 hover:text-cyan-200 active:scale-[0.98]"
+          >
+            <Crosshair className="h-3 w-3 text-cyan-400" />
+            Centrar
+          </button>
+        </div>
+      </div>
+
+      {/* Interactive Road Segment Hover Tooltip */}
+      {hoveredRoadDetail && tooltipPosition && (
+        <div
+          className="pointer-events-none absolute z-20 w-[244px] rounded-lg border border-slate-700/90 bg-[#080b11]/95 p-2.5 font-mono shadow-2xl backdrop-blur-md"
+          style={{ left: tooltipPosition.left, top: tooltipPosition.top }}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-[10px] uppercase tracking-[0.12em] text-slate-400">
+                {CORRIDOR_LABELS[hoveredRoadDetail.edge.corridor]}
+              </div>
+              <div className="mt-0.5 text-[11px] font-semibold leading-snug text-slate-100">
+                {hoveredRoadDetail.edge.name}
+              </div>
+            </div>
+            {hoveredRoadDetail.underConstruction && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded border border-amber-500/50 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-amber-300">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
+                EN OBRA
+              </span>
+            )}
+          </div>
+
+          {/* Occupancy bar */}
+          <div className="mt-2">
+            <div className="flex items-center justify-between text-[10px]">
+              <span className="text-slate-400">OCUPACIÓN</span>
+              <span
+                className={
+                  hoveredRoadDetail.occupancyPct >= 80
+                    ? "font-bold text-red-400"
+                    : hoveredRoadDetail.occupancyPct >= 52
+                      ? "font-bold text-amber-400"
+                      : "font-bold text-emerald-400"
+                }
+              >
+                {hoveredRoadDetail.occupancyPct}%
+              </span>
+            </div>
+            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div
+                className={
+                  hoveredRoadDetail.occupancyPct >= 80
+                    ? "h-full rounded-full bg-red-500"
+                    : hoveredRoadDetail.occupancyPct >= 52
+                      ? "h-full rounded-full bg-amber-500"
+                      : "h-full rounded-full bg-emerald-500"
+                }
+                style={{ width: `${Math.min(100, Math.max(4, hoveredRoadDetail.occupancyPct))}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Telemetry metrics grid */}
+          <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-slate-800/90 pt-2 text-[10px]">
+            <div className="rounded bg-slate-900/75 px-2 py-1">
+              <div className="text-[9px] text-slate-400">VELOCIDAD</div>
+              <div className="font-bold text-slate-100">{hoveredRoadDetail.speedKmh} km/h</div>
+            </div>
+            <div className="rounded bg-slate-900/75 px-2 py-1">
+              <div className="text-[9px] text-slate-400">COLA</div>
+              <div className="font-bold text-slate-100">{hoveredRoadDetail.queueMeters} m</div>
+            </div>
+            <div className="flex items-center justify-between rounded bg-slate-900/75 px-2 py-1">
+              <span className="inline-flex items-center gap-1 text-[9px] text-slate-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-slate-200" />
+                AUTOS
+              </span>
+              <span className="font-bold text-slate-100">{hoveredRoadDetail.carsCount}</span>
+            </div>
+            <div className="flex items-center justify-between rounded bg-slate-900/75 px-2 py-1">
+              <span className="inline-flex items-center gap-1 text-[9px] text-slate-400">
+                <span className="h-2 w-2 rounded-full bg-amber-400" />
+                CAMIONES
+              </span>
+              <span className="font-bold text-amber-300">{hoveredRoadDetail.trucksCount}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bottom Legend HUD */}
+      <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-slate-800/80 bg-[#080b11]/85 px-2.5 py-1.5 font-mono text-[10px] text-slate-300 backdrop-blur-md">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-emerald-500" /> Fluido
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-amber-500" /> Denso
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-red-500" /> Cola / Spillback
+        </span>
+        <span className="inline-flex items-center gap-1.5 border-l border-slate-700 pl-2">
+          <span className="h-2 w-2 rounded-full bg-slate-200" /> Autos
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Camiones
+        </span>
+      </div>
+    </div>
+  );
+}

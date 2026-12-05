@@ -1,0 +1,294 @@
+"use client";
+
+import React from "react";
+import { Printer, X, CheckCircle2, AlertTriangle, ShieldCheck } from "lucide-react";
+import { CompareSimulationResponse, FichaResponse, GroundTruthResponse } from "@/types/contract";
+
+interface FichaModalProps {
+  open: boolean;
+  onClose: () => void;
+  sim: CompareSimulationResponse;
+  ficha: FichaResponse;
+  groundTruth: GroundTruthResponse;
+}
+
+export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModalProps) {
+  if (!open) return null;
+
+  const base = sim.phases.base.kpis;
+  const raw = sim.phases.construction_raw.kpis;
+  const reinf = sim.phases.construction_reinforced.kpis;
+  const post = sim.phases.post_construction.kpis;
+  const moved = sim.phases.post_construction.spillback.movedCongestion;
+  const mult = sim.request.demandProfile.peakMultiplier ?? 1;
+  const totalCars = Math.round(sim.request.demandProfile.carsPerHour * mult);
+  const totalTrucks = Math.round(sim.request.demandProfile.trucksPerHour * mult);
+  const coFunding = sim.payback.concessionImpact.recommendedCoFunding;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm print:static print:inset-auto print:z-auto print:block print:bg-white print:p-0 print:backdrop-blur-none">
+      <style>{`
+        @media print {
+          @page {
+            size: A4 portrait;
+            margin: 12mm 14mm;
+          }
+          html,
+          body {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+          .print-only-sheet {
+            width: 100% !important;
+            max-width: none !important;
+            max-height: none !important;
+            overflow: visible !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+          }
+          .print-avoid-break {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+          }
+        }
+      `}</style>
+      <div className="print-only-sheet relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-700 bg-[#0b1019] p-6 text-slate-100 shadow-2xl print:max-h-none print:max-w-none print:overflow-visible print:rounded-none print:border-0 print:bg-white print:p-0 print:text-slate-900 print:shadow-none">
+        <div className="no-print mb-5 flex items-center justify-between border-b border-slate-800 pb-4">
+          <div className="flex items-center gap-2">
+            <span className="rounded-md border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-cyan-300">
+              FICHA BREVE REPRODUCIBLE
+            </span>
+            <span className="font-mono text-xs text-slate-400">
+              Hash: {ficha.reproducibleHash} · Seed #{sim.request.seed}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-cyan-400"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Imprimir / PDF
+            </button>
+            <button
+              onClick={onClose}
+              className="rounded-lg border border-slate-700 p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+              aria-label="Cerrar ficha"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Print-only crisp masthead so Hash, Seed & Same-Demand guarantee appear on PDF */}
+        <div className="mb-4 hidden items-center justify-between border-b-2 border-slate-900 pb-2.5 print:flex">
+          <div className="flex items-center gap-2.5">
+            <span className="rounded border border-slate-900 bg-slate-900 px-2 py-0.5 font-mono text-xs font-bold text-white">
+              N0
+            </span>
+            <div>
+              <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-900">
+                NudoCero · Ficha Breve Reproducible
+              </div>
+              <div className="font-mono text-[9px] text-slate-600">
+                Misma demanda: {totalCars.toLocaleString("es-CL")} autos/h · {totalTrucks.toLocaleString("es-CL")} camiones/h
+              </div>
+            </div>
+          </div>
+          <div className="text-right font-mono text-[10px] text-slate-700">
+            <div className="font-bold text-slate-950">Hash: {ficha.reproducibleHash}</div>
+            <div>Seed #{sim.request.seed} · Determinista</div>
+          </div>
+        </div>
+
+        <div className="space-y-5 print:space-y-4">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-wider text-cyan-400 print:text-[10px] print:font-semibold print:text-slate-600">
+              Hack Infra Futuro 2026 · Track 02 Patagónica · NudoCero Digital Twin
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-bold print:text-xl print:text-slate-950">
+              {ficha.title}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-300 print:mt-1.5 print:text-xs print:leading-relaxed print:text-slate-800">
+              {ficha.executiveSummary}
+            </p>
+          </div>
+
+          {/* Anti-Spillback Verdict Banner */}
+          <div
+            className={`print-avoid-break flex items-start gap-3 rounded-xl border p-4 print:rounded-lg print:p-3 ${
+              moved
+                ? "border-red-500/40 bg-red-950/30 text-red-100 print:border-red-700 print:bg-red-50 print:text-red-950"
+                : "border-emerald-500/40 bg-emerald-950/30 text-emerald-100 print:border-emerald-700 print:bg-emerald-50 print:text-emerald-950"
+            }`}
+          >
+            {moved ? (
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-400 print:h-4 print:w-4 print:text-red-700" />
+            ) : (
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400 print:h-4 print:w-4 print:text-emerald-700" />
+            )}
+            <div>
+              <div className="font-mono text-xs font-bold uppercase print:text-[11px]">
+                Veredicto Anti-Spillback: {moved ? "TRASLADA LA FILA A OTRA CALLE" : "CERO TRASLADO DE CONGESTIÓN"}
+              </div>
+              <p className="mt-1 text-sm opacity-90 print:text-xs print:opacity-100">{ficha.antiSpillbackVerdict}</p>
+            </div>
+          </div>
+
+          {/* 4-Phase KPI Comparison Table (Same Demand) */}
+          <div className="print-avoid-break overflow-x-auto rounded-xl border border-slate-800 print:overflow-visible print:rounded-lg print:border-slate-300">
+            <table className="w-full text-left text-xs print:text-[11px]">
+              <thead className="bg-slate-900/90 font-mono text-[11px] uppercase text-slate-400 print:border-b print:border-slate-300 print:bg-slate-100 print:text-[10px] print:text-slate-800">
+                <tr>
+                  <th className="px-3.5 py-2.5 print:px-3 print:py-2">Fase (Misma Demanda)</th>
+                  <th className="px-3.5 py-2.5 text-right print:px-3 print:py-2">Demora Prom.</th>
+                  <th className="px-3.5 py-2.5 text-right print:px-3 print:py-2">Fila Máxima</th>
+                  <th className="px-3.5 py-2.5 text-right print:px-3 print:py-2">Viajes Comp.</th>
+                  <th className="px-3.5 py-2.5 text-right print:px-3 print:py-2">Pendientes</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/80 font-mono print:divide-slate-200 print:text-slate-900">
+                <tr className="print:bg-white">
+                  <td className="px-3.5 py-2.5 font-sans font-medium print:px-3 print:py-2 print:text-slate-900">
+                    0. Escenario Base (Hoy)
+                  </td>
+                  <td className="px-3.5 py-2.5 text-right print:px-3 print:py-2">{base.avgDelaySec} s</td>
+                  <td className="px-3.5 py-2.5 text-right print:px-3 print:py-2">{base.maxQueueMeters} m</td>
+                  <td className="px-3.5 py-2.5 text-right print:px-3 print:py-2">{base.completedTrips}</td>
+                  <td className="px-3.5 py-2.5 text-right print:px-3 print:py-2">{base.pendingTrips}</td>
+                </tr>
+                <tr className="bg-red-950/15 print:bg-red-50">
+                  <td className="px-3.5 py-2.5 font-sans font-medium text-red-300 print:px-3 print:py-2 print:text-red-900">
+                    1A. En Obra (Sin Refuerzo)
+                  </td>
+                  <td className="px-3.5 py-2.5 text-right text-red-300 print:px-3 print:py-2 print:font-semibold print:text-red-900">
+                    {raw.avgDelaySec} s
+                  </td>
+                  <td className="px-3.5 py-2.5 text-right text-red-300 print:px-3 print:py-2 print:font-semibold print:text-red-900">
+                    {raw.maxQueueMeters} m
+                  </td>
+                  <td className="px-3.5 py-2.5 text-right print:px-3 print:py-2 print:text-slate-900">
+                    {raw.completedTrips}
+                  </td>
+                  <td className="px-3.5 py-2.5 text-right text-red-300 print:px-3 print:py-2 print:font-semibold print:text-red-900">
+                    {raw.pendingTrips}
+                  </td>
+                </tr>
+                <tr className="bg-amber-950/15 print:bg-amber-50">
+                  <td className="px-3.5 py-2.5 font-sans font-medium text-amber-200 print:px-3 print:py-2 print:text-amber-950">
+                    1B. En Obra (Con Plan Refuerzo)
+                  </td>
+                  <td className="px-3.5 py-2.5 text-right text-amber-200 print:px-3 print:py-2 print:font-semibold print:text-amber-950">
+                    {reinf.avgDelaySec} s
+                  </td>
+                  <td className="px-3.5 py-2.5 text-right text-amber-200 print:px-3 print:py-2 print:font-semibold print:text-amber-950">
+                    {reinf.maxQueueMeters} m
+                  </td>
+                  <td className="px-3.5 py-2.5 text-right print:px-3 print:py-2 print:text-slate-900">
+                    {reinf.completedTrips}
+                  </td>
+                  <td className="px-3.5 py-2.5 text-right text-amber-200 print:px-3 print:py-2 print:font-semibold print:text-amber-950">
+                    {reinf.pendingTrips}
+                  </td>
+                </tr>
+                <tr className="bg-emerald-950/20 print:bg-emerald-50">
+                  <td className="px-3.5 py-2.5 font-sans font-semibold text-emerald-300 print:px-3 print:py-2 print:text-emerald-950">
+                    2. Post-Obra (Solución Activa)
+                  </td>
+                  <td className="px-3.5 py-2.5 text-right font-bold text-emerald-300 print:px-3 print:py-2 print:text-emerald-950">
+                    {post.avgDelaySec} s
+                  </td>
+                  <td className="px-3.5 py-2.5 text-right font-bold text-emerald-300 print:px-3 print:py-2 print:text-emerald-950">
+                    {post.maxQueueMeters} m
+                  </td>
+                  <td className="px-3.5 py-2.5 text-right font-bold text-emerald-300 print:px-3 print:py-2 print:text-emerald-950">
+                    {post.completedTrips}
+                  </td>
+                  <td className="px-3.5 py-2.5 text-right font-bold text-emerald-300 print:px-3 print:py-2 print:text-emerald-950">
+                    {post.pendingTrips}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* Terreno: Obra, Costos y Concesión */}
+          <div className="grid gap-4 md:grid-cols-2 print:grid-cols-2 print:gap-3">
+            <div className="print-avoid-break rounded-xl border border-slate-800 bg-slate-900/40 p-4 print:rounded-lg print:border-slate-300 print:bg-white print:p-3">
+              <h3 className="font-display text-sm font-semibold text-amber-300 print:text-xs print:font-bold print:uppercase print:tracking-wide print:text-slate-950">
+                Efecto Construcción y Plan de Refuerzo
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-300 print:text-[11px] print:text-slate-700">
+                {ficha.constructionPlanSummary}
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-xs print:mt-2.5 print:text-[11px]">
+                <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-2 print:border-slate-300 print:bg-slate-50">
+                  <div className="text-[10px] text-slate-400 print:text-[9px] print:text-slate-600">CAPEX OBRA</div>
+                  <div className="font-bold text-slate-100 print:text-slate-950">
+                    ${sim.payback.capexMClp.toLocaleString("es-CL")}M CLP
+                  </div>
+                </div>
+                <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-2 print:border-slate-300 print:bg-slate-50">
+                  <div className="text-[10px] text-slate-400 print:text-[9px] print:text-slate-600">PLAN REFUERZO</div>
+                  <div className="font-bold text-emerald-300 print:text-emerald-800">
+                    ${sim.payback.reinforcementCostMClp.toLocaleString("es-CL")}M CLP
+                  </div>
+                </div>
+              </div>
+              <div className="mt-2 hidden grid-cols-2 gap-2 font-mono text-[10px] print:grid">
+                <div className="rounded border border-red-200 bg-red-50 px-2 py-1 text-red-900">
+                  Payback sin plan: <span className="font-bold">{sim.payback.paybackMonthsRaw} meses</span>
+                </div>
+                <div className="rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-emerald-900">
+                  Payback c/ refuerzo: <span className="font-bold">{sim.payback.paybackMonthsReinforced} meses</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="print-avoid-break rounded-xl border border-slate-800 bg-slate-900/40 p-4 print:rounded-lg print:border-slate-300 print:bg-white print:p-3">
+              <h3 className="font-display text-sm font-semibold text-cyan-300 print:text-xs print:font-bold print:uppercase print:tracking-wide print:text-slate-950">
+                Incentivos de Concesión y Permisos (Croma)
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-300 print:text-[11px] print:text-slate-700">
+                {ficha.concessionRecommendation}
+              </p>
+              <div className="mt-3 space-y-1.5 print:mt-2.5 print:space-y-1">
+                {groundTruth.permits.slice(0, 3).map((p) => (
+                  <div
+                    key={p.name}
+                    className="flex items-center justify-between rounded-md border border-slate-800/80 bg-slate-950/60 px-2.5 py-1.5 text-[11px] print:border-slate-200 print:bg-slate-50 print:px-2 print:py-1 print:text-[10px]"
+                  >
+                    <span className="flex items-center gap-1.5 truncate text-slate-200 print:text-slate-900">
+                      <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-cyan-400 print:h-3 print:w-3 print:text-slate-700" />
+                      <span className="truncate">{p.name}</span>
+                    </span>
+                    <span className="ml-2 shrink-0 font-mono text-[10px] text-slate-400 print:text-[9px] print:font-semibold print:text-slate-700">
+                      {p.estimatedMonths}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Print-only executive audit footer */}
+          <div className="hidden items-center justify-between border-t border-slate-300 pt-2.5 font-mono text-[9px] text-slate-600 print:flex">
+            <span>
+              Cofinanciamiento sugerido: Patagónica {coFunding.patagonicaPct}% · Vespucio Norte {coFunding.concessionairePct}% · IMIV {coFunding.publicImivPct}%
+            </span>
+            <span>
+              Beneficio social estimado: ${sim.payback.socialBenefitAnnualMClp.toLocaleString("es-CL")}M CLP/año
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
