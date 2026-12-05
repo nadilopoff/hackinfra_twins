@@ -86,7 +86,8 @@ input[type="range"] { accent-color: var(--s1); }
 
 /* ---------- Modo proyector: números grandes, legibles a 3 m ---------- */
 :root[data-projector="on"] .kpi-value { font-size: 24px; line-height: 1.15; }
-:root[data-projector="on"] .stat-value { font-size: 28px; }
+:root[data-projector="on"] .stat-value { font-size: 26px; }
+:root[data-projector="on"] .pair-grid { grid-template-columns: minmax(0, 1fr); }
 :root[data-projector="on"] main h1 { font-size: 28px; line-height: 1.2; }
 :root[data-projector="on"] main h2 { font-size: 17px; }
 :root[data-projector="on"] main table { font-size: 15px; }

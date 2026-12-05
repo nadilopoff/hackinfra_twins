@@ -1,10 +1,10 @@
 {
  "delaysSec": {
-  "base": 44.9,
-  "worksAllAtOnce": 62.8,
-  "truckBayOnly": 9.7,
-  "worksWithBay": 41.5,
-  "fullPost": 13.8
+  "base": 51.1,
+  "worksAllAtOnce": 59.7,
+  "truckBayOnly": 15.2,
+  "worksWithBay": 38.0,
+  "fullPost": 19.6
  },
  "assumptions": {
   "truckBayImplementationMonths": 2,
@@ -21,248 +21,248 @@
     },
     {
      "month": 1,
-     "netHours": -6983.8
+     "netHours": -3269.3
     },
     {
      "month": 2,
-     "netHours": -13967.6
+     "netHours": -6538.5
     },
     {
      "month": 3,
-     "netHours": -20951.4
+     "netHours": -9807.8
     },
     {
      "month": 4,
-     "netHours": -27935.2
+     "netHours": -13077.0
     },
     {
      "month": 5,
-     "netHours": -34919.0
+     "netHours": -16346.3
     },
     {
      "month": 6,
-     "netHours": -41902.8
+     "netHours": -19615.5
     },
     {
      "month": 7,
-     "netHours": -48886.5
+     "netHours": -22884.8
     },
     {
      "month": 8,
-     "netHours": -55870.3
+     "netHours": -26154.1
     },
     {
      "month": 9,
-     "netHours": -43736.5
+     "netHours": -14179.4
     },
     {
      "month": 10,
-     "netHours": -31602.6
+     "netHours": -2204.8
     },
     {
      "month": 11,
-     "netHours": -19468.8
+     "netHours": 9769.8
     },
     {
      "month": 12,
-     "netHours": -7334.9
+     "netHours": 21744.4
     },
     {
      "month": 13,
-     "netHours": 4798.9
+     "netHours": 33719.0
     },
     {
      "month": 14,
-     "netHours": 16932.8
+     "netHours": 45693.6
     },
     {
      "month": 15,
-     "netHours": 29066.6
+     "netHours": 57668.2
     },
     {
      "month": 16,
-     "netHours": 41200.5
+     "netHours": 69642.8
     },
     {
      "month": 17,
-     "netHours": 53334.3
+     "netHours": 81617.4
     },
     {
      "month": 18,
-     "netHours": 65468.2
+     "netHours": 93592.0
     },
     {
      "month": 19,
-     "netHours": 77602.0
+     "netHours": 105566.6
     },
     {
      "month": 20,
-     "netHours": 89735.9
+     "netHours": 117541.2
     },
     {
      "month": 21,
-     "netHours": 101869.7
+     "netHours": 129515.8
     },
     {
      "month": 22,
-     "netHours": 114003.6
+     "netHours": 141490.4
     },
     {
      "month": 23,
-     "netHours": 126137.4
+     "netHours": 153465.0
     },
     {
      "month": 24,
-     "netHours": 138271.3
+     "netHours": 165439.6
     },
     {
      "month": 25,
-     "netHours": 150405.1
+     "netHours": 177414.2
     },
     {
      "month": 26,
-     "netHours": 162539.0
+     "netHours": 189388.8
     },
     {
      "month": 27,
-     "netHours": 174672.8
+     "netHours": 201363.4
     },
     {
      "month": 28,
-     "netHours": 186806.7
+     "netHours": 213338.0
     },
     {
      "month": 29,
-     "netHours": 198940.6
+     "netHours": 225312.6
     },
     {
      "month": 30,
-     "netHours": 211074.4
+     "netHours": 237287.2
     },
     {
      "month": 31,
-     "netHours": 223208.3
+     "netHours": 249261.8
     },
     {
      "month": 32,
-     "netHours": 235342.1
+     "netHours": 261236.4
     },
     {
      "month": 33,
-     "netHours": 247476.0
+     "netHours": 273211.0
     },
     {
      "month": 34,
-     "netHours": 259609.8
+     "netHours": 285185.6
     },
     {
      "month": 35,
-     "netHours": 271743.7
+     "netHours": 297160.2
     },
     {
      "month": 36,
-     "netHours": 283877.5
+     "netHours": 309134.8
     },
     {
      "month": 37,
-     "netHours": 296011.4
+     "netHours": 321109.4
     },
     {
      "month": 38,
-     "netHours": 308145.2
+     "netHours": 333084.0
     },
     {
      "month": 39,
-     "netHours": 320279.1
+     "netHours": 345058.6
     },
     {
      "month": 40,
-     "netHours": 332412.9
+     "netHours": 357033.2
     },
     {
      "month": 41,
-     "netHours": 344546.8
+     "netHours": 369007.8
     },
     {
      "month": 42,
-     "netHours": 356680.6
+     "netHours": 380982.4
     },
     {
      "month": 43,
-     "netHours": 368814.5
+     "netHours": 392957.0
     },
     {
      "month": 44,
-     "netHours": 380948.3
+     "netHours": 404931.6
     },
     {
      "month": 45,
-     "netHours": 393082.2
+     "netHours": 416906.2
     },
     {
      "month": 46,
-     "netHours": 405216.0
+     "netHours": 428880.8
     },
     {
      "month": 47,
-     "netHours": 417349.9
+     "netHours": 440855.4
     },
     {
      "month": 48,
-     "netHours": 429483.7
+     "netHours": 452830.0
     },
     {
      "month": 49,
-     "netHours": 441617.6
+     "netHours": 464804.6
     },
     {
      "month": 50,
-     "netHours": 453751.4
+     "netHours": 476779.2
     },
     {
      "month": 51,
-     "netHours": 465885.3
+     "netHours": 488753.8
     },
     {
      "month": 52,
-     "netHours": 478019.1
+     "netHours": 500728.4
     },
     {
      "month": 53,
-     "netHours": 490153.0
+     "netHours": 512703.0
     },
     {
      "month": 54,
-     "netHours": 502286.9
+     "netHours": 524677.6
     },
     {
      "month": 55,
-     "netHours": 514420.7
+     "netHours": 536652.2
     },
     {
      "month": 56,
-     "netHours": 526554.6
+     "netHours": 548626.8
     },
     {
      "month": 57,
-     "netHours": 538688.4
+     "netHours": 560601.4
     },
     {
      "month": 58,
-     "netHours": 550822.3
+     "netHours": 572576.0
     },
     {
      "month": 59,
-     "netHours": 562956.1
+     "netHours": 584550.7
     },
     {
      "month": 60,
-     "netHours": 575090.0
+     "netHours": 596525.3
     }
    ],
-   "firstPositiveMonth": 13,
-   "cumulativeHours24": 138271.3,
-   "cumulativeHours60": 575090.0
+   "firstPositiveMonth": 11,
+   "cumulativeHours24": 165439.6,
+   "cumulativeHours60": 596525.3
   },
   "nudoceroSequence": {
    "label": "Secuencia NudoCero: bahía primero, acceso después",
@@ -281,240 +281,240 @@
     },
     {
      "month": 3,
-     "netHours": 13733.5
+     "netHours": 13647.2
     },
     {
      "month": 4,
-     "netHours": 27467.0
+     "netHours": 27294.5
     },
     {
      "month": 5,
-     "netHours": 41200.5
+     "netHours": 40941.7
     },
     {
      "month": 6,
-     "netHours": 54934.0
+     "netHours": 54589.0
     },
     {
      "month": 7,
-     "netHours": 56260.5
+     "netHours": 59568.9
     },
     {
      "month": 8,
-     "netHours": 57587.0
+     "netHours": 64548.8
     },
     {
      "month": 9,
-     "netHours": 58913.6
+     "netHours": 69528.7
     },
     {
      "month": 10,
-     "netHours": 60240.1
+     "netHours": 74508.6
     },
     {
      "month": 11,
-     "netHours": 61566.6
+     "netHours": 79488.5
     },
     {
      "month": 12,
-     "netHours": 62893.1
+     "netHours": 84468.5
     },
     {
      "month": 13,
-     "netHours": 64219.7
+     "netHours": 89448.4
     },
     {
      "month": 14,
-     "netHours": 65546.2
+     "netHours": 94428.3
     },
     {
      "month": 15,
-     "netHours": 77680.1
+     "netHours": 106402.9
     },
     {
      "month": 16,
-     "netHours": 89813.9
+     "netHours": 118377.5
     },
     {
      "month": 17,
-     "netHours": 101947.8
+     "netHours": 130352.1
     },
     {
      "month": 18,
-     "netHours": 114081.6
+     "netHours": 142326.7
     },
     {
      "month": 19,
-     "netHours": 126215.5
+     "netHours": 154301.3
     },
     {
      "month": 20,
-     "netHours": 138349.3
+     "netHours": 166275.9
     },
     {
      "month": 21,
-     "netHours": 150483.2
+     "netHours": 178250.5
     },
     {
      "month": 22,
-     "netHours": 162617.0
+     "netHours": 190225.1
     },
     {
      "month": 23,
-     "netHours": 174750.9
+     "netHours": 202199.7
     },
     {
      "month": 24,
-     "netHours": 186884.7
+     "netHours": 214174.3
     },
     {
      "month": 25,
-     "netHours": 199018.6
+     "netHours": 226148.9
     },
     {
      "month": 26,
-     "netHours": 211152.4
+     "netHours": 238123.5
     },
     {
      "month": 27,
-     "netHours": 223286.3
+     "netHours": 250098.1
     },
     {
      "month": 28,
-     "netHours": 235420.1
+     "netHours": 262072.7
     },
     {
      "month": 29,
-     "netHours": 247554.0
+     "netHours": 274047.3
     },
     {
      "month": 30,
-     "netHours": 259687.8
+     "netHours": 286021.9
     },
     {
      "month": 31,
-     "netHours": 271821.7
+     "netHours": 297996.5
     },
     {
      "month": 32,
-     "netHours": 283955.5
+     "netHours": 309971.1
     },
     {
      "month": 33,
-     "netHours": 296089.4
+     "netHours": 321945.7
     },
     {
      "month": 34,
-     "netHours": 308223.3
+     "netHours": 333920.3
     },
     {
      "month": 35,
-     "netHours": 320357.1
+     "netHours": 345894.9
     },
     {
      "month": 36,
-     "netHours": 332491.0
+     "netHours": 357869.5
     },
     {
      "month": 37,
-     "netHours": 344624.8
+     "netHours": 369844.1
     },
     {
      "month": 38,
-     "netHours": 356758.7
+     "netHours": 381818.7
     },
     {
      "month": 39,
-     "netHours": 368892.5
+     "netHours": 393793.3
     },
     {
      "month": 40,
-     "netHours": 381026.4
+     "netHours": 405767.9
     },
     {
      "month": 41,
-     "netHours": 393160.2
+     "netHours": 417742.5
     },
     {
      "month": 42,
-     "netHours": 405294.1
+     "netHours": 429717.1
     },
     {
      "month": 43,
-     "netHours": 417427.9
+     "netHours": 441691.7
     },
     {
      "month": 44,
-     "netHours": 429561.8
+     "netHours": 453666.4
     },
     {
      "month": 45,
-     "netHours": 441695.6
+     "netHours": 465641.0
     },
     {
      "month": 46,
-     "netHours": 453829.5
+     "netHours": 477615.6
     },
     {
      "month": 47,
-     "netHours": 465963.3
+     "netHours": 489590.2
     },
     {
      "month": 48,
-     "netHours": 478097.2
+     "netHours": 501564.8
     },
     {
      "month": 49,
-     "netHours": 490231.0
+     "netHours": 513539.4
     },
     {
      "month": 50,
-     "netHours": 502364.9
+     "netHours": 525514.0
     },
     {
      "month": 51,
-     "netHours": 514498.7
+     "netHours": 537488.6
     },
     {
      "month": 52,
-     "netHours": 526632.6
+     "netHours": 549463.2
     },
     {
      "month": 53,
-     "netHours": 538766.4
+     "netHours": 561437.8
     },
     {
      "month": 54,
-     "netHours": 550900.3
+     "netHours": 573412.4
     },
     {
      "month": 55,
-     "netHours": 563034.1
+     "netHours": 585387.0
     },
     {
      "month": 56,
-     "netHours": 575168.0
+     "netHours": 597361.6
     },
     {
      "month": 57,
-     "netHours": 587301.8
+     "netHours": 609336.2
     },
     {
      "month": 58,
-     "netHours": 599435.7
+     "netHours": 621310.8
     },
     {
      "month": 59,
-     "netHours": 611569.6
+     "netHours": 633285.4
     },
     {
      "month": 60,
-     "netHours": 623703.4
+     "netHours": 645260.0
     }
    ],
    "firstPositiveMonth": 3,
-   "cumulativeHours24": 186884.7,
-   "cumulativeHours60": 623703.4
+   "cumulativeHours24": 214174.3,
+   "cumulativeHours60": 645260.0
   },
   "truckBayOnly": {
    "label": "Solo bahía de camiones",
@@ -533,242 +533,242 @@
     },
     {
      "month": 3,
-     "netHours": 13733.5
+     "netHours": 13647.2
     },
     {
      "month": 4,
-     "netHours": 27467.0
+     "netHours": 27294.5
     },
     {
      "month": 5,
-     "netHours": 41200.5
+     "netHours": 40941.7
     },
     {
      "month": 6,
-     "netHours": 54934.0
+     "netHours": 54589.0
     },
     {
      "month": 7,
-     "netHours": 68667.5
+     "netHours": 68236.2
     },
     {
      "month": 8,
-     "netHours": 82401.0
+     "netHours": 81883.5
     },
     {
      "month": 9,
-     "netHours": 96134.4
+     "netHours": 95530.7
     },
     {
      "month": 10,
-     "netHours": 109867.9
+     "netHours": 109178.0
     },
     {
      "month": 11,
-     "netHours": 123601.4
+     "netHours": 122825.2
     },
     {
      "month": 12,
-     "netHours": 137334.9
+     "netHours": 136472.4
     },
     {
      "month": 13,
-     "netHours": 151068.4
+     "netHours": 150119.7
     },
     {
      "month": 14,
-     "netHours": 164801.9
+     "netHours": 163766.9
     },
     {
      "month": 15,
-     "netHours": 178535.4
+     "netHours": 177414.2
     },
     {
      "month": 16,
-     "netHours": 192268.9
+     "netHours": 191061.4
     },
     {
      "month": 17,
-     "netHours": 206002.4
+     "netHours": 204708.7
     },
     {
      "month": 18,
-     "netHours": 219735.9
+     "netHours": 218355.9
     },
     {
      "month": 19,
-     "netHours": 233469.4
+     "netHours": 232003.2
     },
     {
      "month": 20,
-     "netHours": 247202.9
+     "netHours": 245650.4
     },
     {
      "month": 21,
-     "netHours": 260936.3
+     "netHours": 259297.7
     },
     {
      "month": 22,
-     "netHours": 274669.8
+     "netHours": 272944.9
     },
     {
      "month": 23,
-     "netHours": 288403.3
+     "netHours": 286592.1
     },
     {
      "month": 24,
-     "netHours": 302136.8
+     "netHours": 300239.4
     },
     {
      "month": 25,
-     "netHours": 315870.3
+     "netHours": 313886.6
     },
     {
      "month": 26,
-     "netHours": 329603.8
+     "netHours": 327533.9
     },
     {
      "month": 27,
-     "netHours": 343337.3
+     "netHours": 341181.1
     },
     {
      "month": 28,
-     "netHours": 357070.8
+     "netHours": 354828.4
     },
     {
      "month": 29,
-     "netHours": 370804.3
+     "netHours": 368475.6
     },
     {
      "month": 30,
-     "netHours": 384537.8
+     "netHours": 382122.9
     },
     {
      "month": 31,
-     "netHours": 398271.3
+     "netHours": 395770.1
     },
     {
      "month": 32,
-     "netHours": 412004.8
+     "netHours": 409417.3
     },
     {
      "month": 33,
-     "netHours": 425738.2
+     "netHours": 423064.6
     },
     {
      "month": 34,
-     "netHours": 439471.7
+     "netHours": 436711.8
     },
     {
      "month": 35,
-     "netHours": 453205.2
+     "netHours": 450359.1
     },
     {
      "month": 36,
-     "netHours": 466938.7
+     "netHours": 464006.3
     },
     {
      "month": 37,
-     "netHours": 480672.2
+     "netHours": 477653.6
     },
     {
      "month": 38,
-     "netHours": 494405.7
+     "netHours": 491300.8
     },
     {
      "month": 39,
-     "netHours": 508139.2
+     "netHours": 504948.1
     },
     {
      "month": 40,
-     "netHours": 521872.7
+     "netHours": 518595.3
     },
     {
      "month": 41,
-     "netHours": 535606.2
+     "netHours": 532242.5
     },
     {
      "month": 42,
-     "netHours": 549339.7
+     "netHours": 545889.8
     },
     {
      "month": 43,
-     "netHours": 563073.2
+     "netHours": 559537.0
     },
     {
      "month": 44,
-     "netHours": 576806.7
+     "netHours": 573184.3
     },
     {
      "month": 45,
-     "netHours": 590540.1
+     "netHours": 586831.5
     },
     {
      "month": 46,
-     "netHours": 604273.6
+     "netHours": 600478.8
     },
     {
      "month": 47,
-     "netHours": 618007.1
+     "netHours": 614126.0
     },
     {
      "month": 48,
-     "netHours": 631740.6
+     "netHours": 627773.3
     },
     {
      "month": 49,
-     "netHours": 645474.1
+     "netHours": 641420.5
     },
     {
      "month": 50,
-     "netHours": 659207.6
+     "netHours": 655067.8
     },
     {
      "month": 51,
-     "netHours": 672941.1
+     "netHours": 668715.0
     },
     {
      "month": 52,
-     "netHours": 686674.6
+     "netHours": 682362.2
     },
     {
      "month": 53,
-     "netHours": 700408.1
+     "netHours": 696009.5
     },
     {
      "month": 54,
-     "netHours": 714141.6
+     "netHours": 709656.7
     },
     {
      "month": 55,
-     "netHours": 727875.1
+     "netHours": 723304.0
     },
     {
      "month": 56,
-     "netHours": 741608.6
+     "netHours": 736951.2
     },
     {
      "month": 57,
-     "netHours": 755342.0
+     "netHours": 750598.5
     },
     {
      "month": 58,
-     "netHours": 769075.5
+     "netHours": 764245.7
     },
     {
      "month": 59,
-     "netHours": 782809.0
+     "netHours": 777893.0
     },
     {
      "month": 60,
-     "netHours": 796542.5
+     "netHours": 791540.2
     }
    ],
    "firstPositiveMonth": 3,
-   "cumulativeHours24": 302136.8,
-   "cumulativeHours60": 796542.5
+   "cumulativeHours24": 300239.4,
+   "cumulativeHours60": 791540.2
   }
  },
  "best": "truckBayOnly",
- "verdict": "Con la misma demanda, «Solo bahía de camiones» acumula más horas-persona ahorradas a 60 meses (796.542). Todo junto: 575.090 (rinde desde el mes 13); secuencia NudoCero: 623.703 (desde el mes 3); solo bahía: 796.542."
+ "verdict": "Con la misma demanda, «Solo bahía de camiones» acumula más horas-persona ahorradas a 60 meses (791.540). Todo junto: 596.525 (rinde desde el mes 11); secuencia NudoCero: 645.260 (desde el mes 3); solo bahía: 791.540."
 }
