@@ -95,3 +95,19 @@ def test_compare_performance():
     t = time.perf_counter()
     S.compare(preset_request("preset2_obra_diurna_sin_refuerzo"))
     assert (time.perf_counter() - t) < 0.6  # meta 300 ms; margen para máquinas lentas
+
+
+def test_optimize_endpoint_real():
+    r = client.post("/api/optimize", json={"demandProfile": {"carsPerHour": 2400, "trucksPerHour": 380, "horizonSec": 3600}})
+    assert r.status_code == 200
+    res = C.OptimizeResponse.model_validate(r.json())
+    assert res.evaluatedCount == 192
+    assert any(c.movedCongestion for c in res.paretoCandidates)  # contraejemplo incluido
+    best = [c for c in res.paretoCandidates if not c.movedCongestion]
+    assert best and best[0].delayDeltaPct < 0
+
+
+def test_no_road_works_means_no_construction_impact():
+    req = REQ.model_copy(update={"intervention": REQ.intervention.model_copy(update={"directAccessRamp": False, "decelerationLane": False})})
+    r = S.compare(req)
+    assert r.phases.construction_raw.kpis.avgDelaySec == r.phases.base.kpis.avgDelaySec

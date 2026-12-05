@@ -1,5 +1,5 @@
 {
- "evaluatedCount": 3,
+ "evaluatedCount": 192,
  "bestConfig": {
   "seed": 42,
   "scenarioId": "el_cortijo_vespucio",
@@ -9,23 +9,53 @@
    "horizonSec": 3600.0
   },
   "intervention": {
-   "directAccessRamp": true,
-   "decelerationLane": true,
-   "adaptiveSignals": true,
+   "directAccessRamp": false,
+   "decelerationLane": false,
+   "adaptiveSignals": false,
    "dedicatedTruckBay": true
   },
   "construction": {
    "durationMonths": 8.0,
    "closedLanes": 1,
-   "nightWorkOnly": true,
-   "truckOffPeakShiftPct": 35.0,
-   "tempDetourActive": true,
-   "tempSignalsActive": true
+   "nightWorkOnly": false,
+   "truckOffPeakShiftPct": 0.0,
+   "tempDetourActive": false,
+   "tempSignalsActive": false
   }
  },
  "paretoCandidates": [
   {
-   "label": "Acceso directo simple sin pista de desaceleración",
+   "label": "Sin acceso directo + bahía de camiones · Sin refuerzo",
+   "config": {
+    "seed": 42,
+    "scenarioId": "el_cortijo_vespucio",
+    "demandProfile": {
+     "carsPerHour": 2400.0,
+     "trucksPerHour": 380.0,
+     "horizonSec": 3600.0
+    },
+    "intervention": {
+     "directAccessRamp": false,
+     "decelerationLane": false,
+     "adaptiveSignals": false,
+     "dedicatedTruckBay": true
+    },
+    "construction": {
+     "durationMonths": 8.0,
+     "closedLanes": 1,
+     "nightWorkOnly": false,
+     "truckOffPeakShiftPct": 0.0,
+     "tempDetourActive": false,
+     "tempSignalsActive": false
+    }
+   },
+   "delayDeltaPct": -78.4,
+   "movedCongestion": false,
+   "paybackMonths": 0.0,
+   "capexMClp": 260.0
+  },
+  {
+   "label": "Contraejemplo: Acceso directo sin pista de desaceleración · Sin refuerzo",
    "config": {
     "seed": 42,
     "scenarioId": "el_cortijo_vespucio",
@@ -41,11 +71,11 @@
      "dedicatedTruckBay": false
     },
     "construction": {
-     "durationMonths": 6.0,
+     "durationMonths": 8.0,
      "closedLanes": 1,
-     "nightWorkOnly": true,
-     "truckOffPeakShiftPct": 20.0,
-     "tempDetourActive": true,
+     "nightWorkOnly": false,
+     "truckOffPeakShiftPct": 0.0,
+     "tempDetourActive": false,
      "tempSignalsActive": false
     }
    },
@@ -53,67 +83,7 @@
    "movedCongestion": true,
    "paybackMonths": 999.0,
    "capexMClp": 1850.0
-  },
-  {
-   "label": "Acceso completo + obra diurna sin refuerzo",
-   "config": {
-    "seed": 42,
-    "scenarioId": "el_cortijo_vespucio",
-    "demandProfile": {
-     "carsPerHour": 2400.0,
-     "trucksPerHour": 380.0,
-     "horizonSec": 3600.0
-    },
-    "intervention": {
-     "directAccessRamp": true,
-     "decelerationLane": true,
-     "adaptiveSignals": true,
-     "dedicatedTruckBay": true
-    },
-    "construction": {
-     "durationMonths": 8.0,
-     "closedLanes": 2,
-     "nightWorkOnly": false,
-     "truckOffPeakShiftPct": 0.0,
-     "tempDetourActive": false,
-     "tempSignalsActive": false
-    }
-   },
-   "delayDeltaPct": -69.3,
-   "movedCongestion": false,
-   "paybackMonths": 33.1,
-   "capexMClp": 2690.0
-  },
-  {
-   "label": "Solución NudoCero + Plan de Refuerzo en Obra",
-   "config": {
-    "seed": 42,
-    "scenarioId": "el_cortijo_vespucio",
-    "demandProfile": {
-     "carsPerHour": 2400.0,
-     "trucksPerHour": 380.0,
-     "horizonSec": 3600.0
-    },
-    "intervention": {
-     "directAccessRamp": true,
-     "decelerationLane": true,
-     "adaptiveSignals": true,
-     "dedicatedTruckBay": true
-    },
-    "construction": {
-     "durationMonths": 8.0,
-     "closedLanes": 1,
-     "nightWorkOnly": true,
-     "truckOffPeakShiftPct": 35.0,
-     "tempDetourActive": true,
-     "tempSignalsActive": true
-    }
-   },
-   "delayDeltaPct": -69.3,
-   "movedCongestion": false,
-   "paybackMonths": 4.6,
-   "capexMClp": 2690.0
   }
  ],
- "reasoning": "Fallback determinista (sin Velum): se evaluaron los presets con el motor y se eligió el de menor payback sin traslado de fila."
+ "reasoning": "Se evaluaron 192 combinaciones (3 diseños de acceso × semáforos × bahía × 16 planes de refuerzo) contra el gemelo CTM con la misma demanda y semilla. 96 combinaciones mueven el taco y se descartan. La mejor sin traslado de fila: Sin acceso directo + bahía de camiones · Sin refuerzo → payback 0.0 meses tras la obra. demora post-obra -78% vs hoy. impacto en obra +0%. costo total 260 MM CLP."
 }

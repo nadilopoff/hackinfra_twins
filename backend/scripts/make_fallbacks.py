@@ -41,19 +41,13 @@ def main():
     else:
         w("ground_truth_snapshot.json", gt)
 
-    cands, best = [], None
-    for k, p in PRESETS.items():
-        r = CompareSimulationResponse.model_validate_json((MOCK / f"{k}.json").read_text())
-        post = r.phases.post_construction
-        d = (post.kpis.avgDelaySec - r.phases.base.kpis.avgDelaySec) / r.phases.base.kpis.avgDelaySec * 100
-        c = ParetoCandidate(label=p["label"], config=r.request, delayDeltaPct=round(d, 1), movedCongestion=post.spillback.movedCongestion,
-                            paybackMonths=r.payback.paybackMonthsReinforced, capexMClp=r.payback.capexMClp)
-        cands.append(c)
-        if not c.movedCongestion and (best is None or c.paybackMonths < best.paybackMonths):
-            best = c
-    w("optimize_fallback.json", OptimizeResponse(
-        evaluatedCount=len(cands), bestConfig=best.config, paretoCandidates=cands,
-        reasoning="Fallback determinista (sin Velum): se evaluaron los presets con el motor y se eligió el de menor payback sin traslado de fila."))
+    from backend.app.contract import OptimizeRequest
+    from backend.app.engine.optimize import optimize
+    from backend.app.presets import preset_request
+
+    tpl = preset_request("preset3_nudocero_refuerzo")
+    res, _ = optimize(OptimizeRequest(demandProfile=tpl.demandProfile), tpl)
+    w("optimize_fallback.json", res)
 
     w("ficha_fallback.json", FichaResponse(
         title="NudoCero · Ficha Breve · Nudo El Cortijo / Vespucio Norte",
