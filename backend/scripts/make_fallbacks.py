@@ -54,6 +54,11 @@ def main():
     (CACHE / "sensitivity.json").write_text(json.dumps(run_sensitivity(), ensure_ascii=False, indent=1))
     print("ok sensitivity.json")
 
+    from backend.app.engine.sequence import run_sequence
+
+    (CACHE / "sequence.json").write_text(json.dumps(run_sequence(tpl), ensure_ascii=False, indent=1))
+    print("ok sequence.json")
+
     w("ficha_fallback.json", FichaResponse(
         title="NudoCero · Ficha Breve · Nudo El Cortijo / Vespucio Norte",
         subtitle="Plantilla sin IA: se completa con los KPIs reales de /api/simulate/compare",

@@ -182,6 +182,14 @@ def what_if(body: C.WhatIfRequest):
     return C.WhatIfResponse(request=req, explanation=explanation, source=src)
 
 
+@app.post("/api/sequence")
+def sequence(req: C.SimulationRequest):
+    """'No elijas una obra, elige una secuencia': curvas acumuladas de 3 caminos (no es parte del contrato 6.2)."""
+    from .engine.sequence import run_sequence
+
+    return run_sequence(req)
+
+
 @app.get("/api/sensitivity")
 def sensitivity():
     """Robustez: veredictos de los 3 presets con 5 semillas y 5 niveles de demanda (precalculado; no es parte del contrato 6.2)."""

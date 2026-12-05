@@ -148,3 +148,7 @@ concession:
     source: "Propuesta del equipo (beneficiario directo paga más; IMIV Ley 20.958). Supuesto"
     verified: false
   sponsorName: {value: "Inmobiliaria Patagónica S.A. (Patagónica Holding) / Centro de Empresas El Cortijo", unit: texto, source: "elcortijo.cl, dkohome.cl (Patagónica Holding nace en 1993 con El Cortijo), LinkedIn Inmobiliaria Patagónica S.A.; vía Croma web-search", verified: true}
+
+sequence:
+  truckBayImplementationMonths: {value: 2, unit: meses, source: "Bahía de pre-acumulación interna de El Cortijo (obra dentro del predio, sin cerrar pistas). Supuesto", verified: false}
+  rampStartMonthAfterBay: {value: 6, unit: mes, source: "La obra del acceso parte en el mes 6 (tramitación de la modificación del contrato ≈ 8 meses según el precedente DS 270, en paralelo a la bahía). Supuesto", verified: false}
