@@ -24,13 +24,32 @@ const post = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
+/**
+ * Sonda de salud: si el backend no responde en 1,5 s se marca como caído y se va directo
+ * a los respaldos (sin esperar el timeout en cada llamada). Se reintenta cada 15 s.
+ */
+let health: { ok: boolean; at: number } | null = null;
+let healthInflight: Promise<boolean> | null = null;
+export async function backendUp(): Promise<boolean> {
+  if (health && Date.now() - health.at < 15000) return health.ok;
+  healthInflight ??= fetchJson<{ status: string }>(`${API}/health`, undefined, 1500)
+    .then((h) => h.status === "ok")
+    .catch(() => false)
+    .then((ok) => { health = { ok, at: Date.now() }; healthInflight = null; return ok; });
+  return healthInflight;
+}
+const markDown = () => { health = { ok: false, at: Date.now() }; };
+
 /** Intenta la API; si falla, devuelve el respaldo estático. */
 async function withFallback<T>(live: () => Promise<T>, offline: () => Promise<T>, note?: string): Promise<Sourced<T>> {
-  try {
-    return { data: await live(), source: "live" };
-  } catch {
-    return { data: await offline(), source: "offline", note };
+  if (await backendUp()) {
+    try {
+      return { data: await live(), source: "live" };
+    } catch {
+      markDown();
+    }
   }
+  return { data: await offline(), source: "offline", note };
 }
 
 const mockCache = new Map<string, Promise<unknown>>();
@@ -68,8 +87,10 @@ export async function compare(req: SimulationRequest, presetHint?: PresetKey): P
   const { phase: _omit, ...body } = req;
   void _omit;
   try {
+    if (!(await backendUp())) throw new Error("backend caído");
     return { data: await fetchJson<CompareSimulationResponse>(`${API}/simulate/compare`, post(body), 6000), source: "live" };
   } catch {
+    markDown();
     const reqs = await loadPresetRequests();
     const k = presetHint ?? closestPreset(req, reqs);
     const exact = presetHint !== undefined;

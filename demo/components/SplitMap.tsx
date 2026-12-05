@@ -200,7 +200,12 @@ function MapPane({ net, series, t, onMap }: SideProps) {
     (map.getSource("edges") as maplibregl.GeoJSONSource | undefined)?.setData(frameCollection(net, series, t));
   }, [ready, net, series, t]);
 
-  return <div ref={ref} className="absolute inset-0" />;
+  // El wrapper absoluto evita que .maplibregl-map{position:relative} anule el tamaño.
+  return (
+    <div className="absolute inset-0">
+      <div ref={ref} className="h-full w-full" />
+    </div>
+  );
 }
 
 function PhaseKpiBadge({ res, phase }: { res: CompareSimulationResponse; phase: SimulationPhase }) {
