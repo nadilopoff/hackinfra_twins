@@ -36,12 +36,15 @@ def _mock(key: str) -> C.CompareSimulationResponse:
     return C.CompareSimulationResponse.model_validate_json((MOCK / f"{key}.json").read_text())
 
 
+# Fases que ya salen del CTM real. El resto usa el mock del preset más cercano hasta calibrar (checkpoint 01:00).
+CTM_PHASES = {"base"}
+CTM_COMPARE = False
+
+
 def _engine():
-    try:
-        from .engine import simulate as sim  # noqa: WPS433
-        return sim
-    except Exception:  # motor aún no disponible
-        return None
+    from .engine import simulate as sim
+
+    return sim
 
 
 @app.get("/api/health")
@@ -50,7 +53,7 @@ def health():
     return {
         "status": "ok",
         "engineVersion": ENGINE_VERSION,
-        "engine": "ctm" if _engine() else "mock",
+        "engine": {"simulatePhasesCtm": sorted(CTM_PHASES), "compare": "ctm" if CTM_COMPARE else "mock"},
         "keys": {i.name: i.key_status() for i in INTEGRATIONS},
         "cache": {"files": caches, "mocks": sorted(p.stem for p in MOCK.glob("*.json"))},
     }
@@ -86,9 +89,8 @@ def get_presets():
 
 def _compare(req: C.SimulationRequest) -> C.CompareSimulationResponse:
     t0 = time.perf_counter()
-    sim = _engine()
-    if sim is not None:
-        res = sim.compare(req)
+    if CTM_COMPARE:
+        res = _engine().compare(req)
     else:
         m = _mock(closest_preset(req))
         res = m.model_copy(update={"request": req})
@@ -104,9 +106,8 @@ def _compare(req: C.SimulationRequest) -> C.CompareSimulationResponse:
 def simulate(req: C.SimulationRequest):
     if req.phase is None:
         raise HTTPException(422, "phase es requerido en /api/simulate")
-    sim = _engine()
-    if sim is not None:
-        return sim.run_phase(req, req.phase)
+    if req.phase in CTM_PHASES:
+        return _engine().run_phase(req, req.phase)
     return getattr(_mock(closest_preset(req)).phases, req.phase)
 
 

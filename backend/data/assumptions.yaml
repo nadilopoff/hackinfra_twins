@@ -14,6 +14,7 @@ physics:
   signalCycleSec: {value: 90, unit: s, source: "Ciclo típico UOCT en arterial", verified: false}
   signalGreenShareDefault: {value: 0.5, unit: fracción, source: "Supuesto: verde 50% del ciclo para el movimiento modelado", verified: false}
   adaptiveGreenMin: {value: 0.3, unit: fracción, source: "Verde mínimo con semáforo adaptativo", verified: false}
+  adaptiveCrossQueuePce: {value: 20, unit: PCE, source: "Cola nominal del movimiento transversal (no modelado) para repartir verde adaptativo", verified: false}
   adaptiveGreenMax: {value: 0.7, unit: fracción, source: "Verde máximo con semáforo adaptativo", verified: false}
   exitCapacityFactor: {value: 1.0, unit: x, source: "Arcos sumidero descargan a su capacidad", verified: true}
   yardCapacityPcePerSec: {value: 0.12, unit: PCE/s, source: "Capacidad de recepción interna El Cortijo sin bahía (portería/control)", verified: false}
@@ -25,7 +26,18 @@ demand:
   arrivalJitterPct: {value: 0.08, unit: fracción, source: "Jitter determinista de llegadas por minuto (rng con seed)", verified: true}
   peakHoursPerDay: {value: 3, unit: h/día, source: "Horas punta equivalentes por día hábil (mañana + tarde)", verified: false}
   workingDaysPerMonth: {value: 22, unit: días, source: "Brief 5.3", verified: true}
-  inducedDemandPostPct: {value: 3, unit: "%", source: "CARB 2025: +3-8% corto plazo por +10% capacidad", verified: false}
+  inducedDemandPostPct: {value: 3, unit: "%", source: "CARB 2025: +3-8% corto plazo. NO se aplica en /compare (misma demanda); solo sensibilidad", verified: false}
+  # Tráfico de paso (no incluido en demandProfile, que es la demanda del nudo/El Cortijo). Igual en las 4 fases.
+  backgroundCarsPerHour:
+    value: {vt_eb_w: 3900, vt_wb_e: 3600, r5_sb_in: 3000, ac_nb_in: 2600, cal_eb_w: 450, cal_wb_e: 400}
+    unit: veh/h
+    source: "Supuesto de orden de magnitud para autopista urbana de 3 pistas en punta. REEMPLAZAR con aforos Vespucio Norte / UOCT"
+    verified: false
+  backgroundTrucksPerHour:
+    value: {vt_eb_w: 260, vt_wb_e: 220, r5_sb_in: 320, ac_nb_in: 240, cal_eb_w: 40, cal_wb_e: 30}
+    unit: veh/h
+    source: "Supuesto (~7% pesados)"
+    verified: false
   # Reparto de la demanda (fracciones de carsPerHour / trucksPerHour) por arco de entrada.
   sourceShareCars:
     value: {vt_eb_w: 0.34, vt_wb_e: 0.26, cal_eb_w: 0.10, cal_wb_e: 0.07, r5_sb_in: 0.10, ac_nb_in: 0.06, ramp_ac_cal: 0.04, acc_out: 0.03}
@@ -44,6 +56,8 @@ demand:
       r5_sb_in: {ac_sb_out: 0.75, ramp_r5_vt: 0.25}
       cal_eb_nudo: {cal_eb_e: 0.80, acc_in: 0.20}
       vt_eb_nudo: {vt_eb_e: 1.0, acc_direct_ramp: 0.0}
+      ramp_r5_vt: {vt_eb_nudo: 1.0, ramp_vt_r5: 0.0}
+      acc_out: {cal_eb_e: 1.0, acc_in: 0.0}
     unit: fracción
     source: "Supuesto; con acceso directo, parte de los que hoy entran por caletera usan la rampa (ver accessRampCapture)"
     verified: false
@@ -53,10 +67,13 @@ demand:
       r5_sb_in: {ac_sb_out: 0.60, ramp_r5_vt: 0.40}
       cal_eb_nudo: {cal_eb_e: 0.55, acc_in: 0.45}
       vt_eb_nudo: {vt_eb_e: 1.0, acc_direct_ramp: 0.0}
+      ramp_r5_vt: {vt_eb_nudo: 1.0, ramp_vt_r5: 0.0}
+      acc_out: {cal_eb_e: 1.0, acc_in: 0.0}
     unit: fracción
     source: "Supuesto"
     verified: false
-  accessRampCapture: {value: 0.10, unit: "fracción de vt_eb_nudo", source: "Con acceso directo, % del flujo troncal oriente que sale a El Cortijo por la rampa (y deja la caletera)", verified: false}
+  rampShiftFromCaletera: {value: 0.6, unit: fracción, source: "Con acceso directo, fracción de los viajes caletera→El Cortijo (desde cal_eb_w) que pasan a troncal + rampa directa", verified: false}
+  peakShapeAmplitude: {value: 0.3, unit: fracción, source: "Perfil de llegadas dentro de la hora punta: 1 + a·(sin(πt/T) − 2/π) (promedio 1)", verified: false}
 
 intervention:
   noDecelLaneTroncalCapacityFactor: {value: 0.72, unit: x, source: "Frenazo en troncal por salida sin pista de desaceleración: -28% capacidad en el tramo", verified: false}
