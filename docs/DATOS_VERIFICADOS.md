@@ -39,7 +39,7 @@ Generado desde `backend/data/cache/croma_snapshot.json` (cosecha Croma 2026-12-0
 | `demand.inducedDemandPostPct` | 3 % | CARB 2025: +3-8% corto plazo. NO se aplica en /compare (misma demanda); solo sensibilidad |
 | `demand.busOccupancyPax` | 40 pasajeros/bus | Supuesto de carga media en punta (DTPM no publica carga por paradero). POR VERIFICAR |
 | `demand.backgroundCarsPerHour` | ver YAML veh/h | Supuesto de orden de magnitud para autopista urbana de 3 pistas en punta. REEMPLAZAR con aforos Vespucio Norte / UOCT |
-| `demand.backgroundTrucksPerHour` | ver YAML veh/h | Supuesto (~7% pesados) |
+| `demand.backgroundTrucksPerHour` | ver YAML veh/h | Troncal ajustada a ~12% pesados (dato MOP VNE ago 2026: 12,4%) manteniendo las PCE de la calibración (cada camión extra = 1,8 autos menos) |
 | `demand.sourceShareCars` | ver YAML fracción | Supuesto calibrado a ojo; reemplazar con aforos de la concesionaria / UOCT |
 | `demand.sourceShareTrucks` | ver YAML fracción | Supuesto: alta proporción de camiones hacia/desde El Cortijo y Ruta 5 |
 | `demand.turnRatiosCars` | ver YAML fracción | Supuesto; con acceso directo, parte de los que hoy entran por caletera usan la rampa (ver accessRampCapture) |

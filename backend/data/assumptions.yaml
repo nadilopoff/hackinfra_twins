@@ -32,14 +32,14 @@ demand:
   busOccupancyPax: {value: 40, unit: pasajeros/bus, source: "Supuesto de carga media en punta (DTPM no publica carga por paradero). POR VERIFICAR", verified: false}
   # Tráfico de paso (no incluido en demandProfile, que es la demanda del nudo/El Cortijo). Igual en las 4 fases.
   backgroundCarsPerHour:
-    value: {vt_eb_w: 3200, vt_wb_e: 3300, r5_sb_in: 2600, ac_nb_in: 2400, cal_eb_w: 650, cal_wb_e: 400}
+    value: {vt_eb_w: 2930, vt_wb_e: 2976, r5_sb_in: 2600, ac_nb_in: 2400, cal_eb_w: 650, cal_wb_e: 400}
     unit: veh/h
     source: "Supuesto de orden de magnitud para autopista urbana de 3 pistas en punta. REEMPLAZAR con aforos Vespucio Norte / UOCT"
     verified: false
   backgroundTrucksPerHour:
-    value: {vt_eb_w: 260, vt_wb_e: 220, r5_sb_in: 320, ac_nb_in: 240, cal_eb_w: 40, cal_wb_e: 30}
+    value: {vt_eb_w: 410, vt_wb_e: 400, r5_sb_in: 320, ac_nb_in: 240, cal_eb_w: 40, cal_wb_e: 30}
     unit: veh/h
-    source: "Supuesto (~7% pesados)"
+    source: "Troncal ajustada a ~12% pesados (dato MOP VNE ago 2026: 12,4%) manteniendo las PCE de la calibración (cada camión extra = 1,8 autos menos)"
     verified: false
   # Reparto de la demanda (fracciones de carsPerHour / trucksPerHour) por arco de entrada.
   sourceShareCars:
