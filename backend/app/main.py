@@ -24,6 +24,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+@app.on_event("startup")
+def _warm():
+    """Precalcula los 3 presets para que el primer clic en la mesa sea instantáneo."""
+    if CTM_COMPARE:
+        for k in PRESETS:
+            _engine().compare(preset_request(k))
+
+
 INTEGRATIONS = (velum.client, croma.client, firecrawl.client, mistral.client, elevenlabs.client)
 
 
