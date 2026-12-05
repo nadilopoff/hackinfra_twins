@@ -66,7 +66,11 @@ def snippet(text: str, n: int = 420) -> str:
 
 
 def harvest() -> dict:
-    facts: dict = {"harvestedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"), "provider": "Croma (api.croma.run)"}
+    prev = CACHE / "croma_snapshot.json"
+    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    if not REFRESH and prev.exists():  # sin --refresh los datos vienen del caché: conservar la fecha real de cosecha
+        stamp = json.loads(prev.read_text()).get("harvestedAt", stamp)
+    facts: dict = {"harvestedAt": stamp, "provider": "Croma (api.croma.run)"}
 
     # 1) Tarifas TAG 2026 (MOP, tarifario oficial)
     md = call(client.extract_markdown, MOP_TARIFF_PDF)["markdown"]
