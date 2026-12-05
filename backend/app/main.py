@@ -10,6 +10,7 @@ from functools import lru_cache
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+from . import ai
 from . import contract as C
 from .config import CACHE, ENGINE_VERSION, MOCK, network
 from .integrations import croma, elevenlabs, firecrawl, mistral, velum
@@ -132,8 +133,7 @@ def optimize(body: C.OptimizeRequest):
         det = _optimize_cached(json.dumps(C.dump(body), sort_keys=True))
     except Exception:  # noqa: BLE001 — la mesa nunca se cae: último recurso, snapshot
         det = C.OptimizeResponse.model_validate_json((CACHE / "optimize_fallback.json").read_text())
-    out, _src = velum.client.propose_variants(C.dump(body), det)
-    return C.OptimizeResponse.model_validate(out) if isinstance(out, dict) else out
+    return ai.optimize_reasoning(det)
 
 
 _NUM = r"(\d+(?:[.,]\d+)?)"
@@ -170,10 +170,8 @@ def _rule_based_what_if(text: str) -> C.SimulationRequest:
 @app.post("/api/what-if", response_model=C.WhatIfResponse, response_model_exclude_none=True)
 def what_if(body: C.WhatIfRequest):
     rb = _rule_based_what_if(body.text)
-    out, src = mistral.client.complete_json({"task": "what-if", "text": body.text}, C.dump(rb))
-    req = C.SimulationRequest.model_validate(out)
-    return C.WhatIfResponse(request=req, explanation="Interpretación por reglas (respaldo sin IA)." if src == "mock" else "Interpretado con Mistral.",
-                            source="rule_based" if src == "mock" else ("live" if src == "live" else "cached_snapshot"))
+    req, explanation, src = ai.what_if(body.text, preset_request("preset3_nudocero_refuerzo"), rb)
+    return C.WhatIfResponse(request=req, explanation=explanation, source=src)
 
 
 @app.get("/api/ground-truth", response_model=C.GroundTruthResponse, response_model_exclude_none=True)
@@ -186,6 +184,4 @@ def ficha(req: C.SimulationRequest):
     from .ficha import build_template_ficha
 
     res = _compare(req)
-    tpl = build_template_ficha(res)
-    out, _src = mistral.client.complete_json({"task": "ficha", "hash": res.reproducibleHash}, C.dump(tpl))
-    return C.FichaResponse.model_validate(out)
+    return ai.ficha(build_template_ficha(res))
