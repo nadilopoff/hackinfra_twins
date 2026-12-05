@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CompareSimulationResponse, SimulationRequest } from "@/lib/contract";
 import {
-  compare, getFicha, getGroundTruth, getNetwork, loadPresetRequests, loadStatic,
+  compare, decodeScenario, encodeScenario, getFicha, getGroundTruth, getNetwork, loadPresetRequests, loadStatic,
   type DataSource, type Ficha, type GroundTruth, type NetworkGeoJSON,
 } from "@/lib/api";
 import { buildLocalFicha } from "@/lib/ficha";
@@ -15,7 +15,15 @@ import { SpillbackPanel } from "@/components/SpillbackPanel";
 import { PaybackChart } from "@/components/PaybackChart";
 import { CostPanel } from "@/components/CostPanel";
 import { FichaView } from "@/components/FichaView";
+import { OptimizerPanel } from "@/components/OptimizerPanel";
+import { VerifiedPanel } from "@/components/VerifiedPanel";
+import { WhatIfBox } from "@/components/WhatIfBox";
 import { Chip, Segmented } from "@/components/ui";
+
+const stable = (v: unknown): string =>
+  v && typeof v === "object" && !Array.isArray(v)
+    ? `{${Object.keys(v as object).filter((k) => k !== "phase").sort().map((k) => `${k}:${stable((v as Record<string, unknown>)[k])}`).join(",")}}`
+    : JSON.stringify(v);
 
 const DEFAULT_PRESET: PresetKey = "preset3_nudocero_refuerzo";
 type Tab = "gemelo" | "ficha";
@@ -52,6 +60,15 @@ export default function Home() {
     getGroundTruth().then((g) => setGt(g.data));
     loadPresetRequests().then((reqs) => {
       setPresetReqs(reqs);
+      // ?s=… : escenario compartido por enlace (mismo request → mismo hash reproducible).
+      const shared = decodeScenario(new URLSearchParams(window.location.search).get("s") ?? "");
+      if (shared) {
+        const match = PRESETS.find((p) => stable(reqs[p.key]) === stable(shared))?.key;
+        setPreset(match ?? null);
+        setReq(shared);
+        run(shared, match);
+        return;
+      }
       setReq(reqs[DEFAULT_PRESET]);
       run(reqs[DEFAULT_PRESET], DEFAULT_PRESET);
     });
@@ -70,6 +87,30 @@ export default function Home() {
     setReq(r);
     if (debounce.current) clearTimeout(debounce.current);
     debounce.current = setTimeout(() => run(r), 350);
+  };
+
+  /** Carga un request completo (optimizador / ¿qué pasa si…?) y re-simula de inmediato. */
+  const applyRequest = (r: SimulationRequest) => {
+    if (debounce.current) clearTimeout(debounce.current);
+    const match = presetReqs ? PRESETS.find((p) => stable(presetReqs[p.key]) === stable(r))?.key : undefined;
+    setPreset(match ?? null);
+    setReq(r);
+    run(r, match);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const [copied, setCopied] = useState(false);
+  const shareLink = async () => {
+    if (!req) return;
+    const url = `${window.location.origin}${window.location.pathname}?s=${encodeScenario(req)}`;
+    window.history.replaceState(null, "", url);
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      window.prompt("Copia este enlace:", url);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   // Ficha: API /ficha si hay backend; si no, se arma en el navegador desde el compare.
@@ -107,6 +148,11 @@ export default function Home() {
             {source === "offline" && <Chip tone="warning" icon="●">Sin backend · resultados precalculados</Chip>}
             {source === null && <Chip tone="neutral">Conectando…</Chip>}
             {res && <span className="font-mono text-[10px] text-muted" title={res.reproducibleHash}>hash {res.reproducibleHash.slice(0, 10)}</span>}
+            <button type="button" onClick={shareLink} disabled={!req}
+              title="Copia un enlace que reproduce este escenario exacto (mismo request y semilla → mismo hash)"
+              className="rounded-md border border-axis px-3 py-1 text-xs font-medium text-ink hover:border-s1 hover:bg-s1/10">
+              {copied ? "✓ Enlace copiado" : "Copiar enlace del escenario"}
+            </button>
             {tab === "ficha" && (
               <button type="button" onClick={() => window.print()} className="rounded-md bg-s1 px-3 py-1 text-xs font-semibold text-white hover:brightness-110">
                 Imprimir / PDF
@@ -134,9 +180,10 @@ export default function Home() {
                 <span className="text-muted">No elijas una obra, elige una secuencia.</span>
               </p>
             </div>
+            <WhatIfBox online={source === "live"} onApply={applyRequest} />
             {note && <div className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-[12px] text-warning">{note}</div>}
 
-            <SplitMap net={net} res={res} />
+            <SplitMap net={net} res={res} transit={gt?.transit} />
 
             {res && (
               <>
@@ -144,8 +191,10 @@ export default function Home() {
                   <SpillbackPanel res={res} />
                   <PaybackChart res={res} />
                 </div>
+                {req && <OptimizerPanel demand={req.demandProfile} onApply={applyRequest} />}
                 <KpiGrid res={res} />
                 <CostPanel res={res} gt={gt} />
+                {gt && <VerifiedPanel gt={gt} />}
               </>
             )}
             <footer className="pb-6 text-[11px] text-muted">

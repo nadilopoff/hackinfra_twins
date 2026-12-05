@@ -73,8 +73,32 @@ export const getNetwork = () =>
 export interface PresetsResponse { [k: string]: { label: string; expect: string; request: SimulationRequest } }
 export const getPresets = () => fetchJson<PresetsResponse>(`${API}/presets`, undefined, 3000);
 
+export interface LawRef { normId: string; name: string; title: string; publicationDate: string; url: string; what?: string; timeline?: string }
+export interface TransitStop { stopId: string; name: string; distanceM: number; routes: string[]; lat: number; lon: number }
 export interface GroundTruth {
   source: "live" | "cached_snapshot";
+  // Extras opcionales verificados vía Croma (pueden faltar).
+  concession?: {
+    source: string; contract: string; concessionaire: string; startDate: string; termYears: number; lengthKm: number;
+    investmentUf?: number; monthlyTransactionsAug2026: number; heavyVehicleSharePct: number; billableSharePct?: number;
+    monthlyTollRevenueUfAug2026?: number; topGantries?: string; complementaryAgreements?: string[];
+  };
+  transit?: {
+    source: string; radiusM: number; stopsCount: number; frontStops: TransitStop[]; routesAtFrontStops: string[];
+    routesWithin700m: string[]; metro?: { name: string; distanceM: number; lat?: number; lon?: number; stopId?: string };
+    busesPerHourCaleteraEb?: number; busesPerHourCaleteraWb?: number; busesSource?: string;
+  };
+  socialPrices?: {
+    source: string; vstUrbanInVehicleClpPerPaxHour: number; vstUrbanWaitWalkClpPerPaxHour: number;
+    vstFreightClpPerTruckHour: number; fuelCarClpPerLiter: number; socialDiscountRatePct: number;
+  };
+  sponsor?: { verified: boolean; summary: string; sources: string[] };
+  legal?: {
+    imivLaw?: LawRef; imivRegulation?: LawRef;
+    imivDeadlineArticle?: { article: string; text: string };
+    concessionModificationPrecedents?: LawRef[];
+    [k: string]: unknown;
+  };
   fetchedAt: string;
   activeRoadworks: Array<{ title: string; location: string; impact: string; url: string }>;
   tagTariffs: Array<{ gantry: string; offPeakClp: number; peakClp: number; saturationClp: number; url: string }>;
@@ -110,4 +134,37 @@ export async function getFicha(req: SimulationRequest): Promise<Ficha> {
   const { phase: _omit, ...body } = req;
   void _omit;
   return fetchJson<Ficha>(`${API}/ficha`, post(body), 8000);
+}
+
+export interface ParetoCandidate { label: string; config: SimulationRequest; delayDeltaPct: number; movedCongestion: boolean; paybackMonths: number; capexMClp: number }
+export interface OptimizeResponse { evaluatedCount: number; bestConfig: SimulationRequest; paretoCandidates: ParetoCandidate[]; reasoning: string }
+export const optimize = (demandProfile: SimulationRequest["demandProfile"]) =>
+  withFallback(
+    () => fetchJson<OptimizeResponse>(`${API}/optimize`, post({ demandProfile }), 20000),
+    () => loadStatic<OptimizeResponse>("/mock/optimize.json"),
+    "Sin backend: resultado guardado del optimizador (192 combinaciones, demanda por defecto).",
+  );
+
+export interface WhatIfResponse { request: SimulationRequest; explanation: string; source: "live" | "cached_snapshot" | "rule_based" }
+export const whatIf = (text: string) => fetchJson<WhatIfResponse>(`${API}/what-if`, post({ text }), 8000);
+
+/** Escenario en la URL (?s=base64url(JSON)) para que el jurado reproduzca el mismo hash. */
+export function encodeScenario(req: SimulationRequest): string {
+  const { phase: _omit, ...body } = req;
+  void _omit;
+  const bytes = new TextEncoder().encode(JSON.stringify(body));
+  let bin = "";
+  bytes.forEach((b) => (bin += String.fromCharCode(b)));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+export function decodeScenario(s: string): SimulationRequest | null {
+  try {
+    const b64 = s.replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64 + "===".slice((b64.length + 3) % 4));
+    const r = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))) as SimulationRequest;
+    if (r?.scenarioId !== "el_cortijo_vespucio" || !r.intervention || !r.construction || !r.demandProfile) return null;
+    return r;
+  } catch {
+    return null;
+  }
 }

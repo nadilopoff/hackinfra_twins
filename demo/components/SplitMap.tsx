@@ -2,7 +2,7 @@
 import maplibregl, { type Map as MLMap, type StyleSpecification } from "maplibre-gl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CompareSimulationResponse, SimulationPhase } from "@/lib/contract";
-import type { NetworkGeoJSON } from "@/lib/api";
+import type { GroundTruth, NetworkGeoJSON } from "@/lib/api";
 import { fmt, fmtClock, PHASE_LABEL, PHASES } from "@/lib/format";
 import { Segmented } from "./ui";
 
@@ -17,6 +17,21 @@ const CENTER: [number, number] = [-70.697, -33.367];
 const HORIZON = 3600;
 const STEP = 60;
 const SIM_SEC_PER_REAL_SEC = 180; // 1 h punta en 20 s
+type Transit = GroundTruth["transit"];
+
+function transitCollection(tr: Transit): GeoJSON.FeatureCollection {
+  const features: GeoJSON.Feature[] = [];
+  for (const st of tr?.frontStops ?? []) {
+    features.push({ type: "Feature", geometry: { type: "Point", coordinates: [st.lon, st.lat] },
+      properties: { kind: "bus", name: st.name, stopId: st.stopId, routes: st.routes.join(" · "), distanceM: st.distanceM } });
+  }
+  const m = tr?.metro;
+  if (m && typeof m.lat === "number" && typeof m.lon === "number") {
+    features.push({ type: "Feature", geometry: { type: "Point", coordinates: [m.lon, m.lat] },
+      properties: { kind: "metro", name: m.name, distanceM: m.distanceM } });
+  }
+  return { type: "FeatureCollection", features };
+}
 
 /** Si hay internet usamos el mapa base de Carto; si no, fondo liso (los arcos vienen del GeoJSON local). */
 let stylePromise: Promise<StyleSpecification | string> | null = null;
@@ -123,6 +138,15 @@ function addLayers(map: MLMap, net: NetworkGeoJSON) {
       "line-dasharray": [1.2, 1.4],
     },
   });
+  map.addSource("transit", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+  map.addLayer({
+    id: "transit", type: "circle", source: "transit",
+    paint: {
+      "circle-radius": ["match", ["get", "kind"], "metro", 8, 6],
+      "circle-color": ["match", ["get", "kind"], "metro", "#9085e9", "#199e70"],
+      "circle-stroke-color": "#f0efec", "circle-stroke-width": 2,
+    },
+  });
   map.addLayer({
     id: "signals", type: "circle", source: "signals",
     paint: { "circle-radius": 3.5, "circle-color": "#f0efec", "circle-stroke-color": "#0d0d0d", "circle-stroke-width": 1.5 },
@@ -130,13 +154,14 @@ function addLayers(map: MLMap, net: NetworkGeoJSON) {
 }
 
 interface SideProps {
+  transit: Transit;
   net: NetworkGeoJSON;
   series: PhaseSeries | null;
   t: number;
   onMap: (m: MLMap | null) => void;
 }
 
-function MapPane({ net, series, t, onMap }: SideProps) {
+function MapPane({ net, transit, series, t, onMap }: SideProps) {
   const ref = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const [ready, setReady] = useState(false);
@@ -178,6 +203,20 @@ function MapPane({ net, series, t, onMap }: SideProps) {
              ${String(p.underConstruction) === "true" ? '<div style="color:#fab219;margin-top:2px">⚠ Tramo en obra</div>' : ""}`,
           ).addTo(map);
         });
+        map.on("mousemove", "transit", (ev) => {
+          const p = ev.features?.[0]?.properties;
+          if (!p || !map) return;
+          map.getCanvas().style.cursor = "pointer";
+          popup.setLngLat(ev.lngLat).setHTML(p.kind === "metro"
+            ? `<div style="font-weight:600">Ⓜ Metro Los Libertadores (andén de buses)</div><div style="color:#c3c2b7">${p.name}</div><div>a ${fmt(Number(p.distanceM))} m de El Cortijo</div><div style="color:#898781;margin-top:2px">Red Movilidad vía Croma</div>`
+            : `<div style="font-weight:600">🚌 ${p.name} (${p.stopId})</div><div>Recorridos: <b>${p.routes}</b></div><div>a ${fmt(Number(p.distanceM))} m de El Cortijo</div><div style="color:#898781;margin-top:2px">Red Movilidad vía Croma</div>`,
+          ).addTo(map);
+        });
+        map.on("mouseleave", "transit", () => {
+          if (!map) return;
+          map.getCanvas().style.cursor = "";
+          popup.remove();
+        });
         map.on("mouseleave", "edges", () => {
           if (!map) return;
           map.getCanvas().style.cursor = "";
@@ -193,6 +232,12 @@ function MapPane({ net, series, t, onMap }: SideProps) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [net]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    (map.getSource("transit") as maplibregl.GeoJSONSource | undefined)?.setData(transitCollection(transit));
+  }, [ready, transit]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -217,7 +262,8 @@ function PhaseKpiBadge({ res, phase }: { res: CompareSimulationResponse; phase: 
   );
 }
 
-export function SplitMap({ net, res }: { net: NetworkGeoJSON | null; res: CompareSimulationResponse | null }) {
+export function SplitMap({ net, res, transit }: { net: NetworkGeoJSON | null; res: CompareSimulationResponse | null; transit?: Transit }) {
+  const busesEb = transit?.busesPerHourCaleteraEb;
   const [left, setLeft] = useState<SimulationPhase>("base");
   const [right, setRight] = useState<SimulationPhase>("post_construction");
   const [t, setT] = useState(1800);
@@ -267,13 +313,18 @@ export function SplitMap({ net, res }: { net: NetworkGeoJSON | null; res: Compar
       <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
         {([[left, setLeft, seriesL, onLeft], [right, setRight, seriesR, onRight]] as const).map(([ph, setPh, ser, onMap], idx) => (
           <div key={idx} className="relative h-[420px] overflow-hidden rounded-xl border border-grid bg-[#121211]">
-            {net ? <MapPane net={net} series={ser} t={t} onMap={onMap} /> : <div className="p-4 text-sm text-muted">Cargando red…</div>}
+            {net ? <MapPane net={net} transit={transit} series={ser} t={t} onMap={onMap} /> : <div className="p-4 text-sm text-muted">Cargando red…</div>}
             <div className="pointer-events-none absolute inset-x-2 top-2 flex flex-wrap items-start justify-between gap-2">
               <div className="pointer-events-auto rounded-lg bg-page/80 backdrop-blur">
                 <Segmented size="sm" value={ph} options={phaseOpts} onChange={setPh} />
               </div>
               {res && <PhaseKpiBadge res={res} phase={ph} />}
             </div>
+            {ph.startsWith("construction") && busesEb !== undefined && (
+              <div className="pointer-events-none absolute left-2 top-[72px] rounded-md border border-warning/40 bg-page/85 px-2 py-1 text-[11px] text-warning backdrop-blur">
+                🚌 {fmt(busesEb)} buses/h en la caletera en obra <span className="text-muted">· Red Movilidad</span>
+              </div>
+            )}
             <div className="pointer-events-none absolute bottom-2 left-2 rounded-md bg-page/85 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-ink">
               {idx === 0 ? "A" : "B"} · {PHASE_LABEL[ph]}
             </div>
@@ -319,6 +370,12 @@ function Legend() {
       </span>
       <span className="flex items-center gap-1.5">
         <span className="inline-block h-2 w-2 rounded-full bg-ink" /> Semáforo
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-ink bg-s3" /> Paradero de bus
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className="inline-block h-3 w-3 rounded-full border-2 border-ink" style={{ background: "#9085e9" }} /> Metro Los Libertadores (andén de buses)
       </span>
     </div>
   );
