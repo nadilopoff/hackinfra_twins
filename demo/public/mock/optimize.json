@@ -1,0 +1,89 @@
+{
+ "evaluatedCount": 192,
+ "bestConfig": {
+  "seed": 42,
+  "scenarioId": "el_cortijo_vespucio",
+  "demandProfile": {
+   "carsPerHour": 2400.0,
+   "trucksPerHour": 380.0,
+   "horizonSec": 3600.0
+  },
+  "intervention": {
+   "directAccessRamp": false,
+   "decelerationLane": false,
+   "adaptiveSignals": false,
+   "dedicatedTruckBay": true
+  },
+  "construction": {
+   "durationMonths": 8.0,
+   "closedLanes": 1,
+   "nightWorkOnly": false,
+   "truckOffPeakShiftPct": 0.0,
+   "tempDetourActive": false,
+   "tempSignalsActive": false
+  }
+ },
+ "paretoCandidates": [
+  {
+   "label": "Sin acceso directo + bahía de camiones · Sin refuerzo",
+   "config": {
+    "seed": 42,
+    "scenarioId": "el_cortijo_vespucio",
+    "demandProfile": {
+     "carsPerHour": 2400.0,
+     "trucksPerHour": 380.0,
+     "horizonSec": 3600.0
+    },
+    "intervention": {
+     "directAccessRamp": false,
+     "decelerationLane": false,
+     "adaptiveSignals": false,
+     "dedicatedTruckBay": true
+    },
+    "construction": {
+     "durationMonths": 8.0,
+     "closedLanes": 1,
+     "nightWorkOnly": false,
+     "truckOffPeakShiftPct": 0.0,
+     "tempDetourActive": false,
+     "tempSignalsActive": false
+    }
+   },
+   "delayDeltaPct": -78.4,
+   "movedCongestion": false,
+   "paybackMonths": 0.0,
+   "capexMClp": 260.0
+  },
+  {
+   "label": "Contraejemplo: Acceso directo sin pista de desaceleración · Sin refuerzo",
+   "config": {
+    "seed": 42,
+    "scenarioId": "el_cortijo_vespucio",
+    "demandProfile": {
+     "carsPerHour": 2400.0,
+     "trucksPerHour": 380.0,
+     "horizonSec": 3600.0
+    },
+    "intervention": {
+     "directAccessRamp": true,
+     "decelerationLane": false,
+     "adaptiveSignals": false,
+     "dedicatedTruckBay": false
+    },
+    "construction": {
+     "durationMonths": 8.0,
+     "closedLanes": 1,
+     "nightWorkOnly": false,
+     "truckOffPeakShiftPct": 0.0,
+     "tempDetourActive": false,
+     "tempSignalsActive": false
+    }
+   },
+   "delayDeltaPct": 329.6,
+   "movedCongestion": true,
+   "paybackMonths": 999.0,
+   "capexMClp": 1850.0
+  }
+ ],
+ "reasoning": "Se evaluaron 192 combinaciones (3 diseños de acceso × semáforos × bahía × 16 planes de refuerzo) contra el gemelo CTM con la misma demanda y semilla. 96 combinaciones mueven el taco y se descartan. La mejor sin traslado de fila: Sin acceso directo + bahía de camiones · Sin refuerzo → payback 0.0 meses tras la obra. demora post-obra -78% vs hoy. impacto en obra +0%. costo total 260 MM CLP."
+}
