@@ -15,6 +15,18 @@
 > - Checkpoints: 20:30 contrato + mocks + red + API · 01:00 CORE sin APIs externas · 06:00 tunes con caché · 09:00 freeze.
 > - Las secciones 5.2, 8 y 9 de abajo (SUMO, escenarios s0–s4, estructura `nudosim/`) quedan como referencia histórica.
 
+> **Estado del backend (sáb 5 dic, ~19:40) — rama `feat/backend-sim`:** ver `backend/README.md`.
+> - CTM real sirviendo `/api/simulate` y `/api/simulate/compare` (~250 ms, determinista, 35 tests). Red: 23 arcos de OSM.
+> - `/api/optimize`: barrido real de 192 combinaciones contra el CTM. `/api/sensitivity`: 5 semillas × 5 niveles de demanda.
+> - Croma conectado (`scripts/harvest_croma.py`, caché versionado): tarifas TAG 2026 (MOP), operación de Vespucio Norte,
+>   precios sociales MDSF 2026, IMIV (Ley 20.958 / DS 30), precedentes MOP (DS 270, DS 133 Walmart), buses Red Movilidad.
+>   Resumen con fuentes en `docs/DATOS_VERIFICADOS.md`. Key en `.env` (nunca en git).
+> - Mistral/Velum: cliente listo en `backend/app/integrations/llm.py` + capa con red de seguridad (`backend/app/ai.py`);
+>   sin key cae a reglas/plantilla. El LLM nunca produce cifras.
+> - Hallazgos del modelo: la bahía de camiones sola da casi todo el beneficio sin obra vial; el acceso directo sin pista de
+>   desaceleración mueve el taco; con +10% de demanda el acceso carga la troncal → "elige una secuencia".
+> - Front de respaldo (otra sesión) en `feat/demo-fallback`, carpeta `demo/`. Regenerar todo: `bash backend/scripts/regenerate_all.sh`.
+
 Este archivo es el contexto completo del proyecto. Léelo entero antes de escribir código.
 Idioma del equipo y de la interfaz: español (Chile). Código y nombres de variables: inglés.
 
