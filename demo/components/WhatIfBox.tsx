@@ -4,7 +4,6 @@ import type { SimulationRequest } from "@/lib/contract";
 import { whatIf } from "@/lib/api";
 
 const EXAMPLES = ["¿Y si la obra dura 12 meses y es diurna?", "Con el mall abierto, 25% más demanda", "Acceso sin pista de desaceleración, sin refuerzo"];
-const SRC = { live: "Interpretado con IA", cached_snapshot: "Respuesta guardada", rule_based: "Interpretado por reglas (sin IA)" } as const;
 
 export function WhatIfBox({ online, onApply }: { online: boolean; onApply: (r: SimulationRequest) => void }) {
   const [text, setText] = useState("");
@@ -18,7 +17,7 @@ export function WhatIfBox({ online, onApply }: { online: boolean; onApply: (r: S
     try {
       const r = await whatIf(q);
       onApply(r.request);
-      setMsg({ text: `${r.explanation} · ${SRC[r.source]}. Escenario cargado en los controles.`, tone: "ok" });
+      setMsg({ text: `${r.explanation} Escenario cargado en los controles.`, tone: "ok" });
     } catch {
       setMsg({ text: "No se pudo interpretar (backend no responde). Ajusta los controles a mano.", tone: "err" });
     } finally {

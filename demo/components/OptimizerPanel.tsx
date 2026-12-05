@@ -39,7 +39,7 @@ export function OptimizerPanel({ demand, onApply }: { demand: SimulationRequest[
         <>
           {note && <div className="mb-2 rounded-md border border-warning/40 bg-warning/10 px-2 py-1 text-[12px] text-warning">{note}</div>}
           <div className="mb-2 text-[11px] text-muted">
-            {fmt(data.evaluatedCount)} combinaciones evaluadas{elapsed !== null ? ` · ${fmt(elapsed / 1000, 1)} s` : ""}
+            {fmt(data.evaluatedCount)} combinaciones evaluadas{elapsed !== null && !note ? ` · ${fmt(elapsed / 1000, 1)} s` : ""}
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[620px] text-sm">
