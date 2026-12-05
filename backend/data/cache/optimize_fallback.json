@@ -1,0 +1,119 @@
+{
+ "evaluatedCount": 3,
+ "bestConfig": {
+  "seed": 42,
+  "scenarioId": "el_cortijo_vespucio",
+  "demandProfile": {
+   "carsPerHour": 2400.0,
+   "trucksPerHour": 380.0,
+   "horizonSec": 3600.0
+  },
+  "intervention": {
+   "directAccessRamp": true,
+   "decelerationLane": true,
+   "adaptiveSignals": true,
+   "dedicatedTruckBay": true
+  },
+  "construction": {
+   "durationMonths": 8.0,
+   "closedLanes": 1,
+   "nightWorkOnly": true,
+   "truckOffPeakShiftPct": 35.0,
+   "tempDetourActive": true,
+   "tempSignalsActive": true
+  }
+ },
+ "paretoCandidates": [
+  {
+   "label": "Acceso directo simple sin pista de desaceleración",
+   "config": {
+    "seed": 42,
+    "scenarioId": "el_cortijo_vespucio",
+    "demandProfile": {
+     "carsPerHour": 2400.0,
+     "trucksPerHour": 380.0,
+     "horizonSec": 3600.0
+    },
+    "intervention": {
+     "directAccessRamp": true,
+     "decelerationLane": false,
+     "adaptiveSignals": false,
+     "dedicatedTruckBay": false
+    },
+    "construction": {
+     "durationMonths": 6.0,
+     "closedLanes": 1,
+     "nightWorkOnly": true,
+     "truckOffPeakShiftPct": 20.0,
+     "tempDetourActive": true,
+     "tempSignalsActive": false
+    }
+   },
+   "delayDeltaPct": 25.3,
+   "movedCongestion": true,
+   "paybackMonths": 999.0,
+   "capexMClp": 1850.0
+  },
+  {
+   "label": "Acceso completo + obra diurna sin refuerzo",
+   "config": {
+    "seed": 42,
+    "scenarioId": "el_cortijo_vespucio",
+    "demandProfile": {
+     "carsPerHour": 2400.0,
+     "trucksPerHour": 380.0,
+     "horizonSec": 3600.0
+    },
+    "intervention": {
+     "directAccessRamp": true,
+     "decelerationLane": true,
+     "adaptiveSignals": true,
+     "dedicatedTruckBay": true
+    },
+    "construction": {
+     "durationMonths": 8.0,
+     "closedLanes": 2,
+     "nightWorkOnly": false,
+     "truckOffPeakShiftPct": 0.0,
+     "tempDetourActive": false,
+     "tempSignalsActive": false
+    }
+   },
+   "delayDeltaPct": -48.0,
+   "movedCongestion": false,
+   "paybackMonths": 29.4,
+   "capexMClp": 2690.0
+  },
+  {
+   "label": "Solución NudoCero + Plan de Refuerzo en Obra",
+   "config": {
+    "seed": 42,
+    "scenarioId": "el_cortijo_vespucio",
+    "demandProfile": {
+     "carsPerHour": 2400.0,
+     "trucksPerHour": 380.0,
+     "horizonSec": 3600.0
+    },
+    "intervention": {
+     "directAccessRamp": true,
+     "decelerationLane": true,
+     "adaptiveSignals": true,
+     "dedicatedTruckBay": true
+    },
+    "construction": {
+     "durationMonths": 8.0,
+     "closedLanes": 1,
+     "nightWorkOnly": true,
+     "truckOffPeakShiftPct": 35.0,
+     "tempDetourActive": true,
+     "tempSignalsActive": true
+    }
+   },
+   "delayDeltaPct": -50.9,
+   "movedCongestion": false,
+   "paybackMonths": 1.5,
+   "capexMClp": 2690.0
+  }
+ ],
+ "reasoning": "Fallback determinista (sin Velum): se evaluaron los presets con el motor y se eligió el de menor payback sin traslado de fila."
+}

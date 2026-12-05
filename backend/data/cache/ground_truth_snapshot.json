@@ -1,0 +1,55 @@
+{
+ "source": "cached_snapshot",
+ "fetchedAt": "2026-12-05T21:30:00Z",
+ "activeRoadworks": [],
+ "tagTariffs": [
+  {
+   "gantry": "P8 Ruta 5 – Av. Condell",
+   "offPeakClp": 653.0,
+   "peakClp": 1306.0,
+   "saturationClp": 1959.0,
+   "url": "https://www.vespucionorte.cl"
+  },
+  {
+   "gantry": "P13 Recoleta – Pedro Fontova",
+   "offPeakClp": 412.0,
+   "peakClp": 824.0,
+   "saturationClp": 1236.0,
+   "url": "https://www.vespucionorte.cl"
+  }
+ ],
+ "permits": [
+  {
+   "stage": "construction",
+   "name": "Modificación de enlace / obra en faja concesionada",
+   "authority": "DGC MOP / Inspección Fiscal",
+   "legalCitation": "DS 900 MOP (Ley de Concesiones de Obras Públicas) — POR VERIFICAR con Croma",
+   "estimatedMonths": "6-12",
+   "riskLevel": "high"
+  },
+  {
+   "stage": "construction",
+   "name": "Informe de Mitigación de Impacto Vial (IMIV)",
+   "authority": "SEREMITT RM / Municipalidad de Conchalí",
+   "legalCitation": "Ley 20.958 (Aportes al Espacio Público) — POR VERIFICAR con Croma",
+   "estimatedMonths": "3-6",
+   "riskLevel": "medium"
+  },
+  {
+   "stage": "construction",
+   "name": "Permiso de Ocupación de Calzada / plan de desvío",
+   "authority": "Municipalidad de Conchalí / UOCT",
+   "legalCitation": "Ordenanza municipal y Ley de Tránsito — POR VERIFICAR con Croma",
+   "estimatedMonths": "1-2",
+   "riskLevel": "low"
+  },
+  {
+   "stage": "operation",
+   "name": "Programación semafórica (planes horarios)",
+   "authority": "UOCT",
+   "legalCitation": "Competencia UOCT (MTT) — POR VERIFICAR con Croma",
+   "estimatedMonths": "1",
+   "riskLevel": "low"
+  }
+ ]
+}
