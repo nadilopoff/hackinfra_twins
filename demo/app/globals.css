@@ -1,0 +1,108 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+:root {
+  --page: #0d0d0d;
+  --surface: #1a1a19;
+  --surface-2: #222220;
+  --ink: #f0efec;
+  --ink-2: #c3c2b7;
+  --muted: #898781;
+  --grid: #2c2c2a;
+  --axis: #383835;
+  --good: #0ca30c;
+  --warning: #fab219;
+  --serious: #ec835a;
+  --critical: #d03b3b;
+  --s1: #3987e5; /* azul: con refuerzo / serie 1 */
+  --s2: #d95926; /* naranja: sin refuerzo / serie 2 */
+  --s3: #199e70; /* aqua */
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-grid: var(--grid);
+  --color-axis: var(--axis);
+  --color-good: var(--good);
+  --color-warning: var(--warning);
+  --color-serious: var(--serious);
+  --color-critical: var(--critical);
+  --color-s1: var(--s1);
+  --color-s2: var(--s2);
+  --color-s3: var(--s3);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+.maplibregl-popup-content {
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--axis);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+.maplibregl-popup-tip { display: none; }
+.maplibregl-ctrl-attrib { background: rgba(13,13,13,.7) !important; color: var(--muted); font-size: 10px; }
+.maplibregl-ctrl-attrib a { color: var(--ink-2) !important; }
+
+input[type="range"] { accent-color: var(--s1); }
+
+/* ---------- Modo demo de mesa: panel resaltado ---------- */
+.tour-focus {
+  outline: 2px solid var(--s1);
+  outline-offset: 4px;
+  border-radius: 14px;
+  box-shadow: 0 0 0 8px rgba(57, 135, 229, 0.12);
+  transition: outline-color .3s, box-shadow .3s;
+}
+
+/* ---------- Alto contraste (proyector con mala luz) ---------- */
+:root[data-contrast="high"] {
+  --page: #000000;
+  --surface: #0b0b0b;
+  --surface-2: #1a1a1a;
+  --ink: #ffffff;
+  --ink-2: #ecebe6;
+  --muted: #c3c2b7;
+  --grid: #4d4d48;
+  --axis: #77776f;
+}
+:root[data-contrast="high"] .text-muted { color: #d4d3ca; }
+
+/* ---------- Modo proyector: números grandes, legibles a 3 m ---------- */
+:root[data-projector="on"] .kpi-value { font-size: 24px; line-height: 1.15; }
+:root[data-projector="on"] .stat-value { font-size: 26px; }
+:root[data-projector="on"] .pair-grid { grid-template-columns: minmax(0, 1fr); }
+:root[data-projector="on"] main h1 { font-size: 28px; line-height: 1.2; }
+:root[data-projector="on"] main h2 { font-size: 17px; }
+:root[data-projector="on"] main table { font-size: 15px; }
+:root[data-projector="on"] main td .text-\[13px\] { font-size: 15px; }
+:root[data-projector="on"] .tour-body { font-size: 19px; }
+:root[data-projector="on"] .recharts-cartesian-axis-tick text { font-size: 13px; }
+
+/* ---------- Ficha imprimible ---------- */
+.print-only { display: none; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff !important; color: #0b0b0b !important; }
+  .no-print { display: none !important; }
+  .print-only { display: block; }
+  .ficha { background: #fff !important; color: #0b0b0b !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
+  .ficha * { color: #0b0b0b !important; border-color: #c3c2b7 !important; background: transparent !important; }
+  .ficha .avoid-break { break-inside: avoid; }
+}
