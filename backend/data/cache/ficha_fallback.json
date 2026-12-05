@@ -55,6 +55,7 @@
   "intervention.decelLaneTroncalCapacityFactor: Con pista de desaceleración la troncal no pierde capacidad",
   "intervention.directRampLanes: Diseño propuesto",
   "construction.rawCapacityFactor: Brief 5.2: faena diurna en punta, -50% capacidad en arcos en obra (además de pistas cerradas)",
+  "construction.fullClosureCapacityFactor: Si closedLanes >= pistas del arco, queda 1 pista de contingencia compartida con maquinaria (-40% adicional). Supuesto",
   "construction.rawFreeFlowKmh: Brief 5.2",
   "construction.nightWorkCapacityFactor: Brief 5.2: solo fricción menor en punta con faena nocturna (-15%)",
   "construction.nightWorkFreeFlowKmh: Supuesto: zona de obra señalizada",

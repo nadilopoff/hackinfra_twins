@@ -85,6 +85,7 @@ intervention:
 
 construction:
   rawCapacityFactor: {value: 0.5, unit: x, source: "Brief 5.2: faena diurna en punta, -50% capacidad en arcos en obra (además de pistas cerradas)", verified: false}
+  fullClosureCapacityFactor: {value: 0.6, unit: x, source: "Si closedLanes >= pistas del arco, queda 1 pista de contingencia compartida con maquinaria (-40% adicional). Supuesto", verified: false}
   rawFreeFlowKmh: {value: 25, unit: km/h, source: "Brief 5.2", verified: false}
   nightWorkCapacityFactor: {value: 0.85, unit: x, source: "Brief 5.2: solo fricción menor en punta con faena nocturna (-15%)", verified: false}
   nightWorkFreeFlowKmh: {value: 60, unit: km/h, source: "Supuesto: zona de obra señalizada", verified: false}

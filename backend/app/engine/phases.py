@@ -95,8 +95,9 @@ def build_phase(req: SimulationRequest, phase: str) -> PhaseParams:
                 p.vfree_kmh = min(p.vfree_kmh, cons.nightWorkFreeFlowKmh)
             else:
                 closed = min(int(c.closedLanes), int(cons.troncalMaxClosedLanes)) if p.corridor == "vespucio_troncal" else int(c.closedLanes)
+                full_closure = closed >= p.lanes  # se cierran todas las pistas: queda una pista de contingencia
                 p.lanes = max(1, p.lanes - closed)
-                p.cap_factor = cons.rawCapacityFactor
+                p.cap_factor = cons.rawCapacityFactor * (cons.fullClosureCapacityFactor if full_closure else 1.0)
                 p.vfree_kmh = min(p.vfree_kmh, cons.rawFreeFlowKmh)
             if reinforced and c.tempDetourActive and p.corridor == "caletera":
                 p.extra_cap_pce_s = cons.tempDetourCapacityGainPce

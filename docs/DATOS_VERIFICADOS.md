@@ -50,6 +50,7 @@ Generado desde `backend/data/cache/croma_snapshot.json` (cosecha Croma 2026-12-0
 | `intervention.decelLaneTroncalCapacityFactor` | 1.0 x | Con pista de desaceleración la troncal no pierde capacidad |
 | `intervention.directRampLanes` | 1 pistas | Diseño propuesto |
 | `construction.rawCapacityFactor` | 0.5 x | Brief 5.2: faena diurna en punta, -50% capacidad en arcos en obra (además de pistas cerradas) |
+| `construction.fullClosureCapacityFactor` | 0.6 x | Si closedLanes >= pistas del arco, queda 1 pista de contingencia compartida con maquinaria (-40% adicional). Supuesto |
 | `construction.rawFreeFlowKmh` | 25 km/h | Brief 5.2 |
 | `construction.nightWorkCapacityFactor` | 0.85 x | Brief 5.2: solo fricción menor en punta con faena nocturna (-15%) |
 | `construction.nightWorkFreeFlowKmh` | 60 km/h | Supuesto: zona de obra señalizada |
