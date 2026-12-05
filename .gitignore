@@ -8,3 +8,9 @@ node_modules/
 .next/
 .playwright-mcp/
 .vercel
+
+# Frontend Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
