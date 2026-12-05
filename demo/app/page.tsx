@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CompareSimulationResponse, SimulationRequest } from "@/lib/contract";
 import {
-  compare, decodeScenario, encodeScenario, getFicha, getGroundTruth, getNetwork, getSensitivity, loadPresetRequests, loadStatic,
-  type DataSource, type Ficha, type GroundTruth, type NetworkGeoJSON, type Sensitivity,
+  compare, decodeScenario, encodeScenario, getFicha, getGroundTruth, getNetwork, getSensitivity, getSequence, loadPresetRequests, loadStatic,
+  type DataSource, type Ficha, type GroundTruth, type NetworkGeoJSON, type SequenceResponse, type Sensitivity,
 } from "@/lib/api";
 import { buildLocalFicha } from "@/lib/ficha";
 import { PRESETS, type PresetKey } from "@/lib/presets";
@@ -17,6 +17,7 @@ import { CostPanel } from "@/components/CostPanel";
 import { FichaView } from "@/components/FichaView";
 import { OptimizerPanel } from "@/components/OptimizerPanel";
 import { RobustnessPanel } from "@/components/RobustnessPanel";
+import { SequenceChart } from "@/components/SequenceChart";
 import { Tour, TOUR_STEPS } from "@/components/Tour";
 import type { MapScene } from "@/components/SplitMap";
 import type { SimulationPhase } from "@/lib/contract";
@@ -43,6 +44,7 @@ export default function Home() {
   const [ficha, setFicha] = useState<Ficha | null>(null);
   const [fichaLoading, setFichaLoading] = useState(false);
   const [sens, setSens] = useState<Sensitivity | null>(null);
+  const [seq, setSeq] = useState<{ data: SequenceResponse; note?: string } | null>(null);
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [scene, setScene] = useState<MapScene | null>(null);
   const [spillForce, setSpillForce] = useState<{ key: number; phase: SimulationPhase } | null>(null);
@@ -55,6 +57,7 @@ export default function Home() {
   const run = useCallback(async (r: SimulationRequest, hint?: PresetKey) => {
     const id = ++reqSeq.current;
     setBusy(true);
+    getSequence(r).then((x) => { if (id === reqSeq.current) setSeq({ data: x.data, note: x.note }); }).catch(() => undefined);
     const out = await compare(r, hint);
     if (id !== reqSeq.current) return;
     setRes(out.data);
@@ -190,17 +193,17 @@ export default function Home() {
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
           <div className="flex items-baseline gap-2">
             <span className="text-lg font-bold tracking-tight text-ink">Nudo<span className="text-s1">Cero</span></span>
-            <span className="hidden text-xs text-muted sm:inline">Gemelo digital · Vespucio Norte / El Cortijo (Conchalí)</span>
+            <span className="hidden text-xs text-muted 2xl:inline">Gemelo digital · Vespucio Norte / El Cortijo (Conchalí)</span>
           </div>
           <Segmented value={tab} onChange={setTab} options={[{ value: "gemelo", label: "Gemelo digital" }, { value: "ficha", label: "Ficha Breve" }]} />
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {source === "live" && <Chip tone="good" icon="●">Motor CTM en vivo{res ? ` · ${fmt(res.computeTimeMs)} ms` : ""}</Chip>}
-            {source === "offline" && <Chip tone="warning" icon="●">Sin backend · resultados precalculados</Chip>}
+            {source === "offline" && <Chip tone="warning" icon="●">Sin backend<span className="hidden xl:inline"> · resultados precalculados</span></Chip>}
             {source === null && <Chip tone="neutral">Conectando…</Chip>}
-            {res && <span className="font-mono text-[10px] text-muted" title={res.reproducibleHash}>hash {res.reproducibleHash.slice(0, 10)}</span>}
+            {res && <span className="hidden font-mono text-[10px] text-muted xl:inline" title={res.reproducibleHash}>hash {res.reproducibleHash.slice(0, 10)}</span>}
             <button type="button" onClick={() => (tourStep === null ? setTourStep(0) : exitTour())}
               className="rounded-md bg-s1 px-3 py-1 text-xs font-semibold text-white hover:brightness-110">
-              {tourStep === null ? "▶ Modo demo de mesa" : "Salir del recorrido"}
+              {tourStep === null ? "▶ Demo de mesa" : "Salir del recorrido"}
             </button>
             <button type="button" onClick={() => setProjector((v) => !v)} aria-pressed={projector}
               className={`rounded-md border px-2.5 py-1 text-xs font-medium ${projector ? "border-s1 bg-s1/15 text-ink" : "border-axis text-ink-2 hover:text-ink"}`}>
@@ -213,7 +216,7 @@ export default function Home() {
             <button type="button" onClick={shareLink} disabled={!req}
               title="Copia un enlace que reproduce este escenario exacto (mismo request y semilla → mismo hash)"
               className="rounded-md border border-axis px-3 py-1 text-xs font-medium text-ink hover:border-s1 hover:bg-s1/10">
-              {copied ? "✓ Enlace copiado" : "Copiar enlace del escenario"}
+              {copied ? "✓ Enlace copiado" : <>Copiar enlace<span className="hidden xl:inline"> del escenario</span></>}
             </button>
             {tab === "ficha" && (
               <button type="button" onClick={() => window.print()} className="rounded-md bg-s1 px-3 py-1 text-xs font-semibold text-white hover:brightness-110">
@@ -229,8 +232,8 @@ export default function Home() {
           {res ? <FichaView ficha={ficha} res={res} loading={fichaLoading} /> : <p className="text-muted">Cargando…</p>}
         </main>
       ) : (
-        <main className="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 px-4 py-4 lg:grid-cols-[300px_1fr]">
-          <aside className="no-print lg:sticky lg:top-[60px] lg:max-h-[calc(100vh-72px)] lg:self-start lg:overflow-y-auto lg:pr-1">
+        <main className={`mx-auto grid max-w-[1600px] grid-cols-1 gap-4 px-4 py-4 ${tourStep === null ? "lg:grid-cols-[300px_1fr]" : "pb-52"}`}>
+          <aside className={`no-print ${tourStep === null ? "" : "hidden"} lg:sticky lg:top-[60px] lg:max-h-[calc(100vh-72px)] lg:self-start lg:overflow-y-auto lg:pr-1`}>
             {req ? <Controls req={req} preset={preset} onPreset={onPreset} onChange={onChange} busy={busy} /> : <p className="text-sm text-muted">Cargando escenarios…</p>}
           </aside>
 
@@ -253,6 +256,7 @@ export default function Home() {
                   <SpillbackPanel id="sec-spill" res={res} force={spillForce} />
                   <PaybackChart id="sec-payback" res={res} />
                 </div>
+                {seq && <SequenceChart id="sec-seq" data={seq.data} note={seq.note} />}
                 {req && <OptimizerPanel id="sec-opt" demand={req.demandProfile} onApply={applyRequest} runSignal={optSignal} />}
                 {sens && <RobustnessPanel id="sec-robust" data={sens} />}
                 <KpiGrid id="sec-kpi" res={res} />
@@ -267,7 +271,7 @@ export default function Home() {
           </div>
         </main>
       )}
-      {tourStep !== null && <Tour step={tourStep} res={res} onStep={goStep} onExit={exitTour} />}
+      {tourStep !== null && <Tour step={tourStep} res={res} seq={seq?.data ?? null} onStep={goStep} onExit={exitTour} />}
     </div>
   );
 }

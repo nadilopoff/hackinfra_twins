@@ -197,3 +197,21 @@ export interface Sensitivity {
 }
 export const getSensitivity = () =>
   withFallback(() => fetchJson<Sensitivity>(`${API}/sensitivity`, undefined, 8000), () => loadStatic<Sensitivity>("/mock/sensitivity.json"));
+
+export interface SequencePath { label: string; curve: { month: number; netHours: number }[]; firstPositiveMonth: number | null; cumulativeHours24: number; cumulativeHours60: number }
+export interface SequenceResponse {
+  delaysSec: Record<string, number>;
+  assumptions: { truckBayImplementationMonths: number; rampStartMonth: number; rampWorksMonths: number };
+  paths: { allAtOnce: SequencePath; nudoceroSequence: SequencePath; truckBayOnly: SequencePath };
+  best: keyof SequenceResponse["paths"];
+  verdict: string;
+}
+export const getSequence = (req: SimulationRequest) => {
+  const { phase: _omit, ...body } = req;
+  void _omit;
+  return withFallback(
+    () => fetchJson<SequenceResponse>(`${API}/sequence`, post(body), 8000),
+    () => loadStatic<SequenceResponse>("/mock/sequence.json"),
+    "Sin backend: curvas precalculadas para el escenario NudoCero por defecto.",
+  );
+};

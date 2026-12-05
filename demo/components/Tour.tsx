@@ -2,12 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { CompareSimulationResponse, SimulationPhase } from "@/lib/contract";
 import type { PresetKey } from "@/lib/presets";
+import type { SequenceResponse } from "@/lib/api";
 import { fmt, fmtPayback } from "@/lib/format";
 import type { MapScene } from "./SplitMap";
 
 export interface TourStep {
   title: string;
-  body: (res: CompareSimulationResponse | null) => string;
+  body: (res: CompareSimulationResponse | null, seq: SequenceResponse | null) => string;
   preset?: PresetKey;
   scene?: Omit<MapScene, "key">;
   spill?: SimulationPhase;
@@ -63,9 +64,14 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     title: "5 · No elijas una obra, elige una secuencia",
-    target: "sec-opt",
+    target: "sec-seq",
+    preset: "preset3_nudocero_refuerzo",
     runOptimizer: true,
-    body: () => "El optimizador barre 192 combinaciones contra el gemelo con la misma demanda y semilla. Hallazgo: la bahía de camiones sola, sin obra vial, da casi todo el beneficio. Primero la bahía; después, si la demanda crece, el acceso con gestión.",
+    body: (_r, q) => {
+      const m = (n: number | null | undefined) => (n == null ? "nunca" : `desde el mes ${fmt(n)}`);
+      const seqTxt = q ? ` Todo junto rinde ${m(q.paths.allAtOnce.firstPositiveMonth)}; bahía primero y acceso después, ${m(q.paths.nudoceroSequence.firstPositiveMonth)}.` : "";
+      return `El optimizador barrió 192 combinaciones contra el gemelo: la bahía de camiones sola, sin obra vial, da casi todo el beneficio.${seqTxt} Primero la bahía; el acceso, con gestión, cuando la demanda crezca.`;
+    },
   },
   {
     title: "6 · Datos verificados y cómo se financia",
@@ -76,8 +82,8 @@ export const TOUR_STEPS: TourStep[] = [
 
 const STEP_SEC = 30;
 
-export function Tour({ step, res, onStep, onExit }: {
-  step: number; res: CompareSimulationResponse | null; onStep: (n: number) => void; onExit: () => void;
+export function Tour({ step, res, seq, onStep, onExit }: {
+  step: number; res: CompareSimulationResponse | null; seq: SequenceResponse | null; onStep: (n: number) => void; onExit: () => void;
 }) {
   const [paused, setPaused] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -110,32 +116,36 @@ export function Tour({ step, res, onStep, onExit }: {
   }, [elapsed, lastStep, step, onStep]);
 
   return (
-    <div className="no-print fixed bottom-4 right-4 z-50 w-[min(520px,calc(100vw-2rem))] rounded-2xl border border-s1/60 bg-page/95 p-5 shadow-[0_10px_40px_rgba(0,0,0,.6)] backdrop-blur" role="dialog" aria-label="Modo demo de mesa">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-s1">Demo de mesa · paso {step + 1} de {TOUR_STEPS.length}</span>
-        <button type="button" onClick={onExit} className="rounded-md px-2 py-0.5 text-xs text-muted hover:bg-surface-2 hover:text-ink" aria-label="Salir del recorrido">Salir ✕</button>
-      </div>
-      <h3 className="mt-1.5 text-xl font-bold leading-tight text-ink">{s.title}</h3>
-      <p className="tour-body mt-2 text-[16px] leading-relaxed text-ink-2">{s.body(res)}</p>
-      <div className="mt-3 h-1 overflow-hidden rounded-full bg-axis">
-        <div className="h-1 bg-s1 transition-[width] duration-200" style={{ width: `${lastStep ? 100 : Math.min(100, (elapsed / STEP_SEC) * 100)}%` }} />
-      </div>
-      <div className="mt-3 flex items-center justify-between gap-2">
-        <div className="flex gap-1">
-          {TOUR_STEPS.map((_, i) => (
-            <button key={i} type="button" onClick={() => onStep(i)} aria-label={`Ir al paso ${i + 1}`}
-              className={`h-2 rounded-full transition-all ${i === step ? "w-6 bg-s1" : "w-2 bg-axis hover:bg-muted"}`} />
-          ))}
+    <div className="no-print fixed bottom-3 left-1/2 z-50 w-[min(1120px,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl border border-s1/60 bg-page/95 px-5 py-4 shadow-[0_10px_40px_rgba(0,0,0,.6)] backdrop-blur" role="dialog" aria-label="Modo demo de mesa">
+      <div className="flex flex-col gap-3 md:flex-row md:items-start md:gap-6">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-3">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-s1">Demo de mesa · paso {step + 1} de {TOUR_STEPS.length}</span>
+            <span className="hidden text-[11px] text-muted sm:inline">← → · espacio {paused ? "reanuda" : "pausa"} · Esc sale</span>
+          </div>
+          <h3 className="mt-1 text-xl font-bold leading-tight text-ink">{s.title}</h3>
+          <p className="tour-body mt-1.5 text-[16px] leading-relaxed text-ink-2">{s.body(res, seq)}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="hidden text-[11px] text-muted sm:inline">← → · espacio {paused ? "reanuda" : "pausa"} · Esc</span>
-          <button type="button" onClick={() => onStep(step - 1)} disabled={step === 0}
-            className="rounded-md border border-axis px-3 py-1.5 text-sm text-ink hover:bg-surface-2 disabled:opacity-40">←</button>
-          {lastStep ? (
-            <button type="button" onClick={onExit} className="rounded-md bg-s1 px-4 py-1.5 text-sm font-semibold text-white hover:brightness-110">Terminar</button>
-          ) : (
-            <button type="button" onClick={() => onStep(step + 1)} className="rounded-md bg-s1 px-4 py-1.5 text-sm font-semibold text-white hover:brightness-110">Siguiente →</button>
-          )}
+        <div className="flex shrink-0 flex-col items-stretch gap-2 md:w-[220px]">
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => onStep(step - 1)} disabled={step === 0} aria-label="Paso anterior"
+              className="rounded-md border border-axis px-3 py-1.5 text-sm text-ink hover:bg-surface-2 disabled:opacity-40">←</button>
+            {lastStep ? (
+              <button type="button" onClick={onExit} className="flex-1 rounded-md bg-s1 px-4 py-1.5 text-sm font-semibold text-white hover:brightness-110">Terminar</button>
+            ) : (
+              <button type="button" onClick={() => onStep(step + 1)} className="flex-1 rounded-md bg-s1 px-4 py-1.5 text-sm font-semibold text-white hover:brightness-110">Siguiente →</button>
+            )}
+            <button type="button" onClick={onExit} className="rounded-md px-2 py-1.5 text-xs text-muted hover:bg-surface-2 hover:text-ink" aria-label="Salir del recorrido">✕</button>
+          </div>
+          <div className="h-1 overflow-hidden rounded-full bg-axis">
+            <div className="h-1 bg-s1 transition-[width] duration-200" style={{ width: `${lastStep ? 100 : Math.min(100, (elapsed / STEP_SEC) * 100)}%` }} />
+          </div>
+          <div className="flex justify-center gap-1">
+            {TOUR_STEPS.map((_, i) => (
+              <button key={i} type="button" onClick={() => onStep(i)} aria-label={`Ir al paso ${i + 1}`}
+                className={`h-2 rounded-full transition-all ${i === step ? "w-6 bg-s1" : "w-2 bg-axis hover:bg-muted"}`} />
+            ))}
+          </div>
         </div>
       </div>
     </div>

@@ -5,7 +5,7 @@ export function Card({ title, subtitle, right, children, className = "", id }: {
   title?: ReactNode; subtitle?: ReactNode; right?: ReactNode; children: ReactNode; className?: string; id?: string;
 }) {
   return (
-    <section id={id} className={`scroll-mt-20 rounded-xl border border-grid bg-surface p-4 ${className}`}>
+    <section id={id} className={`scroll-mt-16 rounded-xl border border-grid bg-surface p-4 ${className}`}>
       {(title || right) && (
         <header className="mb-3 flex items-start justify-between gap-3">
           <div>

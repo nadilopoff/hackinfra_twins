@@ -55,6 +55,7 @@
   "intervention.decelLaneTroncalCapacityFactor: Con pista de desaceleración la troncal no pierde capacidad",
   "intervention.directRampLanes: Diseño propuesto",
   "construction.rawCapacityFactor: Brief 5.2: faena diurna en punta, -50% capacidad en arcos en obra (además de pistas cerradas)",
+  "construction.fullClosureCapacityFactor: Si closedLanes >= pistas del arco, queda 1 pista de contingencia compartida con maquinaria (-40% adicional). Supuesto",
   "construction.rawFreeFlowKmh: Brief 5.2",
   "construction.nightWorkCapacityFactor: Brief 5.2: solo fricción menor en punta con faena nocturna (-15%)",
   "construction.nightWorkFreeFlowKmh: Supuesto: zona de obra señalizada",
@@ -75,7 +76,9 @@
   "economics.reinforcementTruckShiftMClpPerPct: Incentivo a operadores logísticos por mover camiones fuera de punta. Supuesto",
   "economics.fuelSavingsFactor: Ahorro de combustible ≈ 15% del ahorro de tiempo monetizado. Supuesto",
   "concession.troncalShareThroughGantry: Supuesto: todo el flujo troncal pasa por un pórtico tarifado",
-  "concession.coFunding: Propuesta del equipo (beneficiario directo paga más; IMIV Ley 20.958). Supuesto"
+  "concession.coFunding: Propuesta del equipo (beneficiario directo paga más; IMIV Ley 20.958). Supuesto",
+  "sequence.truckBayImplementationMonths: Bahía de pre-acumulación interna de El Cortijo (obra dentro del predio, sin cerrar pistas). Supuesto",
+  "sequence.rampStartMonthAfterBay: La obra del acceso parte en el mes 6 (tramitación de la modificación del contrato ≈ 8 meses según el precedente DS 270, en paralelo a la bahía). Supuesto"
  ],
  "source": "template"
 }

@@ -322,7 +322,7 @@ export function SplitMap({ net, res, transit, scene, id }: {
   const phaseOpts = PHASES.map((p) => ({ value: p as SimulationPhase, label: PHASE_LABEL[p] }));
 
   return (
-    <div id={id} className="flex scroll-mt-20 flex-col gap-3">
+    <div id={id} className="flex scroll-mt-16 flex-col gap-3">
       <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
         {([[left, setLeft, seriesL, onLeft], [right, setRight, seriesR, onRight]] as const).map(([ph, setPh, ser, onMap], idx) => (
           <div key={idx} className="relative h-[420px] overflow-hidden rounded-xl border border-grid bg-[#121211]">
