@@ -1,0 +1,119 @@
+# Supuestos de NudoCero. NADA de esto se hardcodea en el código: el motor lee `value`.
+# verified: false = no presentarlo como dato duro en la ficha hasta confirmarlo (Firecrawl / Croma / terreno).
+# Cada entrada: value, unit, source, verified.
+
+physics:
+  dtSec: {value: 5, unit: s, source: "Paso CTM; CFL: L >= v_libre*dt (100 km/h*5 s = 139 m)", verified: true}
+  pceCar: {value: 1.0, unit: PCE, source: "Definición", verified: true}
+  pceTruck: {value: 2.8, unit: PCE, source: "Brief 5.2 (rango HCM 2-3 para pesados en pendiente/arranque)", verified: false}
+  dischargePcePerSecPerLane: {value: 0.5, unit: PCE/s/pista, source: "1.800 veh/h/pista, HCM", verified: true}
+  jamDensityPcePerKmPerLane: {value: 140, unit: PCE/km/pista, source: "Brief 5.2 (≈7,1 m por vehículo detenido)", verified: true}
+  waveSpeedKmh: {value: 18, unit: km/h, source: "Supuesto típico de onda de congestión (Daganzo 1994: 15-20 km/h)", verified: false}
+  queueMetersPerPce: {value: 7.0, unit: m/PCE/pista, source: "Brief 5.3", verified: true}
+  queueSpeedThresholdKmh: {value: 15, unit: km/h, source: "Celda se considera en cola bajo esta velocidad", verified: false}
+  signalCycleSec: {value: 90, unit: s, source: "Ciclo típico UOCT en arterial", verified: false}
+  signalGreenShareDefault: {value: 0.5, unit: fracción, source: "Supuesto: verde 50% del ciclo para el movimiento modelado", verified: false}
+  adaptiveGreenMin: {value: 0.3, unit: fracción, source: "Verde mínimo con semáforo adaptativo", verified: false}
+  adaptiveGreenMax: {value: 0.7, unit: fracción, source: "Verde máximo con semáforo adaptativo", verified: false}
+  exitCapacityFactor: {value: 1.0, unit: x, source: "Arcos sumidero descargan a su capacidad", verified: true}
+  yardCapacityPcePerSec: {value: 0.12, unit: PCE/s, source: "Capacidad de recepción interna El Cortijo sin bahía (portería/control)", verified: false}
+  yardCapacityWithBayPcePerSec: {value: 0.30, unit: PCE/s, source: "Con bahía de pre-acumulación de camiones", verified: false}
+
+demand:
+  occupancyPersonsPerCar: {value: 1.4, unit: personas/auto, source: "EOD Santiago 2012 aprox. POR VERIFICAR", verified: false}
+  occupancyPersonsPerTruck: {value: 1.0, unit: personas/camión, source: "Supuesto", verified: false}
+  arrivalJitterPct: {value: 0.08, unit: fracción, source: "Jitter determinista de llegadas por minuto (rng con seed)", verified: true}
+  peakHoursPerDay: {value: 3, unit: h/día, source: "Horas punta equivalentes por día hábil (mañana + tarde)", verified: false}
+  workingDaysPerMonth: {value: 22, unit: días, source: "Brief 5.3", verified: true}
+  inducedDemandPostPct: {value: 3, unit: "%", source: "CARB 2025: +3-8% corto plazo por +10% capacidad", verified: false}
+  # Reparto de la demanda (fracciones de carsPerHour / trucksPerHour) por arco de entrada.
+  sourceShareCars:
+    value: {vt_eb_w: 0.34, vt_wb_e: 0.26, cal_eb_w: 0.10, cal_wb_e: 0.07, r5_sb_in: 0.10, ac_nb_in: 0.06, ramp_ac_cal: 0.04, acc_out: 0.03}
+    unit: fracción
+    source: "Supuesto calibrado a ojo; reemplazar con aforos de la concesionaria / UOCT"
+    verified: false
+  sourceShareTrucks:
+    value: {vt_eb_w: 0.28, vt_wb_e: 0.18, cal_eb_w: 0.10, cal_wb_e: 0.05, r5_sb_in: 0.14, ac_nb_in: 0.08, ramp_ac_cal: 0.09, acc_out: 0.08}
+    unit: fracción
+    source: "Supuesto: alta proporción de camiones hacia/desde El Cortijo y Ruta 5"
+    verified: false
+  # Proporciones de giro en divergencias (por arco de llegada). Clave = arco aguas abajo.
+  turnRatiosCars:
+    value:
+      vt_eb_w: {vt_eb_nudo: 0.82, ramp_vt_r5: 0.18}
+      r5_sb_in: {ac_sb_out: 0.75, ramp_r5_vt: 0.25}
+      cal_eb_nudo: {cal_eb_e: 0.80, acc_in: 0.20}
+      vt_eb_nudo: {vt_eb_e: 1.0, acc_direct_ramp: 0.0}
+    unit: fracción
+    source: "Supuesto; con acceso directo, parte de los que hoy entran por caletera usan la rampa (ver accessRampCapture)"
+    verified: false
+  turnRatiosTrucks:
+    value:
+      vt_eb_w: {vt_eb_nudo: 0.70, ramp_vt_r5: 0.30}
+      r5_sb_in: {ac_sb_out: 0.60, ramp_r5_vt: 0.40}
+      cal_eb_nudo: {cal_eb_e: 0.55, acc_in: 0.45}
+      vt_eb_nudo: {vt_eb_e: 1.0, acc_direct_ramp: 0.0}
+    unit: fracción
+    source: "Supuesto"
+    verified: false
+  accessRampCapture: {value: 0.10, unit: "fracción de vt_eb_nudo", source: "Con acceso directo, % del flujo troncal oriente que sale a El Cortijo por la rampa (y deja la caletera)", verified: false}
+
+intervention:
+  noDecelLaneTroncalCapacityFactor: {value: 0.72, unit: x, source: "Frenazo en troncal por salida sin pista de desaceleración: -28% capacidad en el tramo", verified: false}
+  decelLaneTroncalCapacityFactor: {value: 1.0, unit: x, source: "Con pista de desaceleración la troncal no pierde capacidad", verified: false}
+  directRampLanes: {value: 1, unit: pistas, source: "Diseño propuesto", verified: false}
+
+construction:
+  rawCapacityFactor: {value: 0.5, unit: x, source: "Brief 5.2: faena diurna en punta, -50% capacidad en arcos en obra (además de pistas cerradas)", verified: false}
+  rawFreeFlowKmh: {value: 25, unit: km/h, source: "Brief 5.2", verified: false}
+  nightWorkCapacityFactor: {value: 0.85, unit: x, source: "Brief 5.2: solo fricción menor en punta con faena nocturna (-15%)", verified: false}
+  nightWorkFreeFlowKmh: {value: 60, unit: km/h, source: "Supuesto: zona de obra señalizada", verified: false}
+  tempDetourCapacityGainPce: {value: 0.25, unit: PCE/s, source: "Pista auxiliar temporal en caletera", verified: false}
+  tempSignalsGreenBoost: {value: 0.1, unit: fracción, source: "Ajuste semafórico de contingencia (+10% verde al movimiento crítico)", verified: false}
+  closedLanesAppliesTo: {value: [vt_eb_nudo, vt_wb_nudo, cal_eb_nudo, cal_wb_nudo, acc_in], unit: arcos, source: "Arcos underConstruction de la red", verified: false}
+
+spillback:
+  improvedPct: {value: -5, unit: "%", source: "Umbral de mejora del corredor", verified: true}
+  riskPct: {value: 12, unit: "%", source: "Brief 5.3", verified: true}
+  interventionImprovesPct: {value: -10, unit: "%", source: "Brief 5.3", verified: true}
+  corridorQueueThresholdM:
+    value: {vespucio_troncal: 500, caletera: 300, acceso_cortijo: 200, enlace_ruta5: 250}
+    unit: m
+    source: "Umbral de derrame por corredor (largo del tramo antes de bloquear el arco aguas arriba)"
+    verified: false
+  corridorNames:
+    value: {vespucio_troncal: "Vespucio Norte Troncal", caletera: "Caletera Vespucio", acceso_cortijo: "Acceso El Cortijo", enlace_ruta5: "Enlace Ruta 5 Norte"}
+    unit: texto
+    source: "Contrato"
+    verified: true
+
+economics:
+  capexAccessMClp: {value: 1850, unit: MM CLP, source: "Brief (estimación del equipo). POR VERIFICAR con Patagónica / referencias MOP", verified: false}
+  capexDecelLaneMClp: {value: 420, unit: MM CLP, source: "Supuesto", verified: false}
+  capexAdaptiveSignalsMClp: {value: 160, unit: MM CLP, source: "Supuesto", verified: false}
+  capexTruckBayMClp: {value: 260, unit: MM CLP, source: "Supuesto", verified: false}
+  reinforcementNightWorkMClp: {value: 70, unit: MM CLP, source: "Sobrecosto faena nocturna (recargo mano de obra/iluminación). Supuesto", verified: false}
+  reinforcementDetourMClp: {value: 45, unit: MM CLP, source: "Pista auxiliar + señalética. Supuesto", verified: false}
+  reinforcementTempSignalsMClp: {value: 25, unit: MM CLP, source: "Programación contingencia. Supuesto", verified: false}
+  reinforcementTruckShiftMClpPerPct: {value: 1.2, unit: MM CLP / pct, source: "Incentivo a operadores logísticos por mover camiones fuera de punta. Supuesto", verified: false}
+  socialValueTimeClpPerHour: {value: 6500, unit: CLP/hora-persona, source: "Brief: precio social del tiempo MDS ~USD 6-9/h. POR VERIFICAR (MDSF precios sociales vigentes)", verified: false}
+  fuelSavingsFactor: {value: 0.15, unit: x, source: "Ahorro de combustible ≈ 15% del ahorro de tiempo monetizado. Supuesto", verified: false}
+  maxHorizonMonths: {value: 60, unit: meses, source: "Aclaración del equipo", verified: true}
+  minHorizonMonths: {value: 24, unit: meses, source: "Aclaración del equipo", verified: true}
+  noPaybackSentinel: {value: 999, unit: meses, source: "El contrato no admite null", verified: true}
+
+concession:
+  tagTariffs:
+    value:
+      - {gantry: "P8 Ruta 5 – Av. Condell", offPeakClp: 653, peakClp: 1306, saturationClp: 1959, url: "https://www.vespucionorte.cl"}
+      - {gantry: "P13 Recoleta – Pedro Fontova", offPeakClp: 412, peakClp: 824, saturationClp: 1236, url: "https://www.vespucionorte.cl"}
+    unit: CLP
+    source: "Brief 5.3. NO VERIFICADO: confirmar con Firecrawl sobre vespucionorte.cl"
+    verified: false
+  troncalShareThroughGantry: {value: 1.0, unit: fracción, source: "Supuesto: todo el flujo troncal pasa por un pórtico tarifado", verified: false}
+  coFunding:
+    value: {patagonicaPct: 50, concessionairePct: 30, publicImivPct: 20}
+    unit: "%"
+    source: "Propuesta del equipo (beneficiario directo paga más; IMIV Ley 20.958). Supuesto"
+    verified: false
+  sponsorName: {value: "Patagónica Inmobiliaria / Centro de Empresas El Cortijo", unit: texto, source: "Brief. NO VERIFICADO públicamente", verified: false}
