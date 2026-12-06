@@ -12,6 +12,7 @@ import {
   HardHat,
   Layers,
   Link2,
+  Loader2,
   Minus,
   Pause,
   Play,
@@ -159,6 +160,7 @@ export function NudoCeroWorkspace() {
 
   // Ficha modal & Voice state
   const [fichaOpen, setFichaOpen] = useState(false);
+  const [fichaLoading, setFichaLoading] = useState(false);
   const [fichaData, setFichaData] = useState<FichaResponse>(() =>
     buildLocalFicha(runLocalComparison(initialPreset.request))
   );
@@ -293,9 +295,15 @@ export function NudoCeroWorkspace() {
   }, []);
 
   const handleOpenFicha = async () => {
-    const res = await generateFicha(sim);
-    setFichaData(res.data);
-    setFichaOpen(true);
+    if (fichaLoading) return;
+    setFichaLoading(true);
+    try {
+      const res = await generateFicha(sim);
+      setFichaData(res.data);
+      setFichaOpen(true);
+    } finally {
+      setFichaLoading(false);
+    }
   };
 
   const handleVoiceBrief = async () => {
@@ -354,7 +362,17 @@ export function NudoCeroWorkspace() {
     const res = await runWhatIf(whatIfInput, request);
     setRequest(res.data);
     setActivePresetId("custom");
-    setWhatIfFeedback(`Escenario actualizado desde lenguaje natural (${res.mode === "fastapi_live" ? "Mistral AI Live" : "Parser Determinista Local"}).`);
+    // Solo se atribuye a Mistral cuando la API declara source "live"; si no, se dice qué lo interpretó.
+    const whatIfLabel =
+      res.mode !== "fastapi_live"
+        ? "intérprete local, sin conexión"
+        : res.source === "live"
+          ? "Mistral AI"
+          : res.source === "cached_snapshot"
+            ? "respuesta precalculada"
+            : "parser por reglas, sin IA";
+    const whatIfExtra = res.source === "live" && res.explanation?.trim() ? ` ${res.explanation.trim()}` : "";
+    setWhatIfFeedback(`Escenario actualizado desde lenguaje natural (${whatIfLabel}).${whatIfExtra}`);
     setIsParsingWhatIf(false);
   };
 
@@ -477,10 +495,12 @@ export function NudoCeroWorkspace() {
             {/* Ficha Breve PDF Button */}
             <button
               onClick={handleOpenFicha}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-cyan-400"
+              disabled={fichaLoading}
+              aria-busy={fichaLoading}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-wait disabled:opacity-60"
             >
-              <FileText className="h-3.5 w-3.5" />
-              Ficha Breve
+              {fichaLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileText className="h-3.5 w-3.5" />}
+              {fichaLoading ? "Generando…" : "Ficha Breve"}
             </button>
           </div>
         </div>

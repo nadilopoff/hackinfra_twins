@@ -544,6 +544,9 @@ function findFichaSection(sections: BackendFichaSection[], pattern: RegExp): str
 
 function adaptFichaResponse(raw: BackendFichaResponse, sim: CompareSimulationResponse): FichaResponse {
   const local = buildLocalFicha(sim);
+  const assumptions = Array.isArray(raw.unverifiedAssumptions)
+    ? raw.unverifiedAssumptions.filter((a): a is string => typeof a === "string" && a.trim().length > 0)
+    : undefined;
 
   // If backend already returns frontend shape, keep it with local voiceScript fallback
   if (raw.executiveSummary && raw.antiSpillbackVerdict && raw.constructionPlanSummary && raw.concessionRecommendation) {
@@ -556,6 +559,9 @@ function adaptFichaResponse(raw: BackendFichaResponse, sim: CompareSimulationRes
       concessionRecommendation: raw.concessionRecommendation,
       voiceScript15s: raw.voiceScript15s || local.voiceScript15s,
       reproducibleHash: raw.reproducibleHash || sim.reproducibleHash || local.reproducibleHash,
+      subtitle: raw.subtitle?.trim() || undefined,
+      unverifiedAssumptions: assumptions,
+      origin: "api",
     };
   }
 
@@ -565,6 +571,7 @@ function adaptFichaResponse(raw: BackendFichaResponse, sim: CompareSimulationRes
   const spillbackBody = findFichaSection(sections, /movi|taco|spillback|veredicto/i);
   const paybackBody = findFichaSection(sections, /payback|obra|refuerzo|construcc/i);
   const concessionBody = findFichaSection(sections, /costo|permiso|incentivo|concesi/i);
+  const peopleBody = findFichaSection(sections, /personas|afectad/i);
 
   const summaryParts = [casoBody, efectoBody].filter((p): p is string => Boolean(p));
   const executiveSummary =
@@ -574,20 +581,19 @@ function adaptFichaResponse(raw: BackendFichaResponse, sim: CompareSimulationRes
         ? `${raw.subtitle}. ${local.executiveSummary}`
         : local.executiveSummary;
 
-  const assumptionsNote =
-    Array.isArray(raw.unverifiedAssumptions) && raw.unverifiedAssumptions.length > 0
-      ? ` Supuestos por verificar: ${raw.unverifiedAssumptions.slice(0, 2).join("; ")}.`
-      : "";
-
   return {
     source: raw.source === "live" || raw.source === "mistral_live" ? "mistral_live" : "local_structured",
     title: raw.title?.trim() || local.title,
     executiveSummary,
     antiSpillbackVerdict: spillbackBody || local.antiSpillbackVerdict,
     constructionPlanSummary: paybackBody || local.constructionPlanSummary,
-    concessionRecommendation: `${concessionBody || local.concessionRecommendation}${assumptionsNote}`.trim(),
+    concessionRecommendation: concessionBody || local.concessionRecommendation,
     voiceScript15s: raw.voiceScript15s?.trim() || local.voiceScript15s,
     reproducibleHash: sim.reproducibleHash || local.reproducibleHash,
+    subtitle: raw.subtitle?.trim() || undefined,
+    affectedPeople: peopleBody,
+    unverifiedAssumptions: assumptions,
+    origin: "api",
   };
 }
 
@@ -753,7 +759,12 @@ export async function runOptimizer(
 export async function runWhatIf(
   prompt: string,
   current: SimulationRequest
-): Promise<{ data: SimulationRequest; mode: BackendMode }> {
+): Promise<{
+  data: SimulationRequest;
+  mode: BackendMode;
+  source?: "live" | "cached_snapshot" | "rule_based";
+  explanation?: string;
+}> {
   try {
     // Seba's WhatIfRequest uses extra='forbid': send ONLY { text }
     const raw = await fetchWithTimeout<BackendWhatIfResponse & Partial<SimulationRequest>>(
@@ -762,10 +773,10 @@ export async function runWhatIf(
       6000
     );
     if (raw.request && raw.request.demandProfile && raw.request.intervention && raw.request.construction) {
-      return { data: raw.request, mode: "fastapi_live" };
+      return { data: raw.request, mode: "fastapi_live", source: raw.source, explanation: raw.explanation };
     }
     if (raw.demandProfile && raw.intervention && raw.construction) {
-      return { data: raw as SimulationRequest, mode: "fastapi_live" };
+      return { data: raw as SimulationRequest, mode: "fastapi_live", source: raw.source, explanation: raw.explanation };
     }
     throw new Error("Invalid what-if payload");
   } catch {

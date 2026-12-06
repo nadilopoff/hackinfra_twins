@@ -723,17 +723,50 @@ export function buildLocalFicha(sim: CompareSimulationResponse): FichaResponse {
   const rawPct = Math.round(((raw.avgDelaySec - base.avgDelaySec) / Math.max(1, base.avgDelaySec)) * 100);
   const reinfPct = Math.round(((reinf.avgDelaySec - base.avgDelaySec) / Math.max(1, base.avgDelaySec)) * 100);
   const moved = sim.phases.post_construction.spillback.movedCongestion;
+  const n0 = (n: number) => Math.round(n).toLocaleString("es-CL");
 
   return {
     source: "local_structured",
-    title: "Ficha Técnica Ejecutiva · Nudo El Cortijo / Autopista Vespucio Norte",
-    executiveSummary: `Evaluación determinista (semilla #${sim.request.seed}, demanda fija de ${sim.request.demandProfile.carsPerHour} autos/h y ${sim.request.demandProfile.trucksPerHour} camiones/h). La solución propuesta cambia la demora promedio de ${base.avgDelaySec}s a ${post.avgDelaySec}s (${delayPct}%), llevando los viajes completados de ${base.completedTrips} a ${post.completedTrips}.`,
+    title: "NudoCero · Ficha Breve · Nudo El Cortijo / Vespucio Norte",
+    executiveSummary: `Evaluación determinista (semilla #${Math.round(sim.request.seed)}, demanda fija de ${n0(sim.request.demandProfile.carsPerHour)} autos por hora y ${n0(sim.request.demandProfile.trucksPerHour)} camiones por hora). La solución propuesta cambia la demora promedio de ${n0(base.avgDelaySec)} segundos a ${n0(post.avgDelaySec)} segundos (${delayPct > 0 ? "+" : ""}${delayPct}%), llevando los viajes completados de ${n0(base.completedTrips)} a ${n0(post.completedTrips)}.`,
     antiSpillbackVerdict: sim.phases.post_construction.spillback.verdict,
-    constructionPlanSummary: `Durante los ${sim.request.construction.durationMonths} meses de construcción, una faena sin mitigación eleva la demora en +${rawPct}% (${sim.payback.constructionLostHoursRaw.toLocaleString("es-CL")} h-persona perdidas, payback ${formatPaybackMonths(sim.payback.paybackMonthsRaw, "sobre 60 meses")}). Activando el Plan de Refuerzo (faena ${sim.request.construction.nightWorkOnly ? "nocturna" : "diurna"}, ${sim.request.construction.truckOffPeakShiftPct}% camiones fuera de punta y desvíos), el impacto baja a ${reinfPct >= 0 ? `+${reinfPct}` : reinfPct}% y el Payback Vial queda en ${formatPaybackMonths(sim.payback.paybackMonthsReinforced, "más de 60 meses")}.`,
+    constructionPlanSummary: `Durante los ${sim.request.construction.durationMonths} meses de construcción, una faena sin mitigación eleva la demora en +${rawPct}% (${n0(sim.payback.constructionLostHoursRaw)} h-persona perdidas, payback ${formatPaybackMonths(sim.payback.paybackMonthsRaw, "sobre 60 meses")}). Activando el Plan de Refuerzo (faena ${sim.request.construction.nightWorkOnly ? "nocturna" : "diurna"}, ${sim.request.construction.truckOffPeakShiftPct}% camiones fuera de punta y desvíos), el impacto baja a ${reinfPct >= 0 ? `+${reinfPct}` : reinfPct}% y el Payback Vial queda en ${formatPaybackMonths(sim.payback.paybackMonthsReinforced, "más de 60 meses")}.`,
     concessionRecommendation: sim.payback.concessionImpact.incentiveSummary,
-    voiceScript15s: moved
-      ? `Atención. Aunque esta propuesta mejora el acceso a El Cortijo, el gemelo digital detecta traslado de congestión hacia Vespucio Norte. Recomendamos incorporar pista de desaceleración y bahía de camiones antes de construir.`
-      : `Veredicto NudoCero aprobado. La solución reduce la demora en ${Math.abs(delayPct)} por ciento sin mover el taco a otra calle. Con nuestro plan de refuerzo en obra, ${isPaybackUnrecovered(sim.payback.paybackMonthsReinforced) ? "el tiempo perdido en obra no se recupera dentro de 60 meses, aunque la solución" : `la ciudad recupera el tiempo de construcción en ${formatPaybackMonths(sim.payback.paybackMonthsReinforced)} y`} genera ${sim.payback.socialBenefitAnnualMClp} millones de pesos anuales en beneficio social.`,
+    voiceScript15s: buildVoiceScript(sim, delayPct, moved),
     reproducibleHash: sim.reproducibleHash,
+    origin: "local",
   };
+}
+
+/** Guion de voz (~15 s) en es-CL: números con coma decimal y sin afirmar un plan de refuerzo que no existe. */
+function buildVoiceScript(sim: CompareSimulationResponse, delayPct: number, moved: boolean): string {
+  if (moved) {
+    return `Atención. Aunque esta propuesta mejora el acceso a El Cortijo, el gemelo digital detecta traslado de congestión hacia Vespucio Norte. Recomendamos incorporar pista de desaceleración y bahía de camiones antes de construir.`;
+  }
+  const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString("es-CL", { maximumFractionDigits: 1 });
+  const delayPhrase =
+    delayPct <= 0
+      ? `reduce la demora en ${fmt(Math.abs(delayPct))} por ciento`
+      : `aumenta la demora en ${fmt(delayPct)} por ciento`;
+  const paybackPhrase = (months: number) =>
+    isPaybackUnrecovered(months)
+      ? "el tiempo perdido en obra no se recupera dentro del horizonte evaluado de 60 meses"
+      : months <= 0
+        ? "la ciudad recupera de inmediato el tiempo de construcción"
+        : `la ciudad recupera el tiempo de construcción en ${fmt(months)} meses`;
+  const benefit = Math.round(sim.payback.socialBenefitAnnualMClp).toLocaleString("es-CL");
+  const { paybackMonthsRaw, paybackMonthsReinforced, reinforcementCostMClp } = sim.payback;
+  const cn = sim.request.construction;
+  const noPlanInRequest =
+    !cn.nightWorkOnly && !(cn.truckOffPeakShiftPct > 0) && !cn.tempDetourActive && !cn.tempSignalsActive;
+  const noReinforcement =
+    noPlanInRequest ||
+    reinforcementCostMClp === 0 ||
+    (!isPaybackUnrecovered(paybackMonthsRaw) && paybackMonthsReinforced >= paybackMonthsRaw) ||
+    (isPaybackUnrecovered(paybackMonthsRaw) && isPaybackUnrecovered(paybackMonthsReinforced));
+
+  if (noReinforcement) {
+    return `Diseño final aprobado: la solución ${delayPhrase} sin mover el taco a otra calle. Pero esta obra se ejecuta sin plan de refuerzo: ${paybackPhrase(paybackMonthsRaw)}. Con el Plan de Refuerzo NudoCero ese plazo se acorta drásticamente.`;
+  }
+  return `Veredicto NudoCero aprobado. La solución ${delayPhrase} sin mover el taco a otra calle. Con nuestro plan de refuerzo en obra, ${paybackPhrase(paybackMonthsReinforced)}, y la solución genera ${benefit} millones de pesos anuales en beneficio social.`;
 }

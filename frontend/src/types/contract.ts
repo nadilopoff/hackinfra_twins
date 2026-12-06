@@ -206,6 +206,14 @@ export interface FichaResponse {
   concessionRecommendation: string;
   voiceScript15s: string;
   reproducibleHash: string;
+  /** Solo front: subtítulo del backend (p. ej. "cifras de costos y tarifas no verificadas"). */
+  subtitle?: string;
+  /** Solo front: sección "Personas afectadas (datos verificados)" de /api/ficha. */
+  affectedPeople?: string;
+  /** Solo front: supuestos sin verificar que declara el backend. */
+  unverifiedAssumptions?: string[];
+  /** Solo front: "api" si vino de POST /api/ficha, "local" si es el respaldo sin backend. */
+  origin?: "api" | "local";
 }
 
 export interface DemoPreset {

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Printer, X, CheckCircle2, AlertTriangle, ShieldCheck } from "lucide-react";
 import { formatPaybackMonths as formatPaybackMonthsShared } from "@/lib/format";
 import { CompareSimulationResponse, FichaResponse, GroundTruthResponse } from "@/types/contract";
@@ -21,7 +21,52 @@ function formatPaybackMonths(months: number): string {
   return formatPaybackMonthsShared(months, ">60 meses (No recupera)");
 }
 
+/** "2-4" → "2-4 meses", "1" → "1 mes", "6-10 (precedente…)" → "6-10 meses (precedente…)". */
+function withMonths(raw: string): string {
+  const s = String(raw ?? "").trim();
+  if (/^\d+(\s*[-–]\s*\d+)?\s*mes/i.test(s)) return s;
+  return s.replace(/^(\d+(?:\s*[-–]\s*\d+)?)/, (m) => `${m.trim()} ${m.trim() === "1" ? "mes" : "meses"}`);
+}
+
+/** Quita URLs crudas del texto (la cita legal ya va en el nombre del permiso). */
+function stripUrls(text: string): string {
+  return text.replace(/\s*\(?https?:\/\/[^\s)]+\)?/g, "").replace(/\s{2,}/g, " ").trim();
+}
+
+/** Recorta en el último punto antes de maxChars para la versión impresa. */
+function trimForPrint(text: string, maxChars: number): string {
+  if (text.length <= maxChars) return text;
+  const cut = text.slice(0, maxChars);
+  const lastDot = cut.lastIndexOf(". ");
+  return lastDot > maxChars * 0.5 ? cut.slice(0, lastDot + 1) : `${cut.trimEnd()}…`;
+}
+
+/** "economics.capexAccessMClp: Brief…" → { key: "capexAccessMClp", desc: "Brief…" }; economics primero. */
+function readableAssumptions(list: string[] | undefined, max = 5): Array<{ key: string; desc: string }> {
+  if (!list?.length) return [];
+  const sorted = [...list].sort(
+    (a, b) => Number(!a.startsWith("economics.")) - Number(!b.startsWith("economics."))
+  );
+  return sorted.slice(0, max).map((item) => {
+    const clean = item.replace(/^(physics|economics|[a-z]+)\./, "");
+    const idx = clean.indexOf(": ");
+    return idx > 0 ? { key: clean.slice(0, idx), desc: clean.slice(idx + 2) } : { key: clean, desc: "" };
+  });
+}
+
+function SupuestoPill() {
+  return (
+    <span
+      className="ml-1 rounded bg-amber-500/20 px-1 text-[9px] font-semibold text-amber-300 print:bg-amber-100 print:text-amber-800"
+      title="Cifra supuesta, por verificar"
+    >
+      SUPUESTO
+    </span>
+  );
+}
+
 export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModalProps) {
+  const [showFullConcession, setShowFullConcession] = useState(false);
   if (!open) return null;
 
   const base = sim.phases.base.kpis;
@@ -39,6 +84,16 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
       : ficha.reproducibleHash;
   const paybackRawLabel = formatPaybackMonths(sim.payback.paybackMonthsRaw);
   const paybackReinfLabel = formatPaybackMonths(sim.payback.paybackMonthsReinforced);
+  // La API deja movedCongestion=false durante la obra aunque el veredicto diga que derrama fila:
+  // por eso se lee también el prefijo del texto.
+  const reinfVerdict = sim.phases.construction_reinforced.spillback.verdict ?? "";
+  const obraDerrama =
+    sim.phases.construction_reinforced.spillback.movedCongestion || /^\s*La obra derrama/i.test(reinfVerdict);
+  const postVerdict = sim.phases.post_construction.spillback.verdict?.trim() || ficha.antiSpillbackVerdict;
+  const concessionText = stripUrls(ficha.concessionRecommendation);
+  const concessionPrint = trimForPrint(concessionText, 360);
+  const assumptionItems = readableAssumptions(ficha.unverifiedAssumptions);
+  const isLocalFicha = ficha.origin !== "api";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm print:static print:inset-auto print:z-auto print:block print:bg-white print:p-0 print:backdrop-blur-none">
@@ -82,6 +137,15 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
             </span>
             <span className="font-mono text-xs text-slate-400" title={ficha.reproducibleHash}>
               Hash: {shortHash} · Seed #{Math.round(sim.request.seed)}
+            </span>
+            <span
+              className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${
+                isLocalFicha
+                  ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
+                  : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+              }`}
+            >
+              {isLocalFicha ? "Respaldo local (sin API)" : "API NudoCero"}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -131,6 +195,11 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
             <h2 className="mt-1 font-display text-2xl font-bold print:text-xl print:text-slate-950">
               {ficha.title}
             </h2>
+            {ficha.subtitle ? (
+              <p className="mt-0.5 font-mono text-[11px] text-amber-300/90 print:text-[9px] print:text-amber-800">
+                {ficha.subtitle}
+              </p>
+            ) : null}
             <p className="mt-2 text-sm leading-relaxed text-slate-300 print:mt-1.5 print:text-xs print:leading-relaxed print:text-slate-800">
               {ficha.executiveSummary}
             </p>
@@ -151,11 +220,19 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
             )}
             <div>
               <div className="font-mono text-xs font-bold uppercase print:text-[11px]">
-                Veredicto Anti-Spillback: {moved ? "TRASLADA LA FILA A OTRA CALLE" : "CERO TRASLADO DE CONGESTIÓN"}
+                Veredicto anti-spillback · obra terminada: {moved ? "TRASLADA LA FILA A OTRA CALLE" : "CERO TRASLADO DE CONGESTIÓN"}
               </div>
-              <p className="mt-1 text-sm opacity-90 print:text-xs print:opacity-100">{ficha.antiSpillbackVerdict}</p>
+              <p className="mt-1 text-sm opacity-90 print:text-xs print:opacity-100">{postVerdict}</p>
             </div>
           </div>
+          {obraDerrama ? (
+            <div className="print-avoid-break -mt-3 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-950/30 p-3 text-amber-100 print:-mt-2 print:rounded-lg print:border-amber-600 print:bg-amber-50 print:p-2 print:text-amber-950">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400 print:h-3.5 print:w-3.5 print:text-amber-700" />
+              <p className="text-xs print:text-[10px]">
+                <span className="font-mono font-bold uppercase">Durante la obra (con refuerzo):</span> {reinfVerdict}
+              </p>
+            </div>
+          ) : null}
 
           {/* 4-Phase KPI Comparison Table (Same Demand) */}
           <div className="print-avoid-break overflow-x-auto rounded-xl border border-slate-800 print:overflow-visible print:rounded-lg print:border-slate-300">
@@ -245,13 +322,19 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
               </p>
               <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-xs print:mt-2.5 print:text-[11px]">
                 <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-2 print:border-slate-300 print:bg-slate-50">
-                  <div className="text-[10px] text-slate-400 print:text-[9px] print:text-slate-600">CAPEX OBRA</div>
+                  <div className="text-[10px] text-slate-400 print:text-[9px] print:text-slate-600">
+                    CAPEX OBRA
+                    <SupuestoPill />
+                  </div>
                   <div className="font-bold text-slate-100 print:text-slate-950">
                     ${formatInt(sim.payback.capexMClp)}M CLP
                   </div>
                 </div>
                 <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-2 print:border-slate-300 print:bg-slate-50">
-                  <div className="text-[10px] text-slate-400 print:text-[9px] print:text-slate-600">PLAN REFUERZO</div>
+                  <div className="text-[10px] text-slate-400 print:text-[9px] print:text-slate-600">
+                    PLAN REFUERZO
+                    <SupuestoPill />
+                  </div>
                   <div className="font-bold text-emerald-300 print:text-emerald-800">
                     ${formatInt(sim.payback.reinforcementCostMClp)}M CLP
                   </div>
@@ -281,9 +364,21 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
               <h3 className="font-display text-sm font-semibold text-cyan-300 print:text-xs print:font-bold print:uppercase print:tracking-wide print:text-slate-950">
                 Incentivos de Concesión y Permisos (Croma)
               </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-300 print:text-[11px] print:text-slate-700">
-                {ficha.concessionRecommendation}
+              <p
+                className={`mt-1.5 text-xs leading-relaxed text-slate-300 print:hidden ${showFullConcession ? "" : "line-clamp-4"}`}
+              >
+                {concessionText}
               </p>
+              {concessionText.length > 260 ? (
+                <button
+                  type="button"
+                  onClick={() => setShowFullConcession((v) => !v)}
+                  className="mt-1 text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 print:hidden"
+                >
+                  {showFullConcession ? "ver menos" : "ver más"}
+                </button>
+              ) : null}
+              <p className="mt-1.5 hidden text-[10px] leading-snug text-slate-700 print:block">{concessionPrint}</p>
               <div className="mt-3 space-y-1.5 print:mt-2.5 print:space-y-1">
                 {groundTruth.permits.slice(0, 3).map((p) => (
                   <div
@@ -292,16 +387,53 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
                   >
                     <span className="flex items-center gap-1.5 truncate text-slate-200 print:text-slate-900">
                       <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-cyan-400 print:h-3 print:w-3 print:text-slate-700" />
-                      <span className="truncate">{p.name}</span>
+                      <span className="truncate" title={`${p.name}${p.authority ? ` — ${p.authority}` : ""}`}>
+                        {p.name}
+                      </span>
                     </span>
                     <span className="ml-2 shrink-0 font-mono text-[10px] text-slate-400 print:text-[9px] print:font-semibold print:text-slate-700">
-                      {p.estimatedMonths}
+                      {withMonths(p.estimatedMonths)}
                     </span>
                   </div>
                 ))}
               </div>
             </div>
           </div>
+
+          {ficha.affectedPeople || assumptionItems.length > 0 ? (
+          <div
+            className={`grid gap-4 print:gap-3 ${
+              ficha.affectedPeople && assumptionItems.length > 0 ? "md:grid-cols-2 print:grid-cols-2" : ""
+            }`}
+          >
+          {ficha.affectedPeople ? (
+            <div className="print-avoid-break rounded-xl border border-slate-800 bg-slate-900/40 p-4 print:rounded-lg print:border-slate-300 print:bg-white print:p-2.5">
+              <h3 className="font-display text-sm font-semibold text-emerald-300 print:text-xs print:font-bold print:uppercase print:tracking-wide print:text-slate-950">
+                Personas afectadas (datos verificados)
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-300 print:mt-1 print:text-[10px] print:leading-snug print:text-slate-700">
+                {ficha.affectedPeople}
+              </p>
+            </div>
+          ) : null}
+
+          {assumptionItems.length > 0 ? (
+            <div className="print-avoid-break rounded-xl border border-amber-500/30 bg-amber-950/20 p-3 print:rounded-lg print:border-amber-300 print:bg-amber-50 print:p-2">
+              <h3 className="font-mono text-[11px] font-bold uppercase text-amber-300 print:text-[9px] print:text-amber-900">
+                Supuestos por verificar ({ficha.unverifiedAssumptions?.length ?? assumptionItems.length})
+              </h3>
+              <ul className="mt-1.5 space-y-0.5 text-[11px] text-amber-100/90 print:mt-1 print:text-[9px] print:leading-snug print:text-amber-950">
+                {assumptionItems.map((a, idx) => (
+                  <li key={a.key} className={idx >= 3 ? "print:hidden" : undefined}>
+                    <span className="font-mono font-semibold">{a.key}</span>
+                    {a.desc ? ` — ${a.desc}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          </div>
+          ) : null}
 
           {/* Print-only executive audit footer */}
           <div className="hidden items-center justify-between border-t border-slate-300 pt-2.5 font-mono text-[9px] text-slate-600 print:flex">

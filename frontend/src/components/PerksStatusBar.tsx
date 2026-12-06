@@ -135,6 +135,13 @@ function formatKeyDetailsTooltip(details?: Record<string, string>): string {
 }
 
 // "CTM" no se muestra en la interfaz (en Chile es una grosería): se nombra como motor de tráfico
+const ENGINE_PHASE_LABELS: Record<string, string> = {
+  base: "Hoy",
+  construction_raw: "Obra sin plan",
+  construction_reinforced: "Obra con refuerzo",
+  post_construction: "Post-obra",
+};
+
 function engineDisplayName(compare: string): string {
   return compare.toLowerCase() === "ctm" ? "Motor de tráfico" : compare.toUpperCase();
 }
@@ -265,7 +272,7 @@ export function PerksStatusBar({
   const engineTooltip = engineInfo
     ? `${engineInfo.compare && engineInfo.compare.toLowerCase() !== "ctm" ? `Motor ${engineInfo.compare.toUpperCase()}` : "Motor de tráfico (modelo de celdas)"}${
         engineInfo.version ? ` v${engineInfo.version}` : ""
-      }${ctmCount > 0 ? ` · Fases simuladas: ${engineInfo.simulatePhasesCtm.join(", ")}` : ""}`
+      }${ctmCount > 0 ? ` · Fases con modelo de celdas: ${engineInfo.simulatePhasesCtm.map((p) => ENGINE_PHASE_LABELS[p] ?? p).join(", ")}` : ""}`
     : undefined;
 
   return (
