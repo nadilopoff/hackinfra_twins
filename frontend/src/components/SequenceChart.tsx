@@ -168,7 +168,7 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
               tickLine={false}
               axisLine={false}
               tickFormatter={(v) => `${Math.round(Number(v) / 1000)}k h`}
-              width={48}
+              width={56}
             />
             <Tooltip
               contentStyle={{

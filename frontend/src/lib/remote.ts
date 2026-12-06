@@ -120,7 +120,13 @@ export const fmtSec = (s: number) => {
   return r >= 60 ? `${Math.floor(r / 60)} min ${r % 60} s` : `${r} s`;
 };
 export const fmtMonths = (m: number) =>
-  m >= 999 ? "no se recupera" : m < 1 ? "menos de 1 mes" : `${m.toLocaleString("es-CL", { maximumFractionDigits: 1 })} meses`;
+  m >= 999
+    ? "no se recupera"
+    : m < 1
+      ? "menos de 1 mes"
+      : m >= 12
+        ? `${Math.round(m).toLocaleString("es-CL")} meses`
+        : `${m.toLocaleString("es-CL", { maximumFractionDigits: 1 })} meses`;
 
 type RecoverySummary = {
   constructionLostHoursReinforced: number;
@@ -138,7 +144,7 @@ export function worksRecovery(s: RecoverySummary, roadWorks?: boolean): { value:
   if (roadWorks === false || s.constructionLostHoursReinforced <= 0) {
     return { value: "sin obra vial", label: "no hay horas perdidas en obra que recuperar", noWorks: true };
   }
-  return { value: fmtMonths(s.paybackMonthsReinforced), label: "recupera las horas perdidas en la obra en", noWorks: false };
+  return { value: fmtMonths(s.paybackMonthsReinforced), label: "recupera las horas perdidas en la obra", noWorks: false };
 }
 
 /**

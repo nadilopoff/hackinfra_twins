@@ -722,6 +722,12 @@ export function TrafficMapCanvas({
 
     map.on("load", () => {
       readyRef.current = true;
+      // Colapsar atribución compacta al botón (i) para que nunca cruce con la leyenda inferior izquierda
+      const attribEl = containerRef.current?.querySelector(".maplibregl-ctrl-attrib");
+      if (attribEl) {
+        attribEl.classList.remove("maplibregl-compact-show");
+        attribEl.removeAttribute("open");
+      }
       const stateMap = new Map(edgeStatesRef.current.map((e) => [e.edgeId, e]));
 
       map.addSource("roads", {
@@ -1797,7 +1803,7 @@ export function TrafficMapCanvas({
       {/* Sober Minimalist Bottom Legend */}
       {showLegend && (
         <div
-          className={`pointer-events-none absolute bottom-2.5 left-2.5 z-10 flex flex-wrap items-center gap-2.5 rounded-md border px-2 py-1 text-[10px] backdrop-blur-sm ${hudSurface}`}
+          className={`pointer-events-none absolute bottom-2.5 left-2.5 z-10 flex max-w-[calc(100%-56px)] flex-wrap items-center gap-x-2.5 gap-y-1 rounded-md border px-2 py-1 text-[10px] backdrop-blur-sm ${hudSurface}`}
         >
           <span className="inline-flex items-center gap-1.5">
             <span className={`h-1.5 w-1.5 rounded-full ${projectorMode ? "bg-emerald-600" : "bg-emerald-500"}`} />

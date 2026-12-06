@@ -418,10 +418,10 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
                 {groundTruth.permits.slice(0, 3).map((p) => (
                   <div
                     key={p.name}
-                    className="flex items-center justify-between gap-3 px-3 py-2 text-xs print:px-2.5 print:py-1.5 print:text-[10px]"
+                    className="flex flex-col gap-0.5 px-3 py-2 text-xs print:px-2.5 print:py-1.5 print:text-[10px]"
                   >
-                    <span className="min-w-0 truncate text-[#f7f7f9] print:text-slate-900">{p.name}</span>
-                    <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#8893e8] print:text-[9px] print:font-medium print:text-slate-700">
+                    <span className="font-medium leading-snug text-[#f7f7f9] print:text-slate-900">{p.name}</span>
+                    <span className="font-mono text-[10.5px] leading-snug tabular-nums text-[#8893e8] print:text-[9px] print:font-medium print:text-slate-700">
                       {p.estimatedMonths}
                     </span>
                   </div>

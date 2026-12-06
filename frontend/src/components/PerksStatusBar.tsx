@@ -373,10 +373,10 @@ export function PerksStatusBar({
           aria-haspopup="dialog"
           aria-controls="nudocero-perks-popover"
           title={`Estado de conexión (${activeUrl}) y 5 integraciones`}
-          className={`pressable inline-flex h-8 items-center gap-2 rounded-full border px-3 font-mono text-[11px] font-semibold tracking-[0.02em] transition-colors ${
+          className={`pressable inline-flex h-9 items-center gap-1.5 rounded-full border px-2.5 font-mono text-[11px] font-semibold tracking-[0.02em] transition-colors sm:h-8 sm:gap-2 sm:px-3 ${
             isOpen
               ? "border-[var(--indigo-light)] bg-[var(--side-lane)] text-[var(--ink)] shadow-[0_0_0_2px_rgba(76,92,200,0.18)]"
-              : "border-[var(--hairline-mid)] bg-[var(--side-lane)]/85 text-[var(--ink-body)] hover:border-[var(--hairline-strong)] hover:text-[var(--ink)]"
+              : "border-[var(--hairline-mid)] bg-[rgb(var(--side-lane-rgb)/0.85)] text-[var(--ink-body)] hover:border-[var(--hairline-strong)] hover:text-[var(--ink)]"
           }`}
         >
           {isChecking ? (
@@ -384,7 +384,7 @@ export function PerksStatusBar({
           ) : (
             <span className={`live-dot-pulse h-1.5 w-1.5 shrink-0 rounded-full ${statusDotClass}`} />
           )}
-          <span className="tabular-nums whitespace-nowrap">{triggerStatusText}</span>
+          <span className="hidden tabular-nums whitespace-nowrap sm:inline">{triggerStatusText}</span>
           <ChevronDown
             className={`h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] transition-transform duration-150 ${
               isOpen ? "rotate-180 text-[var(--ink)]" : ""
@@ -529,7 +529,7 @@ export function PerksStatusBar({
                           key={perk.id}
                           role="listitem"
                           title={tooltip}
-                          className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[var(--hairline)]/60"
+                          className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[rgb(var(--hairline-rgb)/0.6)]"
                         >
                           <div className="flex min-w-0 items-center gap-2.5">
                             <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--indigo-light)]" />

@@ -121,7 +121,7 @@ const fmtPct1 = (x: number) =>
 const fmtPts = (x: number) => `${x.toLocaleString("es-CL", { maximumFractionDigits: 1 })}`;
 
 /* ============================================================================
-   ANIMATED CLOSED-LOOP ARCHITECTURE DIAGRAM (Velum ⇄ Gemelo CTM)
+   ANIMATED CLOSED-LOOP ARCHITECTURE DIAGRAM (Velum ⇄ Motor físico)
    ============================================================================ */
 function VelumLoopVisual({
   busy,
@@ -158,7 +158,7 @@ function VelumLoopVisual({
       </div>
 
       {/* Interactive SVG schematic */}
-      <svg viewBox="0 0 460 156" className="w-full" role="img" aria-label="Ciclo cerrado: 192 grilla, Velum propone, Gemelo CTM simula, Veredicto verificado">
+      <svg viewBox="0 0 468 156" className="w-full" role="img" aria-label="Ciclo cerrado: 192 grilla, Velum propone, Motor físico simula, Veredicto verificado">
         <defs>
           <linearGradient id="velum-flow-grad" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="var(--indigo-light)" />
@@ -168,7 +168,7 @@ function VelumLoopVisual({
 
         {/* Flow connectors */}
         <path d="M98 78 L142 78" stroke="var(--hairline-strong)" strokeWidth="2" strokeDasharray="4 4" fill="none" />
-        {/* Upper loop: Velum -> CTM */}
+        {/* Upper loop: Velum -> Motor físico */}
         <path
           id="loop-top"
           d="M206 46 C238 14, 286 14, 318 46"
@@ -177,7 +177,7 @@ function VelumLoopVisual({
           fill="none"
           opacity={busy ? 1 : 0.75}
         />
-        {/* Lower feedback loop: CTM -> Velum */}
+        {/* Lower feedback loop: Motor físico -> Velum */}
         <path
           id="loop-bottom"
           d="M318 110 C286 142, 238 142, 206 110"
@@ -187,8 +187,8 @@ function VelumLoopVisual({
           opacity={busy ? 1 : 0.75}
         />
         {/* Output arrow */}
-        <path d="M366 78 L398 78" stroke="url(#velum-flow-grad)" strokeWidth="2.4" fill="none" />
-        <polygon points="396,73 405,78 396,83" fill="var(--green)" />
+        <path d="M376 78 L404 78" stroke="url(#velum-flow-grad)" strokeWidth="2.4" fill="none" />
+        <polygon points="402,73 411,78 402,83" fill="var(--green)" />
 
         {/* Animated data packets */}
         {!reduce && (
@@ -221,60 +221,71 @@ function VelumLoopVisual({
 
         {/* Node 2: Velum AI */}
         <rect
-          x="144"
+          x="142"
           y="42"
-          width="92"
+          width="94"
           height="72"
           rx="14"
           fill="var(--side-lane)"
           stroke={busy ? "var(--indigo-light)" : "var(--indigo)"}
           strokeWidth={busy ? "2.4" : "1.8"}
         />
-        <text x="190" y="73" textAnchor="middle" fill="var(--ink)" fontSize="13.5" fontWeight="800" fontFamily="sans-serif">
+        <text x="189" y="73" textAnchor="middle" fill="var(--ink)" fontSize="13.5" fontWeight="800" fontFamily="sans-serif">
           Velum AI
         </text>
-        <text x="190" y="91" textAnchor="middle" fill="var(--indigo-light)" fontSize="9" fontFamily="monospace">
+        <text x="189" y="91" textAnchor="middle" fill="var(--indigo-light)" fontSize="9" fontFamily="monospace">
           3 RONDAS × 4
         </text>
 
-        {/* Node 3: Motor CTM */}
+        {/* Node 3: Motor físico (extra horizontal padding so text never touches border on mobile) */}
         <rect
-          x="286"
+          x="278"
           y="42"
-          width="84"
+          width="98"
           height="72"
           rx="14"
           fill="var(--side-lane)"
           stroke="var(--green)"
           strokeWidth="1.8"
         />
-        <text x="328" y="73" textAnchor="middle" fill="var(--ink)" fontSize="13.5" fontWeight="800" fontFamily="sans-serif">
-          Motor CTM
+        <text x="327" y="73" textAnchor="middle" fill="var(--ink)" fontSize="12.5" fontWeight="800" fontFamily="sans-serif">
+          Motor físico
         </text>
-        <text x="328" y="91" textAnchor="middle" fill="var(--green)" fontSize="9" fontFamily="monospace">
-          SIMULA FÍSICA
+        <text x="327" y="91" textAnchor="middle" fill="var(--green)" fontSize="9" fontFamily="monospace">
+          SIMULA TRÁFICO
         </text>
 
         {/* Node 4: Veredicto */}
         <circle
-          cx="430"
+          cx="436"
           cy="78"
           r="24"
           fill={done && improved ? "var(--green)" : "var(--side-lane)"}
           stroke={done && improved ? "var(--green)" : "var(--hairline-strong)"}
           strokeWidth="2"
         />
-        <text
-          x="430"
-          y="82"
-          textAnchor="middle"
-          fill={done && improved ? "#0b0b0f" : "var(--ink)"}
-          fontSize="12"
-          fontWeight="800"
-          fontFamily="monospace"
-        >
-          {done ? (improved ? "MEJOR" : "OK") : "VER."}
-        </text>
+        {done ? (
+          <text
+            x="436"
+            y="82"
+            textAnchor="middle"
+            fill={improved ? "#0b0b0f" : "var(--ink)"}
+            fontSize="11.5"
+            fontWeight="800"
+            fontFamily="monospace"
+          >
+            {improved ? "MEJOR" : "OK"}
+          </text>
+        ) : (
+          <path
+            d="M427 78.5 L433 84.5 L445 72"
+            fill="none"
+            stroke="var(--green)"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
       </svg>
     </div>
   );
@@ -415,7 +426,7 @@ function PlanCard({ p, index, isBest }: { p: AgentPlan; index: number; isBest: b
   return (
     <article
       className={`animate-surface-enter rounded-xl border p-4 ${
-        isBest ? "border-[var(--green)]/60 bg-[var(--green)]/[0.06]" : "border-[var(--hairline-mid)] bg-[var(--side-lane)]"
+        isBest ? "border-[rgb(var(--green-rgb)/0.6)] bg-[rgb(var(--green-rgb)/0.06)]" : "border-[var(--hairline-mid)] bg-[var(--side-lane)]"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -426,7 +437,7 @@ function PlanCard({ p, index, isBest }: { p: AgentPlan; index: number; isBest: b
           <h4 className="mt-1 text-[14.5px] font-semibold leading-snug text-[var(--ink)]">{p.label}</h4>
         </div>
         {p.improvesBest && (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--green)]/15 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase text-[var(--green)]">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[rgb(var(--green-rgb)/0.15)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase text-[var(--green)]">
             <Sparkles size={11} />
             Nuevo mejor
           </span>
@@ -444,7 +455,7 @@ function PlanCard({ p, index, isBest }: { p: AgentPlan; index: number; isBest: b
       <div className="mt-3">
         <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[var(--ink-muted)]">
           <Cpu size={11} />
-          Evaluación del gemelo CTM
+          Evaluación del gemelo
         </div>
         <TwinMetrics m={p.metrics} />
       </div>
@@ -584,7 +595,7 @@ export function VelumEngineerPanel() {
         {/* TOP VISUAL SPLIT HERO — Direct phrases + Live Architecture Visual */}
         <div className="grid items-center gap-6 lg:grid-cols-[1.08fr_1fr]">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--indigo)]/15 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.07em] text-[var(--indigo-light)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[rgb(var(--indigo-rgb)/0.15)] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.07em] text-[var(--indigo-light)]">
               <Bot size={12} />
               Agente ingeniero · Velum (Inkling 2 Mini)
             </span>
@@ -610,7 +621,7 @@ export function VelumEngineerPanel() {
               <li className="flex items-center gap-2.5">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--green)]" />
                 <span>
-                  <strong className="font-semibold text-[var(--green)]">Verifica:</strong> el gemelo CTM calcula cada cifra, nunca el LLM.
+                  <strong className="font-semibold text-[var(--green)]">Verifica:</strong> el gemelo calcula cada cifra, nunca el LLM.
                 </span>
               </li>
             </ul>
@@ -719,7 +730,7 @@ export function VelumEngineerPanel() {
                   {[
                     { n: "01", title: "Elige prioridad", sub: "Taco, plata o molestia en obra" },
                     { n: "02", title: "3 rondas × 4 planes", sub: "Velum ajusta horarios y desvíos" },
-                    { n: "03", title: "Veredicto CTM", sub: "El gemelo valida cada número" },
+                    { n: "03", title: "Veredicto del gemelo", sub: "El gemelo valida cada número" },
                   ].map((item) => (
                     <div
                       key={item.n}
@@ -742,7 +753,7 @@ export function VelumEngineerPanel() {
               <div className="flex min-h-[240px] flex-col items-center justify-center rounded-2xl border border-[var(--hairline-mid)] bg-[var(--side-lane)] px-6 py-10 text-center">
                 <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-[var(--indigo)] border-t-[var(--indigo-light)]" />
                 <div className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--indigo-light)]">
-                  Velum propone · Gemelo CTM simula
+                  Velum propone · el gemelo simula
                 </div>
                 <p className="mt-2 max-w-[340px] text-[13px] text-[var(--ink-body)]">
                   Calculando rondas con la misma demanda (puede tardar hasta 1 min si no está en caché).
@@ -751,7 +762,7 @@ export function VelumEngineerPanel() {
             )}
 
             {error && (
-              <div className="flex items-start gap-2 rounded-xl border border-[var(--vermilion)]/40 bg-[var(--vermilion)]/15 px-4 py-3 text-[13px] text-[var(--vermilion)]">
+              <div className="flex items-start gap-2 rounded-xl border border-[rgb(var(--vermilion-rgb)/0.4)] bg-[rgb(var(--vermilion-rgb)/0.15)] px-4 py-3 text-[13px] text-[var(--vermilion)]">
                 <TriangleAlert size={16} className="mt-0.5 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -817,7 +828,7 @@ export function VelumEngineerPanel() {
                         )}
                       </div>
                       {r.error && (
-                        <div className="rounded-xl border border-[var(--amber)]/40 bg-[var(--amber)]/10 px-3.5 py-2.5 text-[13px] text-[var(--amber)]">
+                        <div className="rounded-xl border border-[rgb(var(--amber-rgb)/0.4)] bg-[rgb(var(--amber-rgb)/0.1)] px-3.5 py-2.5 text-[13px] text-[var(--amber)]">
                           Velum no respondió en esta ronda.
                         </div>
                       )}
@@ -844,7 +855,7 @@ export function VelumEngineerPanel() {
                   <article
                     className={`animate-surface-enter rounded-2xl border p-5 ${
                       result.improved
-                        ? "border-[var(--green)]/60 bg-[var(--green)]/[0.07]"
+                        ? "border-[rgb(var(--green-rgb)/0.6)] bg-[rgb(var(--green-rgb)/0.07)]"
                         : "border-[var(--hairline-strong)] bg-[var(--side-lane)]"
                     }`}
                   >
@@ -890,7 +901,7 @@ export function VelumEngineerPanel() {
                       {result.conclusion}
                     </p>
                     <div className="mt-2 font-mono text-[10px] text-[var(--ink-muted)]">
-                      {result.conclusionSource === "velum" ? "Texto Velum · cifras CTM." : "Plantilla determinista."} {result.evaluatedByTwin} planes evaluados.
+                      {result.conclusionSource === "velum" ? "Texto Velum · cifras del gemelo." : "Plantilla determinista."} {result.evaluatedByTwin} planes evaluados.
                     </div>
                   </article>
                 )}

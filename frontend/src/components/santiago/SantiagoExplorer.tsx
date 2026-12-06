@@ -399,7 +399,7 @@ export function SantiagoExplorer() {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[var(--canvas)] text-[var(--ink)]">
-      <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--canvas)]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[rgb(var(--canvas-rgb)/0.9)] backdrop-blur-md">
         <div className="nud0-container">
           <nav className="flex min-h-[60px] items-center justify-between gap-4 py-2" aria-label="Navegación">
             <a href="/" className="inline-flex items-center gap-3">
@@ -575,7 +575,17 @@ export function SantiagoExplorer() {
                                 <span className="block text-[13.5px] font-semibold leading-snug text-[var(--ink)]">{c.name}</span>
                                 <span className="mt-0.5 block text-[12px] text-[var(--ink-muted)]">
                                   {c.comuna}
-                                  {c.fitScore ? ` · encaje ${c.fitScore}` : ""}
+                                  {c.fitScore
+                                    ? ` · encaje ${
+                                        c.fitScore.toLowerCase() === "alta"
+                                          ? "alto"
+                                          : c.fitScore.toLowerCase() === "media"
+                                            ? "medio"
+                                            : c.fitScore.toLowerCase() === "baja"
+                                              ? "bajo"
+                                              : c.fitScore
+                                      }`
+                                    : ""}
                                 </span>
                               </span>
                               <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] transition-transform group-hover:translate-x-0.5" />

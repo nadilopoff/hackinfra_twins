@@ -336,7 +336,7 @@ export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onC
               {invest && (
                 <Big
                   value={fmtMonths(invest.months)}
-                  label={`el costo estimado (${fmtInt(invest.investMClp)} MM CLP, por validar) se compensa en valor social del tiempo en`}
+                  label={`compensación del costo estimado (${fmtInt(invest.investMClp)} MM CLP, por validar) en valor social`}
                   tone="text-[#f7f7f9]"
                 />
               )}

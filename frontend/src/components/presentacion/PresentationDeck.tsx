@@ -71,12 +71,12 @@ export function PresentationDeck({ escenario = false }: { escenario?: boolean })
           <Problema />
           <HoyVsNud0 />
           {/* El hallazgo: la trampa (25 → 290 s) y la obra (Plan de Refuerzo), sin reescribir cifras. */}
-          <section id="hallazgo" data-slide className="relative">
+          <section id="hallazgo" data-slide className="relative scroll-mt-16">
             <Trampa />
             <Obra />
           </section>
           {/* 02 · El flujo principal en vivo: 192 combinaciones + el juez decide en su celular (se cambia a la app). */}
-          <section id="gemelo" data-slide className="relative">
+          <section id="gemelo" data-slide className="relative scroll-mt-16">
             <GemeloIntro />
             <Mesa />
           </section>
@@ -121,18 +121,18 @@ export function PresentationDeck({ escenario = false }: { escenario?: boolean })
 function Portada({ escenario = false }: { escenario?: boolean }) {
   const reduce = useHydratedReducedMotion();
   return (
-    <section id="portada" data-slide className="relative flex min-h-screen items-center overflow-hidden pb-20 pt-24">
+    <section id="portada" data-slide className="relative flex min-h-screen scroll-mt-16 items-center overflow-hidden pb-20 pt-24">
       <div className="mx-auto grid w-full max-w-[1440px] items-center gap-6 px-4 sm:px-8 md:pr-20 lg:grid-cols-[1.08fr_1fr] lg:gap-4 xl:px-16">
         <div className="order-2 lg:order-1">
-          <BlurFade delay={0.1} yOffset={8}>
+          <BlurFade delay={0.05} yOffset={8}>
             <p className="font-mono text-[11px] uppercase tracking-[0.42em] text-indigoBrand-light sm:text-sm">Gemelo digital de tránsito</p>
           </BlurFade>
-          <BlurFade delay={0.25} yOffset={22} blur="14px" duration={1}>
+          <BlurFade delay={0.12} yOffset={18} blur="10px" duration={0.75}>
             <h1 className="mt-4 select-none font-sans text-[clamp(5.5rem,17vw,14.5rem)] font-extrabold leading-[0.86] tracking-[-0.075em] text-ink">
               nud<span className="text-indigoBrand-light">0</span>
             </h1>
           </BlurFade>
-          <BlurFade delay={0.45}>
+          <BlurFade delay={0.2}>
             <p className="mt-6 text-balance text-[clamp(1.45rem,2.9vw,2.6rem)] leading-[1.15] tracking-[-0.02em] text-ink">
               No elijas una obra,{" "}
               <em className="italic text-indigoBrand-light" style={SERIF}>
@@ -140,24 +140,24 @@ function Portada({ escenario = false }: { escenario?: boolean }) {
               </em>
             </p>
           </BlurFade>
-          <BlurFade delay={0.58}>
+          <BlurFade delay={0.26}>
             <p className="mt-5 max-w-xl text-pretty text-[clamp(0.98rem,1.25vw,1.12rem)] leading-relaxed text-ink-body">
               Simula obras viales antes de construirlas: mide el costo durante la faena y evita trasladar el taco.{" "}
               <span className="text-ink">Piloto: El Cortijo, Conchalí.</span>
             </p>
           </BlurFade>
-          <BlurFade delay={0.72} yOffset={6}>
+          <BlurFade delay={0.32} yOffset={6} duration={0.45}>
             <p className="mt-9 font-mono text-[10px] uppercase tracking-[0.32em] text-ink-muted sm:text-xs">
               Hack Infra Futuro 2026 · Track 02 · Patagónica
             </p>
           </BlurFade>
-          <BlurFade delay={0.82} yOffset={6}>
+          <BlurFade delay={0.36} yOffset={6} duration={0.45}>
             <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.32em] text-ink-body sm:text-xs">
               {TEAM}
             </p>
           </BlurFade>
           {escenario ? null : (
-            <BlurFade delay={0.9} yOffset={6}>
+            <BlurFade delay={0.4} yOffset={6} duration={0.45}>
               <Link
                 href="/nud0/presentacion?escenario"
                 className="mt-5 inline-flex items-center gap-1.5 rounded-full font-mono text-[10px] uppercase tracking-[0.24em] text-ink-muted underline decoration-hairline-strong underline-offset-4 outline-none transition-colors hover:text-indigoBrand-light focus-visible:ring-2 focus-visible:ring-[var(--indigo-light)] sm:text-[11px]"
@@ -451,7 +451,7 @@ function Terminado() {
 /* 07 · EL GEMELO */
 function Gemelo() {
   return (
-    <section id="gemelo" data-slide className="relative">
+    <section id="gemelo" data-slide className="relative scroll-mt-16">
       <GemeloIntro />
       <GemeloFases />
     </section>
@@ -517,7 +517,7 @@ function GemeloFases() {
 /* 08 · ELIGE UNA SECUENCIA */
 function Secuencia() {
   return (
-    <section id="secuencia" data-slide className="relative py-16 sm:py-20">
+    <section id="secuencia" data-slide className="relative scroll-mt-16 py-16 sm:py-20">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-8 md:pr-20">
         <Eyebrow>Elige una secuencia</Eyebrow>
         <Title>
@@ -679,7 +679,7 @@ function Gente() {
           tone="indigo"
           delay={0.1}
         />
-        <StatCard value={<N v={20} />} unit="buses / hora" label="11 recorridos Red Movilidad liberados frente a El Cortijo (PB503)" delay={0.2} />
+        <StatCard value={<N v={20} />} unit="buses / hora" label="11 recorridos Red Movilidad que hoy quedan atrapados frente a El Cortijo (PB503)" delay={0.2} />
       </div>
       <BlurFade delay={0.2} className="mt-6">
         <div className="rounded-2xl border border-[color-mix(in_srgb,var(--vermilion)_30%,transparent)] bg-[color-mix(in_srgb,var(--side-lane)_70%,transparent)] p-6">
@@ -914,7 +914,7 @@ function Mesa() {
 /* 13 · GRACIAS */
 function Gracias() {
   return (
-    <section id="gracias" data-slide className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden py-24">
+    <section id="gracias" data-slide className="relative flex min-h-screen scroll-mt-16 flex-col items-center justify-center overflow-hidden py-24">
       <div className="w-full max-w-[1280px] px-4 sm:px-8 md:pr-20">
         <GraciasMosaic credits="nud0 · Hack Infra Futuro 2026 · Track 02 · Patagónica" />
         <BlurFade delay={0.6}>

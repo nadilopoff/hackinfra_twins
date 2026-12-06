@@ -28,7 +28,7 @@ export function HeroContrastGraphic({ imivDeadline }: { imivDeadline: string }) 
   return (
     <div className="mx-auto mt-6 grid max-w-[920px] grid-cols-1 gap-3 text-left md:grid-cols-[1fr_1fr_auto]">
       {/* Hoy: trámite tradicional */}
-      <div className="relative overflow-hidden rounded-2xl border border-[var(--hairline-mid)] bg-[var(--side-lane)]/90 p-4">
+      <div className="relative overflow-hidden rounded-2xl border border-[var(--hairline-mid)] bg-[rgb(var(--side-lane-rgb)/0.9)] p-4">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--vermilion)]">
             <Clock className="h-3.5 w-3.5" />
@@ -41,7 +41,7 @@ export function HeroContrastGraphic({ imivDeadline }: { imivDeadline: string }) 
         {/* Visual segmented delay bar */}
         <div className="mt-3 flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--map-well)] p-0.5">
           <motion.div
-            className="h-full rounded-full bg-[var(--vermilion)]/85"
+            className="h-full rounded-full bg-[rgb(var(--vermilion-rgb)/0.85)]"
             initial={{ width: reduce ? "88%" : "0%" }}
             animate={{ width: "88%" }}
             transition={{ duration: 0.9, delay: 0.2, ease: EASE }}
@@ -57,7 +57,7 @@ export function HeroContrastGraphic({ imivDeadline }: { imivDeadline: string }) 
       </div>
 
       {/* Con nud0: antes del estudio */}
-      <div className="relative overflow-hidden rounded-2xl border border-[var(--indigo)]/40 bg-[var(--side-lane)]/90 p-4">
+      <div className="relative overflow-hidden rounded-2xl border border-[rgb(var(--indigo-rgb)/0.4)] bg-[rgb(var(--side-lane-rgb)/0.9)] p-4">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--green)]">
             <Sparkles className="h-3.5 w-3.5" />
@@ -515,7 +515,7 @@ export function SocialVisualBand({
   const reduce = useHydratedReducedMotion();
   const baseRounded = Math.round(baseDelaySec);
   const postRounded = Math.round(postDelaySec);
-  const reductionPct = baseRounded > 0 ? Math.round(((baseRounded - postRounded) / baseRounded) * 100) : 0;
+  const reductionPct = baseDelaySec > 0 ? Math.round(((baseDelaySec - postDelaySec) / baseDelaySec) * 100) : 0;
   const maxDelay = Math.max(baseRounded, postRounded, 1);
 
   return (
@@ -531,7 +531,7 @@ export function SocialVisualBand({
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.05fr_1fr]">
           {/* Left: Direct human headline + visual before/after bar + CTA */}
           <BlurFade>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--green)]/35 bg-[var(--green)]/10 px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--green)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgb(var(--green-rgb)/0.35)] bg-[rgb(var(--green-rgb)/0.1)] px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--green)]">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Impacto en las personas
             </span>
@@ -545,14 +545,14 @@ export function SocialVisualBand({
             </p>
 
             {/* Visual delay comparison chart — clearly explains "demora promedio por vehículo" */}
-            <div className="mt-6 max-w-[500px] rounded-2xl border border-[var(--hairline-mid)] bg-[var(--side-lane)]/90 p-4">
+            <div className="mt-6 max-w-[500px] rounded-2xl border border-[var(--hairline-mid)] bg-[rgb(var(--side-lane-rgb)/0.9)] p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--ink)]">
                   <TrendingDown className="h-4 w-4 text-[var(--green)]" />
                   Tiempo extra por vehículo al cruzar el sector
                 </span>
                 {reductionPct > 0 && (
-                  <span className="rounded-full bg-[var(--green)]/15 px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--green)]">
+                  <span className="rounded-full bg-[rgb(var(--green-rgb)/0.15)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--green)]">
                     −{reductionPct}%
                   </span>
                 )}
@@ -620,7 +620,7 @@ export function SocialVisualBand({
           {/* Right: 4 crystal-clear human metric cards with self-explanatory units */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <BlurFade delay={0.08}>
-              <SpotlightCard className="h-full border-[var(--green)]/30 p-5" color="rgba(53,201,138,0.18)">
+              <SpotlightCard className="h-full border-[rgb(var(--green-rgb)/0.3)] p-5" color="rgba(53,201,138,0.18)">
                 <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.07em] text-[var(--green)]">
                   Tiempo devuelto al mes
                 </div>
@@ -643,7 +643,7 @@ export function SocialVisualBand({
                   {busesPerHour} buses/h
                 </div>
                 <p className="mt-2 text-[12px] leading-snug text-[var(--ink-body)]">
-                  {busRoutesCount} recorridos de Red Movilidad liberados frente a El Cortijo en hora punta.
+                  {busRoutesCount} recorridos de Red Movilidad que hoy quedan atrapados frente a El Cortijo en hora punta.
                 </p>
               </SpotlightCard>
             </BlurFade>

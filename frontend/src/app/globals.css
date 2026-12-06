@@ -4,52 +4,70 @@
 
 :root {
   --canvas: #0b0b0f;
+  --canvas-rgb: 11 11 15;
   --map-well: #07070b;
+  --map-well-rgb: 7 7 11;
   --side-lane: #13131a;
+  --side-lane-rgb: 19 19 26;
   --diagram-bg: #0f0f15;
   --surface-glass: rgba(17, 17, 24, 0.8);
   --ink: #f5f5f7;
   --ink-body: #a8a8b6;
-  --ink-muted: #767686;
+  --ink-muted: #8b8b9e;
   --hairline: #1c1c25;
+  --hairline-rgb: 28 28 37;
   --hairline-mid: #2a2a36;
   --hairline-strong: #3c3c4c;
   --indigo: #4c5cc8;
+  --indigo-rgb: 76 92 200;
   --indigo-hover: #3d4db8;
   --indigo-light: #8c97ee;
+  --indigo-light-rgb: 140 151 238;
   --indigo-bright: #cfd3f8;
   --indigo-glow: #dfe0fb;
   --vermilion: #d65545;
+  --vermilion-rgb: 214 85 69;
   --orange-heat: #9c3f31;
   --orange-hover: #b44a3a;
   --amber: #e6a23c;
+  --amber-rgb: 230 162 60;
   --green: #35c98a;
+  --green-rgb: 53 201 138;
   --col-w: 1246px;
   --ease-architectural: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html[data-projector="true"] {
   --canvas: #f5f5f7;
+  --canvas-rgb: 245 245 247;
   --map-well: #ebebf0;
+  --map-well-rgb: 235 235 240;
   --side-lane: #ffffff;
+  --side-lane-rgb: 255 255 255;
   --diagram-bg: #f8f8fb;
   --surface-glass: rgba(255, 255, 255, 0.84);
   --ink: #111116;
   --ink-body: #424250;
-  --ink-muted: #68687a;
+  --ink-muted: #5c5c6e;
   --hairline: #e2e2ea;
+  --hairline-rgb: 226 226 234;
   --hairline-mid: #d0d0dc;
   --hairline-strong: #b0b0c2;
   --indigo: #3b49b8;
+  --indigo-rgb: 59 73 184;
   --indigo-hover: #2f3b9e;
   --indigo-light: #3b49b8;
+  --indigo-light-rgb: 59 73 184;
   --indigo-bright: #e3e6fc;
   --indigo-glow: #4c5cc8;
   --vermilion: #c43b29;
+  --vermilion-rgb: 196 59 41;
   --orange-heat: #a93728;
   --orange-hover: #902e21;
   --amber: #b87308;
+  --amber-rgb: 184 115 8;
   --green: #148f5c;
+  --green-rgb: 20 143 92;
 }
 
 *,
@@ -270,6 +288,7 @@ html[data-projector="true"] .hero-line-l3 {
 .reveal-on-scroll.is-visible {
   opacity: 1;
   transform: translateY(0);
+  will-change: auto;
 }
 
 .reveal-phone {
@@ -282,6 +301,7 @@ html[data-projector="true"] .hero-line-l3 {
 .reveal-phone.is-visible {
   opacity: 1;
   transform: translateY(0);
+  will-change: auto;
 }
 
 .seq-seg {

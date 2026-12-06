@@ -272,7 +272,7 @@ export function ExploratoryTwinView({ twin, point, phase, onPhase, onBack, short
             <span className="text-[var(--amber)]">{PHASE_LABEL[phase]}</span>
           </div>
 
-          <div key={phase} className="animate-kpi-swap rounded-[6px] border border-dashed border-[var(--amber)]/60 bg-[var(--map-well)] p-4" data-testid="twin-kpis">
+          <div key={phase} className="animate-kpi-swap rounded-[6px] border border-dashed border-[rgb(var(--amber-rgb)/0.6)] bg-[var(--map-well)] p-4" data-testid="twin-kpis">
             <div className="font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-[var(--ink-muted)]">Fila máxima · hora punta</div>
             <div className={`mt-2 font-sans text-[38px] font-extrabold leading-[1.04] tracking-[-0.045em] tabular-nums ${heroTone}`}>
               ≈ {formatQueue(k.maxQueueMeters)}

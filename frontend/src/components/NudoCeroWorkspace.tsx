@@ -408,7 +408,7 @@ export function NudoCeroWorkspace() {
 
           if (next.choice === "optimizer") {
             setJudgeChoice("custom");
-            setCamera({ center: [-70.6962, -33.3672], zoom: 15.3, bearing: -8, pitch: 24 });
+            setCamera({ center: [-70.6976, -33.3672], zoom: 14.85, bearing: -8, pitch: 24 });
           }
           setRemoteBanner(
             next.optimizer && next.stage !== "social"
@@ -884,9 +884,14 @@ export function NudoCeroWorkspace() {
          ===================================================================== */}
       <header className="no-print glass-chrome sticky top-0 z-40 border-b border-[var(--hairline)]">
         <div className="nud0-container">
-          <nav className="flex min-h-[60px] flex-wrap items-center justify-between gap-3 py-2" aria-label="Navegación principal">
-            <a href="#top" className="inline-flex items-center gap-2.5">
-              <Nud0Logo tone={projectorMode ? "light" : "dark"} size="md" />
+          <nav className="flex min-h-[56px] flex-nowrap items-center justify-between gap-2 py-2 sm:min-h-[60px] sm:gap-3" aria-label="Navegación principal">
+            <a href="#top" className="inline-flex shrink-0 items-center gap-2.5">
+              <span className="sm:hidden">
+                <Nud0Logo tone={projectorMode ? "light" : "dark"} size="sm" />
+              </span>
+              <span className="hidden sm:inline-flex">
+                <Nud0Logo tone={projectorMode ? "light" : "dark"} size="md" />
+              </span>
               <span className="hidden border-l border-[var(--hairline-mid)] pl-2.5 font-mono text-[10.5px] uppercase tracking-[0.06em] text-[var(--ink-muted)] xl:inline">
                 El Cortijo
               </span>
@@ -911,7 +916,7 @@ export function NudoCeroWorkspace() {
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2">
               <PerksStatusBar
                 compact
                 backendMode={backendMode}
@@ -936,13 +941,13 @@ export function NudoCeroWorkspace() {
               <button
                 type="button"
                 onClick={() => setProjectorMode((m) => !m)}
-                className={`pressable inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
+                className={`pressable inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors sm:h-8 sm:w-8 ${
                   projectorMode
                     ? "border-[var(--indigo-light)] bg-[var(--indigo)] text-white"
                     : "border-[var(--hairline-mid)] bg-[var(--side-lane)] text-[var(--ink-body)] hover:border-[var(--hairline-strong)] hover:text-[var(--ink)]"
                 }`}
-                title={projectorMode ? "Cambiar a tema oscuro (tecla P)" : "Cambiar a tema claro (tecla P)"}
-                aria-label={projectorMode ? "Cambiar a tema oscuro" : "Cambiar a tema claro"}
+                title="Modo proyector / tema claro (tecla P)"
+                aria-label={projectorMode ? "Cambiar a tema oscuro" : "Modo proyector / tema claro"}
               >
                 {projectorMode ? (
                   <Moon className="h-4 w-4 transition-transform duration-300" />
@@ -954,9 +959,9 @@ export function NudoCeroWorkspace() {
               <button
                 type="button"
                 onClick={handleOpenQr}
-                className={`pressable inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 font-mono text-[11px] font-semibold tracking-[0.03em] ${
+                className={`pressable inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 font-mono text-[11px] font-semibold tracking-[0.03em] sm:h-8 sm:px-3.5 ${
                   remoteSession
-                    ? "border border-[var(--green)]/60 bg-[var(--green)]/15 text-[var(--green)]"
+                    ? "border border-[rgb(var(--green-rgb)/0.6)] bg-[rgb(var(--green-rgb)/0.15)] text-[var(--green)]"
                     : "bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]"
                 }`}
                 title="Abrir código QR para que el juez controle el gemelo desde su celular"
@@ -967,7 +972,7 @@ export function NudoCeroWorkspace() {
 
               <a
                 href="/agente"
-                className="pressable inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--hairline-mid)] bg-[var(--side-lane)]/80 px-3 font-mono text-[11px] font-semibold tracking-[0.03em] text-[var(--ink-body)] hover:border-[var(--indigo-light)] hover:text-[var(--ink)]"
+                className="pressable hidden h-8 shrink-0 items-center gap-1.5 rounded-full border border-[var(--hairline-mid)] bg-[rgb(var(--side-lane-rgb)/0.8)] px-3 font-mono text-[11px] font-semibold tracking-[0.03em] text-[var(--ink-body)] hover:border-[var(--indigo-light)] hover:text-[var(--ink)] sm:inline-flex"
                 title="Velum propone planes de obra y el gemelo los evalúa"
               >
                 <Bot className="h-3.5 w-3.5 text-[var(--indigo-light)]" />
@@ -1164,12 +1169,12 @@ export function NudoCeroWorkspace() {
                             className={`pressable inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-semibold transition-all ${
                               active
                                 ? sc.tone === "red"
-                                  ? "border-[var(--vermilion)] bg-[var(--vermilion)]/15 text-[var(--ink)]"
+                                  ? "border-[var(--vermilion)] bg-[rgb(var(--vermilion-rgb)/0.15)] text-[var(--ink)]"
                                   : sc.tone === "amber"
-                                    ? "border-[var(--amber)] bg-[var(--amber)]/15 text-[var(--ink)]"
+                                    ? "border-[var(--amber)] bg-[rgb(var(--amber-rgb)/0.15)] text-[var(--ink)]"
                                     : sc.tone === "green"
-                                      ? "border-[var(--green)] bg-[var(--green)]/15 text-[var(--ink)]"
-                                      : "border-[var(--indigo-light)] bg-[var(--indigo)]/20 text-[var(--ink)]"
+                                      ? "border-[var(--green)] bg-[rgb(var(--green-rgb)/0.15)] text-[var(--ink)]"
+                                      : "border-[var(--indigo-light)] bg-[rgb(var(--indigo-rgb)/0.2)] text-[var(--ink)]"
                                 : "border-[var(--hairline-mid)] bg-[var(--map-well)] text-[var(--ink-body)] hover:border-[var(--hairline-strong)] hover:text-[var(--ink)]"
                             }`}
                           >
@@ -1186,7 +1191,7 @@ export function NudoCeroWorkspace() {
                             onClick={() => setActBWithPlan(false)}
                             className={`pressable inline-flex h-7 items-center gap-1 rounded-md px-2 font-mono text-[10px] font-semibold uppercase ${
                               !actBWithPlan
-                                ? "bg-[var(--vermilion)]/20 text-[var(--vermilion)]"
+                                ? "bg-[rgb(var(--vermilion-rgb)/0.2)] text-[var(--vermilion)]"
                                 : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                             }`}
                           >
@@ -1198,7 +1203,7 @@ export function NudoCeroWorkspace() {
                             onClick={() => setActBWithPlan(true)}
                             className={`pressable inline-flex h-7 items-center gap-1 rounded-md px-2 font-mono text-[10px] font-semibold uppercase ${
                               actBWithPlan
-                                ? "bg-[var(--green)]/20 text-[var(--green)]"
+                                ? "bg-[rgb(var(--green-rgb)/0.2)] text-[var(--green)]"
                                 : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                             }`}
                           >
@@ -1216,7 +1221,7 @@ export function NudoCeroWorkspace() {
                           title="Volver a la opción recomendada"
                         >
                           <RotateCcw className="h-3 w-3" />
-                          Reset
+                          Óptimo
                         </button>
                       )}
                     </div>
@@ -1421,13 +1426,13 @@ export function NudoCeroWorkspace() {
                     {remoteSession && remoteOffline && (
                       <div
                         role="status"
-                        className="rounded-lg border border-[var(--amber)]/40 bg-[var(--amber)]/10 px-3 py-2 text-[11px] text-[var(--amber)]"
+                        className="rounded-lg border border-[rgb(var(--amber-rgb)/0.4)] bg-[rgb(var(--amber-rgb)/0.1)] px-3 py-2 text-[11px] text-[var(--amber)]"
                       >
                         Control remoto sin conexión, reintentando…
                       </div>
                     )}
                     {remoteBanner && (
-                      <div className="animate-surface-enter flex items-center justify-between gap-2 rounded-lg border border-[var(--green)]/40 bg-[var(--green)]/10 px-3 py-2 text-[11px] text-[var(--green)]">
+                      <div className="animate-surface-enter flex items-center justify-between gap-2 rounded-lg border border-[rgb(var(--green-rgb)/0.4)] bg-[rgb(var(--green-rgb)/0.1)] px-3 py-2 text-[11px] text-[var(--green)]">
                         <span className="flex items-center gap-1.5 truncate">
                           <Smartphone className="h-3.5 w-3.5 shrink-0" />
                           <span className="truncate">{remoteBanner}</span>
@@ -1444,7 +1449,7 @@ export function NudoCeroWorkspace() {
 
                     <div className="flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                       <span>Resultado clave</span>
-                      <span className="rounded bg-[var(--indigo)]/15 px-1.5 py-0.5 text-[var(--indigo-light)]">
+                      <span className="rounded bg-[rgb(var(--indigo-rgb)/0.15)] px-1.5 py-0.5 text-[var(--indigo-light)]">
                         ACTO {act}
                       </span>
                     </div>
@@ -1489,7 +1494,7 @@ export function NudoCeroWorkspace() {
 
                     <p className="font-mono text-[10px] leading-snug text-[var(--ink-muted)]">
                       {simSource === "live"
-                        ? "Gemelo CTM en vivo · misma demanda."
+                        ? "Según el gemelo · misma demanda."
                         : simSource === "snapshot"
                           ? "Precalculado del gemelo · misma demanda."
                           : hasFirstSim
@@ -1505,7 +1510,7 @@ export function NudoCeroWorkspace() {
                       onClick={handleOpenQr}
                       className={`pressable flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.05em] ${
                         remoteSession
-                          ? "border border-[var(--green)]/60 bg-[var(--green)]/15 text-[var(--green)]"
+                          ? "border border-[rgb(var(--green-rgb)/0.6)] bg-[rgb(var(--green-rgb)/0.15)] text-[var(--green)]"
                           : "bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]"
                       }`}
                     >
@@ -1528,7 +1533,7 @@ export function NudoCeroWorkspace() {
                         onClick={handleVoiceBrief}
                         className={`pressable inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border font-mono text-[10.5px] font-semibold uppercase tracking-[0.04em] ${
                           isSpeaking
-                            ? "border-[var(--green)]/60 bg-[var(--green)]/15 text-[var(--green)]"
+                            ? "border-[rgb(var(--green-rgb)/0.6)] bg-[rgb(var(--green-rgb)/0.15)] text-[var(--green)]"
                             : "border-[var(--hairline-mid)] bg-[var(--map-well)] text-[var(--ink-body)] hover:border-[var(--hairline-strong)] hover:text-[var(--ink)]"
                         }`}
                       >
@@ -1639,9 +1644,9 @@ export function NudoCeroWorkspace() {
                               <span
                                 className={`rounded px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
                                   c.status === "spillback_risk"
-                                    ? "bg-[var(--vermilion)]/15 text-[var(--vermilion)]"
+                                    ? "bg-[rgb(var(--vermilion-rgb)/0.15)] text-[var(--vermilion)]"
                                     : c.status === "improved"
-                                      ? "bg-[var(--green)]/15 text-[var(--green)]"
+                                      ? "bg-[rgb(var(--green-rgb)/0.15)] text-[var(--green)]"
                                       : "bg-[var(--hairline-mid)] text-[var(--ink-body)]"
                                 }`}
                               >
@@ -1766,7 +1771,7 @@ export function NudoCeroWorkspace() {
                                 Optimizador Pareto · 192 combinaciones
                               </h3>
                               <p className="font-mono text-[10.5px] text-[var(--ink-muted)]">
-                                Motor CTM + síntesis Velum · misma demanda
+                                Motor físico + síntesis Velum · misma demanda
                               </p>
                             </div>
                             <button
@@ -1785,11 +1790,11 @@ export function NudoCeroWorkspace() {
                               <div className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">Evaluadas</div>
                               <div className="mt-0.5 font-sans text-[20px] font-extrabold tabular-nums text-[var(--ink)]">192</div>
                             </div>
-                            <div className="rounded-lg border border-[var(--vermilion)]/30 bg-[var(--vermilion)]/10 px-3 py-2">
+                            <div className="rounded-lg border border-[rgb(var(--vermilion-rgb)/0.3)] bg-[rgb(var(--vermilion-rgb)/0.1)] px-3 py-2">
                               <div className="font-mono text-[10px] uppercase text-[var(--vermilion)]">Descartadas</div>
                               <div className="mt-0.5 font-sans text-[20px] font-extrabold tabular-nums text-[var(--vermilion)]">96</div>
                             </div>
-                            <div className="rounded-lg border border-[var(--green)]/30 bg-[var(--green)]/10 px-3 py-2">
+                            <div className="rounded-lg border border-[rgb(var(--green-rgb)/0.3)] bg-[rgb(var(--green-rgb)/0.1)] px-3 py-2">
                               <div className="font-mono text-[10px] uppercase text-[var(--green)]">Factibles</div>
                               <div className="mt-0.5 font-sans text-[20px] font-extrabold tabular-nums text-[var(--green)]">96</div>
                             </div>
@@ -1797,7 +1802,7 @@ export function NudoCeroWorkspace() {
 
                           {optResult ? (
                             <div className="space-y-3">
-                              <p className="rounded-lg border border-[var(--indigo)]/30 bg-[var(--indigo)]/10 px-3.5 py-2.5 text-xs leading-relaxed text-[var(--ink)]">
+                              <p className="rounded-lg border border-[rgb(var(--indigo-rgb)/0.3)] bg-[rgb(var(--indigo-rgb)/0.1)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--ink)]">
                                 {optResult.reasoning}
                               </p>
                               <div className="space-y-2">
@@ -1821,7 +1826,7 @@ export function NudoCeroWorkspace() {
                                             setRequest(cand.config);
                                             setAct("C");
                                           }}
-                                          className="pressable shrink-0 rounded-lg border border-[var(--indigo-light)] bg-[var(--indigo)]/15 px-3 py-1.5 font-mono text-[10.5px] font-semibold uppercase text-[var(--ink)] hover:bg-[var(--indigo)] hover:text-white"
+                                          className="pressable shrink-0 rounded-lg border border-[var(--indigo-light)] bg-[rgb(var(--indigo-rgb)/0.15)] px-3 py-1.5 font-mono text-[10.5px] font-semibold uppercase text-[var(--ink)] hover:bg-[var(--indigo)] hover:text-white"
                                         >
                                           Aplicar
                                         </button>
@@ -1859,7 +1864,7 @@ export function NudoCeroWorkspace() {
           <div className="nud0-container">
             <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
               <BlurFade>
-                <span className="inline-block rounded-full bg-[var(--indigo)]/15 px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.07em] text-[var(--indigo-light)]">
+                <span className="inline-block rounded-full bg-[rgb(var(--indigo-rgb)/0.15)] px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.07em] text-[var(--indigo-light)]">
                   Secuencia y optimizador
                 </span>
                 <h2 className="mt-3 font-sans text-[34px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--ink)] sm:text-[46px]">
@@ -1947,17 +1952,17 @@ export function NudoCeroWorkspace() {
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-[var(--indigo-light)]/35 bg-[var(--indigo)]/15 px-4 py-3">
+                    <div className="rounded-xl border border-[rgb(var(--indigo-light-rgb)/0.35)] bg-[rgb(var(--indigo-rgb)/0.15)] px-4 py-3">
                       <div className="flex items-center justify-between font-mono text-[10.5px] font-bold uppercase tracking-[0.05em] text-[var(--ink)]">
                         <span>2 · Acceso + pista con refuerzo</span>
-                        <span className="rounded bg-[var(--amber)]/20 px-2 py-0.5 text-[var(--amber)]">+18% en obra</span>
+                        <span className="rounded bg-[rgb(var(--amber-rgb)/0.2)] px-2 py-0.5 text-[var(--amber)]">+18% en obra</span>
                       </div>
                       <div className="mt-1 font-mono text-[11px] text-[var(--ink-body)]">
                         −60% atraso final · recupera en {formatPaybackLabel(sim.payback.paybackMonthsReinforced)}
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-dashed border-[var(--vermilion)]/60 bg-[var(--vermilion)]/10 px-4 py-3">
+                    <div className="rounded-xl border border-dashed border-[rgb(var(--vermilion-rgb)/0.6)] bg-[rgb(var(--vermilion-rgb)/0.1)] px-4 py-3">
                       <div className="flex items-center justify-between font-mono text-[10.5px] font-bold uppercase tracking-[0.05em] text-[var(--vermilion)]">
                         <span>Descartado · Acceso sin pista</span>
                         <span>Mueve el taco</span>
@@ -2004,7 +2009,7 @@ export function NudoCeroWorkspace() {
           <div className="nud0-container">
             <BlurFade className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <span className="inline-block rounded-full bg-[var(--indigo)]/15 px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.07em] text-[var(--indigo-light)]">
+                <span className="inline-block rounded-full bg-[rgb(var(--indigo-rgb)/0.15)] px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.07em] text-[var(--indigo-light)]">
                   Evidencia verificada · Croma & BCN
                 </span>
                 <h2 className="mt-3 font-sans text-[34px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--ink)] sm:text-[46px]">
@@ -2060,7 +2065,7 @@ export function NudoCeroWorkspace() {
                       Elige qué priorizar
                     </div>
 
-                    <div className="mb-3.5 flex items-center justify-between rounded-lg bg-[var(--map-well)]/80 px-3 py-2">
+                    <div className="mb-3.5 flex items-center justify-between rounded-lg bg-[rgb(var(--map-well-rgb)/0.8)] px-3 py-2">
                       <span className="font-mono text-[10px] uppercase text-[var(--ink-body)]">
                         Sincronizar pantalla
                       </span>
@@ -2104,7 +2109,7 @@ export function NudoCeroWorkspace() {
                               className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${
                                 selected
                                   ? "bg-[var(--indigo)] text-white"
-                                  : "bg-[var(--indigo)]/20 text-[var(--indigo-light)]"
+                                  : "bg-[rgb(var(--indigo-rgb)/0.2)] text-[var(--indigo-light)]"
                               }`}
                             >
                               {row.tag}
@@ -2119,7 +2124,7 @@ export function NudoCeroWorkspace() {
 
               {/* Right: Crisp direct copy + Operator Actions */}
               <BlurFade delay={0.1}>
-                <span className="inline-block rounded-full bg-[var(--indigo)]/15 px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.07em] text-[var(--indigo-light)]">
+                <span className="inline-block rounded-full bg-[rgb(var(--indigo-rgb)/0.15)] px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.07em] text-[var(--indigo-light)]">
                   Control en vivo · /juez
                 </span>
                 <h2 className="mt-3 font-sans text-[34px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--ink)] sm:text-[46px]">
@@ -2194,7 +2199,7 @@ export function NudoCeroWorkspace() {
               Un mismo gemelo para cualquier cruce o corredor de Chile.
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              {["Red OpenStreetMap", "Motor CTM determinista", "Auditoría anti-traslado", "Piloto: El Cortijo"].map(
+              {["Red OpenStreetMap", "Motor físico determinista", "Auditoría anti-traslado", "Piloto: El Cortijo"].map(
                 (chip) => (
                   <span
                     key={chip}

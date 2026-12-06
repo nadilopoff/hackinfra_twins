@@ -83,7 +83,7 @@ export function ScrollWordReveal({
   const words = text.split(" ");
 
   return (
-    <section id={id} ref={targetRef} data-slide className={cn("relative", heightClass, className)}>
+    <section id={id} ref={targetRef} data-slide className={cn("relative scroll-mt-16", heightClass, className)}>
       <div className="sticky top-0 flex min-h-screen items-center pb-8 pt-20 sm:pb-12 sm:pt-24">
         <div className="mx-auto flex w-full max-w-6xl gap-6 px-4 sm:gap-10 sm:px-8">
           <div className="relative hidden w-[2px] shrink-0 self-stretch overflow-hidden rounded-full bg-hairline-mid sm:block" aria-hidden="true">

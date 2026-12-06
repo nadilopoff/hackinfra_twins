@@ -21,6 +21,12 @@
   outline: none;
 }
 
+.stg-mk:focus-visible {
+  outline: 2px solid var(--indigo-light);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
 .stg-mk-dot {
   position: relative;
   z-index: 2;
