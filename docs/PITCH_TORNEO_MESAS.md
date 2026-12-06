@@ -1,128 +1,100 @@
-# NudoCero — Guion Pairwise de Torneo por Mesas (Platanus Hack Style)
+# NudoCero — Guion Oficial Torneo por Mesas (110s · Estructura de 3 Bloques)
 
-> **Evento:** Hack Infra Futuro 2026 · Track 02 (Digital Twins · Sponsor: **Patagónica**) · Deploy público: `https://nudocero.vercel.app`  
-> **Lema ganador:** **"No elijas una obra, elige una secuencia."**  
-> **Reglas Pairwise Table Judging (1 vs 1):**  
-> 1. **Segundo 0 directo al dolor real** (cero presentación de relleno, cero slides en la mesa).  
-> 2. **Regla de los 3 segundos:** el juez ve el veredicto y el mapa vivo antes de que termines la primera frase.  
-> 3. **Un solo arco imparable de 3 clics (`1` → `2` → `3`):** Trampa → Valle `35,9m` → Secuencia `51,1s → 15,2s` y Payback `0,7m`.  
-> 4. **Cierre de negocio y escalabilidad:** Patagónica + Vespucio Norte + Ficha de 1 página reproducible.  
-> **Fuente de cifras:** 100% reales del motor CTM (`seed #42`, `b8c1606`) + cosecha **Croma** (`docs/DATOS_VERIFICADOS.md`).
+> **Evento:** Hack Infra Futuro 2026 · Track 02 (Digital Twins · Sponsor: **Patagónica**)  
+> **Estructura oficial del equipo (alineada al 35% de Impacto en la rúbrica):**  
+> **1) Problemática Social** → **2) Solución Ingenieril (Demo A · B · C + CTM + Velum 192 comb. + QR Juez)** → **3) Impacto (enfoque principal en Impacto Social + overview breve empresarial/terreno)**.  
+> **Lema:** *"No elijas una obra, elige una secuencia."*  
+> **Regla Cero Humo (`docs/FRONT_ABC.md`):** Nunca mezclar resultados del modelo con datos duros verificados, nunca presentar CAPEX/refuerzo en grande ni como dato duro, y presentar siempre el monto MDSF 2026 como **valor social del tiempo, no flujo de caja**.
 
 ---
 
-## 0. Chuleta Maestra de Cifras Reales (CTM `Seed #42` + Croma)
+## 0. Tabla de Honestidad y Cifras Exactas (Chuleta para la Mesa)
 
-*(Demanda fija: `2.400 autos/h` + `380 camiones/h` sobre red de `16.166 veh/h`. Estables en **5 semillas** y **5 demandas** `0,8×–1,25×`.)*
-
-| Escenario / Fase | Demora | Fila Máx. | Completados | Pendientes | Spillback | Payback Vial |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Base (hoy)** *(idéntica en los 3 presets)* | **51,1 s** | **1.196 m** | **15.304** | **862** | Ref. Caletera | — |
-| **Clic `1` · Trampa Spillback** *(sin desacel.)* | **199,4 s** *(+290%)* | **3.173 m** | **14.095** *(-1.209)* | **2.072** | **SÍ (0,91)** | **>60m (No recupera)** |
-| **Clic `2` · Valle de la Muerte** *(obra 8m 2 pistas)* | **202,5 s** *(+296%)* | **3.181 m** | **14.156** | **2.011** | **Derrame en obra** | **35,9 meses** |
-| **Clic `3` · Óptimo NudoCero** *(obra c/ refuerzo)* | **59,7 s** *(-67%)* | **480 m** *(-83%)* | **14.606** | **924** | **Contenido (0,11)** | **0,7 meses** *(vs 30,1m)* |
-| **Clic `3` · Óptimo NudoCero** *(post-obra)* | **19,6 s** *(-61,6%)* | **433 m** *(-64%)* | **15.595** *(+291)* | **572** *(-34%)* | **NO · CERO (0,0)** | **0,7 meses** |
-| **Secuencia · Solo Bahía Camiones** *(sin obra vial)* | **15,2 s** *(-70,3%)* | — | — | — | **NO · CERO** | **0,0 meses (mes 3)** |
-
-- **Croma verificado:** Metro Los Libertadores a **333 m** · **20 buses Red/h** en zona de obra (PB503) · Mall Abierto **US$ 25,2M** (ene 2026) · Vespucio Norte **26,8M tx/mes** (`12,4%` pesados, vence **2033**, P8 `$653/$1.306/$1.960`) · **MDSF 2026** (`$3.338/h-pax`, `$12.954/h-camión` → **`$856M/año`**) · Precedente **Walmart DS 133 MOP (`UF 98.483`, ~5 años)** · Contraloría **`OF144352N26`** (sin consulta ciudadana obligatoria).
+| Cifra exacta | Cómo decirla obligatoriamente | Naturaleza |
+| :--- | :--- | :--- |
+| **`20 buses/h`** (PB503), **`11 recorridos`**, **Metro L3 a `333 m`** | *"Dato duro verificado de Red Movilidad"* | **Verificado (Croma)** |
+| **TAG P8 2026** (`$653 / $1.306 / $1.960`), **VNE vence `2033`**, **MDSF 2026 `$3.338 CLP/h-pax`** (`$12.954/h-camión`) | *"Dato duro oficial MOP / MDSF 2026"* | **Verificado (Croma)** |
+| **DS MOP 133 Walmart (`UF 98.483`)**, **DS 270**, **IMIV `60 días`** (DS 30), **Contraloría `OF144352N26`** | *"Precedente legal verificado en bcn.cl / CGR"* | **Verificado (Croma)** |
+| **Mall Abierto `US$ 25,2M`** (ene 2026) · **EAE MINVU 2024** | *"Antecedente público verificado"* | **Verificado (Croma)** |
+| **`1,2 km` de fila** (`1.196 m`), **`4 min 16 s`** caletera (`256 s`), **`51 s → 20 s`** (Solo Bahía **`51 s → 15 s`**), **`15.700 h-persona/mes`**, **`472.598 → 11.582 h`** (`-98%`), payback **`30m → <1 mes`** (`0,7m`) | *"Según el gemelo CTM, con la misma demanda (`seed #42`)"* | **Resultado modelo CTM** |
+| **`$856M CLP/año`** (sobre `15.700 h-persona/mes`) | *"Valor social del tiempo (MDSF 2026: $3.338/h pax), **no flujo de caja**"* | **Valor social, no caja** |
+| **CAPEX / costo de refuerzo** | **No poner en grande**; solo si preguntan: *"estimación por validar con Patagónica"* | **Supuesto calibrable** |
 
 ---
 
 ## 1. Setup Pre-Mesa (15 segundos)
 
-- Pantalla completa (`F11`), zoom `100%`, vista **`Split A/B`**, **`FASTAPI LIVE`** en verde, velocidad **`2x`**.
-- Pestaña inicial **`Resumen`**, `DemoGuideOverlay` oculto (atajo tecla **`G`** si el narrador necesita mirarlo al instante).
-- Volumen al **85%**, *No Molestar* activo.
-- **Roles:** **Matías** narra mirando al juez · **Nahum** dispara los clics `1` → `2` → `3` + Voz + Ficha · **Seba** respalda preguntas técnicas CTM/Croma.
+- **Corriendo local en el notebook** (backend FastAPI + front local para latencia ~20 ms, con respaldos precalculados y `demo/screenshots/tour.mp4` como Plan C).
+- Pantalla completa (`F11`), zoom `100%`, vista **A · B · C** iniciando en **Acto A (`HOY`)**, volumen `85%`, *No Molestar* activo. Tecla **`G`** disponible para abrir/ocultar `DemoGuideOverlay` al instante.
+- **Roles:** **Matías** narra mirando al juez · **Nahum** opera los 3 actos (`A → B → C`), interruptor de refuerzo, QR y Ficha · **Seba** respalda preguntas técnicas CTM/Velum/Croma.
 
 ---
 
-## 2. Guion Pairwise de 110 Segundos (Arco Único de 3 Clics)
+## 2. Guion Cronometrado — Fase 1: Torneo por Mesas (110 segundos exactos)
 
-> **Prohibido decir:** *"Hola, somos el equipo NudoCero, estamos en el Track 02 y construimos una plataforma con IA..."*  
-> **Mandato Pairwise:** Arranca en el **segundo `0:00`** directo con el dolor real de El Cortijo en pantalla.
+> **Regla Pairwise (Platanus Hack):** Cero presentación de relleno. En el **segundo `0:00`** abrimos directo con el problema real de las personas en la calle.
 
-### `[0:00 – 0:12]` (12s) · Segundo 0: Dolor Real de El Cortijo (Cero Relleno)
-- **En pantalla:** Mapa Split A/B corriendo sobre El Cortijo (`51,1 s`, `1.196 m` de fila hoy, `SEED #42`, misma demanda).
+### BLOQUE 1 · PROBLEMÁTICA SOCIAL `[0:00 – 0:20]` (20s)
+- **En pantalla:** **Acto A (`HOY`)** — mapa en fase `base` con la fila roja en la caletera frente a El Cortijo (`1,2 km` / `1.196 m`).
 - **Tú dices:**
-  > *"Frente a El Cortijo hoy se arman **1.196 metros de fila** encima de **20 buses Red por hora**, a **333 metros del Metro**, y Patagónica acaba de ingresar un **Mall Abierto de US$ 25,2 millones**.  
-  > **¿Un nuevo acceso a Vespucio Norte alivia el nudo o solo empuja el taco a la autopista?** Lo probamos en vivo con **NudoCero**, un motor físico CTM con exactamente la misma demanda (`2.400 autos/h`, `380 camiones/h`, semilla `#42`)."*
+  > *"En Conchalí, frente al Centro de Empresas El Cortijo y a solo **333 metros de Metro Los Libertadores**, el taco no está en la autopista: está en la puerta.  
+  > Es un dato duro de **Red Movilidad**: **20 buses por hora de 11 recorridos** quedan atrapados ahí cada mañana —el propio **MINVU (EAE 2024)** ya advirtió que la carga pesada retrasa al transporte público.  
+  > Según nuestro gemelo CTM con la misma demanda, hoy se arman **1,2 kilómetros de fila** y más de **4 minutos de demora** en la caletera, y viene un **Mall Abierto de US$ 25,2 millones**. Si abres un acceso mal diseñado empujas el taco a la autopista; y si construyes sin plan, castigas a vecinos y pasajeros de bus durante **8 meses de faena**."*
 
-### `[0:12 – 0:34]` (22s) · CLIC `1` → Trampa Spillback
-- **Acción (Nahum):** Tecla o clic **`1`** (*Trampa Spillback*). Pestaña `Resumen` muestra veredicto rojo **`SÍ · DERRAME (0,91)`**.
-- **Tú dices:**
-  > *"Clic uno, la trampa clásica: abrimos un acceso directo **sin pista de desaceleración**. En la puerta de El Cortijo parece un éxito (`-99%`).  
-  > Pero mira Vespucio Norte Troncal: el frenazo devuelve **`3.173 metros` de cola** (`290 s`), la red empeora **`+290%`** (`199,4 s`), se pierden **1.209 viajes/hora**, el Payback **no recupera nunca (`>60 meses`)** y Vespucio Norte pierde **`$867 millones al año`** en TAG. Moviste el taco a la autopista."*
-
-### `[0:34 – 0:54]` (20s) · CLIC `2` → Valle de la Muerte (`35,9 meses`)
-- **Acción (Nahum):** Tecla o clic **`2`** (*Valle de la Muerte*). Salta a `Secuencia y obra` en fase `Obra sin refuerzo` (gráfico Payback).
-- **Tú dices:**
-  > *"Clic dos: agregamos pista de desaceleración, semáforos y bahía. Post-obra funciona perfecto (`19,6 s`, cero spillback).  
-  > **Pero nadie modela los 8 meses de construcción.** Cerrando 2 pistas de día, la demora salta a **`202,5 s`**, la fila llega a **`3.181 m`** encima de los 20 buses/h y destruyes **`563.569 horas-persona`**. La ciudad entra en el Valle de la Muerte y tarda **`35,9 meses`** —tres años— solo en pagar la obra."*
-
-### `[0:54 – 1:26]` (32s) · CLIC `3` → Secuencia Óptima (`51,1s → 15,2s`) y Payback `0,7m`
+### BLOQUE 2 · SOLUCIÓN INGENIERIL `[0:20 – 1:10]` (50s)
 - **Acción (Nahum):**
-  1. Tecla o clic **`3`** (*Óptimo NudoCero*). En `Secuencia y obra`, alternar gráfico **Secuencia** vs **Payback** (`30,1m → 0,7m`).
-  2. Clic rápido en pestaña **`Terreno e IA`** (mostrar precedente **Walmart DS 133 · UF 98.483**, cofinanciamiento `50/30/20` y precios MDSF 2026).
+  1. **`[0:20 – 0:36]` Acto B — La Trampa (`Preset 1`) + Interruptor `Sin plan / Con Plan de Refuerzo`:** Mostrar primero la trampa (acceso sin pista de desaceleración → troncal salta `25 s → 290 s`, chip rojo **`¿Movió el taco? SÍ`**), y luego alternar el interruptor de obra (`Sin plan` vs `Con Plan de Refuerzo`: **`472.598 → 11.582 h`**).
+  2. **`[0:36 – 0:56]` Acto C — La Decisión + Optimizador 192 combinaciones (Velum):** Mostrar fase `post_construction` (`51 s → 20 s`, **`¿Movió el taco? NO`**) y el barrido del optimizador **Velum** de **192 combinaciones**.
+  3. **`[0:56 – 1:10]` QR Juez + Prueba Viva:** Mostrar el **QR reproducible** (hash determinista) y los botones de prueba en vivo (*Quitar pista de desaceleración*, *Obra de día sin plan*, *Mall abierto +25%* y *What-If* Mistral).
 - **Tú dices:**
-  > *"Clic tres, la solución **NudoCero** —donde nuestro optimizador de **192 combinaciones** dio vuelta la pregunta: **'No elijas una obra, elige una secuencia.'**  
-  > Primero, el precedente real de **Walmart en Autopista Central (Decreto 133 MOP)** costó **UF 98.483** y tardó **5 años** en permisos. Esperar cinco años no es opción: habilitar **Solo la Bahía Interna de Camiones (`$260M`, sin obra vial)** en 2 meses ya baja la demora de **`51,1 s` a `15,2 s` (`-70,3%`)** desde el mes 3 (`791.540 h` a 60 meses).  
-  > Y cuando ejecutas el enlace definitivo con nuestro **Plan de Refuerzo (`$182M`, solo 6,8% del CAPEX de `$2.690M`)** —faena nocturna, 1 pista y 35% camiones fuera de punta— la fila en obra cae **`83%`** (`480 m`) y el **Payback Vial se desploma de `30,1` a `0,7 meses`** con cero spillback."*
+  > *"Para resolverlo sin humo construimos **NudoCero**: un **gemelo digital CTM determinista** que corre en milisegundos con **exactamente la misma demanda y semilla (`#42`)**, acoplado a un **optimizador con Velum que barre las 192 combinaciones posibles** de diseño y plan de obra.  
+  > Mira lo que demuestra en 3 actos:  
+  > **En obra (Acto B):** primero, la trampa clásica —un acceso sin pista de desaceleración limpia la caletera, pero tira la fila a Vespucio Troncal (`25` a `290 segundos`) y prende **`¿Movió el taco? SÍ`**. Segundo, lo que nadie mide: construir sin plan destruye **`472.598 horas-persona`** en 8 meses (`30 meses` de payback). Al activar nuestro **Plan de Refuerzo** (faena nocturna, camiones fuera de punta, desvío y semáforos de contingencia), el daño cae a **`11.582 horas`** (**`-98%`**) y el payback baja a **menos de 1 mes (`0,7 meses`)**.  
+  > **En la decisión (Acto C):** al barrer las **192 combinaciones**, el optimizador descarta 96 que mueven el taco y revela nuestra tesis: **'No elijas una obra, elige una secuencia.'** Incluso habilitar primero la bahía interna de camiones baja la demora de **`51` a `15 segundos`** sin romper la calle, y el enlace completo con plan deja la red en **`20 segundos`** con **`¿Movió el taco? NO`**.  
+  > Y no tienes que creernos: aquí está el **QR del Juez** con el hash reproducible —mismo escenario, mismo resultado— y puedes probar un cambio en vivo ahora mismo."*
 
-### `[1:26 – 1:50]` (24s) · Cierre de Negocio, Escalabilidad + Voz + Ficha 1 Página
-- **Acción (Nahum):** Clic en **`Veredicto Voz (15s)`** (dejar sonar 8s) y clic en **`Ficha Breve`** para mostrar la hoja ejecutiva de 1 página con las 3 cifras hero (`19,6 s`, `0,7 meses`, `UF 98.483`) lista para PDF.
+### BLOQUE 3 · IMPACTO `[1:10 – 1:50]` (40s — Enfoque Principal: Impacto Social + Overview Breve Empresarial)
+- **Acción (Nahum):** Mantener **Acto C** visible (`15.700 h-persona/mes`, `¿Movió el taco? NO`) y abrir brevemente la **Ficha Breve de 1 página** (papel blanco auditable) + opcional **`Veredicto Voz (15s)`** al cerrar.
 - **Tú dices:**
-  > *"Esto cierra el trato entre **Patagónica y Vespucio Norte**: con precios **MDSF 2026** genera **`$856M CLP/año`** en beneficio social, evita que la concesionaria pierda **`$867M/año`** en TAG (sumando `+$5,3M/año`) y justifica cofinanciar **50% Patagónica, 30% Vespucio Norte y 20% IMIV** —respaldado en Contraloría `OF144352N26`.  
-  > Todo ya está en vivo en `nudocero.vercel.app`, estable en 5 semillas, escalable a cualquier polo logístico o enlace MOP de Chile, y sale en esta **Ficha Breve de 1 página**..."*  
-  > *(Suena la voz mientras se ve la Ficha limpia).*  
-  > *"¿Quieres que activemos ahora el **+25% Mall Abierto** o le escribas un escenario What-If en español?"*
+  > *"¿Por qué esto importa de verdad? Por el **impacto social directo sobre las personas**:  
+  > Según el gemelo CTM con la misma demanda, esta secuencia **devuelve `15.700 horas-persona cada mes`** a trabajadores y vecinos del sector, **recorta en `98%` el daño social durante la construcción** (`472.598` a `11.582 horas`, pasando de `30 meses` a **menos de 1 mes** de retorno vial) y **libera los `20 buses por hora` de Red Movilidad** (11 recorridos) **sin mover el taco a otra calle**.  
+  > Valorado con el dato oficial del **MDSF 2026 (`$3.338 pesos por hora-pasajero`)**, eso equivale a **`$856 millones de pesos al año` en valor social del tiempo** —bienestar ciudadano real, no flujo de caja.  
+  > Y en lo empresarial es ejecutable: existe el precedente legal real del **Decreto MOP 133** (en `bcn.cl`), donde Walmart financió obras en Autopista Central (`UF 98.483`). La mitigación vial del nuevo **Mall de Patagónica** (IMIV con plazo SEREMITT de 60 días) y la protección del servicio de **Vespucio Norte** (tarifas TAG 2026 verificadas) hacen viable financiarlo en secuencia —con estimaciones de obra listas para validar el lunes con Patagónica.  
+  > ¿Qué escenario quieres probar en vivo: **quitar la pista de desaceleración**, **obra de día sin plan** o **Mall abierto +25%**?"*
 
 ---
 
-## 3. Jugadas Rápidas de 5 Segundos (Si el Juez Pide Probar en Vivo)
+## 3. El Juez Decide — Jugadas Rápidas de 5 Segundos
 
-| Si el juez dice... | Acción rápida (Nahum) | Qué demostrar (cifras reales) |
+| Si el juez pide... | Acción inmediata (Nahum) | Qué respondemos (regla cero humo) |
 | :--- | :--- | :--- |
-| *"¿Y si abre el mall de US$ 25,2M?"* | Acordeón de demanda → **`+25% Mall Abierto`** | En `1,25×`, Base salta a `267 s`, Preset 1 colapsa a `469 s`, Preset 3 baja a `207 s` (`-22,5%`, cero spillback, Payback `0,0m`). |
-| *"¿Y si cambias la semilla?"* | Abrir acordeón **Robustez 5 semillas** | Probado en `42, 7, 13, 101, 2026`: Preset 1 siempre mueve taco; Preset 2 `34,2–35,9m`; Preset 3 **`0,3–1,3m`**. |
-| *"Pruébame un escenario mío"* | Pestaña `Terreno e IA` → **What-If** (Mistral) | Traduce español → JSON estricto → recalcula el CTM real en ~60 ms. |
-| *"¿Por qué Solo Bahía gana?"* | Pestaña `Secuencia y obra` → gráfico **Secuencia** | A 60m: Todo junto `596.525 h` (mes 11) · Secuencia `645.260 h` (mes 3, obra `38,0 s`) · Solo Bahía `791.540 h` (mes 3). |
+| **Quitar pista de desaceleración** | Botón rápido `Quitar pista` | Recalcula en vivo (~20 ms): Vespucio Troncal salta `25 → 290 s`, prende **`¿Movió el taco? SÍ`**, payback `>60 meses (No recupera)`. |
+| **Obra de día sin plan** | Botón rápido `Obra de día sin plan` | Muestra el Valle de la Muerte: `472.598 h` perdidas en obra (y `563.569 h` / `35,9m` con 2 pistas), castigando a los 20 buses/h. |
+| **Mall abierto +25%** | Botón rápido `Mall abierto +25%` | En `1,25×` según el gemelo CTM: Base explota a `267 s`, sin desaceleración colapsa a `469 s`, solución con refuerzo lo contiene en `207 s` (`¿Movió el taco? NO`). |
+| **Escenario libre en español** | Cuadro `What-If` (Mistral) | Traduce la pregunta del juez a JSON estricto → corre el CTM real → nuevo hash reproducible en el QR. |
+| **¿De dónde salió el CAPEX?** | Abrir Ficha Breve (bloque estimaciones) | *"Lo marcamos explícitamente como **estimación por validar con Patagónica**; en cambio los 20 buses/h, tarifas TAG 2026, MDSF `$3.338/h` y DS MOP 133 (`UF 98.483`) son datos duros verificados vía Croma."* |
 
 ---
 
-## 4. Estructura de 5 Slides — Fase 2: Final en Escenario (3:30–4:00 min)
+## 4. Respuestas a las 7 Preguntas Más Duras del Jurado (Q&A Cero Humo)
 
-*(Detalle completo listo para copiar a Google Slides / Gamma / Figma en [`docs/SLIDES_FINAL_ESCENARIO.md`](SLIDES_FINAL_ESCENARIO.md))*
+1. ***"¿Esto es simulación real o números inventados por una IA?"***  
+   > *"Es **100% simulación física determinista (Cell Transmission Model / CTM)** en Python/NumPy sobre grafo real OSM, con autos (`1,0 PCE`), camiones (`2,8 PCE`), **20 buses Red/h** verificados y propagación física de colas (`spillback`). Validamos estabilidad en **5 semillas** y **5 demandas**. **Velum** solo barre las **192 combinaciones** contra el CTM real, **Mistral** traduce el What-If a JSON y **Croma** cosecha fuentes oficiales."*
 
-| Slide | Tiempo | Título en Pantalla | Cifras Reales Clave |
-| :---: | :---: | :--- | :--- |
-| **1** | `0:30` | **El Cortijo × Vespucio Norte: ¿Alivio real o taco prestado?** | Base `51,1 s` · `1.196 m` fila · `862` pendientes · `20 buses Red/h` · Metro `333 m` · Mall `US$ 25,2M`. |
-| **2** | `0:35` | **Dos trampas invisibles cuando solo comparas "Hoy vs. Después"** | Preset 1: Vespucio `3.173 m` (`+290%`, `>60m`) · Preset 2: obra 8m `202,5 s`, `563.569 h`, Payback `35,9m`. |
-| **3** | `1:30` | **DEMO EN VIVO — Arco de 3 clics + Secuencia NudoCero** | `1` (`>60m`) → `2` (`35,9m`) → `3` (`0,7m`, obra `480 m`, post `19,6 s`) + **192 comb.**: *Solo Bahía* `51,1s → 15,2s`. |
-| **4** | `0:40` | **Negocio real: Patagónica + Vespucio Norte + Precedente DS 133** | CAPEX `$2.690M` + Refuerzo `$182M` (`6,8%`) · `$856M/año` (MDSF 2026) · **Walmart DS 133 (`UF 98.483`, 5 años)** · `OF144352N26` · Reparto `50/30/20`. |
-| **5** | `0:25` | **"No elijas una obra, elige una secuencia."** | Curva 60m (`596.525 h` vs `645.260 h` vs `791.540 h`) + Ficha Breve 1 página PDF + escalabilidad nacional. |
+2. ***"¿Por qué insisten tanto en la diferencia entre valor social y caja?"***  
+   > *"Porque en infraestructura pública y urbana mezclar ambos es vender humo. Los **`$856M CLP/año`** salen del precio social oficial **MDSF 2026 (`$3.338 CLP/h-pasajero`)** sobre las **`15.700 h-persona/mes`** del gemelo CTM: es **valor social del tiempo** para la ciudad y los pasajeros de bus, no plata en la caja de Patagónica ni de Vespucio Norte."*
 
----
+3. ***"¿Y cuánto cuesta construirlo? ¿Ese CAPEX es real?"***  
+   > *"Somos totalmente transparentes: los montos de obra civil y refuerzo son **estimaciones por validar con Patagónica** (por eso ni siquiera los ponemos como cifra hero). Lo que sí es dato duro verificado es el precedente legal **DS MOP 133 (bcn.cl)**, donde Walmart pagó **`UF 98.483`** por obras en Autopista Central, demostrando que el mecanismo de financiamiento privado + mitigación IMIV existe en Chile."*
 
-## 5. Respuestas a las 7 Preguntas Más Duras del Jurado (Q&A)
+4. ***"Si mueven 35% de camiones fuera de punta en obra, ¿no están haciendo trampa con la demanda?"***  
+   > *"La demanda diaria total de El Cortijo es **exactamente la misma** (`2.400 autos/h`, `380 camiones/h` en Base vs Post-Obra). Solo durante los 8 meses de faena modelamos ventanas tempranas coordinadas con bodegas. Y además, el barrido de **192 combinaciones** mostró que habilitar **Solo la Bahía Interna** ya baja la demora de **`51` a `15 s`** con **`0%`** de desplazamiento de camiones."*
 
-### 1. *"¿Esto es un modelo físico real o son números inventados por una IA?"*
-> *"Es **100% simulación física determinista (Cell Transmission Model / CTM)** en Python/NumPy sobre grafo real OSM, con autos (`1,0 PCE`), camiones (`2,8 PCE`), **20 buses Red/h** y derrame físico aguas arriba (`spillback`). Validamos estabilidad en **5 semillas** y **5 demandas**. Los LLMs solo asisten en la interfaz: Mistral traduce What-If a JSON, Croma cosecha fuentes oficiales y Velum explora combinaciones contra el CTM real."*
+5. ***"Un convenio MOP tarda años (ustedes citan Walmart). ¿De qué sirve optimizar 8 meses de obra?"***  
+   > *"Precisamente por eso nuestro lema es **'No elijas una obra, elige una secuencia.'** El precedente **DS MOP 133** tomó ~5 años (2015–2020), mientras un **IMIV** tiene plazo SEREMITT de **60 días** (DS 30) y **Contraloría `OF144352N26`** aclara que modificar concesión no requiere consulta ciudadana obligatoria. La secuencia permite aliviar hoy con la bahía interna y ejecutar la obra definitiva sin destruir **`472.598 horas-persona`** en faena (`-98%`, payback `<1 mes`)."*
 
-### 2. *"Si desplazan 35% de camiones fuera de punta en obra, ¿no están cambiando la demanda?"*
-> *"La demanda diaria total es **exactamente la misma** (`2.400 autos/h`, `380 camiones/h` en Base vs Post-Obra). Solo durante los 8 meses de obra reforzada modelamos ventanas tempranas pagadas dentro de los `$182M` del Plan de Refuerzo. Además, **Solo Bahía de Camiones (`51,1 s → 15,2 s`)** logra **`-70,3%` de demora con `0%` de desplazamiento de camiones** y sin cerrar pistas."*
+6. ***"¿Por qué Vespucio Norte aprobaría o acompañaría esto?"***  
+   > *"Con tarifas TAG 2026 verificadas (P8 `$653 / $1.306 / $1.960`) y concesión vigente hasta **2033**, el incentivo crítico de Vespucio Norte es proteger su nivel de servicio y no comerse un derrame en troncal (`25 → 290 s` en el Preset 1). NudoCero entrega evidencia reproducible con hash y QR de que la solución elegida marca **`¿Movió el taco? NO`**."*
 
-### 3. *"¿Por qué Vespucio Norte cofinanciaría un acceso si el beneficiado es Patagónica?"*
-> *"Con una concesión que factura **273.114 UF/mes** y vence en **2033**, el incentivo real de Vespucio Norte no es ganar `+$5,3M/año` extra —es **evitar perder `-$867M/año` en TAG y niveles de servicio** si se construye un acceso sin pista de desaceleración (Preset 1). Citamos el precedente real **DS 133 (Walmart – Autopista Central, UF 98.483)** para mostrar cómo negociar reparto (**50/30/20**) o partir hoy con la **Bahía interna de `$260M`** sin esperar a la concesionaria."*
-
-### 4. *"¿Cómo calibraron esto en 24 horas sin aforos privados ni pórticos?"*
-> *"Separamos explícitamente **datos 100% verificados vía Croma** (TAG MOP 2026, `12,4%` pesados VNE, precios sociales MDSF 2026, `20 buses/h` PB503, Metro `333 m`, BCN/Contraloría) de los **supuestos de aforo y CAPEX** declarados en `docs/DATOS_VERIFICADOS.md` y desacoplados en YAML. Si el lunes nos entregan aforos UOCT o de pórticos, el CTM recalibra en segundos."*
-
-### 5. *"Un convenio MOP tarda años (ustedes citan 5 años en Walmart). ¿De qué sirve optimizar 8 meses de obra?"*
-> *"Por eso nuestro lema es **'No elijas una obra, elige una secuencia.'** El caso **Walmart (DS 133, 2015–2020)** prueba que esperar al MOP puede tomar 5 años. Ejecutar **Solo la Bahía (`$260M`) en 2 meses** baja la demora de **`51,1 s` a `15,2 s`** desde el mes 3 (`791.540 h` a 60m) y, cuando sí toque construir el acceso definitivo, hace que la obra baje a **`38,0 s`** —¡mejor que hoy!— con Payback de **`0,7 meses`**."*
-
-### 6. *"¿Qué pasa cuando Patagónica abra su Mall Abierto de US$ 25,2M y suba la demanda 25%?"*
-> *"Lo corrimos en nuestra matriz de sensibilidad (`1,25×`) y está a un clic: Base salta a **`266,8 s`**, Preset 1 colapsa a **`469,1 s`** con derrame masivo, y el diseño completo con refuerzo contiene la demora en **`206,8 s` (`-22,5%`, cero spillback, Payback `0,0 meses`)**."*
-
-### 7. *"¿Esto solo sirve para El Cortijo o escala a otros proyectos?"*
-> *"El motor CTM, el optimizador de **192 combinaciones**, la curva de secuencia a 60 meses y el cosechador Croma son agnósticos al lugar: consumen cualquier grafo OSM + demanda + precios MDSF 2026. Cualquier polo logístico, concesionaria MOP, municipio o consultora IMIV en Chile puede auditar su nudo en segundos."*
+7. ***"¿Esto solo sirve para El Cortijo o escala a otras comunas y ciudades?"***  
+   > *"El motor CTM, el optimizador de **192 combinaciones (Velum)**, el **QR reproducible** y el cosechador **Croma** son completamente agnósticos al lugar: cargas cualquier grafo OSM + demanda + precios MDSF 2026 y en segundos evalúas el impacto social real de cualquier acceso, obra pública o corredor de buses en Chile."*
