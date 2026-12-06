@@ -322,6 +322,27 @@ async function main() {
     return `source=${json.source}, ${json.activeRoadworks.length} obras, ${json.tagTariffs.length} tarifas TAG, ${json.permits.length} permisos`;
   });
 
+  // 9. Control remoto QR: POST /api/remote/session -> POST /api/remote/{sid}/action -> GET /api/remote/{sid}
+  await runCheck("Remote QR · POST /api/remote/session -> /action", async () => {
+    const { json: created } = await requestJson("/api/remote/session", { method: "POST" });
+    assert.ok(typeof created.sessionId === "string" && created.sessionId.length === 6, "sessionId inválido");
+    assert.equal(created.seq, 1, "seq inicial debe ser 1");
+    assert.equal(created.step, "A", "step inicial debe ser 'A'");
+    assert.ok(created.summary?.reproducibleHash, "summary.reproducibleHash faltante");
+
+    const { json: acted } = await requestJson(`/api/remote/${created.sessionId}/action`, {
+      method: "POST",
+      body: JSON.stringify({ type: "choose", choice: "sin_pista" }),
+    });
+    assert.equal(acted.seq, 2, "seq tras action debe ser 2");
+    assert.equal(acted.choice, "sin_pista", "choice tras action debe ser 'sin_pista'");
+    assert.equal(acted.summary?.movedCongestion, true, "sin_pista debe marcar movedCongestion=true");
+
+    const { json: fetched } = await requestJson(`/api/remote/${created.sessionId}`, { method: "GET" });
+    assert.equal(fetched.seq, 2, "GET /api/remote/{sid} debe persistir seq=2");
+    return `sid=${created.sessionId} (${created.store || "memory"}), seq 1→2, sin_pista moved=true`;
+  });
+
   const passed = results.filter((r) => r.ok).length;
   const failed = results.length - passed;
   console.log(`\n=== Resumen: ${passed}/${results.length} checks PASS${failed ? ` · ${failed} FAIL` : ""} ===\n`);

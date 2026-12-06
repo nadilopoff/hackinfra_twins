@@ -254,11 +254,19 @@ function applyMapTheme(map: maplibregl.Map, projectorMode: boolean) {
   }
 
   const roadColorExpr: maplibregl.ExpressionSpecification = projectorMode
-    ? ["interpolate", ["linear"], ["get", "occupancy"], 0.15, "#059669", 0.52, "#d97706", 0.8, "#dc2626"]
-    : ["interpolate", ["linear"], ["get", "occupancy"], 0.15, "#10b981", 0.52, "#f59e0b", 0.8, "#ef4444"];
+    ? ["interpolate", ["linear"], ["get", "visualLoad"], 0.18, "#059669", 0.52, "#d97706", 0.76, "#dc2626"]
+    : ["interpolate", ["linear"], ["get", "visualLoad"], 0.18, "#10b981", 0.52, "#f59e0b", 0.76, "#ef4444"];
+
+  const roadOpacityExpr: maplibregl.ExpressionSpecification = projectorMode
+    ? ["interpolate", ["linear"], ["get", "visualLoad"], 0.15, 0.84, 0.72, 1.0]
+    : ["interpolate", ["linear"], ["get", "visualLoad"], 0.15, 0.78, 0.72, 0.98];
+
+  const glowOpacityExpr: maplibregl.ExpressionSpecification = projectorMode
+    ? ["interpolate", ["linear"], ["get", "visualLoad"], 0.45, 0, 0.8, 0.16]
+    : ["interpolate", ["linear"], ["get", "visualLoad"], 0.45, 0, 0.8, 0.24];
 
   if (map.getLayer("roads-glow")) {
-    map.setPaintProperty("roads-glow", "line-opacity", projectorMode ? 0.08 : 0.14);
+    map.setPaintProperty("roads-glow", "line-opacity", glowOpacityExpr);
     map.setPaintProperty("roads-glow", "line-color", roadColorExpr);
   }
   if (map.getLayer("roads-hover")) {
@@ -278,18 +286,19 @@ function applyMapTheme(map: maplibregl.Map, projectorMode: boolean) {
       "roads-casing",
       "line-width",
       projectorMode
-        ? ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 6.4, 0.95, 10.2]
-        : ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 4.8, 0.95, 7.8]
+        ? ["interpolate", ["linear"], ["get", "visualLoad"], 0.15, 5.8, 0.85, 11.0]
+        : ["interpolate", ["linear"], ["get", "visualLoad"], 0.15, 4.4, 0.85, 8.6]
     );
   }
   if (map.getLayer("roads-core")) {
     map.setPaintProperty("roads-core", "line-color", roadColorExpr);
+    map.setPaintProperty("roads-core", "line-opacity", roadOpacityExpr);
     map.setPaintProperty(
       "roads-core",
       "line-width",
       projectorMode
-        ? ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 3.8, 0.95, 7.2]
-        : ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 2.8, 0.95, 5.8]
+        ? ["interpolate", ["linear"], ["get", "visualLoad"], 0.15, 3.2, 0.85, 7.8]
+        : ["interpolate", ["linear"], ["get", "visualLoad"], 0.15, 2.4, 0.85, 6.2]
     );
   }
   if (map.getLayer("roads-proposed-outline")) {
@@ -372,46 +381,63 @@ function interpolatePolyline(coords: [number, number][], t: number): [number, nu
   return coords[coords.length - 1];
 }
 
+function computeVisualLoad(edge: NetworkEdge, st: EdgeFrameState | undefined): number {
+  const occ = st?.occupancy ?? 0.2;
+  if (!st) return occ;
+  const speedDrop = edge.freeFlowKmh > 0 ? Math.max(0, 1 - st.speedKmh / edge.freeFlowKmh) : 0;
+  const queueSignal =
+    st.queueMeters >= 80 && speedDrop > 0.35
+      ? Math.min(0.92, 0.5 + Math.min(1, st.queueMeters / Math.max(180, edge.lengthM * 0.45)) * 0.42)
+      : 0;
+  return Math.min(1, Math.max(occ, speedDrop * 0.85, queueSignal));
+}
+
 function buildRoadsGeoJSON(
   edges: NetworkEdge[],
   stateById: Map<string, EdgeFrameState>
 ): GeoJSON.FeatureCollection<GeoJSON.LineString> {
+  const features = edges
+    .filter((edge) => {
+      if (!Array.isArray(edge.coordinates) || edge.coordinates.length < 2) return false;
+      const st = stateById.get(edge.id);
+      if (edge.isProposedRamp || edge.isDetour) {
+        return Boolean(
+          st && (st.carsCount + st.trucksCount > 0 || st.occupancy > 0 || st.underConstruction)
+        );
+      }
+      return true;
+    })
+    .map((edge) => {
+      const st = stateById.get(edge.id);
+      const visualLoad = computeVisualLoad(edge, st);
+      return {
+        type: "Feature" as const,
+        properties: {
+          id: edge.id,
+          name: edge.name,
+          corridor: edge.corridor,
+          occupancy: st?.occupancy ?? 0.2,
+          visualLoad,
+          speedKmh: st?.speedKmh ?? edge.freeFlowKmh,
+          queueMeters: st?.queueMeters ?? 0,
+          carsCount: st?.carsCount ?? 0,
+          trucksCount: st?.trucksCount ?? 0,
+          underConstruction: st?.underConstruction ? 1 : 0,
+          isProposedRamp: edge.isProposedRamp ? 1 : 0,
+          isDetour: edge.isDetour ? 1 : 0,
+        },
+        geometry: {
+          type: "LineString" as const,
+          coordinates: edge.coordinates,
+        },
+      };
+    })
+    // Draw congested queues cleanly on top of fluid corridors for crisp figure-ground contrast
+    .sort((a, b) => a.properties.visualLoad - b.properties.visualLoad);
+
   return {
     type: "FeatureCollection",
-    features: edges
-      .filter((edge) => {
-        if (!Array.isArray(edge.coordinates) || edge.coordinates.length < 2) return false;
-        const st = stateById.get(edge.id);
-        if (edge.isProposedRamp || edge.isDetour) {
-          return Boolean(
-            st && (st.carsCount + st.trucksCount > 0 || st.occupancy > 0 || st.underConstruction)
-          );
-        }
-        return true;
-      })
-      .map((edge) => {
-        const st = stateById.get(edge.id);
-        return {
-          type: "Feature",
-          properties: {
-            id: edge.id,
-            name: edge.name,
-            corridor: edge.corridor,
-            occupancy: st?.occupancy ?? 0.2,
-            speedKmh: st?.speedKmh ?? edge.freeFlowKmh,
-            queueMeters: st?.queueMeters ?? 0,
-            carsCount: st?.carsCount ?? 0,
-            trucksCount: st?.trucksCount ?? 0,
-            underConstruction: st?.underConstruction ? 1 : 0,
-            isProposedRamp: edge.isProposedRamp ? 1 : 0,
-            isDetour: edge.isDetour ? 1 : 0,
-          },
-          geometry: {
-            type: "LineString",
-            coordinates: edge.coordinates,
-          },
-        };
-      }),
+    features,
   };
 }
 
@@ -575,25 +601,25 @@ export function TrafficMapCanvas({
         data: buildLandmarksGeoJSON(networkRef.current),
       });
 
-      // Subtle corridor halo (restrained, zero neon bloom)
+      // Subtle congestion emphasis only on high-load queues (zero halo noise on fluid roads)
       map.addLayer({
         id: "roads-glow",
         type: "line",
         source: "roads",
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
-          "line-width": ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 6.5, 0.95, 11.5],
+          "line-width": ["interpolate", ["linear"], ["get", "visualLoad"], 0.45, 6, 0.9, 13],
           "line-blur": 4,
-          "line-opacity": 0.14,
+          "line-opacity": ["interpolate", ["linear"], ["get", "visualLoad"], 0.45, 0, 0.8, 0.24],
           "line-color": [
             "interpolate",
             ["linear"],
-            ["get", "occupancy"],
-            0.15,
+            ["get", "visualLoad"],
+            0.18,
             "#10b981",
-            0.55,
+            0.52,
             "#f59e0b",
-            0.82,
+            0.76,
             "#ef4444",
           ],
         },

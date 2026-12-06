@@ -23,6 +23,7 @@ import {
   ParetoCandidate,
   SensitivityResponse,
   SequenceResponse,
+  SimulationPhase,
   SimulationRequest,
 } from "@/types/contract";
 
@@ -821,6 +822,93 @@ export async function generateFicha(
   } catch {
     return { data: buildLocalFicha(sim), mode: "local_demo" };
   }
+}
+
+export type RemoteStep = "A" | "B" | "C";
+
+export type RemoteChoice =
+  | "hoy"
+  | "obra_sin_plan"
+  | "obra_con_plan"
+  | "sin_pista"
+  | "nudocero"
+  | "mall25"
+  | "custom";
+
+export interface RemoteSessionSummary {
+  focus: SimulationPhase;
+  reproducibleHash: string;
+  avgDelaySec: number;
+  baseAvgDelaySec: number;
+  maxQueueMeters: number;
+  caleteraDelaySec: number;
+  movedCongestion: boolean;
+  verdict: string;
+  constructionLostHoursRaw: number;
+  constructionLostHoursReinforced: number;
+  paybackMonthsRaw: number;
+  paybackMonthsReinforced: number;
+  monthlySavedHoursPost: number;
+}
+
+export interface RemoteSessionState {
+  sessionId: string;
+  createdAt: number;
+  updatedAt?: number;
+  seq: number;
+  step: RemoteStep;
+  choice: RemoteChoice;
+  label: string;
+  source: string;
+  request: SimulationRequest;
+  summary: RemoteSessionSummary;
+  question?: string;
+  explanation?: string;
+  store?: "redis" | "memory" | string;
+}
+
+export type RemoteAction =
+  | { type: "goto"; step: RemoteStep }
+  | { type: "choose"; choice: Exclude<RemoteChoice, "custom"> }
+  | { type: "ask"; text: string };
+
+export async function createRemoteSession(): Promise<RemoteSessionState> {
+  return fetchWithTimeout<RemoteSessionState>(
+    `${getApiBaseUrl()}/api/remote/session`,
+    { method: "POST", cache: "no-store" },
+    8000
+  );
+}
+
+export async function getRemoteSession(sid: string): Promise<RemoteSessionState> {
+  const cleanSid = sid.trim().toUpperCase();
+  if (!cleanSid) {
+    throw new Error("Código de sesión vacío");
+  }
+  return fetchWithTimeout<RemoteSessionState>(
+    `${getApiBaseUrl()}/api/remote/${encodeURIComponent(cleanSid)}`,
+    { method: "GET", cache: "no-store" },
+    5000
+  );
+}
+
+export async function sendRemoteAction(
+  sid: string,
+  action: RemoteAction
+): Promise<RemoteSessionState> {
+  const cleanSid = sid.trim().toUpperCase();
+  if (!cleanSid) {
+    throw new Error("Código de sesión vacío");
+  }
+  return fetchWithTimeout<RemoteSessionState>(
+    `${getApiBaseUrl()}/api/remote/${encodeURIComponent(cleanSid)}/action`,
+    {
+      method: "POST",
+      cache: "no-store",
+      body: JSON.stringify(action),
+    },
+    10000
+  );
 }
 
 export async function requestVoiceAudio(text: string): Promise<{ audioUrl?: string; fallback: boolean }> {

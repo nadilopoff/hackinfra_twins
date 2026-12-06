@@ -106,7 +106,7 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
         @media print {
           @page {
             size: A4 portrait;
-            margin: 14mm 16mm;
+            margin: 13mm 15mm;
           }
           html,
           body {
@@ -170,9 +170,9 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
         </div>
 
         {/* 1-Page Executive Brief Content */}
-        <div className="space-y-6 p-7 sm:px-9 sm:py-8 print:space-y-5 print:p-0">
-          {/* Header + 1-line Actionable Verdict (Green Light style) */}
-          <header className="space-y-4 border-b border-[#22262C] pb-6 print:space-y-3 print:border-slate-300 print:pb-4">
+        <div className="space-y-5 p-7 sm:px-9 sm:py-7 print:space-y-4 print:p-0">
+          {/* Header + 1-line Actionable Verdict */}
+          <header className="space-y-3.5 border-b border-[#22262C] pb-5 print:space-y-2.5 print:border-slate-300 print:pb-3.5">
             <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-[#9CA3AF] print:text-[10px] print:text-slate-600">
               <span>NudoCero, evaluación vial El Cortijo y Vespucio Norte</span>
               <span className="font-mono tabular-nums">
@@ -211,7 +211,7 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
             </div>
           </header>
 
-          {/* 3 Hero Figures (McKinsey / Green Light Summary-First) */}
+          {/* 3 Hero Figures (clearly separating CTM outputs vs verified precedent) */}
           <section
             aria-label="Indicadores principales"
             className="print-avoid-break grid grid-cols-1 gap-3 sm:grid-cols-3 print:grid-cols-3 print:gap-3"
@@ -235,13 +235,13 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
                 </span>
               </div>
               <div className="mt-1.5 text-[11px] tabular-nums text-[#6B7280] print:text-[9px] print:text-slate-600">
-                Base hoy: {formatInt(base.avgDelaySec)} s (solo bahía logra 15,2 s)
+                Según el gemelo CTM, con la misma demanda (base hoy: {formatInt(base.avgDelaySec)} s)
               </div>
             </div>
 
             <div className="rounded-lg border border-[#22262C] bg-[#171A1F] p-4 print:border-slate-300 print:bg-slate-50 print:p-3">
               <div className="text-xs text-[#9CA3AF] print:text-[10px] print:text-slate-600">
-                Payback con refuerzo
+                Payback vial con refuerzo
               </div>
               <div
                 className={`mt-1.5 font-mono text-2xl font-semibold tabular-nums leading-tight print:text-xl ${
@@ -253,31 +253,31 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
                 {paybackReinfLabel}
               </div>
               <div className="mt-1.5 text-[11px] tabular-nums text-[#6B7280] print:text-[9px] print:text-slate-600">
-                Sin plan: {paybackRawLabel} (refuerzo ${formatInt(sim.payback.reinforcementCostMClp)}M)
+                Según el gemelo CTM (sin plan: {paybackRawLabel})
               </div>
             </div>
 
             <div className="rounded-lg border border-[#22262C] bg-[#171A1F] p-4 print:border-slate-300 print:bg-slate-50 print:p-3">
               <div className="text-xs text-[#9CA3AF] print:text-[10px] print:text-slate-600">
-                Precedente privado MOP
+                Precedente privado MOP (verificado)
               </div>
               <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[#F3F4F6] print:text-xl print:text-slate-950">
                 UF 98.483
               </div>
               <div className="mt-1.5 text-[11px] text-[#6B7280] print:text-[9px] print:text-slate-600">
-                Decreto 133 Walmart – Autopista Central (~5 años)
+                DS MOP 133 Walmart – Autopista Central (fuente bcn.cl)
               </div>
             </div>
           </section>
 
           {/* Clean 4-Phase Table */}
           <section className="print-avoid-break">
-            <div className="mb-2.5 flex items-baseline justify-between gap-2">
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-sm font-semibold text-[#F3F4F6] print:text-xs print:text-slate-950">
-                Comparación de 4 fases con idéntica demanda
+                Comparación de 4 fases según el gemelo CTM, con la misma demanda
               </h3>
               <span className="text-xs tabular-nums text-[#6B7280] print:text-[10px] print:text-slate-500">
-                Obra de {Math.round(sim.request.construction.durationMonths)} meses, motor CTM determinista
+                Obra de {Math.round(sim.request.construction.durationMonths)} meses, semilla {Math.round(sim.request.seed)}
               </span>
             </div>
 
@@ -330,67 +330,71 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
             </div>
           </section>
 
-          {/* Concise Permits & Concession Incentives Block */}
-          <section className="print-avoid-break grid gap-6 border-t border-[#22262C] pt-5 md:grid-cols-2 print:grid-cols-2 print:gap-5 print:border-slate-300 print:pt-4">
-            {/* Incentives & Sequence */}
+          {/* Concise Bottom Block: Model Estimates vs Verified Ground Truth */}
+          <section className="print-avoid-break grid gap-6 border-t border-[#22262C] pt-4 md:grid-cols-2 print:grid-cols-2 print:gap-5 print:border-slate-300 print:pt-3.5">
+            {/* Left: Sequence, Social Value & Cost Estimates (clearly labeled) */}
             <div className="space-y-3">
               <h3 className="text-sm font-semibold text-[#F3F4F6] print:text-xs print:text-slate-950">
-                Secuencia e incentivos de concesión
+                Secuencia, valor social y estimaciones
               </h3>
+
               <p className="text-xs leading-relaxed text-[#9CA3AF] print:text-[11px] print:text-slate-700">
-                Habilitar primero la bahía interna de camiones ($260M CLP, sin obra vial) reduce la demora de 51,1 s a 15,2 s desde el mes 3 (791.540 h ahorradas a 60 meses) mientras se tramita el enlace definitivo para el Mall Abierto (US$ 25,2M).
+                Según el gemelo CTM, con la misma demanda, habilitar primero la bahía interna de camiones baja la demora de 51,1 s a 15,2 s desde el mes 3 (15.700 h-persona/mes ahorradas en régimen post-obra con la solución completa).
               </p>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[#22262C] pt-3 text-xs print:border-slate-200 print:pt-2 print:text-[11px]">
-                <div>
-                  <dt className="text-[11px] text-[#6B7280] print:text-[9px] print:text-slate-500">
-                    CAPEX obra completa
-                  </dt>
-                  <dd className="font-mono font-semibold tabular-nums text-[#F3F4F6] print:text-slate-950">
-                    ${formatInt(sim.payback.capexMClp)}M CLP
-                  </dd>
+
+              <div className="rounded-lg border border-[#22262C] bg-[#171A1F]/70 p-3 text-xs print:border-slate-200 print:bg-slate-50 print:p-2.5 print:text-[11px]">
+                <div className="text-[11px] text-[#9CA3AF] print:text-[9px] print:text-slate-600">
+                  Valor social del tiempo (MDSF 2026: $3.338/h pax), no flujo de caja
                 </div>
-                <div>
-                  <dt className="text-[11px] text-[#6B7280] print:text-[9px] print:text-slate-500">
-                    Beneficio social (MDSF 2026)
-                  </dt>
-                  <dd className="font-mono font-semibold tabular-nums text-[#F3F4F6] print:text-slate-950">
-                    ${formatInt(sim.payback.socialBenefitAnnualMClp)}M/año
-                  </dd>
+                <div className="mt-1 flex items-baseline justify-between gap-2">
+                  <span className="font-mono text-base font-semibold tabular-nums text-[#F3F4F6] print:text-sm print:text-slate-950">
+                    ${formatInt(sim.payback.socialBenefitAnnualMClp)}M CLP/año
+                  </span>
+                  <span className="font-mono text-[11px] tabular-nums text-[#9CA3AF] print:text-[9px] print:text-slate-600">
+                    +{formatInt(sim.payback.monthlySavedHoursPost)} h-pax/mes (CTM)
+                  </span>
                 </div>
-                <div>
-                  <dt className="text-[11px] text-[#6B7280] print:text-[9px] print:text-slate-500">
-                    Flujo TAG Pórtico P8
-                  </dt>
-                  <dd
-                    className={`font-mono font-semibold tabular-nums ${
+              </div>
+
+              {/* Discreet unverified cost & concession estimates */}
+              <div className="space-y-1.5 border-t border-[#22262C] pt-2.5 text-[11px] leading-relaxed text-[#9CA3AF] print:border-slate-200 print:pt-2 print:text-[10px] print:text-slate-600">
+                <p className="m-0 tabular-nums">
+                  <span className="font-medium text-[#D1D5DB] print:text-slate-800">
+                    Costos (estimación por validar con Patagónica):
+                  </span>{" "}
+                  CAPEX obra ${formatInt(sim.payback.capexMClp)}M CLP, plan de refuerzo $
+                  {formatInt(sim.payback.reinforcementCostMClp)}M CLP.
+                </p>
+                <p className="m-0 tabular-nums">
+                  <span className="font-medium text-[#D1D5DB] print:text-slate-800">
+                    Efecto TAG P8 estimado (CTM) y reparto sugerido:
+                  </span>{" "}
+                  <span
+                    className={
                       tagDelta < 0
-                        ? "text-[#FCA5A5] print:text-red-800"
-                        : "text-[#86EFAC] print:text-emerald-800"
-                    }`}
+                        ? "font-mono text-[#FCA5A5] print:text-red-800"
+                        : "font-mono text-[#86EFAC] print:text-emerald-800"
+                    }
                   >
                     {tagDelta > 0 ? `+$${formatInt(tagDelta)}M/año` : `-$${formatInt(Math.abs(tagDelta))}M/año`}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[11px] text-[#6B7280] print:text-[9px] print:text-slate-500">
-                    Cofinanciamiento sugerido
-                  </dt>
-                  <dd className="font-mono font-semibold tabular-nums text-[#F3F4F6] print:text-slate-950">
-                    {Math.round(coFunding.patagonicaPct)}% / {Math.round(coFunding.concessionairePct)}% /{" "}
-                    {Math.round(coFunding.publicImivPct)}%
-                  </dd>
-                </div>
-              </dl>
-              <p className="text-[10px] text-[#6B7280] print:text-[9px] print:text-slate-500">
-                Reparto: Patagónica, Concesionaria Vespucio Norte (vence 2033) y mitigación IMIV.
-              </p>
+                  </span>
+                  ; cofinanciamiento Patagónica {Math.round(coFunding.patagonicaPct)}%, Vespucio Norte{" "}
+                  {Math.round(coFunding.concessionairePct)}%, IMIV {Math.round(coFunding.publicImivPct)}%.
+                </p>
+              </div>
             </div>
 
-            {/* Permits & Croma Ground Truth */}
+            {/* Right: Verified Ground Truth & Permits (with source labels) */}
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold text-[#F3F4F6] print:text-xs print:text-slate-950">
-                Permisos clave y contexto verificado (Croma)
-              </h3>
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="text-sm font-semibold text-[#F3F4F6] print:text-xs print:text-slate-950">
+                  Datos duros verificados y permisos
+                </h3>
+                <span className="text-[10px] text-[#6B7280] print:text-[9px] print:text-slate-500">
+                  Fuentes oficiales vía Croma
+                </span>
+              </div>
+
               <div className="divide-y divide-[#22262C] rounded-lg border border-[#22262C] bg-[#171A1F]/60 print:divide-slate-200 print:border-slate-200 print:bg-white">
                 {groundTruth.permits.slice(0, 3).map((p) => (
                   <div
@@ -404,9 +408,21 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
                   </div>
                 ))}
               </div>
-              <p className="text-[11px] leading-relaxed text-[#9CA3AF] print:text-[10px] print:text-slate-600">
-                Contexto verificado en terreno: 20 buses Red Movilidad/h en caletera oriente (PB503), Metro Los Libertadores a 333 m, precios MDSF 2026 ($3.338/h-pax y $12.954/h-camión) y Contraloría OF144352N26 (sin consulta ciudadana obligatoria para modificar concesión).
-              </p>
+
+              <ul className="m-0 list-none space-y-1 p-0 text-[11px] leading-relaxed text-[#9CA3AF] print:text-[10px] print:text-slate-700">
+                <li>
+                  <strong className="font-medium text-[#D1D5DB] print:text-slate-900">Red Movilidad (verificado):</strong>{" "}
+                  20 buses/h en caletera oriente (PB503), 11 recorridos frente a El Cortijo y Metro Los Libertadores a 333 m.
+                </li>
+                <li>
+                  <strong className="font-medium text-[#D1D5DB] print:text-slate-900">MOP y MDSF 2026 (verificado):</strong>{" "}
+                  tarifas TAG P8 ($653 / $1.306 / $1.960), concesión Vespucio Norte hasta 2033 y valor social $3.338/h-pax ($12.954/h-camión).
+                </li>
+                <li>
+                  <strong className="font-medium text-[#D1D5DB] print:text-slate-900">Normativa bcn.cl / CGR (verificado):</strong>{" "}
+                  DS MOP 133 (Walmart UF 98.483), DS 270, IMIV 60 días (DS 30 MTT) y OF144352N26 (sin consulta ciudadana obligatoria).
+                </li>
+              </ul>
             </div>
           </section>
         </div>
