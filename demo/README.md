@@ -27,7 +27,7 @@ Abrir http://localhost:3100. Backend opcional (desde la raíz del repo):
 6. **Si se cae el backend**: el encabezado cambia a "Sin backend". Presets, tour, optimizador, robustez,
    secuencia y ficha siguen funcionando con resultados precalculados del mismo motor. Solo "¿Qué pasa si…?" queda
    deshabilitado. Reiniciar uvicorn: el front lo detecta solo en ≤15 s.
-7. **Plan C**: video del tour sin backend ni internet: `screenshots/tour.mp4` (2 min 44 s, 1366×768).
+7. **Plan C**: video de respaldo del flujo completo en producción: `screenshots/tour.mp4` (1 min 51 s, 1600×900, sin audio): actos A·B·C, QR, celular del juez («Menos molestia en la obra» + acceso directo), suspenso con las 192, resultado con la frase de Velum, «¿Y para la gente?» y 10 s de `/nud0/presentacion`. Se regraba con `node scripts/record-video.js <playwright-core> <dir>` y se compone con ffmpeg (celular superpuesto).
 
 Prueba automatizada sin internet + grabación: `node scripts/offline-tour.js <ruta a playwright-core> <carpeta de salida>`
 (con el front corriendo en :3100; usa Chrome del sistema).
