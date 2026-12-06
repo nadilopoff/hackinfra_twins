@@ -695,22 +695,83 @@ export async function checkBackendHealth(): Promise<BackendMode> {
   return details.mode;
 }
 
-export async function getNetworkGraph(): Promise<{ data: NetworkGraph; mode: BackendMode }> {
+/**
+ * Red vial. `osm: true` = red real de OSM (mismos ids que el gemelo); si la API no responde se usa la copia
+ * estática same-origin (/mock/network.json, idéntica a /api/network) antes que la red dibujada a mano.
+ */
+export async function getNetworkGraph(): Promise<{ data: NetworkGraph; mode: BackendMode; osm: boolean }> {
   try {
     const raw = await fetchWithTimeout<BackendNetworkGeoJson>(
       `${getApiBaseUrl()}/api/network`,
       { method: "GET" },
-      3000
+      8000 // más que el compare (6 s): la red no debe perder esa carrera con API fría
     );
-    return { data: parseNetworkGraph(raw), mode: "fastapi_live" };
+    return { data: parseNetworkGraph(raw), mode: "fastapi_live", osm: true };
   } catch {
-    return { data: EL_CORTIJO_NETWORK, mode: "local_demo" };
+    try {
+      const raw = await fetchWithTimeout<BackendNetworkGeoJson>("/mock/network.json", { method: "GET" }, 3000);
+      return { data: parseNetworkGraph(raw), mode: "local_demo", osm: true };
+    } catch {
+      return { data: EL_CORTIJO_NETWORK, mode: "local_demo", osm: false };
+    }
+  }
+}
+
+/** De dónde salieron las cifras: gemelo en vivo, respuesta precalculada del gemelo, o aproximación local. */
+export type SimSource = "live" | "snapshot" | "approx";
+
+const SNAPSHOT_FILES = [
+  "/mock/preset1_acceso_sin_desaceleracion.json",
+  "/mock/preset2_obra_diurna_sin_refuerzo.json",
+  "/mock/preset3_nudocero_refuerzo.json",
+];
+let snapshotCache: Promise<CompareSimulationResponse[]> | null = null;
+
+function canonicalRequestKey(req: SimulationRequest): string {
+  const r = sanitizeSimulationRequest(req, { omitPhase: true });
+  const d = r.demandProfile;
+  const c = r.construction;
+  const i = r.intervention;
+  return JSON.stringify([
+    Number(r.seed),
+    Number(d.carsPerHour),
+    Number(d.trucksPerHour),
+    Number(d.horizonSec ?? 3600),
+    Number(d.peakMultiplier ?? 1),
+    i.directAccessRamp,
+    i.decelerationLane,
+    i.adaptiveSignals,
+    i.dedicatedTruckBay,
+    Number(c.durationMonths),
+    Number(c.closedLanes),
+    c.nightWorkOnly,
+    Number(c.truckOffPeakShiftPct),
+    c.tempDetourActive,
+    c.tempSignalsActive,
+  ]);
+}
+
+/** Respuesta real del gemelo guardada en /mock para este request exacto (solo se carga si falla la API). */
+async function findSnapshot(req: SimulationRequest): Promise<CompareSimulationResponse | null> {
+  try {
+    if (!snapshotCache) {
+      snapshotCache = Promise.all(
+        SNAPSHOT_FILES.map((f) =>
+          fetchWithTimeout<CompareSimulationResponse>(f, { method: "GET" }, 5000).catch(() => null)
+        )
+      ).then((xs) => xs.filter((x): x is CompareSimulationResponse => Boolean(x && x.request && x.phases)));
+    }
+    const key = canonicalRequestKey(req);
+    const snaps = await snapshotCache;
+    return snaps.find((s) => canonicalRequestKey(s.request) === key) ?? null;
+  } catch {
+    return null;
   }
 }
 
 export async function compareSimulation(
   req: SimulationRequest
-): Promise<{ data: CompareSimulationResponse; mode: BackendMode }> {
+): Promise<{ data: CompareSimulationResponse; mode: BackendMode; source: SimSource }> {
   try {
     const payload = sanitizeSimulationRequest(req, { omitPhase: true });
     const data = await fetchWithTimeout<CompareSimulationResponse>(
@@ -718,9 +779,11 @@ export async function compareSimulation(
       { method: "POST", body: JSON.stringify(payload) },
       6000
     );
-    return { data, mode: "fastapi_live" };
+    return { data, mode: "fastapi_live", source: "live" };
   } catch {
-    return { data: runLocalComparison(req), mode: "local_demo" };
+    const snap = await findSnapshot(req);
+    if (snap) return { data: snap, mode: "local_demo", source: "snapshot" };
+    return { data: runLocalComparison(req), mode: "local_demo", source: "approx" };
   }
 }
 
