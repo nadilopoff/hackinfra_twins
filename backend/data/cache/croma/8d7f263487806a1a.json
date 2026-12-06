@@ -1,0 +1,21 @@
+{
+ "cachedAt": "2026-12-06T06:30:02.188598+00:00",
+ "payload": {
+  "path": "/global/extract/markdown/v1",
+  "payload": {
+   "url": "https://avo2.cl/cronograma/",
+   "effort": "standard",
+   "include_metadata": true
+  }
+ },
+ "value": {
+  "url": "https://avo2.cl/cronograma/",
+  "markdown": "Cronograma – Vespucio Oriente II\n\n# Cronograma de construcción\n\n#### Obras previas\n\n- Diversas tareas previas al inicio de las obras subterráneas (demoliciones, calicatas, cambios de servicios) Enero 2023 – Agosto 2023\n\n#### Obras subterráneas 2023-2028\n\n###### TÚNEL EXPRESO PONIENTE (*)\n\n- Ramal Salida Simón Bolívar Segundo semestre de 2023 a mayo 2028\n- Entrada Blest Gana Segundo semestre de 2023 a marzo 2028\n- Ramal entrada Tobalaba Poniente Segundo semestre de 2023 a abril 2028\n\n###### TÚNEL EXPRESO ORIENTE (*)\n\n- Salida Tobalaba conexión Oriente y norte Segundo semestre de 2023 a abril 2028 \n- Ramal entrada Los Orientales Segundo semestre de 2023 a junio 2028 \n- Área de conexión AVO ll – AVS Segundo semestre de 2023 a mayo 2028\n- Conexión AVO l – AVO ll y especialidades Túneles Segundo semestre de 2023 a mayo 2028\n\n(*) Se iniciarán solo las obras en los sectores que no consideren rescates arqueológicos.\n\n#### Obras superficiales 2023 – 2028\n\n- Piques de ventilación Tercer trimestre 2023 a tercer trimestre 2027\n- Edificio Corporativo Cuatro trimestre 2023 a primer trimestre 2027\n- Eliminación viaducto Grecia Poniente Segundo trimestre 2026 a segundo trimestre 2027\n- Hitos Urbanos Tercer trimestre 2025 a tercer trimestre 2028\n- Remodelación vialidad superficial Segundo trimestre 2025 a tercer trimestre 2028\n- Retiro de desvíos de tránsito Primer trimestre 2028 a tercer trimestre 2028\n- Retiro instalación de faena sur rotonda Grecia Tercer trimestre 2028\n\n###### Contacto (Información, sugerencias y reclamos)\n\nNombre o Razón social (*)",
+  "metadata": {
+   "title": "Cronograma – Vespucio Oriente II",
+   "author": null,
+   "published_at": null,
+   "image": null
+  }
+ }
+}
