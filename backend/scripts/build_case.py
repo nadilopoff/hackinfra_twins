@@ -155,7 +155,8 @@ def build(case_id: str, fetch: bool = False) -> dict:
     res["case"]["specFile"] = str(spec_path.relative_to(ROOT))
     res["intervention"] = {k: spec.get("intervention", {}).get(k) for k in ("name", "note")}
     res["construction"] = {"durationMonths": (spec.get("construction") or {}).get("durationMonths"),
-                           "works": (spec.get("construction") or {}).get("works", [])}
+                           "works": (spec.get("construction") or {}).get("works", []),
+                           "reinforcement": (spec.get("construction") or {}).get("reinforcement") or {}}
     res["variants"] = [_variant(spec, v, res, osm) for v in spec.get("variants", [])]
     res["plausibility"] = _plausibility(res)
     res["seedCheck"] = _seed_check(spec, osm, spec.get("checkSeeds", [1, 7, 42, 99, 123]))

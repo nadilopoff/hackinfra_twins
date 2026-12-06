@@ -8024,7 +8024,12 @@
     "closedLanes": 1,
     "source": "Interpretación del equipo: obra en el empalme Lo Aguirre Sur / caletera (QA Walmart 17-nov-2025). Supuesto"
    }
-  ]
+  ],
+  "reinforcement": {
+   "nightWorkOnly": true,
+   "truckOffPeakShiftPct": 0,
+   "tempSignalsActive": false
+  }
  },
  "variants": [
   {

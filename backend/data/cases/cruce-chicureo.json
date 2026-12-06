@@ -5551,7 +5551,12 @@
     "closedLanes": 0,
     "capFactor": 0.7
    }
-  ]
+  ],
+  "reinforcement": {
+   "nightWorkOnly": true,
+   "truckOffPeakShiftPct": 30,
+   "tempSignalsActive": false
+  }
  },
  "variants": [
   {
