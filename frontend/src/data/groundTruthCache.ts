@@ -342,134 +342,1253 @@ function buildPiecewiseCurve(segments: Array<{ untilMonth: number; monthlyDelta:
 }
 
 /**
- * Snapshot real replicado de backend/data/cache/sequence.json (respaldo 0-fallos offline para POST /api/sequence).
+ * Respuesta real de producción (POST /api/sequence con el preset 3, semilla 42), versionada como respaldo sin conexión.
  */
 export const SEQUENCE_FALLBACK: SequenceResponse = {
-  delaysSec: {
-    base: 51.1,
-    worksAllAtOnce: 59.7,
-    truckBayOnly: 15.2,
-    worksWithBay: 38.0,
-    fullPost: 19.6,
-  },
-  assumptions: {
-    truckBayImplementationMonths: 2,
-    rampStartMonth: 6,
-    rampWorksMonths: 8,
-  },
-  paths: {
-    allAtOnce: {
-      label: "Todo junto (acceso + refuerzo)",
-      curve: buildPiecewiseCurve([
-        { untilMonth: 8, monthlyDelta: -3269.257 },
-        { untilMonth: 60, monthlyDelta: 11974.603 },
-      ]),
-      firstPositiveMonth: 11,
-      cumulativeHours24: 165439.6,
-      cumulativeHours60: 596525.3,
+ "delaysSec": {
+  "base": 49.1,
+  "worksAllAtOnce": 57.8,
+  "truckBayOnly": 15.2,
+  "worksWithBay": 38.0,
+  "fullPost": 19.6
+ },
+ "assumptions": {
+  "truckBayImplementationMonths": 2,
+  "rampStartMonth": 6,
+  "rampWorksMonths": 8
+ },
+ "paths": {
+  "allAtOnce": {
+   "label": "Todo junto (acceso + refuerzo)",
+   "curve": [
+    {
+     "month": 0,
+     "netHours": 0.0
     },
-    nudoceroSequence: {
-      label: "Secuencia nud0: bahía primero, acceso después",
-      curve: buildPiecewiseCurve([
-        { untilMonth: 2, monthlyDelta: 0 },
-        { untilMonth: 6, monthlyDelta: 13647.245 },
-        { untilMonth: 14, monthlyDelta: 4979.914 },
-        { untilMonth: 60, monthlyDelta: 11974.603 },
-      ]),
-      firstPositiveMonth: 3,
-      cumulativeHours24: 214174.3,
-      cumulativeHours60: 645260.0,
+    {
+     "month": 1,
+     "netHours": -3309.9
     },
-    truckBayOnly: {
-      label: "Solo bahía de camiones",
-      curve: buildPiecewiseCurve([
-        { untilMonth: 2, monthlyDelta: 0 },
-        { untilMonth: 60, monthlyDelta: 13647.245 },
-      ]),
-      firstPositiveMonth: 3,
-      cumulativeHours24: 300239.4,
-      cumulativeHours60: 791540.2,
+    {
+     "month": 2,
+     "netHours": -6619.8
     },
+    {
+     "month": 3,
+     "netHours": -9929.7
+    },
+    {
+     "month": 4,
+     "netHours": -13239.6
+    },
+    {
+     "month": 5,
+     "netHours": -16549.4
+    },
+    {
+     "month": 6,
+     "netHours": -19859.3
+    },
+    {
+     "month": 7,
+     "netHours": -23169.2
+    },
+    {
+     "month": 8,
+     "netHours": -26479.1
+    },
+    {
+     "month": 9,
+     "netHours": -15255.9
+    },
+    {
+     "month": 10,
+     "netHours": -4032.7
+    },
+    {
+     "month": 11,
+     "netHours": 7190.5
+    },
+    {
+     "month": 12,
+     "netHours": 18413.6
+    },
+    {
+     "month": 13,
+     "netHours": 29636.8
+    },
+    {
+     "month": 14,
+     "netHours": 40860.0
+    },
+    {
+     "month": 15,
+     "netHours": 52083.2
+    },
+    {
+     "month": 16,
+     "netHours": 63306.4
+    },
+    {
+     "month": 17,
+     "netHours": 74529.6
+    },
+    {
+     "month": 18,
+     "netHours": 85752.8
+    },
+    {
+     "month": 19,
+     "netHours": 96976.0
+    },
+    {
+     "month": 20,
+     "netHours": 108199.2
+    },
+    {
+     "month": 21,
+     "netHours": 119422.3
+    },
+    {
+     "month": 22,
+     "netHours": 130645.5
+    },
+    {
+     "month": 23,
+     "netHours": 141868.7
+    },
+    {
+     "month": 24,
+     "netHours": 153091.9
+    },
+    {
+     "month": 25,
+     "netHours": 164315.1
+    },
+    {
+     "month": 26,
+     "netHours": 175538.3
+    },
+    {
+     "month": 27,
+     "netHours": 186761.5
+    },
+    {
+     "month": 28,
+     "netHours": 197984.7
+    },
+    {
+     "month": 29,
+     "netHours": 209207.9
+    },
+    {
+     "month": 30,
+     "netHours": 220431.0
+    },
+    {
+     "month": 31,
+     "netHours": 231654.2
+    },
+    {
+     "month": 32,
+     "netHours": 242877.4
+    },
+    {
+     "month": 33,
+     "netHours": 254100.6
+    },
+    {
+     "month": 34,
+     "netHours": 265323.8
+    },
+    {
+     "month": 35,
+     "netHours": 276547.0
+    },
+    {
+     "month": 36,
+     "netHours": 287770.2
+    },
+    {
+     "month": 37,
+     "netHours": 298993.4
+    },
+    {
+     "month": 38,
+     "netHours": 310216.6
+    },
+    {
+     "month": 39,
+     "netHours": 321439.7
+    },
+    {
+     "month": 40,
+     "netHours": 332662.9
+    },
+    {
+     "month": 41,
+     "netHours": 343886.1
+    },
+    {
+     "month": 42,
+     "netHours": 355109.3
+    },
+    {
+     "month": 43,
+     "netHours": 366332.5
+    },
+    {
+     "month": 44,
+     "netHours": 377555.7
+    },
+    {
+     "month": 45,
+     "netHours": 388778.9
+    },
+    {
+     "month": 46,
+     "netHours": 400002.1
+    },
+    {
+     "month": 47,
+     "netHours": 411225.3
+    },
+    {
+     "month": 48,
+     "netHours": 422448.5
+    },
+    {
+     "month": 49,
+     "netHours": 433671.6
+    },
+    {
+     "month": 50,
+     "netHours": 444894.8
+    },
+    {
+     "month": 51,
+     "netHours": 456118.0
+    },
+    {
+     "month": 52,
+     "netHours": 467341.2
+    },
+    {
+     "month": 53,
+     "netHours": 478564.4
+    },
+    {
+     "month": 54,
+     "netHours": 489787.6
+    },
+    {
+     "month": 55,
+     "netHours": 501010.8
+    },
+    {
+     "month": 56,
+     "netHours": 512234.0
+    },
+    {
+     "month": 57,
+     "netHours": 523457.2
+    },
+    {
+     "month": 58,
+     "netHours": 534680.3
+    },
+    {
+     "month": 59,
+     "netHours": 545903.5
+    },
+    {
+     "month": 60,
+     "netHours": 557126.7
+    }
+   ],
+   "firstPositiveMonth": 11,
+   "cumulativeHours24": 153091.9,
+   "cumulativeHours60": 557126.7
   },
-  best: "truckBayOnly",
-  verdict:
-    "Con la misma demanda, «Solo bahía de camiones» acumula más horas-persona ahorradas a 60 meses (791.540). Todo junto: 596.525 (rinde desde el mes 11); secuencia nud0: 645.260 (desde el mes 3); solo bahía: 791.540.",
+  "nudoceroSequence": {
+   "label": "Secuencia nud0: bahía primero, acceso después",
+   "curve": [
+    {
+     "month": 0,
+     "netHours": 0.0
+    },
+    {
+     "month": 1,
+     "netHours": 0.0
+    },
+    {
+     "month": 2,
+     "netHours": 0.0
+    },
+    {
+     "month": 3,
+     "netHours": 12897.2
+    },
+    {
+     "month": 4,
+     "netHours": 25794.3
+    },
+    {
+     "month": 5,
+     "netHours": 38691.5
+    },
+    {
+     "month": 6,
+     "netHours": 51588.6
+    },
+    {
+     "month": 7,
+     "netHours": 55811.6
+    },
+    {
+     "month": 8,
+     "netHours": 60034.6
+    },
+    {
+     "month": 9,
+     "netHours": 64257.5
+    },
+    {
+     "month": 10,
+     "netHours": 68480.5
+    },
+    {
+     "month": 11,
+     "netHours": 72703.4
+    },
+    {
+     "month": 12,
+     "netHours": 76926.4
+    },
+    {
+     "month": 13,
+     "netHours": 81149.4
+    },
+    {
+     "month": 14,
+     "netHours": 85372.3
+    },
+    {
+     "month": 15,
+     "netHours": 96595.5
+    },
+    {
+     "month": 16,
+     "netHours": 107818.7
+    },
+    {
+     "month": 17,
+     "netHours": 119041.9
+    },
+    {
+     "month": 18,
+     "netHours": 130265.1
+    },
+    {
+     "month": 19,
+     "netHours": 141488.3
+    },
+    {
+     "month": 20,
+     "netHours": 152711.5
+    },
+    {
+     "month": 21,
+     "netHours": 163934.7
+    },
+    {
+     "month": 22,
+     "netHours": 175157.8
+    },
+    {
+     "month": 23,
+     "netHours": 186381.0
+    },
+    {
+     "month": 24,
+     "netHours": 197604.2
+    },
+    {
+     "month": 25,
+     "netHours": 208827.4
+    },
+    {
+     "month": 26,
+     "netHours": 220050.6
+    },
+    {
+     "month": 27,
+     "netHours": 231273.8
+    },
+    {
+     "month": 28,
+     "netHours": 242497.0
+    },
+    {
+     "month": 29,
+     "netHours": 253720.2
+    },
+    {
+     "month": 30,
+     "netHours": 264943.4
+    },
+    {
+     "month": 31,
+     "netHours": 276166.5
+    },
+    {
+     "month": 32,
+     "netHours": 287389.7
+    },
+    {
+     "month": 33,
+     "netHours": 298612.9
+    },
+    {
+     "month": 34,
+     "netHours": 309836.1
+    },
+    {
+     "month": 35,
+     "netHours": 321059.3
+    },
+    {
+     "month": 36,
+     "netHours": 332282.5
+    },
+    {
+     "month": 37,
+     "netHours": 343505.7
+    },
+    {
+     "month": 38,
+     "netHours": 354728.9
+    },
+    {
+     "month": 39,
+     "netHours": 365952.1
+    },
+    {
+     "month": 40,
+     "netHours": 377175.2
+    },
+    {
+     "month": 41,
+     "netHours": 388398.4
+    },
+    {
+     "month": 42,
+     "netHours": 399621.6
+    },
+    {
+     "month": 43,
+     "netHours": 410844.8
+    },
+    {
+     "month": 44,
+     "netHours": 422068.0
+    },
+    {
+     "month": 45,
+     "netHours": 433291.2
+    },
+    {
+     "month": 46,
+     "netHours": 444514.4
+    },
+    {
+     "month": 47,
+     "netHours": 455737.6
+    },
+    {
+     "month": 48,
+     "netHours": 466960.8
+    },
+    {
+     "month": 49,
+     "netHours": 478184.0
+    },
+    {
+     "month": 50,
+     "netHours": 489407.1
+    },
+    {
+     "month": 51,
+     "netHours": 500630.3
+    },
+    {
+     "month": 52,
+     "netHours": 511853.5
+    },
+    {
+     "month": 53,
+     "netHours": 523076.7
+    },
+    {
+     "month": 54,
+     "netHours": 534299.9
+    },
+    {
+     "month": 55,
+     "netHours": 545523.1
+    },
+    {
+     "month": 56,
+     "netHours": 556746.3
+    },
+    {
+     "month": 57,
+     "netHours": 567969.5
+    },
+    {
+     "month": 58,
+     "netHours": 579192.7
+    },
+    {
+     "month": 59,
+     "netHours": 590415.8
+    },
+    {
+     "month": 60,
+     "netHours": 601639.0
+    }
+   ],
+   "firstPositiveMonth": 3,
+   "cumulativeHours24": 197604.2,
+   "cumulativeHours60": 601639.0
+  },
+  "truckBayOnly": {
+   "label": "Solo bahía de camiones",
+   "curve": [
+    {
+     "month": 0,
+     "netHours": 0.0
+    },
+    {
+     "month": 1,
+     "netHours": 0.0
+    },
+    {
+     "month": 2,
+     "netHours": 0.0
+    },
+    {
+     "month": 3,
+     "netHours": 12897.2
+    },
+    {
+     "month": 4,
+     "netHours": 25794.3
+    },
+    {
+     "month": 5,
+     "netHours": 38691.5
+    },
+    {
+     "month": 6,
+     "netHours": 51588.6
+    },
+    {
+     "month": 7,
+     "netHours": 64485.8
+    },
+    {
+     "month": 8,
+     "netHours": 77382.9
+    },
+    {
+     "month": 9,
+     "netHours": 90280.1
+    },
+    {
+     "month": 10,
+     "netHours": 103177.3
+    },
+    {
+     "month": 11,
+     "netHours": 116074.4
+    },
+    {
+     "month": 12,
+     "netHours": 128971.6
+    },
+    {
+     "month": 13,
+     "netHours": 141868.7
+    },
+    {
+     "month": 14,
+     "netHours": 154765.9
+    },
+    {
+     "month": 15,
+     "netHours": 167663.0
+    },
+    {
+     "month": 16,
+     "netHours": 180560.2
+    },
+    {
+     "month": 17,
+     "netHours": 193457.3
+    },
+    {
+     "month": 18,
+     "netHours": 206354.5
+    },
+    {
+     "month": 19,
+     "netHours": 219251.7
+    },
+    {
+     "month": 20,
+     "netHours": 232148.8
+    },
+    {
+     "month": 21,
+     "netHours": 245046.0
+    },
+    {
+     "month": 22,
+     "netHours": 257943.1
+    },
+    {
+     "month": 23,
+     "netHours": 270840.3
+    },
+    {
+     "month": 24,
+     "netHours": 283737.4
+    },
+    {
+     "month": 25,
+     "netHours": 296634.6
+    },
+    {
+     "month": 26,
+     "netHours": 309531.8
+    },
+    {
+     "month": 27,
+     "netHours": 322428.9
+    },
+    {
+     "month": 28,
+     "netHours": 335326.1
+    },
+    {
+     "month": 29,
+     "netHours": 348223.2
+    },
+    {
+     "month": 30,
+     "netHours": 361120.4
+    },
+    {
+     "month": 31,
+     "netHours": 374017.5
+    },
+    {
+     "month": 32,
+     "netHours": 386914.7
+    },
+    {
+     "month": 33,
+     "netHours": 399811.9
+    },
+    {
+     "month": 34,
+     "netHours": 412709.0
+    },
+    {
+     "month": 35,
+     "netHours": 425606.2
+    },
+    {
+     "month": 36,
+     "netHours": 438503.3
+    },
+    {
+     "month": 37,
+     "netHours": 451400.5
+    },
+    {
+     "month": 38,
+     "netHours": 464297.6
+    },
+    {
+     "month": 39,
+     "netHours": 477194.8
+    },
+    {
+     "month": 40,
+     "netHours": 490091.9
+    },
+    {
+     "month": 41,
+     "netHours": 502989.1
+    },
+    {
+     "month": 42,
+     "netHours": 515886.3
+    },
+    {
+     "month": 43,
+     "netHours": 528783.4
+    },
+    {
+     "month": 44,
+     "netHours": 541680.6
+    },
+    {
+     "month": 45,
+     "netHours": 554577.7
+    },
+    {
+     "month": 46,
+     "netHours": 567474.9
+    },
+    {
+     "month": 47,
+     "netHours": 580372.0
+    },
+    {
+     "month": 48,
+     "netHours": 593269.2
+    },
+    {
+     "month": 49,
+     "netHours": 606166.4
+    },
+    {
+     "month": 50,
+     "netHours": 619063.5
+    },
+    {
+     "month": 51,
+     "netHours": 631960.7
+    },
+    {
+     "month": 52,
+     "netHours": 644857.8
+    },
+    {
+     "month": 53,
+     "netHours": 657755.0
+    },
+    {
+     "month": 54,
+     "netHours": 670652.1
+    },
+    {
+     "month": 55,
+     "netHours": 683549.3
+    },
+    {
+     "month": 56,
+     "netHours": 696446.4
+    },
+    {
+     "month": 57,
+     "netHours": 709343.6
+    },
+    {
+     "month": 58,
+     "netHours": 722240.8
+    },
+    {
+     "month": 59,
+     "netHours": 735137.9
+    },
+    {
+     "month": 60,
+     "netHours": 748035.1
+    }
+   ],
+   "firstPositiveMonth": 3,
+   "cumulativeHours24": 283737.4,
+   "cumulativeHours60": 748035.1
+  }
+ },
+ "best": "truckBayOnly",
+ "verdict": "Con la misma demanda, «Solo bahía de camiones» acumula más horas-persona ahorradas a 60 meses (748.035). Todo junto: 557.127 (rinde desde el mes 11); secuencia nud0: 601.639 (desde el mes 3); solo bahía: 748.035."
 };
 
 /**
- * Snapshot real replicado de backend/data/cache/sensitivity.json (respaldo 0-fallos offline para GET /api/sensitivity).
+ * Respuesta real de producción (GET /api/sensitivity), versionada como respaldo sin conexión.
  */
 export const SENSITIVITY_FALLBACK: SensitivityResponse = {
-  seeds: [42, 7, 13, 101, 2026],
-  demandMultipliers: [0.8, 0.9, 1.0, 1.1, 1.25],
-  summary: {
-    preset1_acceso_sin_desaceleracion: {
-      verdictStableAcrossSeeds: true,
-      movedCongestionPost: true,
-      paybackReinforcedMin: 999.0,
-      paybackReinforcedMax: 999.0,
-      byDemand: {
-        "1.0": { moved: true, paybackReinforced: 999.0, postVsBasePct: 290.2 },
-        "0.8": { moved: true, paybackReinforced: 999.0, postVsBasePct: 325.3 },
-        "0.9": { moved: true, paybackReinforced: 999.0, postVsBasePct: 362.0 },
-        "1.1": { moved: true, paybackReinforced: 999.0, postVsBasePct: 153.4 },
-        "1.25": { moved: true, paybackReinforced: 999.0, postVsBasePct: 75.8 },
-      },
+ "seeds": [
+  42,
+  7,
+  13,
+  101,
+  2026
+ ],
+ "demandMultipliers": [
+  0.8,
+  0.9,
+  1.0,
+  1.1,
+  1.25
+ ],
+ "summary": {
+  "preset1_acceso_sin_desaceleracion": {
+   "verdictStableAcrossSeeds": true,
+   "movedCongestionPost": true,
+   "paybackReinforcedMin": 999.0,
+   "paybackReinforcedMax": 999.0,
+   "byDemand": {
+    "1.0": {
+     "moved": true,
+     "paybackReinforced": 999.0,
+     "postVsBasePct": 306.3
     },
-    preset2_obra_diurna_sin_refuerzo: {
-      verdictStableAcrossSeeds: true,
-      movedCongestionPost: false,
-      paybackReinforcedMin: 34.2,
-      paybackReinforcedMax: 35.9,
-      byDemand: {
-        "1.0": { moved: false, paybackReinforced: 35.9, postVsBasePct: -61.6 },
-        "0.8": { moved: false, paybackReinforced: 999.0, postVsBasePct: -93.8 },
-        "0.9": { moved: false, paybackReinforced: 38.1, postVsBasePct: -96.2 },
-        "1.1": { moved: true, paybackReinforced: 30.6, postVsBasePct: -35.1 },
-        "1.25": { moved: false, paybackReinforced: 25.4, postVsBasePct: -22.5 },
-      },
+    "0.8": {
+     "moved": true,
+     "paybackReinforced": 999.0,
+     "postVsBasePct": 377.7
     },
-    preset3_nudocero_refuerzo: {
-      verdictStableAcrossSeeds: true,
-      movedCongestionPost: false,
-      paybackReinforcedMin: 0.3,
-      paybackReinforcedMax: 1.3,
-      byDemand: {
-        "1.0": { moved: false, paybackReinforced: 0.7, postVsBasePct: -61.6 },
-        "0.8": { moved: false, paybackReinforced: 0.0, postVsBasePct: -93.8 },
-        "0.9": { moved: false, paybackReinforced: 0.0, postVsBasePct: -96.2 },
-        "1.1": { moved: true, paybackReinforced: 0.0, postVsBasePct: -35.1 },
-        "1.25": { moved: false, paybackReinforced: 0.0, postVsBasePct: -22.5 },
-      },
+    "0.9": {
+     "moved": true,
+     "paybackReinforced": 999.0,
+     "postVsBasePct": 400.0
     },
+    "1.1": {
+     "moved": true,
+     "paybackReinforced": 999.0,
+     "postVsBasePct": 158.0
+    },
+    "1.25": {
+     "moved": true,
+     "paybackReinforced": 999.0,
+     "postVsBasePct": 77.3
+    }
+   }
   },
-  rows: [
-    { preset: "preset1_acceso_sin_desaceleracion", seed: 42, peakMultiplier: 1.0, movedCongestionPost: true, spillbackScorePost: 0.91, delayBaseSec: 51.1, delayPostSec: 199.4, delayRawSec: 182.3, delayReinforcedSec: 87.5, paybackRaw: 999.0, paybackReinforced: 999.0 },
-    { preset: "preset1_acceso_sin_desaceleracion", seed: 7, peakMultiplier: 1.0, movedCongestionPost: true, spillbackScorePost: 0.92, delayBaseSec: 52.1, delayPostSec: 201.6, delayRawSec: 183.4, delayReinforcedSec: 89.1, paybackRaw: 999.0, paybackReinforced: 999.0 },
-    { preset: "preset1_acceso_sin_desaceleracion", seed: 13, peakMultiplier: 1.0, movedCongestionPost: true, spillbackScorePost: 0.942, delayBaseSec: 46.0, delayPostSec: 196.4, delayRawSec: 175.9, delayReinforcedSec: 82.8, paybackRaw: 999.0, paybackReinforced: 999.0 },
-    { preset: "preset1_acceso_sin_desaceleracion", seed: 101, peakMultiplier: 1.0, movedCongestionPost: true, spillbackScorePost: 0.937, delayBaseSec: 47.9, delayPostSec: 195.3, delayRawSec: 176.6, delayReinforcedSec: 81.1, paybackRaw: 999.0, paybackReinforced: 999.0 },
-    { preset: "preset1_acceso_sin_desaceleracion", seed: 2026, peakMultiplier: 1.0, movedCongestionPost: true, spillbackScorePost: 0.939, delayBaseSec: 47.6, delayPostSec: 203.0, delayRawSec: 178.9, delayReinforcedSec: 85.3, paybackRaw: 999.0, paybackReinforced: 999.0 },
-    { preset: "preset1_acceso_sin_desaceleracion", seed: 42, peakMultiplier: 0.8, movedCongestionPost: true, spillbackScorePost: 0.967, delayBaseSec: 14.6, delayPostSec: 62.1, delayRawSec: 80.1, delayReinforcedSec: 10.4, paybackRaw: 999.0, paybackReinforced: 999.0 },
-    { preset: "preset1_acceso_sin_desaceleracion", seed: 42, peakMultiplier: 0.9, movedCongestionPost: true, spillbackScorePost: 0.989, delayBaseSec: 26.3, delayPostSec: 121.5, delayRawSec: 121.6, delayReinforcedSec: 34.1, paybackRaw: 999.0, paybackReinforced: 999.0 },
-    { preset: "preset1_acceso_sin_desaceleracion", seed: 42, peakMultiplier: 1.1, movedCongestionPost: true, spillbackScorePost: 0.795, delayBaseSec: 117.5, delayPostSec: 297.7, delayRawSec: 273.0, delayReinforcedSec: 151.8, paybackRaw: 999.0, paybackReinforced: 999.0 },
-    { preset: "preset1_acceso_sin_desaceleracion", seed: 42, peakMultiplier: 1.25, movedCongestionPost: true, spillbackScorePost: 0.64, delayBaseSec: 266.8, delayPostSec: 469.1, delayRawSec: 460.9, delayReinforcedSec: 308.1, paybackRaw: 999.0, paybackReinforced: 999.0 },
-    { preset: "preset2_obra_diurna_sin_refuerzo", seed: 42, peakMultiplier: 1.0, movedCongestionPost: false, spillbackScorePost: 0.0, delayBaseSec: 51.1, delayPostSec: 19.6, delayRawSec: 202.5, delayReinforcedSec: 202.5, paybackRaw: 35.9, paybackReinforced: 35.9 },
-    { preset: "preset2_obra_diurna_sin_refuerzo", seed: 7, peakMultiplier: 1.0, movedCongestionPost: false, spillbackScorePost: 0.0, delayBaseSec: 52.1, delayPostSec: 19.9, delayRawSec: 203.6, delayReinforcedSec: 203.6, paybackRaw: 35.0, paybackReinforced: 35.0 },
-    { preset: "preset2_obra_diurna_sin_refuerzo", seed: 13, peakMultiplier: 1.0, movedCongestionPost: false, spillbackScorePost: 0.0, delayBaseSec: 46.0, delayPostSec: 14.4, delayRawSec: 196.2, delayReinforcedSec: 196.2, paybackRaw: 35.6, paybackReinforced: 35.6 },
-    { preset: "preset2_obra_diurna_sin_refuerzo", seed: 101, peakMultiplier: 1.0, movedCongestionPost: false, spillbackScorePost: 0.0, delayBaseSec: 47.9, delayPostSec: 15.2, delayRawSec: 196.8, delayReinforcedSec: 196.8, paybackRaw: 34.2, paybackReinforced: 34.2 },
-    { preset: "preset2_obra_diurna_sin_refuerzo", seed: 2026, peakMultiplier: 1.0, movedCongestionPost: false, spillbackScorePost: 0.0, delayBaseSec: 47.6, delayPostSec: 15.6, delayRawSec: 199.1, delayReinforcedSec: 199.1, paybackRaw: 35.3, paybackReinforced: 35.3 },
-    { preset: "preset2_obra_diurna_sin_refuerzo", seed: 42, peakMultiplier: 0.8, movedCongestionPost: false, spillbackScorePost: 0.0, delayBaseSec: 14.6, delayPostSec: 0.9, delayRawSec: 102.9, delayReinforcedSec: 102.9, paybackRaw: 999.0, paybackReinforced: 999.0 },
-    { preset: "preset2_obra_diurna_sin_refuerzo", seed: 42, peakMultiplier: 0.9, movedCongestionPost: false, spillbackScorePost: 0.0, delayBaseSec: 26.3, delayPostSec: 1.0, delayRawSec: 142.7, delayReinforcedSec: 142.7, paybackRaw: 38.1, paybackReinforced: 38.1 },
-    { preset: "preset2_obra_diurna_sin_refuerzo", seed: 42, peakMultiplier: 1.1, movedCongestionPost: true, spillbackScorePost: 0.12, delayBaseSec: 117.5, delayPostSec: 76.2, delayRawSec: 293.1, delayReinforcedSec: 293.1, paybackRaw: 30.6, paybackReinforced: 30.6 },
-    { preset: "preset2_obra_diurna_sin_refuerzo", seed: 42, peakMultiplier: 1.25, movedCongestionPost: false, spillbackScorePost: 0.0, delayBaseSec: 266.8, delayPostSec: 206.8, delayRawSec: 481.8, delayReinforcedSec: 481.8, paybackRaw: 25.4, paybackReinforced: 25.4 },
-    { preset: "preset3_nudocero_refuerzo", seed: 42, peakMultiplier: 1.0, movedCongestionPost: false, spillbackScorePost: 0.0, delayBaseSec: 51.1, delayPostSec: 19.6, delayRawSec: 182.3, delayReinforcedSec: 59.7, paybackRaw: 30.1, paybackReinforced: 0.7 },
-    { preset: "preset3_nudocero_refuerzo", seed: 7, peakMultiplier: 1.0, movedCongestionPost: false, spillbackScorePost: 0.0, delayBaseSec: 52.1, delayPostSec: 19.9, delayRawSec: 183.4, delayReinforcedSec: 63.1, paybackRaw: 29.4, paybackReinforced: 1.2 },
-    { preset: "preset3_nudocero_refuerzo", seed: 13, peakMultiplier: 1.0, movedCongestionPost: false, spillbackScorePost: 0.0, delayBaseSec: 46.0, delayPostSec: 14.4, delayRawSec: 175.9, delayReinforcedSec: 56.2, paybackRaw: 29.8, paybackReinforced: 1.0 },
-    { preset: "preset3_nudocero_refuerzo", seed: 101, peakMultiplier: 1.0, movedCongestionPost: false, spillbackScorePost: 0.0, delayBaseSec: 47.9, delayPostSec: 15.2, delayRawSec: 176.6, delayReinforcedSec: 54.3, paybackRaw: 28.6, paybackReinforced: 0.3 },
-    { preset: "preset3_nudocero_refuerzo", seed: 2026, peakMultiplier: 1.0, movedCongestionPost: false, spillbackScorePost: 0.0, delayBaseSec: 47.6, delayPostSec: 15.6, delayRawSec: 178.9, delayReinforcedSec: 59.2, paybackRaw: 29.6, paybackReinforced: 1.3 },
-    { preset: "preset3_nudocero_refuerzo", seed: 42, peakMultiplier: 0.8, movedCongestionPost: false, spillbackScorePost: 0.0, delayBaseSec: 14.6, delayPostSec: 0.9, delayRawSec: 80.1, delayReinforcedSec: 7.4, paybackRaw: 45.0, paybackReinforced: 0.0 },
-    { preset: "preset3_nudocero_refuerzo", seed: 42, peakMultiplier: 0.9, movedCongestionPost: false, spillbackScorePost: 0.0, delayBaseSec: 26.3, delayPostSec: 1.0, delayRawSec: 121.6, delayReinforcedSec: 16.8, paybackRaw: 30.2, paybackReinforced: 0.0 },
-    { preset: "preset3_nudocero_refuerzo", seed: 42, peakMultiplier: 1.1, movedCongestionPost: true, spillbackScorePost: 0.12, delayBaseSec: 117.5, delayPostSec: 76.2, delayRawSec: 273.0, delayReinforcedSec: 116.4, paybackRaw: 26.3, paybackReinforced: 0.0 },
-    { preset: "preset3_nudocero_refuerzo", seed: 42, peakMultiplier: 1.25, movedCongestionPost: false, spillbackScorePost: 0.0, delayBaseSec: 266.8, delayPostSec: 206.8, delayRawSec: 460.9, delayReinforcedSec: 240.0, paybackRaw: 22.3, paybackReinforced: 0.0 },
-  ],
+  "preset2_obra_diurna_sin_refuerzo": {
+   "verdictStableAcrossSeeds": true,
+   "movedCongestionPost": false,
+   "paybackReinforcedMin": 37.4,
+   "paybackReinforcedMax": 39.2,
+   "byDemand": {
+    "1.0": {
+     "moved": false,
+     "paybackReinforced": 39.2,
+     "postVsBasePct": -60.1
+    },
+    "0.8": {
+     "moved": false,
+     "paybackReinforced": 999.0,
+     "postVsBasePct": -93.1
+    },
+    "0.9": {
+     "moved": false,
+     "paybackReinforced": 42.7,
+     "postVsBasePct": -95.9
+    },
+    "1.1": {
+     "moved": true,
+     "paybackReinforced": 33.0,
+     "postVsBasePct": -34.0
+    },
+    "1.25": {
+     "moved": false,
+     "paybackReinforced": 26.8,
+     "postVsBasePct": -21.8
+    }
+   }
+  },
+  "preset3_nudocero_refuerzo": {
+   "verdictStableAcrossSeeds": true,
+   "movedCongestionPost": false,
+   "paybackReinforcedMin": 0.4,
+   "paybackReinforcedMax": 1.4,
+   "byDemand": {
+    "1.0": {
+     "moved": false,
+     "paybackReinforced": 0.8,
+     "postVsBasePct": -60.1
+    },
+    "0.8": {
+     "moved": false,
+     "paybackReinforced": 0.0,
+     "postVsBasePct": -93.1
+    },
+    "0.9": {
+     "moved": false,
+     "paybackReinforced": 0.0,
+     "postVsBasePct": -95.9
+    },
+    "1.1": {
+     "moved": true,
+     "paybackReinforced": 0.0,
+     "postVsBasePct": -34.0
+    },
+    "1.25": {
+     "moved": false,
+     "paybackReinforced": 0.0,
+     "postVsBasePct": -21.8
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "preset": "preset1_acceso_sin_desaceleracion",
+   "seed": 42,
+   "peakMultiplier": 1.0,
+   "movedCongestionPost": true,
+   "spillbackScorePost": 0.91,
+   "delayBaseSec": 49.1,
+   "delayPostSec": 199.5,
+   "delayRawSec": 182.3,
+   "delayReinforcedSec": 85.4,
+   "paybackRaw": 999.0,
+   "paybackReinforced": 999.0
+  },
+  {
+   "preset": "preset1_acceso_sin_desaceleracion",
+   "seed": 7,
+   "peakMultiplier": 1.0,
+   "movedCongestionPost": true,
+   "spillbackScorePost": 0.92,
+   "delayBaseSec": 50.1,
+   "delayPostSec": 201.7,
+   "delayRawSec": 183.4,
+   "delayReinforcedSec": 87.0,
+   "paybackRaw": 999.0,
+   "paybackReinforced": 999.0
+  },
+  {
+   "preset": "preset1_acceso_sin_desaceleracion",
+   "seed": 13,
+   "peakMultiplier": 1.0,
+   "movedCongestionPost": true,
+   "spillbackScorePost": 0.942,
+   "delayBaseSec": 44.0,
+   "delayPostSec": 196.5,
+   "delayRawSec": 176.0,
+   "delayReinforcedSec": 80.7,
+   "paybackRaw": 999.0,
+   "paybackReinforced": 999.0
+  },
+  {
+   "preset": "preset1_acceso_sin_desaceleracion",
+   "seed": 101,
+   "peakMultiplier": 1.0,
+   "movedCongestionPost": true,
+   "spillbackScorePost": 0.937,
+   "delayBaseSec": 45.8,
+   "delayPostSec": 195.3,
+   "delayRawSec": 176.6,
+   "delayReinforcedSec": 79.0,
+   "paybackRaw": 999.0,
+   "paybackReinforced": 999.0
+  },
+  {
+   "preset": "preset1_acceso_sin_desaceleracion",
+   "seed": 2026,
+   "peakMultiplier": 1.0,
+   "movedCongestionPost": true,
+   "spillbackScorePost": 0.939,
+   "delayBaseSec": 45.6,
+   "delayPostSec": 203.0,
+   "delayRawSec": 178.9,
+   "delayReinforcedSec": 83.1,
+   "paybackRaw": 999.0,
+   "paybackReinforced": 999.0
+  },
+  {
+   "preset": "preset1_acceso_sin_desaceleracion",
+   "seed": 42,
+   "peakMultiplier": 0.8,
+   "movedCongestionPost": true,
+   "spillbackScorePost": 0.967,
+   "delayBaseSec": 13.0,
+   "delayPostSec": 62.1,
+   "delayRawSec": 80.1,
+   "delayReinforcedSec": 9.5,
+   "paybackRaw": 999.0,
+   "paybackReinforced": 999.0
+  },
+  {
+   "preset": "preset1_acceso_sin_desaceleracion",
+   "seed": 42,
+   "peakMultiplier": 0.9,
+   "movedCongestionPost": true,
+   "spillbackScorePost": 0.989,
+   "delayBaseSec": 24.3,
+   "delayPostSec": 121.5,
+   "delayRawSec": 121.6,
+   "delayReinforcedSec": 32.4,
+   "paybackRaw": 999.0,
+   "paybackReinforced": 999.0
+  },
+  {
+   "preset": "preset1_acceso_sin_desaceleracion",
+   "seed": 42,
+   "peakMultiplier": 1.1,
+   "movedCongestionPost": true,
+   "spillbackScorePost": 0.795,
+   "delayBaseSec": 115.4,
+   "delayPostSec": 297.7,
+   "delayRawSec": 273.0,
+   "delayReinforcedSec": 149.6,
+   "paybackRaw": 999.0,
+   "paybackReinforced": 999.0
+  },
+  {
+   "preset": "preset1_acceso_sin_desaceleracion",
+   "seed": 42,
+   "peakMultiplier": 1.25,
+   "movedCongestionPost": true,
+   "spillbackScorePost": 0.64,
+   "delayBaseSec": 264.6,
+   "delayPostSec": 469.2,
+   "delayRawSec": 460.9,
+   "delayReinforcedSec": 305.6,
+   "paybackRaw": 999.0,
+   "paybackReinforced": 999.0
+  },
+  {
+   "preset": "preset2_obra_diurna_sin_refuerzo",
+   "seed": 42,
+   "peakMultiplier": 1.0,
+   "movedCongestionPost": false,
+   "spillbackScorePost": 0.0,
+   "delayBaseSec": 49.1,
+   "delayPostSec": 19.6,
+   "delayRawSec": 202.5,
+   "delayReinforcedSec": 202.5,
+   "paybackRaw": 39.2,
+   "paybackReinforced": 39.2
+  },
+  {
+   "preset": "preset2_obra_diurna_sin_refuerzo",
+   "seed": 7,
+   "peakMultiplier": 1.0,
+   "movedCongestionPost": false,
+   "spillbackScorePost": 0.0,
+   "delayBaseSec": 50.1,
+   "delayPostSec": 20.0,
+   "delayRawSec": 203.6,
+   "delayReinforcedSec": 203.6,
+   "paybackRaw": 38.3,
+   "paybackReinforced": 38.3
+  },
+  {
+   "preset": "preset2_obra_diurna_sin_refuerzo",
+   "seed": 13,
+   "peakMultiplier": 1.0,
+   "movedCongestionPost": false,
+   "spillbackScorePost": 0.0,
+   "delayBaseSec": 44.0,
+   "delayPostSec": 14.4,
+   "delayRawSec": 196.2,
+   "delayReinforcedSec": 196.2,
+   "paybackRaw": 38.9,
+   "paybackReinforced": 38.9
+  },
+  {
+   "preset": "preset2_obra_diurna_sin_refuerzo",
+   "seed": 101,
+   "peakMultiplier": 1.0,
+   "movedCongestionPost": false,
+   "spillbackScorePost": 0.0,
+   "delayBaseSec": 45.8,
+   "delayPostSec": 15.2,
+   "delayRawSec": 196.8,
+   "delayReinforcedSec": 196.8,
+   "paybackRaw": 37.4,
+   "paybackReinforced": 37.4
+  },
+  {
+   "preset": "preset2_obra_diurna_sin_refuerzo",
+   "seed": 2026,
+   "peakMultiplier": 1.0,
+   "movedCongestionPost": false,
+   "spillbackScorePost": 0.0,
+   "delayBaseSec": 45.6,
+   "delayPostSec": 15.6,
+   "delayRawSec": 199.1,
+   "delayReinforcedSec": 199.1,
+   "paybackRaw": 38.6,
+   "paybackReinforced": 38.6
+  },
+  {
+   "preset": "preset2_obra_diurna_sin_refuerzo",
+   "seed": 42,
+   "peakMultiplier": 0.8,
+   "movedCongestionPost": false,
+   "spillbackScorePost": 0.0,
+   "delayBaseSec": 13.0,
+   "delayPostSec": 0.9,
+   "delayRawSec": 102.9,
+   "delayReinforcedSec": 102.9,
+   "paybackRaw": 999.0,
+   "paybackReinforced": 999.0
+  },
+  {
+   "preset": "preset2_obra_diurna_sin_refuerzo",
+   "seed": 42,
+   "peakMultiplier": 0.9,
+   "movedCongestionPost": false,
+   "spillbackScorePost": 0.0,
+   "delayBaseSec": 24.3,
+   "delayPostSec": 1.0,
+   "delayRawSec": 142.7,
+   "delayReinforcedSec": 142.7,
+   "paybackRaw": 42.7,
+   "paybackReinforced": 42.7
+  },
+  {
+   "preset": "preset2_obra_diurna_sin_refuerzo",
+   "seed": 42,
+   "peakMultiplier": 1.1,
+   "movedCongestionPost": true,
+   "spillbackScorePost": 0.12,
+   "delayBaseSec": 115.4,
+   "delayPostSec": 76.2,
+   "delayRawSec": 293.1,
+   "delayReinforcedSec": 293.1,
+   "paybackRaw": 33.0,
+   "paybackReinforced": 33.0
+  },
+  {
+   "preset": "preset2_obra_diurna_sin_refuerzo",
+   "seed": 42,
+   "peakMultiplier": 1.25,
+   "movedCongestionPost": false,
+   "spillbackScorePost": 0.0,
+   "delayBaseSec": 264.6,
+   "delayPostSec": 206.8,
+   "delayRawSec": 481.8,
+   "delayReinforcedSec": 481.8,
+   "paybackRaw": 26.8,
+   "paybackReinforced": 26.8
+  },
+  {
+   "preset": "preset3_nudocero_refuerzo",
+   "seed": 42,
+   "peakMultiplier": 1.0,
+   "movedCongestionPost": false,
+   "spillbackScorePost": 0.0,
+   "delayBaseSec": 49.1,
+   "delayPostSec": 19.6,
+   "delayRawSec": 182.3,
+   "delayReinforcedSec": 57.8,
+   "paybackRaw": 33.0,
+   "paybackReinforced": 0.8
+  },
+  {
+   "preset": "preset3_nudocero_refuerzo",
+   "seed": 7,
+   "peakMultiplier": 1.0,
+   "movedCongestionPost": false,
+   "spillbackScorePost": 0.0,
+   "delayBaseSec": 50.1,
+   "delayPostSec": 20.0,
+   "delayRawSec": 183.4,
+   "delayReinforcedSec": 61.1,
+   "paybackRaw": 32.2,
+   "paybackReinforced": 1.3
+  },
+  {
+   "preset": "preset3_nudocero_refuerzo",
+   "seed": 13,
+   "peakMultiplier": 1.0,
+   "movedCongestionPost": false,
+   "spillbackScorePost": 0.0,
+   "delayBaseSec": 44.0,
+   "delayPostSec": 14.4,
+   "delayRawSec": 176.0,
+   "delayReinforcedSec": 54.3,
+   "paybackRaw": 32.7,
+   "paybackReinforced": 1.2
+  },
+  {
+   "preset": "preset3_nudocero_refuerzo",
+   "seed": 101,
+   "peakMultiplier": 1.0,
+   "movedCongestionPost": false,
+   "spillbackScorePost": 0.0,
+   "delayBaseSec": 45.8,
+   "delayPostSec": 15.2,
+   "delayRawSec": 176.6,
+   "delayReinforcedSec": 52.4,
+   "paybackRaw": 31.4,
+   "paybackReinforced": 0.4
+  },
+  {
+   "preset": "preset3_nudocero_refuerzo",
+   "seed": 2026,
+   "peakMultiplier": 1.0,
+   "movedCongestionPost": false,
+   "spillbackScorePost": 0.0,
+   "delayBaseSec": 45.6,
+   "delayPostSec": 15.6,
+   "delayRawSec": 178.9,
+   "delayReinforcedSec": 57.2,
+   "paybackRaw": 32.4,
+   "paybackReinforced": 1.4
+  },
+  {
+   "preset": "preset3_nudocero_refuerzo",
+   "seed": 42,
+   "peakMultiplier": 0.8,
+   "movedCongestionPost": false,
+   "spillbackScorePost": 0.0,
+   "delayBaseSec": 13.0,
+   "delayPostSec": 0.9,
+   "delayRawSec": 80.1,
+   "delayReinforcedSec": 7.4,
+   "paybackRaw": 999.0,
+   "paybackReinforced": 0.0
+  },
+  {
+   "preset": "preset3_nudocero_refuerzo",
+   "seed": 42,
+   "peakMultiplier": 0.9,
+   "movedCongestionPost": false,
+   "spillbackScorePost": 0.0,
+   "delayBaseSec": 24.3,
+   "delayPostSec": 1.0,
+   "delayRawSec": 121.6,
+   "delayReinforcedSec": 15.4,
+   "paybackRaw": 34.0,
+   "paybackReinforced": 0.0
+  },
+  {
+   "preset": "preset3_nudocero_refuerzo",
+   "seed": 42,
+   "peakMultiplier": 1.1,
+   "movedCongestionPost": true,
+   "spillbackScorePost": 0.12,
+   "delayBaseSec": 115.4,
+   "delayPostSec": 76.2,
+   "delayRawSec": 273.0,
+   "delayReinforcedSec": 114.3,
+   "paybackRaw": 28.4,
+   "paybackReinforced": 0.0
+  },
+  {
+   "preset": "preset3_nudocero_refuerzo",
+   "seed": 42,
+   "peakMultiplier": 1.25,
+   "movedCongestionPost": false,
+   "spillbackScorePost": 0.0,
+   "delayBaseSec": 264.6,
+   "delayPostSec": 206.8,
+   "delayRawSec": 460.9,
+   "delayReinforcedSec": 237.7,
+   "paybackRaw": 23.7,
+   "paybackReinforced": 0.0
+  }
+ ]
 };

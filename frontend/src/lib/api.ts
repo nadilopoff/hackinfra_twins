@@ -724,6 +724,8 @@ const SNAPSHOT_FILES = [
   "/mock/preset1_acceso_sin_desaceleracion.json",
   "/mock/preset2_obra_diurna_sin_refuerzo.json",
   "/mock/preset3_nudocero_refuerzo.json",
+  "/mock/preset4_mall25.json",
+  "/mock/preset5_bahia_sola.json",
 ];
 let snapshotCache: Promise<CompareSimulationResponse[]> | null = null;
 

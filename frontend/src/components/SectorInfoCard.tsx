@@ -108,7 +108,7 @@ function Intervention({ c }: { c: InterventionCard }) {
 export function SectorInfoCard({ data, target, onClose }: { data: SectorData; target: InfoTarget; onClose: () => void }) {
   const cards = target.kind === "interventions" ? data.interventions.filter((c) => target.ids.includes(c.id)) : [];
   return (
-    <div className="pointer-events-auto animate-surface-enter absolute right-2.5 top-12 z-20 max-h-[80%] w-[min(92%,340px)] overflow-y-auto rounded-[10px] border border-[#2a2a34] bg-[#0e0e12]/96 p-3.5 text-[#f7f7f9] shadow-2xl backdrop-blur-md">
+    <div className="pointer-events-auto animate-surface-enter absolute right-2.5 top-12 z-20 max-h-[80%] w-[min(92%,340px)] overflow-y-auto rounded-[10px] border border-[#2a2a34] bg-[#0e0e12]/[0.96] p-3.5 text-[#f7f7f9] shadow-2xl backdrop-blur-md">
       <div className="mb-1.5 flex items-start justify-between gap-2">
         <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8893e8]">
           {target.kind === "sector" ? "Sector" : target.kind === "mall" ? "Proyecto" : "Intervención"}

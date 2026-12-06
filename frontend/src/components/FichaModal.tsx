@@ -387,7 +387,7 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
                 </p>
                 <p className="m-0 tabular-nums">
                   <span className="font-semibold text-[#f7f7f9] print:text-slate-800">
-                    Efecto TAG P8 estimado (CTM) y reparto sugerido:
+                    Efecto TAG P8 estimado (según el gemelo) y reparto sugerido:
                   </span>{" "}
                   <span
                     className={

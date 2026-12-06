@@ -79,21 +79,24 @@ function getDemandMetric(
   return matched?.[1];
 }
 
+const fmt1 = (x: number) => x.toLocaleString("es-CL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
 function formatPayback(months: number): string {
-  if (!Number.isFinite(months) || months >= 999) return ">60m";
-  if (months <= 0.05) return "0.0m";
-  return `${months.toFixed(1)}m`;
+  if (!Number.isFinite(months) || months >= 999) return "más de 60 meses";
+  if (months < 1) return "< 1 mes";
+  const r = Math.round(months * 10) / 10;
+  return `${r.toLocaleString("es-CL", { minimumFractionDigits: Number.isInteger(r) ? 0 : 1, maximumFractionDigits: 1 })} meses`;
 }
 
 function formatPaybackRange(minM: number, maxM: number): string {
-  if (minM >= 999 && maxM >= 999) return ">60m";
-  if (Math.abs(minM - maxM) < 0.05) return formatPayback(minM);
+  if (minM >= 999 && maxM >= 999) return "más de 60 meses";
+  if (formatPayback(minM) === formatPayback(maxM)) return formatPayback(minM);
   return `${formatPayback(minM)}–${formatPayback(maxM)}`;
 }
 
 function formatPct(pct: number): string {
   const rounded = Math.round(pct * 10) / 10;
-  return `${rounded > 0 ? "+" : ""}${rounded.toFixed(1)}%`;
+  return `${rounded > 0 ? "+" : ""}${fmt1(rounded)} %`;
 }
 
 function formatDemandDelta(mult: number): string {
@@ -104,7 +107,9 @@ function formatDemandDelta(mult: number): string {
 
 function formatMultiplier(mult: number): string {
   const rounded1 = Math.round(mult * 10) / 10;
-  return Math.abs(mult - rounded1) < 1e-4 ? `${rounded1.toFixed(1)}×` : `${mult.toFixed(2)}×`;
+  return Math.abs(mult - rounded1) < 1e-4
+    ? `${fmt1(rounded1)}×`
+    : `${mult.toLocaleString("es-CL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}×`;
 }
 
 function getHeatmapCellStyle(metric: SensitivityDemandMetrics | undefined): {
@@ -145,7 +150,7 @@ function getHeatmapCellStyle(metric: SensitivityDemandMetrics | undefined): {
       box: "border-amber-500/25 bg-amber-950/20",
       pct: "text-emerald-300",
       tag: "text-amber-300",
-      tagLabel: "Payback largo",
+      tagLabel: "Recuperación lenta",
     };
   }
 
@@ -208,7 +213,7 @@ export function RobustnessPanel({
             Estabilidad en {data.seeds.length} semillas y sensibilidad por demanda
           </h3>
           <p className="mt-0.5 text-xs text-slate-400">
-            Consistencia de veredictos ante variación estocástica y estrés de flujo (0.8× a 1.25×)
+            Consistencia de veredictos ante variación estocástica y estrés de flujo (0,8× a 1,25×)
           </p>
         </div>
 
@@ -272,7 +277,7 @@ export function RobustnessPanel({
 
               <div className="mt-2 space-y-1 border-t border-[#22262C] pt-2 text-[11px] tabular-nums">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Veredicto 1.0×</span>
+                  <span className="text-slate-400">Veredicto 1,0×</span>
                   <span
                     className={`font-medium ${
                       summary.movedCongestionPost ? "text-red-300" : "text-emerald-300"
@@ -283,7 +288,7 @@ export function RobustnessPanel({
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Payback ({data.seeds.length} semillas)</span>
+                  <span className="text-slate-400">Recupera horas de obra ({data.seeds.length} semillas)</span>
                   <span className="font-mono font-semibold text-slate-100">
                     {formatPaybackRange(summary.paybackReinforcedMin, summary.paybackReinforcedMax)}
                   </span>
@@ -293,7 +298,7 @@ export function RobustnessPanel({
                   <div className="flex items-center justify-between text-slate-400">
                     <span>Demora post</span>
                     <span className="font-mono text-slate-300">
-                      {delayRange.min.toFixed(1)}–{delayRange.max.toFixed(1)} s
+                      {fmt1(delayRange.min)}–{fmt1(delayRange.max)} s
                     </span>
                   </div>
                 )}
@@ -314,7 +319,7 @@ export function RobustnessPanel({
               <span className="h-2 w-2 rounded-sm bg-emerald-500/80" /> Robusto
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-sm bg-amber-500/80" /> Umbral o payback largo
+              <span className="h-2 w-2 rounded-sm bg-amber-500/80" /> Umbral o recuperación lenta
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-sm bg-red-500/80" /> Mueve taco
@@ -395,7 +400,7 @@ export function RobustnessPanel({
                             {metric ? formatPct(metric.postVsBasePct) : "—"}
                           </div>
                           <div className="mt-0.5 font-mono text-[10px] text-slate-300">
-                            PB {metric ? formatPayback(metric.paybackReinforced) : "—"}
+                            Recupera {metric ? formatPayback(metric.paybackReinforced) : "—"}
                           </div>
                           <div className={`mt-0.5 text-[10px] font-medium ${cell.tag}`}>
                             {cell.tagLabel}
@@ -416,11 +421,11 @@ export function RobustnessPanel({
         <div className="flex items-start gap-2 rounded-md border border-[#22262C] bg-[#0B0C0E] px-3 py-2 text-xs leading-snug text-slate-300">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
           <div className="tabular-nums">
-            <span className="font-medium text-amber-200">Umbral +10% (1.1×): </span>
+            <span className="font-medium text-amber-200">Umbral +10% (1,1×): </span>
             {p3Stress11 ? (
               <span className="text-slate-400">
                 El modelo alerta derrame marginal aun con diseño completo ({formatPct(p3Stress11.postVsBasePct)} en
-                demora global, payback {formatPayback(p3Stress11.paybackReinforced)}), marcando el punto para activar
+                demora global, recupera las horas de obra en {formatPayback(p3Stress11.paybackReinforced)}), marcando el punto para activar
                 gestión adaptativa.
               </span>
             ) : (
@@ -434,15 +439,15 @@ export function RobustnessPanel({
         <div className="flex items-start gap-2 rounded-md border border-[#22262C] bg-[#0B0C0E] px-3 py-2 text-xs leading-snug text-slate-300">
           <TrendingUp className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" />
           <div className="tabular-nums">
-            <span className="font-medium text-sky-200">Mall abierto +25% (1.25×): </span>
+            <span className="font-medium text-sky-200">Mall abierto +25% (1,25×): </span>
             {p3Mall125 ? (
               <span className="text-slate-400">
-                nud0 mantiene {formatPct(p3Mall125.postVsBasePct)} en demora sin trasladar congestión (payback{" "}
+                nud0 mantiene {formatPct(p3Mall125.postVsBasePct)} en demora sin trasladar congestión (recupera las horas de obra en{" "}
                 {formatPayback(p3Mall125.paybackReinforced)}), absorbiendo el pico de demanda futura.
               </span>
             ) : (
               <span className="text-slate-400">
-                Mantiene reducción neta de demora y payback mínimo bajo estrés de +25% de demanda.
+                Mantiene reducción neta de demora y recuperación rápida bajo estrés de +25% de demanda.
               </span>
             )}
           </div>
