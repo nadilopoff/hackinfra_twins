@@ -140,16 +140,17 @@ Desde ahí puede reenviarla al encargado de la obra.
 ## 3. Las 5 preguntas difíciles (respuesta corta y honesta)
 
 **1. ¿Está calibrado?**
-> «Todavía no contra aforos.
-> - El motor es un modelo de transmisión celular (CTM) propio, sobre 23 arcos de OpenStreetMap, con parámetros de capacidad
->   HCM.
-> - La demanda (2.400 autos/h y 380 camiones/h en punta) y su reparto son supuestos de orden de magnitud, y los mostramos como
->   tales.
-> - Lo verificado: la tarifa TAG y el 12,4% de vehículos pesados de la concesión (MOP), los buses (Red Movilidad) y el precio
->   social del tiempo (MDSF).
-> - El veredicto del preset nud0 es estable en 5 semillas, y probamos 5 niveles de demanda. Hay un límite: con +10% de
->   demanda, el acceso empieza a cargar la troncal. Por eso decimos que conviene elegir una secuencia.
-> - Lo siguiente es calibrar con aforos de la concesionaria o de la UOCT.»
+> «La autopista sí está contrastada con datos públicos. El acceso de El Cortijo todavía no, porque no hay datos públicos.
+> - **Pórticos del MOP frente a El Cortijo:** P10 (hacia el oriente) registra 61.799 vehículos al día y P11 (hacia el poniente)
+>   55.740 (agosto 2026). El gemelo pone unos 4.100 veh/h en la punta: no exagera la autopista, queda conservador.
+> - **La saturación está donde el MOP la cobra:** P10 tiene tarifa de saturación de 8 a 9 en días hábiles; P11 no.
+>   El gemelo forma la cola justo hacia el oriente y no forma cola hacia el poniente.
+> - **Camiones:** usamos 12 % de pesados en la autopista y la concesionaria reporta entre 12,0 y 13,1 % (2022–2026).
+> - **Límite conocido:** el modelo subcarga la Ruta 5 / Autopista Central frente al modelo ESTRAUS de SECTRA (más de 4.500
+>   veq/h). Eso lo hace conservador respecto del efecto sobre la autopista.
+> - **Sin dato público:** los camiones que llegan a El Cortijo, la caletera y la capacidad de la portería, que es el supuesto
+>   del que más depende la bahía. **El primer dato que le pediríamos a Patagónica es el registro horario de portería.**
+> - El veredicto es estable en 5 semillas y 5 niveles de demanda. Todo está en `docs/CALIBRACION.md`.»
 
 **2. ¿Por qué gana la bahía, si el reto pregunta por el acceso?**
 > «Porque el problema de hoy es la fila de camiones esperando entrar al predio, no la capacidad de Vespucio. Un patio de
@@ -207,6 +208,6 @@ Desde ahí puede reenviarla al encargado de la obra.
   abriendo `localhost:3000/juez` en una segunda ventana.
 - Último recurso: el front de respaldo `demo/` (rama `feat/demo-fallback`) funciona sin backend ni internet, con
   `?tour=1&proyector=1` (tour de 6 pasos con ← →).
-- Si tampoco funciona, mostrar el video `demo/screenshots/tour.mp4` (2:44).
+- Si tampoco funciona, mostrar el video `demo/screenshots/tour.mp4` (1:46).
 - Los mocks de `demo/public/mock/` ya están actualizados a las cifras de este guion (demora base 49 s). Si el motor cambia,
   volver a copiarlos desde `public/mock/` y `backend/data/cache/`.

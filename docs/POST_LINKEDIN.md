@@ -1,6 +1,6 @@
 # Post de LinkedIn (publicar ~8–9 am, domingo 6-dic)
 
-**Adjuntar:** el video `demo/screenshots/tour.mp4` (1:51) subido directo a LinkedIn, no como link de YouTube, porque el video nativo
+**Adjuntar:** el video `demo/screenshots/tour.mp4` (1:46) subido directo a LinkedIn, no como link de YouTube, porque el video nativo
 llega a más gente. Si no se puede, una captura del momento del juez.
 **Links:** van en el primer comentario. LinkedIn muestra menos los posts que llevan links en el cuerpo.
 **Etiquetas:** desde LinkedIn, etiquetar a los integrantes, a Hack Infra Futuro, a Patagónica y a los sponsors que usamos
