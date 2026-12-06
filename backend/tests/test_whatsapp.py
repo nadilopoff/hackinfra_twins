@@ -32,12 +32,13 @@ def test_webhook_flow(monkeypatch):
     to, body = sent[0]
     assert to == "56900000000" and "Gana:" in body and "NO" in body and sid in body
     # reintento de Kapso con el mismo id: no se responde dos veces
+    n_before = len(sent)
     r2 = client.post("/api/whatsapp/webhook", content=raw, headers={"X-Webhook-Signature": _sign(raw, "test_secret")})
-    assert r2.json()["results"] == ["duplicado"] and len(sent) == 1
-    # sin código: responde la ayuda
+    assert r2.json()["results"] == ["duplicado"] and len(sent) == n_before == 2  # ficha + tip; el reintento no manda nada
+    # ya tiene sesión recordada: un texto libre pasa a la conversación con Velum (sin key en tests → plantilla)
     ev2 = {**event, "message": {**event["message"], "id": "wamid.T2", "text": {"body": "hola"}}}
     raw2 = json.dumps(ev2).encode()
-    assert client.post("/api/whatsapp/webhook", content=raw2, headers={"X-Webhook-Signature": _sign(raw2, "test_secret")}).json()["results"] == ["enviado-ayuda"]
+    assert client.post("/api/whatsapp/webhook", content=raw2, headers={"X-Webhook-Signature": _sign(raw2, "test_secret")}).json()["results"][0].startswith("conversa-")
 
 
 def test_buttons(monkeypatch):
