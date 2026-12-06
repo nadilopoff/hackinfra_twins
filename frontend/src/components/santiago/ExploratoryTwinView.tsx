@@ -109,6 +109,9 @@ export function ExploratoryTwinView({ twin, point, phase, onPhase, onBack, short
   const b = base.kpis;
   const isBase = phase === "base";
   const moved = ph.spillback.movedCongestion;
+  // Contrato: movedCongestion solo aplica en post_construction; en obra es false y el derrame
+  // se mide con spillbackScore (> 0 = fila nueva en corredores en riesgo). No decir "No" si hay derrame.
+  const spills = !moved && ((ph.spillback as { spillbackScore?: number }).spillbackScore ?? 0) > 0;
   const persons = (twin as ExploratoryCase & { personHours?: Record<string, number> }).personHours;
   const months = twin.construction?.durationMonths ?? persons?.durationMonths;
 
@@ -303,10 +306,10 @@ export function ExploratoryTwinView({ twin, point, phase, onPhase, onBack, short
               ) : (
                 <span
                   data-testid="twin-moved"
-                  className={`inline-flex items-center gap-1 font-sans text-[13.5px] font-bold ${moved ? "text-[var(--vermilion)]" : "text-[var(--green)]"}`}
+                  className={`inline-flex items-center gap-1 font-sans text-[13.5px] font-bold ${moved ? "text-[var(--vermilion)]" : spills ? "text-[var(--amber)]" : "text-[var(--green)]"}`}
                 >
-                  {moved ? <ShieldAlert className="h-3.5 w-3.5" /> : <ShieldCheck className="h-3.5 w-3.5" />}
-                  {moved ? "Sí" : "No"}
+                  {moved || spills ? <ShieldAlert className="h-3.5 w-3.5" /> : <ShieldCheck className="h-3.5 w-3.5" />}
+                  {moved ? "Sí" : spills ? (phase === "post_construction" ? "Riesgo de derrame" : "La obra derrama fila") : "No"}
                 </span>
               )}
             </div>
