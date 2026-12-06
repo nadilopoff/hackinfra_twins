@@ -20,6 +20,7 @@ def test_webhook_flow(monkeypatch):
     sent = []
     monkeypatch.setattr(whatsapp, "send_text", lambda to, body: sent.append((to, body)) or True)
     monkeypatch.setattr(whatsapp, "send_voice", lambda to, audio: True)
+    monkeypatch.setattr(whatsapp, "send_buttons", lambda to, sid: True)
     sid = client.post("/api/remote/session").json()["sessionId"]
     client.post(f"/api/remote/{sid}/action", json={"type": "optimize", "objective": "obra", "needAccess": True})
     event = {"message": {"id": "wamid.T1", "type": "text", "from": "56900000000", "text": {"body": f"nud0 {sid.lower()}"},
@@ -37,3 +38,22 @@ def test_webhook_flow(monkeypatch):
     ev2 = {**event, "message": {**event["message"], "id": "wamid.T2", "text": {"body": "hola"}}}
     raw2 = json.dumps(ev2).encode()
     assert client.post("/api/whatsapp/webhook", content=raw2, headers={"X-Webhook-Signature": _sign(raw2, "test_secret")}).json()["results"] == ["enviado-ayuda"]
+
+
+def test_buttons(monkeypatch):
+    monkeypatch.setenv("KAPSO_WEBHOOK_SECRET", "test_secret")
+    monkeypatch.setenv("KAPSO_PHONE_NUMBER_ID", "999")
+    sent = []
+    monkeypatch.setattr(whatsapp, "send_text", lambda to, body: sent.append(body) or True)
+    sid = client.post("/api/remote/session").json()["sessionId"]
+    client.post(f"/api/remote/{sid}/action", json={"type": "optimize", "objective": "obra", "needAccess": True})
+    before = client.get(f"/api/remote/{sid}").json()["seq"]
+    for i, kind in enumerate(("alt", "mall", "enc")):
+        ev = {"message": {"id": f"wamid.B{i}", "type": "interactive", "from": "56900000000",
+                          "interactive": {"type": "button_reply", "button_reply": {"id": f"{kind}:{sid}", "title": "x"}},
+                          "kapso": {"direction": "inbound"}}, "phone_number_id": "999"}
+        raw = json.dumps(ev).encode()
+        r = client.post("/api/whatsapp/webhook", content=raw, headers={"X-Webhook-Signature": _sign(raw, "test_secret")})
+        assert r.json()["results"] == [f"boton-{kind}"]
+    assert "sin acceso directo" in sent[0] and "mall" in sent[1] and "encargado" in sent[2]
+    assert client.get(f"/api/remote/{sid}").json()["seq"] == before  # la pantalla de la mesa no cambia

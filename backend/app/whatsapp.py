@@ -92,6 +92,65 @@ def send_voice(to: str, audio: bytes) -> bool:
         return False
 
 
+def send_buttons(to: str, sid: str) -> bool:
+    """Botones para seguir conversando con el gemelo (no cambian la pantalla de la mesa)."""
+    buttons = [("alt", "Ver la alternativa"), ("mall", "¿Y si abre el mall?"), ("enc", "Para el encargado")]
+    try:
+        r = httpx.post(
+            f"https://api.kapso.ai/meta/whatsapp/v24.0/{os.getenv('KAPSO_PHONE_NUMBER_ID')}/messages",
+            headers={"X-API-Key": os.getenv("KAPSO_API_KEY") or "", "Content-Type": "application/json"},
+            json={"messaging_product": "whatsapp", "recipient_type": "individual", "to": to, "type": "interactive",
+                  "interactive": {"type": "button", "body": {"text": "¿Quieres explorar más con el gemelo?"},
+                                  "action": {"buttons": [{"type": "reply", "reply": {"id": f"{k}:{sid}", "title": t}}
+                                                         for k, t in buttons]}}},
+            timeout=8,
+        )
+        return r.status_code < 300
+    except httpx.HTTPError:
+        return False
+
+
+def _row_lines(w: dict) -> list[str]:
+    return [f"• Demora de la red: *{_pct(w['postDelayDeltaPct'])}* vs hoy",
+            f"• Mientras se construye: *{_pct(w['worksDelayDeltaPct'])}*" if w.get("roadWorks") else "• Sin obra vial: no cierra pistas",
+            "• ¿Mueve el taco a otra calle? *NO*",
+            f"• Costo estimado: {_n(w['totalCostMClp'])} MM CLP (por validar)"]
+
+
+def answer_button(kind: str, st: dict) -> str:
+    """Respuestas de los botones. Se calculan con la tabla del optimizador; la sesión de la mesa no se toca."""
+    from .engine.optimize import pick
+    opt, s = st.get("optimizer") or {}, st.get("summary") or {}
+    obj, acc = opt.get("objective", "taco"), bool(opt.get("needAccess"))
+    if kind == "alt":
+        a = opt.get("alternative")
+        if not a:
+            return "No hay una alternativa que cumpla sin mover el taco."
+        side = "con acceso directo" if a.get("access") else "sin acceso directo"
+        return "\n".join([f"*La mejor opción {side}* (misma prioridad: {opt.get('objectiveLabel', '').lower()})", "", f"➡️ {a['label']}", *_row_lines(a),
+                           "", "_Según el gemelo, con la misma demanda y semilla._"])
+    if kind == "mall":
+        res = pick(remote._table(1.25), obj, acc)
+        w = res.get("winner")
+        if not w:
+            return "Con el mall abierto (+25 % de autos), ninguna combinación cumple esa prioridad sin mover el taco."
+        return "\n".join(["*¿Y si abre el mall?* (+25 % de autos en punta, supuesto)", "",
+                           f"De {res['evaluated']} combinaciones, {res['discardedMoved']} mueven el taco.", f"➡️ Gana: {w['label']}", *_row_lines(w),
+                           "", "Sin hacer nada, la demora media de la red subiría de 49 a 265 s por vehículo (según el gemelo).",
+                           "_Supuesto de demanda del mall por validar con su IMIV._"])
+    if kind == "enc":
+        w = opt.get("winner") or {}
+        lines = ["Reenvía este mensaje al encargado de la obra 👇", "", "*Propuesta nud0 · Vespucio Norte / El Cortijo*"]
+        if w:
+            lines += [f"Obra recomendada: {w['label']}", *_row_lines(w)]
+        if s:
+            lines += [f"• Gente: {_n(s.get('monthlySavedHoursPost', 0))} horas-persona ahorradas al mes"]
+        lines += ["", "Antes de licitar: validar geometría, costos y plazos con Patagónica; si es mitigación del mall, IMIV (Ley 20.958).",
+                  f"Escenario: {_scenario_url(st.get('request'))}", "_Cifras del gemelo digital con la misma demanda; costos por validar._"]
+        return "\n".join(lines)
+    return HELP
+
+
 def voice_text(st: dict) -> str | None:
     """Guion corto de la nota de voz (≈20 s): la frase de Velum + lo que gana la gente. Solo cifras del gemelo."""
     opt, s = st.get("optimizer") or {}, st.get("summary") or {}
@@ -195,6 +254,14 @@ def handle(event: dict) -> str:
         return "ignorado"
     if not _first_time(mid):
         return "duplicado"
+    # Respuesta a un botón: id "alt:SID" | "mall:SID" | "enc:SID"
+    inter = msg.get("interactive") or {}
+    reply = inter.get("button_reply") or {}
+    if msg.get("type") == "interactive" and ":" in (reply.get("id") or ""):
+        kind, bsid = reply["id"].split(":", 1)
+        bst = remote.get(bsid)
+        ok = send_text(to, answer_button(kind, bst) if bst else HELP)
+        return ("boton-" + kind) if ok else "error-envio"
     text = ((msg.get("text") or {}).get("body") or (msg.get("kapso") or {}).get("content") or "").upper()
     m = CODE.search(text.replace("NUD0", " ").replace("NUDO", " "))
     st = remote.get(m.group(1)) if m else None
@@ -206,4 +273,6 @@ def handle(event: dict) -> str:
         audio = eleven.tts(vt) if vt else None
         if audio:
             voice = "+voz" if send_voice(to, audio) else "+voz-error"
+        if st.get("optimizer"):
+            voice += "+botones" if send_buttons(to, st["sessionId"]) else "+botones-error"
     return ("enviado" if ok else "error-envio") + ("" if st else "-ayuda") + voice
