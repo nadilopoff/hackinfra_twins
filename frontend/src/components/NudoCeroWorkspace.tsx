@@ -95,7 +95,7 @@ const COST_BENCHMARKS = [
 ];
 
 function formatClock(tSec: number) {
-  const baseMin = 7 * 60 + 30 + Math.floor(tSec / 60);
+  const baseMin = 17 * 60 + 30 + Math.floor(tSec / 60);
   const hh = Math.floor(baseMin / 60)
     .toString()
     .padStart(2, "0");
