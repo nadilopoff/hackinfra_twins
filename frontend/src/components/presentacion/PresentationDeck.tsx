@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useHydratedReducedMotion } from "./useHydratedReducedMotion";
-import { ArrowDown, Bot, Check, Cpu, MessageSquare, Moon, QrCode, Scale, Sparkles, TrafficCone, Truck, Volume2, Waypoints, type LucideIcon } from "lucide-react";
+import { ArrowDown, Bot, Bus, Check, HardHat, Home, TrainFront, Cpu, MessageSquare, Moon, QrCode, Scale, Sparkles, TrafficCone, Truck, Volume2, Waypoints, type LucideIcon } from "lucide-react";
 import { AmbientBackground } from "@/components/presentacion/AmbientBackground";
 import { LogoSwarm } from "@/components/presentacion/LogoSwarm";
 import { GraciasMosaic } from "@/components/presentacion/GraciasMosaic";
@@ -46,13 +46,14 @@ const SLIDES: SlideMeta[] = [
 /** Modo escenario = formato oficial de la Fase 1 (3 min): 01 pitch con presentación · 02 flujo principal en vivo ·
  *  03 por qué es técnicamente complejo. Los tiempos suman ~180 s. */
 const SLIDES_ESCENARIO: SlideMeta[] = [
-  { id: "portada", label: "Portada", seconds: 22 },
-  { id: "problema", label: "El problema", seconds: 18 },
-  { id: "hoy", label: "Hoy vs con nud0", seconds: 18 },
+  { id: "portada", label: "Portada", seconds: 20 },
+  { id: "problema", label: "El problema", seconds: 14 },
+  { id: "atrapados", label: "Quién queda atrapado", seconds: 14 },
+  { id: "hoy", label: "Hoy vs con nud0", seconds: 14 },
   { id: "hallazgo", label: "La trampa y la obra", seconds: 22 },
   { id: "gemelo", label: "Demo en vivo (QR)", seconds: 38 },
   { id: "por-dentro", label: "Por qué es complejo", seconds: 22 },
-  { id: "impacto", label: "Para la gente · cualquier nudo", seconds: 32 },
+  { id: "impacto", label: "Para la gente · cualquier nudo", seconds: 28 },
   { id: "gracias", label: "Gracias", seconds: 8 },
 ];
 
@@ -69,6 +70,7 @@ export function PresentationDeck({ escenario = false }: { escenario?: boolean })
         <main className="relative z-10">
           <Portada escenario />
           <Problema />
+          <Atrapados />
           <HoyVsNud0 />
           {/* El hallazgo: la trampa (25 → 290 s) y la obra (Plan de Refuerzo), sin reescribir cifras. */}
           <section id="hallazgo" data-slide className="relative scroll-mt-16">
@@ -78,7 +80,7 @@ export function PresentationDeck({ escenario = false }: { escenario?: boolean })
           {/* 02 · El flujo principal en vivo: 192 combinaciones + el juez decide en su celular (se cambia a la app). */}
           <section id="gemelo" data-slide className="relative scroll-mt-16">
             <GemeloIntro />
-            <Mesa />
+            <DemoEnVivo />
           </section>
           {/* 03 · Por qué es técnicamente complejo (arquitectura, motor propio, calibración, controles del LLM). */}
           <PorDentro />
@@ -846,6 +848,120 @@ function Nudos() {
   );
 }
 
+
+
+/* ESCENARIO · QUIÉN QUEDA ATRAPADO EN EL CORTIJO (datos del repo: Red Movilidad vía Croma, díptico MOP, MINVU). */
+const ATRAPADOS: { who: string; text: string; data: string; icon: LucideIcon }[] = [
+  {
+    who: "Quienes trabajan en el Barrio Industrial",
+    text: "Llegan en micro al paradero «Barrio Industrial El Cortijo», a 70 m del acceso, en la caletera donde se forma la fila.",
+    data: "11 recorridos · ≈ 75 buses/h en punta AM",
+    icon: Bus,
+  },
+  {
+    who: "Pasajeros que combinan con el Metro",
+    text: "Los Libertadores (Línea 3) está a 333 m: la micro atrapada es parte de su viaje diario.",
+    data: "34 recorridos a menos de 700 m",
+    icon: TrainFront,
+  },
+  {
+    who: "Camioneros y bodegas",
+    text: "El barrio vive de la logística: cada hora detenida es tiempo de un camión y su conductor.",
+    data: "$12.954 por hora-camión (MDSF 2026)",
+    icon: Truck,
+  },
+  {
+    who: "Obreros de las faenas",
+    text: "Trabajan con el tráfico encima. Una obra sin plan los expone más tiempo.",
+    data: "1 de cada 5 auxilios en Vespucio Norte, por faenas en la calzada (ago 2026)",
+    icon: HardHat,
+  },
+  {
+    who: "Vecinos de Conchalí",
+    text: "El Plan Seccional El Cortijo pasa parte del Parque Conchalí a viviendas de interés público: más viajes en el mismo nudo.",
+    data: "Plan Seccional El Cortijo (MINVU)",
+    icon: Home,
+  },
+];
+
+function Atrapados() {
+  return (
+    <Slide id="atrapados">
+      <Eyebrow>El Cortijo · Conchalí</Eyebrow>
+      <Title>
+        El taco de El Cortijo lo paga <span className="text-indigoBrand-light">gente que trabaja.</span>
+      </Title>
+      <Body>Vespucio Norte con El Cortijo, Conchalí. Aquí corre todo el gemelo.</Body>
+      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {ATRAPADOS.map((a, i) => {
+          const Icon = a.icon;
+          return (
+            <BlurFade key={a.who} delay={0.05 * i} className="h-full">
+              <SpotlightCard className="flex h-full flex-col p-4">
+                <Icon className="h-5 w-5 text-indigoBrand-light" />
+                <p className="mt-3 text-[15px] font-semibold leading-snug text-ink">{a.who}</p>
+                <p className="mt-2 text-sm leading-snug text-ink-body">{a.text}</p>
+                <p className="mt-auto pt-4 font-mono text-[11px] leading-snug text-[var(--amber)]">{a.data}</p>
+              </SpotlightCard>
+            </BlurFade>
+          );
+        })}
+      </div>
+      <Source>
+        Fuentes: Red Movilidad (DTPM) vía Croma, paraderos PB503 y PB519, salidas programadas 07:00–09:00 · díptico MOP Vespucio Norte ago 2026 · MDSF
+        Precios Sociales 2026 · MINVU, Plan Seccional El Cortijo
+      </Source>
+    </Slide>
+  );
+}
+
+/* ESCENARIO · DEMO EN VIVO: link + QR + el mapa del gemelo en cuadros (capturas de nudocero.vercel.app). */
+const DEMO_TILES: { src: string; title: string; text: string }[] = [
+  { src: "/presentacion/mapa_A.jpg", title: "1 · Hoy", text: "La fila para entrar a El Cortijo ocupa la caletera (rojo)." },
+  { src: "/presentacion/mapa_B.jpg", title: "2 · Durante la obra", text: "Sin plan (izq.) la cola se extiende; con Plan de Refuerzo (der.) casi no." },
+  { src: "/presentacion/mapa_C.jpg", title: "3 · Obra terminada", text: "Misma demanda: la fila desaparece y el taco no se muda a la troncal." },
+];
+
+function DemoEnVivo() {
+  return (
+    <Slide id="demo-en-vivo">
+      <Eyebrow>Demo en vivo · de principio a fin</Eyebrow>
+      <Title>
+        Pruébenlo ustedes: <span className="text-indigoBrand-light">nudocero.vercel.app</span>
+      </Title>
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_240px]">
+        <div className="grid gap-3 md:grid-cols-3">
+          {DEMO_TILES.map((t, i) => (
+            <BlurFade key={t.src} delay={0.08 * i} className="h-full">
+              <figure className="h-full overflow-hidden rounded-2xl border border-hairline-mid bg-[color-mix(in_srgb,var(--side-lane)_70%,transparent)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={t.src} alt={`Mapa del gemelo: ${t.title}`} className="aspect-[1.72] w-full object-cover" loading="lazy" />
+                <figcaption className="p-3">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-indigoBrand-light">{t.title}</p>
+                  <p className="mt-1 text-sm leading-snug text-ink-body">{t.text}</p>
+                </figcaption>
+              </figure>
+            </BlurFade>
+          ))}
+        </div>
+        <BlurFade delay={0.25}>
+          <a
+            href="https://nudocero.vercel.app"
+            target="_blank"
+            rel="noreferrer"
+            className="block rounded-2xl border border-[var(--indigo)] bg-[color-mix(in_srgb,var(--indigo)_12%,var(--side-lane))] p-4 text-center outline-none transition-colors hover:border-[var(--indigo-light)] focus-visible:ring-2 focus-visible:ring-[var(--indigo-light)]"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/presentacion/qr_demo.svg" alt="QR a nudocero.vercel.app" className="mx-auto w-full max-w-[180px] rounded-lg bg-white p-2" />
+            <p className="mt-3 font-mono text-xs uppercase tracking-[0.18em] text-ink">Abrir el gemelo ↗</p>
+            <p className="mt-1 text-xs leading-snug text-ink-body">En la demo: botón «QR Juez», elijan qué les importa y la decisión llega a su WhatsApp con nota de voz.</p>
+          </a>
+        </BlurFade>
+      </div>
+      <Source>Capturas del gemelo en vivo (nudocero.vercel.app), misma demanda en las 4 fases · comparación nueva en ≈ 250 ms</Source>
+    </Slide>
+  );
+}
 
 /* ESCENARIO · 07 · PARA LA GENTE (y cualquier nudo). Cifras del gemelo, preset 3 (y preset 1 para el TAG). */
 function ImpactoEscenario() {
