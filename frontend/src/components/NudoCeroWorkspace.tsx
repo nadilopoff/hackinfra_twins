@@ -988,7 +988,7 @@ export function NudoCeroWorkspace() {
             <div className="mx-auto mb-7 max-w-4xl text-center lg:mb-8">
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--hairline-mid)] bg-[var(--side-lane)] px-3.5 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--indigo-light)]">
                 <span className="live-dot-pulse h-1.5 w-1.5 rounded-full bg-[var(--green)]" />
-                <span>El Cortijo · Vespucio Norte · Conchalí</span>
+                <span>Caso piloto · El Cortijo · Vespucio Norte · Conchalí</span>
               </div>
 
               <h1 className="font-sans text-[40px] font-extrabold leading-[1.08] tracking-[-0.045em] sm:text-[60px] lg:text-[82px]">
@@ -1001,8 +1001,8 @@ export function NudoCeroWorkspace() {
               </h1>
 
               <p className="mx-auto mt-3.5 max-w-[560px] text-[15.5px] font-medium leading-[1.45] text-[var(--ink-body)] sm:text-[17px]">
-                Prueba obras viales antes de construirlas.{" "}
-                <span className="text-[var(--ink)]">Misma demanda. Cero traslado de taco.</span>
+                Prueba obras viales antes de construirlas, en cualquier nudo con congestión.{" "}
+                <span className="text-[var(--ink)]">Misma demanda. Sin trasladar el taco a otra calle.</span>
               </p>
 
               {/* Visual comparison strip (replaces long paragraphs) */}
@@ -1489,7 +1489,7 @@ export function NudoCeroWorkspace() {
 
                     <p className="font-mono text-[10px] leading-snug text-[var(--ink-muted)]">
                       {simSource === "live"
-                        ? "Gemelo CTM en vivo · misma demanda."
+                        ? "Gemelo en vivo · misma demanda."
                         : simSource === "snapshot"
                           ? "Precalculado del gemelo · misma demanda."
                           : hasFirstSim
@@ -1865,7 +1865,7 @@ export function NudoCeroWorkspace() {
                 <h2 className="mt-3 font-sans text-[34px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--ink)] sm:text-[46px]">
                   192 combinaciones.
                   <br />
-                  <span className="text-[var(--indigo-light)]">Una secuencia óptima.</span>
+                  <span className="text-[var(--indigo-light)]">Una secuencia recomendada.</span>
                 </h2>
                 <p className="mt-3 max-w-[480px] text-[15px] leading-[1.55] text-[var(--ink-body)]">
                   Primero la bahía de camiones sin cerrar pistas; el acceso sin pista de desaceleración se descarta por mover el taco.
