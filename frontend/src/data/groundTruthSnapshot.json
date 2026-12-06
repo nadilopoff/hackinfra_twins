@@ -1,0 +1,100 @@
+{
+  "source": "cached_snapshot",
+  "fetchedAt": "2026-12-05T22:24:44+00:00",
+  "activeRoadworks": [
+    {
+      "title": "Puntos con trabajos en la Región Metropolitana que afectarán tránsito durante abril - Transporte Informa RM",
+      "location": "Región Metropolitana / Vespucio Norte",
+      "impact": "23 de marzo de 2026 # Puntos con trabajos en la Región Metropolitana que afectarán tránsito durante abril Debido a obras en pavimentos, implementación de estructuras y renovación de estructura vial, v",
+      "url": "https://www.transporteinforma.cl/noticias/puntos-con-trabajos-en-la-region-metropolitana-que-afectaran-transito-durante-abril/"
+    },
+    {
+      "title": "Puntos con trabajos en la Región Metropolitana que afectarán tránsito durante marzo - Transporte Informa RM",
+      "location": "Región Metropolitana / Vespucio Norte",
+      "impact": "26 de febrero de 2026 # Puntos con trabajos en la Región Metropolitana que afectarán tránsito durante marzo Debido a obras en pavimentos, implementación de estructuras y renovación de estructura vial,",
+      "url": "https://www.transporteinforma.cl/noticias/puntos-con-trabajos-que-afectaran-vias-de-la-region-metropolitana-en-marzo/"
+    },
+    {
+      "title": "Obras AVN",
+      "location": "Región Metropolitana / Vespucio Norte",
+      "impact": "Obras AVN ## Desvíos de tránsito Apegados al Plan de Gestión Vial, durante la ejecución de las obras de Mejoramiento conexión Autopista Vespucio Norte –Ruta 68, se mantendrán condiciones de tránsito a",
+      "url": "https://obrasavn.cl/desviostransito"
+    },
+    {
+      "title": "ESTE SÁBADO 16 DE FEBRERO COMIENZA A OPERAR DESVÍO EN AV. AMÉRICO VESPUCIO NORTE, ENTRE AV. PRESIDENTE RIESCO Y AV. KENNEDY, POR CONSTRUCCIÓ",
+      "location": "Región Metropolitana / Vespucio Norte",
+      "impact": "La intervención, que se extenderá por aproximadamente un año, traslada el flujo vehicular en sentido sur-norte a una nueva vialidad construida en el Parque Vespucio, manteniendo la actual capacidad vi",
+      "url": "https://concesiones.mop.gob.cl/este-sabado-16-de-febrero-comienza-a-operar-desvio-en-av-americo-vespucio-norte-entre-av-presidente-riesco-y-av-kennedy-por-construccion-de-autopista-avo-i/"
+    },
+    {
+      "title": "MOP INFORMA CIERRE DE PISTA IZQUIERDA DE CALZADA PONIENTE DE AV. AMÉRICO VESPUCIO NORTE ENTRE CALLE CANDELARIA GOYENECHEA Y AV. VITACURA POR",
+      "location": "Región Metropolitana / Vespucio Norte",
+      "impact": "MOP INFORMA CIERRE DE PISTA IZQUIERDA DE CALZADA PONIENTE DE AV. AMÉRICO VESPUCIO NORTE ENTRE CALLE CANDELARIA GOYENECHEA Y AV. VITACURA POR CONSTRUCCIÓN DE AUTOPISTA AVO I Mientras duren los trabajos",
+      "url": "https://concesiones.mop.gob.cl/mop-informa-cierre-de-pista-izquierda-de-calzada-poniente-de-av-americo-vespucio-norte-entre-calle-candelaria-goyenechea-y-av-vitacura-por-construccion-de-autopista-avo-i/"
+    },
+    {
+      "title": "Gran congestión en autopista Vespucio Norte tras volcamiento de camión en sector del enlace de Av. Independencia - La Tercera",
+      "location": "Región Metropolitana / Vespucio Norte",
+      "impact": "# Gran congestión en autopista Vespucio Norte tras volcamiento de camión en sector del enlace de Av. Independencia ## El corte se realizó debido a un procedimiento de emergencia tras el volcamietno de",
+      "url": "https://www.latercera.com/nacional/noticia/gran-congestion-en-autopista-vespucio-norte-tras-volcamiento-de-camion-en-sector-del-enlace-de-av-independencia/"
+    }
+  ],
+  "tagTariffs": [
+    {
+      "gantry": "P8 Ruta 5 Norte – Condell (Km 26,64)",
+      "offPeakClp": 653.18,
+      "peakClp": 1306.36,
+      "saturationClp": 1959.54,
+      "url": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/01/VESPUCIO-NORTE.pdf"
+    },
+    {
+      "gantry": "P13 Recoleta – Pedro Fontova",
+      "offPeakClp": 412.0,
+      "peakClp": 824.01,
+      "saturationClp": 1236.01,
+      "url": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/01/VESPUCIO-NORTE.pdf"
+    }
+  ],
+  "permits": [
+    {
+      "stage": "construction",
+      "name": "Modificación de obras por interés público en la concesión Vespucio Norte (Convenio Ad-Referéndum)",
+      "authority": "DGC MOP / Inspección Fiscal + toma de razón Contraloría",
+      "legalCitation": "DS MOP 900/1996 art. 19 y DS MOP 956/1997 art. 69 (citados en Decreto 270 MOP, https://www.bcn.cl/leychile/navegar?idNorma=1102702). Contraloría OF144352N26: El procedimiento previsto para la modificación de contratos de concesión de obras públicas no considera la realización de consultas ciudadanas obligatorias.",
+      "estimatedMonths": "6-10 (precedente DS 270: ≈ 8 meses)",
+      "riskLevel": "high"
+    },
+    {
+      "stage": "construction",
+      "name": "Obras de mitigación financiadas por el privado e incorporadas a la concesión (modelo Walmart – Autopista Central)",
+      "authority": "Titular privado (Patagónica) + Sociedad Concesionaria + Inspección Fiscal DGC MOP",
+      "legalCitation": "Precedente Decreto 133 MOP (https://www.bcn.cl/leychile/navegar?idNorma=1146557): obras ejecutadas por Walmart a su entero cargo e incorporadas al contrato Sistema Norte-Sur; pago único del privado a la concesionaria de UF 98.483,02.",
+      "estimatedMonths": "24-60 (precedente: 2015 → 2020, incluye RCA y PID)",
+      "riskLevel": "medium"
+    },
+    {
+      "stage": "construction",
+      "name": "Informe de Mitigación de Impacto Vial (IMIV Mayor, si el acceso viene con crecimiento del polo El Cortijo)",
+      "authority": "SEREMITT RM, previa consulta a DOM Conchalí",
+      "legalCitation": "Ley 20.958 (https://www.bcn.cl/leychile/navegar?idNorma=1095541); DS 30 MTT reglamento IMIV art. 4.3.1.: plazo máximo de 60 días corridos para IMIV Intermedio o Mayor; 30 días para el informe corregido.",
+      "estimatedMonths": "2-4",
+      "riskLevel": "medium"
+    },
+    {
+      "stage": "construction",
+      "name": "Permiso de ocupación de calzada y plan de desvío (faena en caletera)",
+      "authority": "Municipalidad de Conchalí / UOCT / Concesionaria (Plan de Gestión Vial)",
+      "legalCitation": "Ley de Tránsito (DFL 1/2007 MTT) y ordenanza municipal — NO verificado: no está en el dataset de Ley Chile de Croma",
+      "estimatedMonths": "1-2",
+      "riskLevel": "low"
+    },
+    {
+      "stage": "operation",
+      "name": "Programación semafórica adaptativa (planes horarios)",
+      "authority": "UOCT (MTT)",
+      "legalCitation": "Competencia UOCT — NO verificado",
+      "estimatedMonths": "1",
+      "riskLevel": "low"
+    }
+  ]
+}

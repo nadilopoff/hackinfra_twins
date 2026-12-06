@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Printer, X, CheckCircle2, AlertTriangle, ShieldCheck } from "lucide-react";
 import { formatPaybackMonths as formatPaybackMonthsShared } from "@/lib/format";
+import type { BackendMode } from "@/lib/api";
 import { CompareSimulationResponse, FichaResponse, GroundTruthResponse } from "@/types/contract";
 
 interface FichaModalProps {
@@ -11,6 +12,14 @@ interface FichaModalProps {
   sim: CompareSimulationResponse;
   ficha: FichaResponse;
   groundTruth: GroundTruthResponse;
+  /** Origen de la simulación mostrada (API en vivo, precalculado o motor local del navegador) */
+  simMode?: BackendMode;
+}
+
+function simOriginLabel(mode: BackendMode | undefined): string {
+  if (mode === "fastapi_live") return "Origen: motor de tráfico en vivo (API)";
+  if (mode === "cached_mock") return "Origen: resultado precalculado por el motor de tráfico (sin conexión a la API)";
+  return "Origen: aproximación local del navegador, no verificada con el motor de tráfico";
 }
 
 function formatInt(value: number): string {
@@ -65,7 +74,7 @@ function SupuestoPill() {
   );
 }
 
-export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModalProps) {
+export function FichaModal({ open, onClose, sim, ficha, groundTruth, simMode }: FichaModalProps) {
   const [showFullConcession, setShowFullConcession] = useState(false);
   if (!open) return null;
 
@@ -184,6 +193,7 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
           <div className="text-right font-mono text-[10px] text-slate-700">
             <div className="font-bold text-slate-950">Hash: {shortHash}</div>
             <div>Seed #{Math.round(sim.request.seed)} · Determinista</div>
+            <div>{simOriginLabel(simMode)}</div>
           </div>
         </div>
 
@@ -200,6 +210,15 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
                 {ficha.subtitle}
               </p>
             ) : null}
+            <p
+              className={`mt-0.5 font-mono text-[11px] print:text-[9px] ${
+                simMode === "fastapi_live"
+                  ? "text-emerald-300/90 print:text-slate-700"
+                  : "text-amber-300/90 print:text-amber-800"
+              }`}
+            >
+              {simOriginLabel(simMode)}
+            </p>
             <p className="mt-2 text-sm leading-relaxed text-slate-300 print:mt-1.5 print:text-xs print:leading-relaxed print:text-slate-800">
               {ficha.executiveSummary}
             </p>

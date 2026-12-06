@@ -162,6 +162,11 @@ export function PerksStatusBar({
   const [feedback, setFeedback] = useState<{ tone: "emerald" | "amber"; text: string } | null>(null);
   const [perkStates, setPerkStates] = useState<Record<PerkId, PerkStatus>>(INITIAL_PERK_STATES);
   const onConnectionChangeRef = useRef(onConnectionChange);
+  const probingRef = useRef(false);
+  const backendModeRef = useRef<BackendMode | undefined>(backendMode);
+  const modeRef = useRef<BackendMode>(mode);
+  modeRef.current = mode;
+  backendModeRef.current = backendMode;
 
   useEffect(() => {
     onConnectionChangeRef.current = onConnectionChange;
@@ -173,12 +178,17 @@ export function PerksStatusBar({
     }
   }, [backendMode]);
 
-  const runProbe = useCallback(async (targetUrl?: string, announce = false) => {
-    setIsChecking(true);
+  const runProbe = useCallback(async (targetUrl?: string, announce = false, auto = false) => {
+    // Evita que el sondeo automático se pise con un "Probar" manual
+    if (probingRef.current) return;
+    probingRef.current = true;
+    const wasLive = modeRef.current === "fastapi_live";
+    if (!auto) setIsChecking(true);
     try {
       const effectiveUrl = targetUrl !== undefined ? setApiBaseUrl(targetUrl) : getApiBaseUrl();
       setActiveUrl(effectiveUrl);
-      setUrlInput(effectiveUrl);
+      // El sondeo automático no pisa lo que el usuario esté escribiendo en el campo URL
+      if (!auto) setUrlInput(effectiveUrl);
 
       const [backendHealth, frontendPerks]: [
         BackendHealthDetails,
@@ -191,8 +201,17 @@ export function PerksStatusBar({
           ? "live"
           : "fallback";
 
-      setMode(backendHealth.mode);
-      setLatencyMs(backendHealth.latencyMs);
+      // Sonda lenta/abortada pero la simulación en pantalla sí vino de la API: no rotular OFFLINE
+      const keepLive =
+        backendHealth.mode !== "fastapi_live" && backendModeRef.current === "fastapi_live" && targetUrl === undefined;
+      setMode(
+        keepLive || backendHealth.mode === "fastapi_live"
+          ? "fastapi_live"
+          : backendModeRef.current === "cached_mock"
+            ? "cached_mock"
+            : backendHealth.mode
+      );
+      if (!keepLive) setLatencyMs(backendHealth.latencyMs);
       setEngineInfo(backendHealth.mode === "fastapi_live" ? (backendHealth.engine ?? null) : null);
       setPerkKeyDetails(backendHealth.perkKeyDetails ?? {});
       setPerkStates({
@@ -203,7 +222,13 @@ export function PerksStatusBar({
         elevenlabs: elevenLabsStatus,
       });
 
-      if (announce) {
+      if (keepLive) {
+        if (announce) {
+          setFeedback({ tone: "amber", text: "Sonda /api/health lenta · datos de la API vigentes" });
+        }
+      } else if (auto && !wasLive && backendHealth.mode === "fastapi_live") {
+        setFeedback({ tone: "emerald", text: "Motor en vivo reconectado" });
+      } else if (announce) {
         if (backendHealth.mode === "fastapi_live") {
           const engineTag = backendHealth.engine?.compare
             ? ` · ${engineDisplayName(backendHealth.engine.compare)}`
@@ -226,9 +251,21 @@ export function PerksStatusBar({
         latencyMs: backendHealth.latencyMs,
       });
     } finally {
+      probingRef.current = false;
       setIsChecking(false);
     }
   }, []);
+
+  // Recuperación automática: mientras no haya motor en vivo, volver a sondear cada 15 s
+  // (onConnectionChange recarga red, datos en terreno y simulación al reconectar).
+  useEffect(() => {
+    if (mode === "fastapi_live") return;
+    const iv = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      void runProbe(undefined, false, true);
+    }, 15000);
+    return () => clearInterval(iv);
+  }, [mode, runProbe]);
 
   // Hydrate runtime URL from localStorage on mount & run initial probe
   useEffect(() => {
@@ -305,7 +342,9 @@ export function PerksStatusBar({
                 ? "PROBANDO…"
                 : mode === "fastapi_live"
                   ? `FASTAPI LIVE${latencyMs !== null ? ` · ${latencyMs}ms` : ""}`
-                  : "FASTAPI OFFLINE · LOCAL"}
+                  : mode === "cached_mock"
+                    ? "FASTAPI OFFLINE · PRECALCULADO"
+                    : "FASTAPI OFFLINE · LOCAL"}
             </span>
           </div>
 

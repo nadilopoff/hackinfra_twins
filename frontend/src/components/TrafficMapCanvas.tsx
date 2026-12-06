@@ -203,7 +203,7 @@ function createLandmarkMarkerElement(landmark: NetworkLandmark, compact: boolean
 // Estilo vectorial CARTO Dark Matter (sin marca de agua "API KEY REQUIRED" de los tiles raster)
 const BASEMAP_STYLE_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
 
-// Respaldo sin red: solo fondo oscuro; las capas propias se agregan igual en map.on("load")
+// Respaldo sin red: solo fondo oscuro; las capas propias se agregan igual en "style.load"
 const FALLBACK_STYLE: maplibregl.StyleSpecification = {
   version: 8,
   sources: {},
@@ -595,7 +595,11 @@ export function TrafficMapCanvas({
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
       mapRef.current = map;
 
-      map.on("load", () => {
+      // Las capas propias se agregan apenas el estilo está parseado ("style.load"), sin esperar
+      // los tiles del mapa base: el evento "load" no se dispara mientras haya un tile colgado
+      // (wifi lento o portal cautivo) y el mapa quedaba sin calles ni vehículos.
+      const initLayers = () => {
+        if (readyRef.current || mapRef.current !== map) return;
         readyRef.current = true;
         const stateMap = new Map(edgeStatesRef.current.map((e) => [e.edgeId, e]));
 
@@ -962,6 +966,17 @@ export function TrafficMapCanvas({
             setPinnedRoad(null);
           }
         });
+      };
+      map.once("style.load", initLayers);
+      map.once("load", initLayers); // respaldo idempotente
+
+      // Los tiles del mapa base que fallan (sin red) no deben llenar la consola
+      map.on("error", (e) => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const err = (e as any)?.error;
+        const msg = String(err?.url ?? err?.message ?? "");
+        if (/cartocdn|Failed to fetch|AJAXError/i.test(msg)) return;
+        console.warn(err ?? e);
       });
 
       map.on("dragstart", () => {

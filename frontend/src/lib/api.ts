@@ -1,4 +1,4 @@
-import { EL_CORTIJO_NETWORK } from "@/data/elCortijoNetwork";
+import { DEMO_PRESETS, EL_CORTIJO_NETWORK } from "@/data/elCortijoNetwork";
 import { sanitizeUserText } from "@/lib/format";
 import { GROUND_TRUTH_FALLBACK } from "@/data/groundTruthCache";
 import {
@@ -27,7 +27,12 @@ export const API_URL_STORAGE_KEY = "nudocero_api_url";
 export const DEFAULT_API_BASE_URL = "http://localhost:8000";
 export const API_URL_CHANGE_EVENT = "nudocero:api-url-change";
 
-export type BackendMode = "fastapi_live" | "local_demo";
+/**
+ * fastapi_live: respuesta del motor de tráfico en vivo (API).
+ * cached_mock: resultado precalculado por el mismo motor (archivos en /mock, mismo origen), sin API.
+ * local_demo: aproximación local del navegador (localSim), cifras no comparables con la API.
+ */
+export type BackendMode = "fastapi_live" | "cached_mock" | "local_demo";
 
 export type PerkId = "velum" | "croma" | "firecrawl" | "mistral" | "elevenlabs";
 
@@ -626,7 +631,7 @@ export async function checkBackendHealthDetails(overrideUrl?: string): Promise<B
     const payload = await fetchWithTimeout<Record<string, unknown>>(
       `${apiBaseUrl}/api/health`,
       { method: "GET", cache: "no-store" },
-      2200
+      5000
     );
     const endedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
     const latencyMs = Math.max(1, Math.round(endedAt - startedAt));
@@ -709,7 +714,7 @@ export async function checkBackendHealth(): Promise<BackendMode> {
 }
 
 export async function getNetworkGraph(
-  timeoutMs = 3000
+  timeoutMs = 6000
 ): Promise<{ data: NetworkGraph; mode: BackendMode }> {
   try {
     const raw = await fetchWithTimeout<BackendNetworkGeoJson>(
@@ -720,6 +725,73 @@ export async function getNetworkGraph(
     return { data: parseNetworkGraph(raw), mode: "fastapi_live" };
   } catch {
     return { data: EL_CORTIJO_NETWORK, mode: "local_demo" };
+  }
+}
+
+// Resultados precalculados por el backend (backend/data/mock) para los 3 presets de la demo,
+// servidos desde frontend/public/mock (mismo origen: funcionan sin API ni internet).
+const CACHED_PRESET_FILES: Record<string, string> = {
+  trap_spillback: "preset1_acceso_sin_desaceleracion.json",
+  construction_valley: "preset2_obra_diurna_sin_refuerzo.json",
+  nudocero_optimal: "preset3_nudocero_refuerzo.json",
+};
+
+function sameFields(a: object, b: object): boolean {
+  const ra = a as Record<string, unknown>;
+  const rb = b as Record<string, unknown>;
+  const keys = new Set([...Object.keys(ra), ...Object.keys(rb)]);
+  for (const k of keys) {
+    const va = ra[k];
+    const vb = rb[k];
+    if (typeof va === "boolean" || typeof vb === "boolean") {
+      if (Boolean(va) !== Boolean(vb)) return false;
+    } else if (Number(va) !== Number(vb)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** Devuelve el archivo precalculado si el request coincide exactamente con un preset de la demo. */
+function matchCachedPresetFile(req: SimulationRequest): string | null {
+  if (req.includeNearbyRoadworks) return null;
+  for (const preset of DEMO_PRESETS) {
+    const file = CACHED_PRESET_FILES[preset.id];
+    if (!file) continue;
+    const p = preset.request;
+    if (
+      Number(req.seed) === Number(p.seed) &&
+      sameFields(req.demandProfile, p.demandProfile) &&
+      sameFields(req.intervention, p.intervention) &&
+      sameFields(req.construction, p.construction)
+    ) {
+      return file;
+    }
+  }
+  return null;
+}
+
+async function loadCachedComparison(req: SimulationRequest): Promise<CompareSimulationResponse | null> {
+  const file = matchCachedPresetFile(req);
+  if (!file || typeof window === "undefined") return null;
+  try {
+    const data = await fetchWithTimeout<CompareSimulationResponse>(`/mock/${file}`, { method: "GET" }, 5000);
+    if (!data?.phases?.base?.frames?.length || !data.reproducibleHash) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+/** Red de la API guardada como snapshot (mismos ids que los resultados precalculados y en vivo). */
+export async function getCachedNetworkGraph(): Promise<NetworkGraph | null> {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = await fetchWithTimeout<BackendNetworkGeoJson>("/mock/network.json", { method: "GET" }, 5000);
+    const parsed = parseNetworkGraph(raw);
+    return parsed.edges.length > 0 ? parsed : null;
+  } catch {
+    return null;
   }
 }
 
@@ -735,6 +807,8 @@ export async function compareSimulation(
     );
     return { data, mode: "fastapi_live" };
   } catch {
+    const cached = await loadCachedComparison(req);
+    if (cached) return { data: cached, mode: "cached_mock" };
     return { data: runLocalComparison(req), mode: "local_demo" };
   }
 }

@@ -38,6 +38,7 @@ import {
   compareSimulation,
   generateFicha,
   getGroundTruth,
+  getCachedNetworkGraph,
   getNetworkGraph,
   requestVoiceAudio,
   runOptimizer,
@@ -114,6 +115,12 @@ function formatDeltaPct(current: number, base: number, inverseGood = true) {
   };
 }
 
+function formatSnapshotDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "fecha no disponible";
+  return d.toLocaleDateString("es-CL", { timeZone: "America/Santiago", day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
 function formatClock(tSec: number) {
   const baseMin = 7 * 60 + 30 + Math.floor(tSec / 60);
   const hh = Math.floor(baseMin / 60)
@@ -130,6 +137,8 @@ export function NudoCeroWorkspace() {
   const [apiNetwork, setApiNetwork] = useState<NetworkGraph | null>(null);
   const apiNetworkRef = useRef<NetworkGraph | null>(null);
   const [simMode, setSimMode] = useState<BackendMode>("local_demo");
+  // Origen de la simulación en pantalla (para que una sonda tardía no rebaje el rótulo sobre datos en vivo)
+  const simModeRef = useRef<BackendMode>("local_demo");
   const [backendMode, setBackendMode] = useState<BackendMode>("local_demo");
   const [activePresetId, setActivePresetId] = useState<string>(initialPreset.id);
   const [request, setRequest] = useState<SimulationRequest>(initialPreset.request);
@@ -190,7 +199,10 @@ export function NudoCeroWorkspace() {
     (async () => {
       const mode = await checkBackendHealth();
       if (!mounted) return;
-      setBackendMode(mode);
+      // Si la simulación mostrada ya vino de la API, una sonda lenta no la rotula como local
+      if (!(mode !== "fastapi_live" && simModeRef.current === "fastapi_live")) {
+        setBackendMode(mode);
+      }
 
       const [netRes, gtRes] = await Promise.all([getNetworkGraph(), getGroundTruth()]);
       if (!mounted) return;
@@ -223,14 +235,23 @@ export function NudoCeroWorkspace() {
       if (cancelled) return;
       let data = res.data;
       let mode = res.mode;
-      // Frames de la API sin la red de la API: los ids no calzan y el mapa quedaría muerto.
-      // Reintentar la red con más plazo; si no llega, usar el motor local completo (red + frames).
-      if (mode === "fastapi_live" && !apiNetworkRef.current) {
-        const netRes = await getNetworkGraph(8000);
-        if (cancelled) return;
-        if (netRes.mode === "fastapi_live") {
-          apiNetworkRef.current = netRes.data;
-          setApiNetwork(netRes.data);
+      // Frames de la API (en vivo o precalculados) sin la red de la API: los ids no calzan y el mapa
+      // quedaría muerto. Reintentar la red con más plazo (o su snapshot en /mock); si no llega,
+      // usar el motor local completo (red + frames).
+      if (mode !== "local_demo" && !apiNetworkRef.current) {
+        let net: NetworkGraph | null = null;
+        if (mode === "fastapi_live") {
+          const netRes = await getNetworkGraph(8000);
+          if (cancelled) return;
+          if (netRes.mode === "fastapi_live") net = netRes.data;
+        }
+        if (!net) {
+          net = await getCachedNetworkGraph();
+          if (cancelled) return;
+        }
+        if (net) {
+          apiNetworkRef.current = net;
+          setApiNetwork(net);
         } else {
           data = runLocalComparison(request);
           mode = "local_demo";
@@ -238,6 +259,7 @@ export function NudoCeroWorkspace() {
       }
       setSim(data);
       setSimMode(mode);
+      simModeRef.current = mode;
       setBackendMode(mode);
       setHasFirstResult(true);
       setIsSimulating(false);
@@ -263,7 +285,7 @@ export function NudoCeroWorkspace() {
   }, [isPlaying, playbackSpeed, totalFrames]);
 
   const network = useMemo<NetworkGraph>(
-    () => (simMode === "fastapi_live" && apiNetwork ? apiNetwork : EL_CORTIJO_NETWORK),
+    () => (simMode !== "local_demo" && apiNetwork ? apiNetwork : EL_CORTIJO_NETWORK),
     [simMode, apiNetwork]
   );
 
@@ -406,12 +428,21 @@ export function NudoCeroWorkspace() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Live FastAPI vs Local Engine status */}
+            {/* Origen de la simulación en pantalla: API en vivo / precalculado / motor local */}
             <div
+              title={
+                !hasFirstResult
+                  ? undefined
+                  : simMode === "fastapi_live"
+                    ? "Resultados del motor de tráfico en vivo (API)"
+                    : simMode === "cached_mock"
+                      ? "Sin conexión a la API: resultado precalculado por el mismo motor de tráfico"
+                      : "Sin conexión a la API: aproximación local del navegador, cifras no comparables con la versión en vivo"
+              }
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-semibold ${
                 !hasFirstResult
                   ? "border-slate-700 bg-slate-900/80 text-slate-400"
-                  : backendMode === "fastapi_live"
+                  : simMode === "fastapi_live"
                     ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
                     : "border-amber-500/40 bg-amber-500/10 text-amber-300"
               }`}
@@ -420,16 +451,18 @@ export function NudoCeroWorkspace() {
                 className={`h-1.5 w-1.5 rounded-full ${
                   !hasFirstResult
                     ? "bg-slate-500 animate-pulse"
-                    : backendMode === "fastapi_live"
+                    : simMode === "fastapi_live"
                       ? "bg-emerald-400 animate-pulse"
                       : "bg-amber-400"
                 }`}
               />
               {!hasFirstResult
                 ? "CONECTANDO AL MOTOR…"
-                : backendMode === "fastapi_live"
+                : simMode === "fastapi_live"
                   ? "FASTAPI LIVE"
-                  : "MOTOR LOCAL (SIN BACKEND)"}
+                  : simMode === "cached_mock"
+                    ? "RESULTADO PRECALCULADO"
+                    : "MOTOR LOCAL APROXIMADO"}
             </div>
 
             {/* Reproducible hash & seed */}
@@ -441,7 +474,7 @@ export function NudoCeroWorkspace() {
               <span className="text-slate-600">|</span>
               <span className="text-cyan-300">{hasFirstResult ? sim.reproducibleHash.slice(0, 12) : "—"}</span>
               <span className="text-slate-600">|</span>
-              <span suppressHydrationWarning>{hasFirstResult ? `${fmtNum(sim.computeTimeMs)} ms` : "— ms"}</span>
+              <span suppressHydrationWarning>{!hasFirstResult ? "— ms" : simMode === "cached_mock" ? "precalculado" : `${fmtNum(sim.computeTimeMs)} ms`}</span>
             </div>
 
             {/* Acceso a la Guía Mesa en pantallas angostas (el botón flotante solo aparece desde 1600 px) */}
@@ -506,32 +539,52 @@ export function NudoCeroWorkspace() {
         </div>
       </header>
 
+      {/* Franja visible cuando no hay motor en vivo: las cifras no deben confundirse con la versión en vivo */}
+      {hasFirstResult && simMode !== "fastapi_live" && (
+        <div
+          role="status"
+          className="no-print border-b border-amber-500/30 bg-amber-500/10 px-4 py-1.5 text-center text-[11px] font-medium text-amber-200"
+        >
+          {simMode === "cached_mock"
+            ? "Sin conexión al motor de tráfico: resultados precalculados del mismo modelo (presets de la demo)."
+            : "Sin conexión al motor de tráfico: aproximación local del navegador, cifras no comparables con la versión en vivo."}
+        </div>
+      )}
+
       {/* MAIN CONTENT */}
       <main className="no-print mx-auto flex w-full max-w-[1680px] flex-1 flex-col gap-3 p-3 lg:p-4">
         {/* LIVE FASTAPI + PERKS STATUS BAR */}
         <PerksStatusBar
           backendMode={backendMode}
           onConnectionChange={({ mode }) => {
-            setBackendMode(mode);
-            if (mode === "fastapi_live") {
-              Promise.all([getNetworkGraph(), getGroundTruth(), compareSimulation(request)]).then(
-                ([netRes, gtRes, simRes]) => {
-                  if (netRes.mode === "fastapi_live") {
-                    apiNetworkRef.current = netRes.data;
-                    setApiNetwork(netRes.data);
-                  }
-                  setGroundTruth(gtRes.data);
-                  // Solo mostrar frames de la API si también tenemos su red (mismos ids)
-                  if (simRes.mode === "fastapi_live" && apiNetworkRef.current) {
-                    setSim(simRes.data);
-                    setSimMode("fastapi_live");
-                  } else {
-                    setSim(simRes.mode === "local_demo" ? simRes.data : runLocalComparison(request));
-                    setSimMode("local_demo");
-                  }
-                }
-              );
+            if (mode !== "fastapi_live") {
+              // Sonda fallida: no rebajar el rótulo si lo que se muestra vino de la API
+              if (simModeRef.current === "fastapi_live") return;
+              setBackendMode(simModeRef.current === "cached_mock" ? "cached_mock" : mode);
+              return;
             }
+            setBackendMode(mode);
+            Promise.all([getNetworkGraph(), getGroundTruth(), compareSimulation(request)]).then(
+              ([netRes, gtRes, simRes]) => {
+                if (netRes.mode === "fastapi_live") {
+                  apiNetworkRef.current = netRes.data;
+                  setApiNetwork(netRes.data);
+                }
+                setGroundTruth(gtRes.data);
+                // Solo mostrar frames de la API (en vivo o precalculados) si también tenemos su red (mismos ids)
+                let nextMode: BackendMode = simRes.mode;
+                if (simRes.mode !== "local_demo" && apiNetworkRef.current) {
+                  setSim(simRes.data);
+                } else {
+                  setSim(simRes.mode === "local_demo" ? simRes.data : runLocalComparison(request));
+                  nextMode = "local_demo";
+                }
+                setSimMode(nextMode);
+                simModeRef.current = nextMode;
+                setBackendMode(nextMode);
+                setHasFirstResult(true);
+              }
+            );
           }}
         />
 
@@ -1199,7 +1252,10 @@ export function NudoCeroWorkspace() {
                     {/* Real TAG Tariffs (MOP 2026) */}
                     <div className="mt-3 grid gap-1.5 border-t border-slate-800 pt-2.5">
                       <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase text-slate-400">
-                        <span>Tarifas TAG 2026 · Vespucio Norte (fuente: MOP)</span>
+                        <span>
+                          Tarifas TAG 2026 · Vespucio Norte (fuente: MOP)
+                          {groundTruth.source === "live" ? " · en vivo" : " · snapshot en caché"}
+                        </span>
                         {groundTruth.tagTariffs[0]?.url && (
                           <a
                             href={groundTruth.tagTariffs[0].url}
@@ -1233,10 +1289,10 @@ export function NudoCeroWorkspace() {
                   <div className="rounded-xl border border-slate-800 bg-[#0f1522] p-3.5">
                     <div className="mb-2 flex items-center justify-between">
                       <h3 className="font-display text-xs font-bold uppercase tracking-wider text-slate-200">
-                        Permisos Reales Chile (Croma Datos Públicos)
+                        Permisos y normativa Chile
                       </h3>
                       <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[9px] text-cyan-300">
-                        {groundTruth.source === "live" ? "CROMA LIVE" : "SNAPSHOT VERIFICADO"}
+                        {groundTruth.source === "live" ? "EN VIVO" : `SNAPSHOT EN CACHÉ · ${formatSnapshotDate(groundTruth.fetchedAt)}`}
                       </span>
                     </div>
                     <div className="space-y-2">
@@ -1275,7 +1331,7 @@ export function NudoCeroWorkspace() {
                   <div className="rounded-xl border border-slate-800 bg-[#0f1522] p-3.5">
                     <div className="mb-2 flex items-center justify-between">
                       <h3 className="font-display text-xs font-bold uppercase tracking-wider text-amber-300">
-                        Obras Viales Vigentes Zona Norte (Firecrawl)
+                        Obras Viales Zona Norte (Firecrawl{groundTruth.source === "live" ? "" : " · snapshot en caché"})
                       </h3>
                       <Radio className="h-3.5 w-3.5 text-amber-400" />
                     </div>
@@ -1432,6 +1488,7 @@ export function NudoCeroWorkspace() {
         sim={sim}
         ficha={fichaData}
         groundTruth={groundTruth}
+        simMode={hasFirstResult ? simMode : undefined}
       />
 
       {/* DISCRETE PRESENTER GUIDE OVERLAY (TOGGLE WITH KEY 'G') */}
