@@ -175,7 +175,7 @@ function WhatsappShare({ sid, number, st }: { sid: string; number: string | null
     `Ver el gemelo: ${siteUrl()}`,
   ].filter(Boolean).join("\n");
   return (
-    <div className="mt-4 space-y-2.5 rounded-[10px] border border-[#0e0e12]/25 bg-[#0e0e12] p-4 text-[#f7f7f9]">
+    <div className="mt-4 space-y-2.5 rounded-[10px] border border-[#2a2a34] bg-[#17171c] p-4 text-[#f7f7f9]">
       <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#35c98a]">
         Llévatelo por WhatsApp
       </div>
@@ -714,7 +714,7 @@ export default function JudgePage() {
             <button
               type="button"
               onClick={() => send({ type: "stage", stage: "social" })}
-              className="pressable mb-2.5 flex h-[52px] w-full items-center justify-center gap-2 rounded-[8px] bg-gradient-to-r from-[#ff4a2c] to-[#e8452c] font-mono text-[12.5px] font-bold uppercase tracking-[0.06em] text-white shadow-[0_10px_28px_rgba(232,69,44,0.3)]"
+              className="pressable mb-2.5 flex h-[52px] w-full items-center justify-center gap-2 rounded-[8px] bg-[#4c5cc8] font-mono text-[12.5px] font-bold uppercase tracking-[0.06em] text-white hover:bg-[#3a48b8] shadow-[0_10px_28px_rgba(76,92,200,0.3)]"
             >
               <Users size={18} />
               <span>¿Y para la gente?</span>
@@ -741,7 +741,7 @@ export default function JudgePage() {
             <button
               type="button"
               onClick={() => send({ type: "stage", stage: "social" })}
-              className="pressable flex h-[52px] w-full items-center justify-center gap-2 rounded-[8px] bg-gradient-to-r from-[#ff4a2c] to-[#e8452c] font-mono text-[12.5px] font-bold uppercase tracking-[0.06em] text-white"
+              className="pressable flex h-[52px] w-full items-center justify-center gap-2 rounded-[8px] bg-[#4c5cc8] font-mono text-[12.5px] font-bold uppercase tracking-[0.06em] text-white hover:bg-[#3a48b8]"
             >
               <span>¿Y para la gente?</span>
               <ArrowRight size={16} />
@@ -749,31 +749,29 @@ export default function JudgePage() {
           </section>
         )}
 
-        {/* STAGE 3: FULL-BLEED VERMILION HEAT SOCIAL BAND */}
+        {/* STAGE 3: IMPACTO SOCIAL (misma paleta que ingeniería; verde = beneficio) */}
         {stage === "social" && !busy && s && (
-          <section
-            className="animate-surface-enter flex-1 px-5 py-8 text-white"
-            style={{ background: "linear-gradient(135deg, #ff4a2c 0%, #e8452c 100%)" }}
-          >
-            <span className="mb-3.5 inline-block rounded bg-[#0e0e12]/20 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-white">
+          <section className="animate-surface-enter flex-1 bg-[#0a0a0e] px-5 py-8 text-[#f7f7f9]">
+            <span className="mb-3.5 inline-block rounded bg-[#4c5cc8]/15 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-[#8893e8]">
               Paso 03 · Impacto social
             </span>
 
-            <h2 className="text-[32px] font-extrabold leading-[1.08] tracking-[-0.04em] text-white">
+            <h2 className="text-[32px] font-extrabold leading-[1.08] tracking-[-0.04em] text-[#f7f7f9]">
               ¿Y para la gente?
             </h2>
 
-            <div className="mt-5 rounded-[10px] border border-[#0e0e12]/20 bg-[#0e0e12]/[0.16] p-5">
-              <span className="block text-[52px] font-extrabold leading-none tracking-[-0.05em] tabular-nums text-white">
+            <div className="relative mt-5 overflow-hidden rounded-[10px] border border-[#8893e8] bg-[#17171c] p-5">
+              <div className="absolute inset-x-0 top-0 h-[3px] bg-[#4c5cc8]" />
+              <span className="block text-[52px] font-extrabold leading-none tracking-[-0.05em] tabular-nums text-[#35c98a]">
                 {fmtInt(s.monthlySavedHoursPost)}
               </span>
-              <span className="mt-2 block text-[15px] font-semibold text-[#0e0e12]/90">
+              <span className="mt-2 block text-[15px] font-semibold text-[#f7f7f9]">
                 horas-persona ahorradas al mes
               </span>
             </div>
 
             <div className="mt-3.5 space-y-2.5">
-              <div className="flex items-center justify-between gap-3 rounded-[8px] bg-[#0e0e12] px-4 py-3.5">
+              <div className="flex items-center justify-between gap-3 rounded-[8px] border border-[#2a2a34] bg-[#17171c] px-4 py-3.5">
                 <span className="font-mono text-[10.5px] font-semibold uppercase text-[#a8a8b2]">
                   Demora media
                 </span>
@@ -783,7 +781,7 @@ export default function JudgePage() {
               </div>
 
               {s.busesPerHourCaletera !== undefined && (
-                <div className="flex items-center justify-between gap-3 rounded-[8px] bg-[#0e0e12] px-4 py-3.5">
+                <div className="flex items-center justify-between gap-3 rounded-[8px] border border-[#2a2a34] bg-[#17171c] px-4 py-3.5">
                   <span className="font-mono text-[10.5px] font-semibold uppercase text-[#a8a8b2]">
                     Buses/h que hoy quedan atrapados
                   </span>
@@ -794,7 +792,7 @@ export default function JudgePage() {
               )}
 
               {recovery && (
-                <div className="flex items-center justify-between gap-3 rounded-[8px] bg-[#0e0e12] px-4 py-3.5">
+                <div className="flex items-center justify-between gap-3 rounded-[8px] border border-[#2a2a34] bg-[#17171c] px-4 py-3.5">
                   <span className="font-mono text-[10.5px] font-semibold uppercase text-[#a8a8b2]">
                     {recovery.label}
                   </span>
@@ -805,7 +803,7 @@ export default function JudgePage() {
               )}
 
               {invest && (
-                <div className="rounded-[8px] bg-[#0e0e12] px-4 py-3.5">
+                <div className="rounded-[8px] border border-[#2a2a34] bg-[#17171c] px-4 py-3.5">
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-mono text-[10.5px] font-semibold uppercase text-[#a8a8b2]">
                       Costo compensado en valor social del tiempo
@@ -821,8 +819,8 @@ export default function JudgePage() {
               )}
             </div>
 
-            <p className="mt-4 rounded-[8px] bg-[#0e0e12]/[0.14] p-3.5 font-mono text-[10.5px] leading-[1.55] text-[#0e0e12]/90">
-              <strong className="font-bold text-[#0e0e12]">Nota transparente:</strong> Según el gemelo, con la misma demanda. Valor social del tiempo $3.338 CLP/h-persona (MDSF 2026): es tiempo de la gente, no plata que alguien recibe. Costos por validar con Patagónica.
+            <p className="mt-4 rounded-[8px] border border-[#2a2a34] border-l-2 border-l-[#8893e8] bg-[#17171c] p-3.5 font-mono text-[10.5px] leading-[1.55] text-[#a8a8b2]">
+              <strong className="font-bold text-[#f7f7f9]">Nota transparente:</strong> Según el gemelo, con la misma demanda. Valor social del tiempo $3.338 CLP/h-persona (MDSF 2026): es tiempo de la gente, no plata que alguien recibe. Costos por validar con Patagónica.
             </p>
 
             {st && <WhatsappShare sid={sid} number={waNumber} st={st} />}
@@ -830,7 +828,7 @@ export default function JudgePage() {
             <button
               type="button"
               onClick={() => send({ type: "stage", stage: "hoy" })}
-              className="pressable mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[8px] bg-[#0e0e12] font-mono text-[11.5px] font-bold uppercase tracking-[0.06em] text-white hover:bg-[#17171c]"
+              className="pressable mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[8px] border border-[#2a2a34] bg-[#17171c] font-mono text-[11.5px] font-bold uppercase tracking-[0.06em] text-[#f7f7f9] hover:border-[#3a3a48]"
             >
               <RotateCcw size={15} />
               <span>Probar otra prioridad</span>

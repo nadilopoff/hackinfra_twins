@@ -208,22 +208,11 @@ export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onC
       </div>
 
       <aside
-        className={`animate-surface-enter fixed bottom-4 right-4 top-[80px] z-[70] flex w-[calc(33vw-1rem)] min-w-[380px] flex-col overflow-y-auto rounded-[12px] border p-6 shadow-2xl ${
-          social
-            ? "border-[#ff6a4a]/60 text-white"
-            : "border-[#2a2a34] bg-[#0e0e12] text-[#f7f7f9]"
-        }`}
-        style={
-          social
-            ? { background: "linear-gradient(135deg, #ff4a2c 0%, #e8452c 100%)" }
-            : undefined
-        }
+        className="animate-surface-enter fixed bottom-4 right-4 top-[80px] z-[70] flex w-[calc(33vw-1rem)] min-w-[380px] flex-col overflow-y-auto rounded-[12px] border border-[#2a2a34] bg-[#0e0e12] p-6 text-[#f7f7f9] shadow-2xl"
       >
         <div className="mb-4 flex items-center justify-between">
           <span
-            className={`font-mono text-[11px] font-bold uppercase tracking-[0.16em] ${
-              social ? "text-[#0e0e12]" : "text-[#8893e8]"
-            }`}
+            className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#8893e8]"
           >
             {social ? "Solución social" : "Solución de ingeniería"} · {state.sessionId}
           </span>
@@ -239,7 +228,7 @@ export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onC
               }}
               aria-label={muted ? "Activar voz" : "Silenciar voz"}
               title="Voz ElevenLabs"
-              className={social ? "text-[#0e0e12]/80 hover:text-[#0e0e12]" : "text-[#62626e] hover:text-[#f7f7f9]"}
+              className="text-[#62626e] hover:text-[#f7f7f9]"
             >
               {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
             </button>
@@ -251,7 +240,7 @@ export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onC
                 audioRef.current?.pause();
               }}
               aria-label="Cerrar"
-              className={social ? "text-[#0e0e12]/80 hover:text-[#0e0e12]" : "text-[#62626e] hover:text-[#f7f7f9]"}
+              className="text-[#62626e] hover:text-[#f7f7f9]"
             >
               <X size={18} />
             </button>
@@ -259,7 +248,7 @@ export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onC
         </div>
 
         {state.question && (
-          <p className={`mb-3 text-[14.5px] italic ${social ? "text-white/90" : "text-[#a8a8b2]"}`}>
+          <p className="mb-3 text-[14.5px] italic text-[#a8a8b2]">
             «{state.question}»
           </p>
         )}
@@ -316,14 +305,17 @@ export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onC
 
         {social && s && (
           <>
-            <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase text-[#0e0e12]/80">
+            <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase text-[#a8a8b2]">
               <Users size={15} /> Según el gemelo, con la misma demanda
             </div>
-            <div className="mt-3 font-sans text-[clamp(52px,5.5vw,92px)] font-extrabold leading-none tracking-[-0.045em] tabular-nums text-white">
-              {fmtInt(s.monthlySavedHoursPost)}
-            </div>
-            <div className="mt-1 text-[17px] font-semibold text-[#0e0e12]/90">
-              horas-persona ahorradas al mes
+            <div className="relative mt-3 overflow-hidden rounded-[8px] border border-[#8893e8] bg-[#17171c] p-4">
+              <div className="absolute inset-x-0 top-0 h-[3px] bg-[#4c5cc8]" />
+              <div className="font-sans text-[clamp(52px,5.5vw,92px)] font-extrabold leading-none tracking-[-0.045em] tabular-nums text-[#35c98a]">
+                {fmtInt(s.monthlySavedHoursPost)}
+              </div>
+              <div className="mt-1 text-[17px] font-semibold text-[#f7f7f9]">
+                horas-persona ahorradas al mes
+              </div>
             </div>
             <div className="mt-5 grid grid-cols-1 gap-3">
               <Big
@@ -345,11 +337,11 @@ export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onC
                 <Big
                   value={fmtMonths(invest.months)}
                   label={`el costo estimado (${fmtInt(invest.investMClp)} MM CLP, por validar) se compensa en valor social del tiempo en`}
-                  tone="text-white"
+                  tone="text-[#f7f7f9]"
                 />
               )}
             </div>
-            <p className="mt-4 rounded-[8px] bg-[#0e0e12]/15 p-3 font-mono text-[11px] leading-snug text-[#0e0e12]/90">
+            <p className="mt-4 rounded-[8px] border border-[#2a2a34] border-l-2 border-l-[#8893e8] bg-[#17171c] p-3 font-mono text-[11px] leading-snug text-[#a8a8b2]">
               Valor social del tiempo $3.338 CLP/h-persona (MDSF 2026): es tiempo de la gente, no plata que alguien recibe.
             </p>
           </>
