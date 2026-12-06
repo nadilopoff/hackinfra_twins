@@ -12,6 +12,7 @@ import {
   HardHat,
   Layers,
   Link2,
+  Minus,
   Pause,
   Play,
   Radio,
@@ -86,13 +87,27 @@ const PHASE_LABELS: Record<SimulationPhase, { short: string; badge: string; tone
   },
 };
 
+// Formato es-CL (coma decimal, punto de miles); "—" si el valor no es un número finito.
+function fmtNum(n: number | null | undefined, maxDec = 0) {
+  if (typeof n !== "number" || !Number.isFinite(n)) return "—";
+  const r = Number(n.toFixed(maxDec));
+  return (r === 0 ? 0 : r).toLocaleString("es-CL", { maximumFractionDigits: maxDec }); // sin "-0"
+}
+
+// % por corredor: entero, salvo que redondear muestre ±100 % sin serlo (p. ej. -99,9 %).
+function fmtPct(n: number) {
+  const a = Math.abs(n);
+  return `${n > 0 && Number(n.toFixed(0)) !== 0 ? "+" : ""}${fmtNum(n, a >= 99.5 && a < 100 ? 1 : 0)} %`;
+}
+
 function formatDeltaPct(current: number, base: number, inverseGood = true) {
-  if (base === 0) return { label: "0%", good: true };
+  if (!base || !Number.isFinite(current) || !Number.isFinite(base)) return { label: "0 %", good: true, pct: 0 };
   const pct = Math.round(((current - base) / base) * 100);
   const good = inverseGood ? pct <= 0 : pct >= 0;
   return {
-    label: `${pct > 0 ? "+" : ""}${pct}%`,
+    label: `${pct > 0 ? "+" : ""}${fmtNum(pct)} %`,
     good,
+    pct,
   };
 }
 
@@ -122,6 +137,9 @@ export function NudoCeroWorkspace() {
   // Simulation result (immediately hydrated synchronously with deterministic local engine so zero blank states)
   const [sim, setSim] = useState<CompareSimulationResponse>(() => runLocalComparison(initialPreset.request));
   const [isSimulating, setIsSimulating] = useState(false);
+  // false hasta que resuelve el primer compare (API o fallback local): evita mostrar cifras provisorias
+  // del motor local que luego saltan, y evita el mismatch de hidratación de computeTimeMs.
+  const [hasFirstResult, setHasFirstResult] = useState(false);
 
   // Playback state
   const [frameIdx, setFrameIdx] = useState<number>(28);
@@ -185,6 +203,13 @@ export function NudoCeroWorkspace() {
 
   const hasApiNetwork = apiNetwork !== null;
 
+  // Con la API en vivo, "obras cercanas" no altera resultados (el backend aún no lo usa): no enviarlo.
+  useEffect(() => {
+    if (backendMode === "fastapi_live" && request.includeNearbyRoadworks) {
+      setRequest((r) => ({ ...r, includeNearbyRoadworks: false }));
+    }
+  }, [backendMode, request.includeNearbyRoadworks]);
+
   // Re-run comparison whenever request changes
   useEffect(() => {
     let cancelled = false;
@@ -210,6 +235,7 @@ export function NudoCeroWorkspace() {
       setSim(data);
       setSimMode(mode);
       setBackendMode(mode);
+      setHasFirstResult(true);
       setIsSimulating(false);
     }, 60);
     return () => {
@@ -363,30 +389,50 @@ export function NudoCeroWorkspace() {
             {/* Live FastAPI vs Local Engine status */}
             <div
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-semibold ${
-                backendMode === "fastapi_live"
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                  : "border-amber-500/40 bg-amber-500/10 text-amber-300"
+                !hasFirstResult
+                  ? "border-slate-700 bg-slate-900/80 text-slate-400"
+                  : backendMode === "fastapi_live"
+                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                    : "border-amber-500/40 bg-amber-500/10 text-amber-300"
               }`}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  backendMode === "fastapi_live" ? "bg-emerald-400 animate-pulse" : "bg-amber-400"
+                  !hasFirstResult
+                    ? "bg-slate-500 animate-pulse"
+                    : backendMode === "fastapi_live"
+                      ? "bg-emerald-400 animate-pulse"
+                      : "bg-amber-400"
                 }`}
               />
-              {backendMode === "fastapi_live" ? "FASTAPI LIVE" : "MOTOR LOCAL DEMO"}
+              {!hasFirstResult
+                ? "CONECTANDO AL MOTOR…"
+                : backendMode === "fastapi_live"
+                  ? "FASTAPI LIVE"
+                  : "MOTOR LOCAL (SIN BACKEND)"}
             </div>
 
             {/* Reproducible hash & seed */}
             <div
               className="hidden items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1 font-mono text-[10px] text-slate-300 sm:inline-flex"
-              title={`Hash SHA-256 completo: ${sim.reproducibleHash}`}
+              title={hasFirstResult ? `Hash SHA-256 completo: ${sim.reproducibleHash}` : undefined}
             >
               <span>SEED #{request.seed}</span>
               <span className="text-slate-600">|</span>
-              <span className="text-cyan-300">{sim.reproducibleHash.slice(0, 12)}</span>
+              <span className="text-cyan-300">{hasFirstResult ? sim.reproducibleHash.slice(0, 12) : "—"}</span>
               <span className="text-slate-600">|</span>
-              <span>{Math.round(sim.computeTimeMs)}ms</span>
+              <span suppressHydrationWarning>{hasFirstResult ? `${fmtNum(sim.computeTimeMs)} ms` : "— ms"}</span>
             </div>
+
+            {/* Acceso a la Guía Mesa en pantallas angostas (el botón flotante solo aparece desde 1600 px) */}
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "g" }))}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 font-mono text-[11px] font-semibold text-slate-300 transition hover:border-cyan-500/50 hover:text-cyan-200 min-[1600px]:hidden"
+              title="Abrir guía rápida de pitch (atajo: tecla G)"
+            >
+              Guía (G)
+            </button>
 
             {/* Copy Reproducible URL Button */}
             <button
@@ -644,27 +690,31 @@ export function NudoCeroWorkspace() {
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               <KpiCard
                 label="DEMORA PROMEDIO"
-                value={`${activePhaseData.kpis.avgDelaySec}s`}
-                baseLabel={`Base: ${basePhase.kpis.avgDelaySec}s`}
+                value={`${fmtNum(activePhaseData.kpis.avgDelaySec, 1)} s`}
+                baseLabel={`Base: ${fmtNum(basePhase.kpis.avgDelaySec, 1)} s`}
                 delta={delayDelta}
+                pending={!hasFirstResult}
               />
               <KpiCard
                 label="FILA MÁXIMA"
-                value={`${activePhaseData.kpis.maxQueueMeters}m`}
-                baseLabel={`Base: ${basePhase.kpis.maxQueueMeters}m`}
+                value={`${fmtNum(activePhaseData.kpis.maxQueueMeters)} m`}
+                baseLabel={`Base: ${fmtNum(basePhase.kpis.maxQueueMeters)} m`}
                 delta={queueDelta}
+                pending={!hasFirstResult}
               />
               <KpiCard
                 label="VIAJES COMPLETADOS"
-                value={activePhaseData.kpis.completedTrips.toLocaleString("es-CL")}
-                baseLabel={`Base: ${basePhase.kpis.completedTrips.toLocaleString("es-CL")}`}
+                value={fmtNum(activePhaseData.kpis.completedTrips)}
+                baseLabel={`Base: ${fmtNum(basePhase.kpis.completedTrips)}`}
                 delta={completedDelta}
+                pending={!hasFirstResult}
               />
               <KpiCard
                 label="VIAJES PENDIENTES"
-                value={activePhaseData.kpis.pendingTrips.toLocaleString("es-CL")}
-                baseLabel={`Base: ${basePhase.kpis.pendingTrips.toLocaleString("es-CL")}`}
+                value={fmtNum(activePhaseData.kpis.pendingTrips)}
+                baseLabel={`Base: ${fmtNum(basePhase.kpis.pendingTrips)}`}
                 delta={pendingDelta}
+                pending={!hasFirstResult}
               />
             </div>
           </section>
@@ -703,40 +753,69 @@ export function NudoCeroWorkspace() {
               {/* TAB 1: ANTI-SPILLBACK & DESIGN CONTROLS */}
               {activeTab === "spillback" && (
                 <>
-                  {/* Anti-Spillback Traffic Light */}
-                  <div
-                    className={`rounded-xl border p-3.5 ${
-                      activePhaseData.spillback.movedCongestion
-                        ? "border-red-500/50 bg-red-950/30"
-                        : "border-emerald-500/45 bg-emerald-950/25"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        {activePhaseData.spillback.movedCongestion ? (
-                          <ShieldAlert className="h-5 w-5 text-red-400" />
-                        ) : (
-                          <ShieldCheck className="h-5 w-5 text-emerald-400" />
-                        )}
-                        <span className="font-mono text-xs font-bold uppercase tracking-wider">
-                          ¿Movió el taco a otra calle?{" "}
-                          <span
-                            className={
-                              activePhaseData.spillback.movedCongestion ? "text-red-300" : "text-emerald-300"
-                            }
-                          >
-                            {activePhaseData.spillback.movedCongestion ? "SÍ · DERRAME DETECTADO" : "NO · CERO SPILLBACK"}
-                          </span>
-                        </span>
+                  {/* Anti-Spillback Traffic Light: en obra mide derrame (score), en post-obra traslado (movedCongestion) */}
+                  {(() => {
+                    const sp = activePhaseData.spillback;
+                    const isObra = selectedPhase === "construction_raw" || selectedPhase === "construction_reinforced";
+                    const isBase = selectedPhase === "base";
+                    const alert = isObra ? sp.spillbackScore > 0 : sp.movedCongestion;
+                    const severe = alert && (!isObra || sp.spillbackScore >= 0.3);
+                    const tone = isBase ? "slate" : !alert ? "emerald" : severe ? "red" : "amber";
+                    const boxCls = {
+                      slate: "border-slate-700 bg-slate-900/40",
+                      emerald: "border-emerald-500/45 bg-emerald-950/25",
+                      amber: "border-amber-500/50 bg-amber-950/25",
+                      red: "border-red-500/50 bg-red-950/30",
+                    }[tone];
+                    const txtCls = {
+                      slate: "text-slate-300",
+                      emerald: "text-emerald-300",
+                      amber: "text-amber-300",
+                      red: "text-red-300",
+                    }[tone];
+                    const title = isBase
+                      ? "Situación actual (referencia)"
+                      : isObra
+                        ? "¿La obra derrama fila?"
+                        : "¿Movió el taco a otra calle?";
+                    const label = isBase
+                      ? null
+                      : isObra
+                        ? alert
+                          ? "SÍ · DERRAME EN OBRA"
+                          : "NO · SIN DERRAME"
+                        : alert
+                          ? "SÍ · TRASLADA EL TACO"
+                          : "NO · NO TRASLADA EL TACO";
+                    return (
+                      <div className={`rounded-xl border p-3.5 ${boxCls}`}>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            {isBase ? (
+                              <Activity className="h-5 w-5 text-slate-400" />
+                            ) : alert ? (
+                              <ShieldAlert className={`h-5 w-5 ${severe ? "text-red-400" : "text-amber-400"}`} />
+                            ) : (
+                              <ShieldCheck className="h-5 w-5 text-emerald-400" />
+                            )}
+                            <span className="font-mono text-xs font-bold uppercase tracking-wider">
+                              {title} {label && <span className={txtCls}>{label}</span>}
+                            </span>
+                          </div>
+                          {!isBase && (
+                            <span
+                              className="rounded bg-black/40 px-2 py-0.5 font-mono text-[11px] text-slate-300"
+                              title="Fracción de la fila máxima total que es fila nueva en corredores en riesgo (0 = nada, 1 = severo)"
+                            >
+                              {isObra ? "Índice de derrame" : "Índice de traslado"} {fmtNum(sp.spillbackScore, 2)}
+                              {isObra && <span className="text-slate-500"> (0 = nada, 1 = severo)</span>}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-2 text-xs leading-relaxed text-slate-200/90">{sp.verdict}</p>
                       </div>
-                      <span className="rounded bg-black/40 px-2 py-0.5 font-mono text-[11px] text-slate-300">
-                        Score: {activePhaseData.spillback.spillbackScore}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-200/90">
-                      {activePhaseData.spillback.verdict}
-                    </p>
-                  </div>
+                    );
+                  })()}
 
                   {/* 4 Corridors Audit */}
                   <div className="rounded-xl border border-slate-800 bg-[#0f1522] p-3.5">
@@ -750,25 +829,45 @@ export function NudoCeroWorkspace() {
                       {activePhaseData.spillback.byCorridor.map((c) => (
                         <div
                           key={c.id}
-                          className="flex items-center justify-between rounded-lg border border-slate-800/80 bg-[#080c14] px-3 py-2"
+                          className="flex items-center justify-between gap-2 rounded-lg border border-slate-800/80 bg-[#080c14] px-3 py-2"
                         >
-                          <div>
+                          <div className="min-w-0">
                             <div className="text-xs font-medium text-slate-200">{c.name}</div>
                             <div className="font-mono text-[10px] text-slate-400">
-                              Demora: {c.baseDelaySec}s → {c.phaseDelaySec}s · Fila máx: {c.maxQueueM}m
+                              Demora: {fmtNum(c.baseDelaySec, 1)} → {fmtNum(c.phaseDelaySec, 1)} s/veh · Fila máx: {fmtNum(c.maxQueueM)} m
                             </div>
                           </div>
-                          <span
-                            className={`rounded-md px-2 py-0.5 font-mono text-xs font-bold ${
-                              c.status === "spillback_risk"
-                                ? "bg-red-500/20 text-red-300"
-                                : c.status === "improved"
-                                  ? "bg-emerald-500/20 text-emerald-300"
-                                  : "bg-slate-800 text-slate-300"
-                            }`}
+                          <div
+                            className="flex shrink-0 flex-col items-end gap-0.5"
+                            title="Riesgo de derrame si la demora sube más de 12 % y más de 10 s/veh, o si la fila supera el umbral del corredor y crece más de 10 % frente a hoy. Mejora si la demora baja 5 % o más."
                           >
-                            {c.deltaDelayPct > 0 ? `+${c.deltaDelayPct}%` : `${c.deltaDelayPct}%`}
-                          </span>
+                            <span
+                              className={`rounded-md px-2 py-0.5 font-mono text-xs font-bold ${
+                                c.status === "spillback_risk"
+                                  ? "bg-red-500/20 text-red-300"
+                                  : c.status === "improved"
+                                    ? "bg-emerald-500/20 text-emerald-300"
+                                    : "bg-slate-800 text-slate-300"
+                              }`}
+                            >
+                              {fmtPct(c.deltaDelayPct)}
+                            </span>
+                            <span
+                              className={`font-mono text-[9px] uppercase tracking-wide ${
+                                c.status === "spillback_risk"
+                                  ? "text-red-300/80"
+                                  : c.status === "improved"
+                                    ? "text-emerald-300/80"
+                                    : "text-slate-500"
+                              }`}
+                            >
+                              {c.status === "spillback_risk"
+                                ? "Riesgo de derrame"
+                                : c.status === "improved"
+                                  ? "Mejora"
+                                  : "Sin cambio relevante"}
+                            </span>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -841,17 +940,24 @@ export function NudoCeroWorkspace() {
                         Simular demanda futura (+25% Mall Abierto Patagónica)
                       </label>
 
-                      <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                      <label
+                        className={`flex items-center gap-2 text-xs text-slate-300 ${
+                          backendMode === "fastapi_live" ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+                        }`}
+                      >
                         <input
                           type="checkbox"
-                          checked={Boolean(request.includeNearbyRoadworks)}
+                          disabled={backendMode === "fastapi_live"}
+                          checked={backendMode !== "fastapi_live" && Boolean(request.includeNearbyRoadworks)}
                           onChange={(e) => {
                             setActivePresetId("custom");
                             setRequest((r) => ({ ...r, includeNearbyRoadworks: e.target.checked }));
                           }}
                           className="h-3.5 w-3.5 accent-amber-400"
                         />
-                        Inyectar obras Nudo Quilicura (Firecrawl)
+                        {backendMode === "fastapi_live"
+                          ? "Obras Nudo Quilicura (informativo: el motor de tráfico aún no las considera; ver tab En Terreno)"
+                          : "Fricción estimada por obras cercanas (supuesto del motor local, no medido)"}
                       </label>
                     </div>
                   </div>
@@ -1284,12 +1390,23 @@ function KpiCard({
   value,
   baseLabel,
   delta,
+  pending = false,
 }: {
   label: string;
   value: string;
   baseLabel: string;
-  delta: { label: string; good: boolean };
+  delta: { label: string; good: boolean; pct: number };
+  pending?: boolean;
 }) {
+  if (pending) {
+    return (
+      <div className="rounded-xl border border-slate-800 bg-[#0d121c] p-3" aria-busy="true">
+        <div className="font-mono text-[10px] font-semibold tracking-wider text-slate-400">{label}</div>
+        <div className="mt-1.5 h-6 w-20 animate-pulse rounded bg-slate-800/80" />
+        <div className="mt-1.5 font-mono text-[10px] text-slate-500">Calculando con el motor de tráfico…</div>
+      </div>
+    );
+  }
   return (
     <div className="rounded-xl border border-slate-800 bg-[#0d121c] p-3">
       <div className="font-mono text-[10px] font-semibold tracking-wider text-slate-400">{label}</div>
@@ -1300,7 +1417,13 @@ function KpiCard({
             delta.good ? "bg-emerald-500/15 text-emerald-300" : "bg-red-500/15 text-red-300"
           }`}
         >
-          {delta.good ? <TrendingDown className="h-3 w-3" /> : <TrendingUp className="h-3 w-3" />}
+          {delta.pct > 0 ? (
+            <TrendingUp className="h-3 w-3" />
+          ) : delta.pct < 0 ? (
+            <TrendingDown className="h-3 w-3" />
+          ) : (
+            <Minus className="h-3 w-3" />
+          )}
           {delta.label}
         </span>
       </div>

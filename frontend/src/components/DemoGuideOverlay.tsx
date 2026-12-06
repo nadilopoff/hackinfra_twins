@@ -36,31 +36,31 @@ const GUIDE_STEPS: readonly GuidePresetStep[] = [
     timing: "0:15 – 0:40",
     tone: "red",
     bullets: [
-      "El Cortijo y Caletera bajan -99%, pero Vespucio Troncal salta a 275s (2.912m de cola).",
-      "Red empeora 4× (45s → 193s), caen -1.234 viajes/h y Payback marca >60 meses (No recupera).",
+      "El Cortijo y Caletera bajan -99 %, pero Vespucio Troncal salta a 290 s/veh (3.173 m de cola).",
+      "Red empeora 4× (51 s → 199 s), caen 1.209 viajes/h y Payback marca >60 meses (no recupera).",
       "Vespucio Norte pierde -$1.020M/año en TAG: moviste el taco y la concesionaria lo frena.",
     ],
   },
   {
     presetId: "construction_valley",
-    stepLabel: "2. VALLE DE LA MUERTE · 33,1m",
+    stepLabel: "2. VALLE DE LA MUERTE · 35,9 meses",
     title: "Buen Diseño pero 8m de Obra sin Plan",
     timing: "0:40 – 1:05",
     tone: "amber",
     bullets: [
-      "Post-obra queda bien (14s, cero spillback), pero cerrar 2 pistas de día colapsa la faena.",
-      "Demora en obra sube a 174s (+286%), fila 2.758m y destruye 401.393 horas-persona.",
-      "Payback Vial = 33,1 meses: casi 3 años solo para devolver el tiempo perdido construyendo.",
+      "Post-obra queda bien (20 s, sin traslado de taco), pero cerrar 2 pistas de día colapsa la faena.",
+      "Demora en obra sube a 203 s (+296 %), fila 3.181 m y destruye 563.569 horas-persona.",
+      "Payback Vial = 35,9 meses: 3 años solo para devolver el tiempo perdido construyendo.",
     ],
   },
   {
     presetId: "nudocero_optimal",
-    stepLabel: "3. ÓPTIMO NUDOCERO · 4,6m",
+    stepLabel: "3. ÓPTIMO NUDOCERO · 0,7 meses",
     title: "Plan de Refuerzo + Concesión + Voz",
     timing: "1:05 – 1:50",
     tone: "emerald",
     bullets: [
-      "Refuerzo ($182M, 6,8% CAPEX): noche + 1 pista + 35% camiones valle → fila -82% (495m) y Payback 4,6m (7,2×).",
+      "Refuerzo ($182M, 6,8 % CAPEX): noche + 1 pista + 35 % camiones valle → fila en obra 480 m (vs 3.181 m sin plan) y Payback 0,7 meses.",
       "En Terreno (Croma + Concesión): TAG +$48M/año (P8), $1.088M/año social, 50/30/20 (IMIV · DS 900 MOP).",
       "Remate: clic en Veredicto Voz (15s) + abrir Ficha Breve PDF (hash auditable en papel blanco).",
     ],
@@ -107,7 +107,7 @@ export function DemoGuideOverlay({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`no-print fixed bottom-3 right-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-[#0b1019]/90 px-3 py-1.5 font-mono text-[11px] font-medium text-slate-300 opacity-65 shadow-lg backdrop-blur-md transition hover:border-cyan-500/60 hover:text-cyan-200 hover:opacity-100 ${className}`}
+        className={`no-print fixed bottom-3 right-3 z-40 hidden items-center min-[1600px]:inline-flex gap-1.5 rounded-full border border-slate-700/80 bg-[#0b1019]/90 px-3 py-1.5 font-mono text-[11px] font-medium text-slate-300 opacity-65 shadow-lg backdrop-blur-md transition hover:border-cyan-500/60 hover:text-cyan-200 hover:opacity-100 ${className}`}
         title="Abrir guía rápida de pitch para Torneo por Mesas (atajo: tecla G)"
         aria-expanded={false}
       >
@@ -139,7 +139,7 @@ export function DemoGuideOverlay({
               </span>
             </div>
             <p className="font-mono text-[9px] text-slate-400">
-              Base (modelo de celdas): 45s · 1.196m · 2.400 autos/h + 380 cam/h (#42)
+              Base (motor de tráfico): 51 s · 1.196 m · 2.400 autos/h + 380 cam/h (#42)
             </p>
           </div>
         </div>
