@@ -107,7 +107,8 @@ function formatKmOrM(meters: number) {
 function formatPaybackLabel(months: number) {
   if (months >= 999) return ">60 meses";
   if (months < 1) return "< 1 mes";
-  return `${months.toFixed(1).replace(".", ",")} meses`;
+  const r = Math.round(months * 10) / 10;
+  return `${r.toLocaleString("es-CL", { minimumFractionDigits: Number.isInteger(r) ? 0 : 1, maximumFractionDigits: 1 })} meses`;
 }
 
 export function NudoCeroWorkspace() {
@@ -625,6 +626,11 @@ export function NudoCeroWorkspace() {
   const reinfLost = Math.round(sim.payback.constructionLostHoursReinforced);
   const workSavedPct = rawLost > 0 ? Math.round(((rawLost - reinfLost) / rawLost) * 100) : 0;
   const movedPost = postPhase.spillback.movedCongestion;
+  // Acto B: el traslado de fila se mide en la fase de obra que se muestra, no en la post-obra.
+  const worksSpill =
+    (actBWithPlan ? reinfPhase : rawPhase).spillback.byCorridor
+      .filter((c) => c.status === "spillback_risk")
+      .sort((a, b) => b.phaseDelaySec - b.baseDelaySec - (a.phaseDelaySec - a.baseDelaySec))[0] ?? null;
   const monthlySaved = Math.round(sim.payback.monthlySavedHoursPost);
   const vstClp = groundTruth.socialPrices?.vstUrbanInVehicleClpPerPaxHour ?? 3338;
   const tagP8 = groundTruth.tagTariffs[0];
@@ -668,19 +674,31 @@ export function NudoCeroWorkspace() {
         minis: [
           {
             label: "RECUPERA HORAS DE OBRA",
-            val: dash(`${formatPaybackLabel(sim.payback.paybackMonthsRaw)} → ${formatPaybackLabel(sim.payback.paybackMonthsReinforced)}`),
-            tone: "text-[var(--green)]",
+            val: dash(
+              noRoadWork
+                ? "sin obra vial"
+                : formatPaybackLabel(sim.payback.paybackMonthsRaw) === formatPaybackLabel(sim.payback.paybackMonthsReinforced)
+                  ? formatPaybackLabel(sim.payback.paybackMonthsRaw)
+                  : `${formatPaybackLabel(sim.payback.paybackMonthsRaw)} → ${formatPaybackLabel(sim.payback.paybackMonthsReinforced)}`
+            ),
+            tone: actBWithPlan ? "text-[var(--green)]" : "text-[var(--vermilion)]",
           },
           {
             label: "DEMORA EN OBRA",
             val: dash(`${Math.round((actBWithPlan ? reinfPhase : rawPhase).kpis.avgDelaySec)} s/veh`),
             tone: actBWithPlan ? "text-[var(--amber)]" : "text-[var(--vermilion)]",
           },
-          {
-            label: "¿MOVIÓ EL TACO?",
-            val: movedPost ? "SÍ · TRONCAL" : "NO",
-            tone: movedPost ? "text-[var(--vermilion)]" : "text-[var(--green)]",
-          },
+          worksSpill
+            ? {
+                label: "EN OBRA, LA FILA SE PASA A",
+                val: dash(`${worksSpill.id === "vespucio_troncal" ? "TRONCAL" : worksSpill.name.toUpperCase()} ${Math.round(worksSpill.baseDelaySec)}→${Math.round(worksSpill.phaseDelaySec)} s`),
+                tone: "text-[var(--vermilion)]",
+              }
+            : {
+                label: "¿MUEVE EL TACO EN OBRA?",
+                val: "NO",
+                tone: "text-[var(--green)]",
+              },
         ],
       };
     }
@@ -749,6 +767,7 @@ export function NudoCeroWorkspace() {
     troncalPost?.baseDelaySec,
     troncalPost?.phaseDelaySec,
     workSavedPct,
+    worksSpill,
   ]);
 
   const evidenceItems = useMemo(
@@ -794,30 +813,28 @@ export function NudoCeroWorkspace() {
         title: "Proyecto Mall El Cortijo",
         label: "INVERSIÓN PROYECTADA",
         value: `US$ ${mallInvestment.toFixed(1).replace(".", ",")} M`,
-        auth: "FUENTE: PRENSA / CROMA (PATAGÓNICA)",
+        auth: "FUENTE: PRENSA (POR VALIDAR) · VÍA CROMA",
         chip: "Oportunidad · Cofinanciamiento",
       },
     ],
     [mallInvestment, tagP8, vstClp, walmartUf]
   );
 
+  // Vista previa del celular: misma respuesta que el optimizador real de /juez (sin exigir acceso directo).
+  // Con la demanda base, las tres prioridades eligen «Sin acceso directo + bahía de camiones» (sin obra vial).
   const handlePhonePreviewSelect = (prio: PhonePriority) => {
     setPhonePriority(prio);
-    if (prio === "Menos taco") {
-      applyJudgeChoice("none");
-      setJudgeFeedback("Prioridad «Menos taco» aplicada en el gemelo: secuencia óptima activa.");
-    } else if (prio === "Menos plata") {
-      applyJudgeChoice("obra_sin_plan");
-      setJudgeFeedback("Prioridad «Menos plata» sin refuerzo: observa el salto de demora en obra.");
-    } else {
-      setRequest(optimalRequest);
-      setAct("B");
-      setActBWithPlan(true);
-      setJudgeChoice("none");
-      setJudgeFeedback(
-        `Prioridad «Menos molestia en la obra»: el plan de refuerzo baja ${workSavedPct}% las horas-persona perdidas en la obra, según el gemelo.`
-      );
-    }
+    setWhatIfNote(null);
+    setFrameIdx(28);
+    setRequest({
+      ...optimalRequest,
+      intervention: { directAccessRamp: false, decelerationLane: false, adaptiveSignals: false, dedicatedTruckBay: true },
+    });
+    setJudgeChoice("custom");
+    setAct("C");
+    setJudgeFeedback(
+      `Prioridad «${prio}»: el optimizador del gemelo (sin exigir acceso directo) elige la bahía de camiones sola, sin obra vial. Igual que en el celular del juez.`
+    );
   };
 
   return (
@@ -973,12 +990,22 @@ export function NudoCeroWorkspace() {
                               id: "B" as StoryAct,
                               code: "B · LA OBRA",
                               name: "Costo oculto",
-                              meta: dash(`${rawLost.toLocaleString("es-CL")} → ${reinfLost.toLocaleString("es-CL")} h-persona`),
+                              meta: dash(
+                                noRoadWork || (rawLost === 0 && reinfLost === 0)
+                                  ? "sin obra vial: no cierra pistas"
+                                  : `${rawLost.toLocaleString("es-CL")} → ${reinfLost.toLocaleString("es-CL")} h-persona`
+                              ),
                             },
                             {
                               id: "C" as StoryAct,
                               code: "C · LA DECISIÓN",
-                              name: "Secuencia óptima",
+                              name: movedPost
+                                ? "Trampa: mueve el taco"
+                                : noRoadWork
+                                  ? "Opción sin obra vial"
+                                  : judgeChoice === "none"
+                                    ? "Recomendada si se exige acceso"
+                                    : "Opción evaluada",
                               meta: dash(`${monthlySaved.toLocaleString("es-CL")} h-p/mes · ${movedPost ? "mueve el taco" : "no mueve el taco"}`),
                             },
                           ] as const
@@ -1066,7 +1093,7 @@ export function NudoCeroWorkspace() {
                             className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[var(--indigo-light)] hover:text-[var(--ink)]"
                           >
                             <RotateCcw className="h-2.5 w-2.5" />
-                            Óptimo
+                            Recomendada
                           </button>
                         )}
                       </div>
@@ -1833,7 +1860,7 @@ export function NudoCeroWorkspace() {
                 <h2 className="mb-6 font-sans text-[36px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--ink)] sm:text-[48px] lg:text-[56px]">
                   192 combinaciones.
                   <br />
-                  Una secuencia óptima.
+                  Elige una secuencia.
                 </h2>
                 <p className="max-w-[540px] text-[15.5px] leading-[1.6] text-[var(--ink-body)]">
                   El gemelo evalúa cada combinación con la misma demanda y la misma semilla. La bahía de camiones sola da casi todo el beneficio sin obra vial; el acceso directo sin pista de desaceleración traslada la fila a la troncal y queda descartado.
@@ -1939,12 +1966,12 @@ export function NudoCeroWorkspace() {
         </section>
 
         {/* ===================================================================
-            5. EVIDENCIA VERIFICADA EN TERRENO (ARCHITECTURAL LEDGER)
+            5. EVIDENCIA CON FUENTE PÚBLICA (ARCHITECTURAL LEDGER)
            =================================================================== */}
         <section className="dotted-guide-wrap border-b border-[var(--hairline)] py-20 lg:py-24" id="evidencia">
           <div className="nud0-container">
             <span className="mb-7 inline-block rounded bg-[var(--indigo)]/15 px-2.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--indigo-light)]">
-              EVIDENCIA VERIFICADA EN TERRENO
+              EVIDENCIA CON FUENTE PÚBLICA
             </span>
             <h2 className="mb-12 font-sans text-[36px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--ink)] sm:text-[48px] lg:text-[56px]">
               Cada cifra, con su fuente.
