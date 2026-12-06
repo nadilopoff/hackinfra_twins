@@ -225,12 +225,14 @@ def compose(st: dict) -> str:
               f"• {_n(s.get('monthlySavedHoursPost', 0))} horas-persona ahorradas al mes",
               f"• Demora media: {round(s.get('baseAvgDelaySec', 0))} s → {round(s.get('avgDelaySec', 0))} s por vehículo",
               ("• Sin obra vial: no hay horas perdidas en obra que recuperar"
-               if (opt and opt.get("winner") and not opt["winner"].get("roadWorks")) or s.get("constructionLostHoursReinforced", 1) <= 0
+               if (opt and opt.get("winner") and not opt["winner"].get("roadWorks"))
+               else "• Según el gemelo, la obra reforzada no suma demora: nada que recuperar"
+               if s.get("constructionLostHoursReinforced", 1) <= 0
                else f"• Recupera las horas perdidas en la obra en {_months(s.get('paybackMonthsReinforced', 999))}")]
         w = (opt or {}).get("winner") or {}
-        social, cost = s.get("socialBenefitAnnualMClp") or 0, w.get("totalCostMClp")
-        if cost and social > 0:
-            L.append(f"• El valor social del tiempo ahorrado compensa el costo estimado en {_months(cost / (social / 12))}")
+        cost = w.get("totalCostMClp")
+        if cost:
+            L.append(f"• Costo estimado: {_n(cost)} MM CLP (por validar)")
         L.append(f"• ¿Mueve el taco? {'SÍ' if s.get('movedCongestion') else 'NO'}")
     L += ["", "*Próximos pasos*",
           "1. Validar geometría, costos y plazos con Patagónica y la concesionaria.",

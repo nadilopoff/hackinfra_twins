@@ -81,11 +81,11 @@ function ArchitecturalToggle({
       <span className="flex min-w-0 items-start gap-3">
         <Icon
           size={17}
-          className={`mt-0.5 shrink-0 transition-colors ${on ? "text-[#8893e8]" : "text-[#62626e]"}`}
+          className={`mt-0.5 shrink-0 transition-colors ${on ? "text-[#8893e8]" : "text-[#8a8a96]"}`}
         />
         <span className="min-w-0">
           <span className="block text-[13.5px] font-semibold leading-snug text-[#f7f7f9]">{title}</span>
-          <span className="mt-0.5 block font-mono text-[10px] leading-snug text-[#62626e]">{hint}</span>
+          <span className="mt-0.5 block font-mono text-[10px] leading-snug text-[#8a8a96]">{hint}</span>
         </span>
       </span>
       <span
@@ -126,7 +126,7 @@ function DeltaBar({ label, deltaPct }: { label: string; deltaPct: number }) {
 
       <div className="space-y-1.5">
         <div className="grid grid-cols-[62px_1fr_54px] items-center gap-2">
-          <span className="font-mono text-[10px] uppercase text-[#62626e]">Hoy</span>
+          <span className="font-mono text-[10px] uppercase text-[#8a8a96]">Hoy</span>
           <div className="h-2.5 overflow-hidden rounded-[3px] bg-[#1b1b22]">
             <div
               className="h-full rounded-[3px] bg-[#e8452c] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -139,7 +139,7 @@ function DeltaBar({ label, deltaPct }: { label: string; deltaPct: number }) {
         </div>
 
         <div className="grid grid-cols-[62px_1fr_54px] items-center gap-2">
-          <span className="font-mono text-[10px] uppercase text-[#62626e]">Decisión</span>
+          <span className="font-mono text-[10px] uppercase text-[#8a8a96]">Decisión</span>
           <div className="h-2.5 overflow-hidden rounded-[3px] bg-[#1b1b22]">
             <div
               className={`h-full rounded-[3px] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${barTone}`}
@@ -165,11 +165,12 @@ function WhatsappShare({ sid, number, st }: { sid: string; number: string | null
     w ? `Demora de la red ${fmtPct(w.postDelayDeltaPct)} vs hoy${w.roadWorks ? ` · durante la obra ${fmtPct(w.worksDelayDeltaPct)}` : " · sin obra vial"} · no mueve el taco` : "",
     w ? `Costo estimado ${fmtInt(w.totalCostMClp)} MM CLP (por validar)` : "",
     s
-      ? `${fmtInt(s.monthlySavedHoursPost)} horas-persona ahorradas al mes${
-          worksRecovery(s, w ? w.roadWorks : undefined).noWorks
-            ? " · sin obra vial"
-            : ` · recupera las horas perdidas en la obra en ${fmtMonths(s.paybackMonthsReinforced)}`
-        }`
+      ? `${fmtInt(s.monthlySavedHoursPost)} horas-persona ahorradas al mes${(() => {
+          const r = worksRecovery(s, w ? w.roadWorks : undefined);
+          if (!r.noWorks) return ` · recupera las horas perdidas en la obra en ${fmtMonths(s.paybackMonthsReinforced)}`;
+          // «sin obra vial» ya va en la línea de la demora; no repetirlo.
+          return w && w.roadWorks === false ? "" : ` · ${r.label}`;
+        })()}`
       : "",
     "Según el gemelo, con la misma demanda; costos por validar.",
     `Ver el gemelo: ${siteUrl()}`,
@@ -216,6 +217,7 @@ export default function JudgePage() {
   const [mall, setMall] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [busyKind, setBusyKind] = useState<"optimize" | "stage">("optimize");
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [waNumber, setWaNumber] = useState<string | null>(null);
@@ -260,6 +262,7 @@ export default function JudgePage() {
   const send = useCallback(
     async (action: Parameters<typeof sendRemoteAction>[1], revealDelayMs = 0) => {
       if (!sid) return;
+      setBusyKind(action.type === "stage" ? "stage" : "optimize");
       setBusy(true);
       setError(null);
       try {
@@ -301,7 +304,7 @@ export default function JudgePage() {
         <main className="mx-auto flex min-h-[100dvh] w-full max-w-[440px] flex-col justify-between border-x border-[#1b1b22] bg-[#0e0e12]">
           <header className="border-b border-[#1b1b22] px-5 py-4">
             <Nud0Logo tone="dark" size="sm" />
-            <div className="mt-1 pl-7 font-mono text-[10px] text-[#62626e]">
+            <div className="mt-1 pl-7 font-mono text-[10px] text-[#8a8a96]">
               El Cortijo · Vespucio Norte
             </div>
           </header>
@@ -334,7 +337,7 @@ export default function JudgePage() {
                 maxLength={6}
                 autoCapitalize="characters"
                 placeholder="K7M2P9"
-                className="h-14 w-full rounded-[8px] border border-[#2a2a34] bg-[#0a0a0e] px-4 text-center font-mono text-2xl font-bold uppercase tracking-[0.32em] text-[#f7f7f9] placeholder:text-[#62626e] focus:border-[#8893e8] focus:outline-none focus:ring-2 focus:ring-[#4c5cc8]/25"
+                className="h-14 w-full rounded-[8px] border border-[#2a2a34] bg-[#0a0a0e] px-4 text-center font-mono text-2xl font-bold uppercase tracking-[0.32em] text-[#f7f7f9] placeholder:text-[#8a8a96] focus:border-[#8893e8] focus:outline-none focus:ring-2 focus:ring-[#4c5cc8]/25"
               />
               <button
                 type="submit"
@@ -346,7 +349,7 @@ export default function JudgePage() {
             {codeErr && <p className="mt-3 text-sm text-[#ff8c7a]">{codeErr}</p>}
           </section>
 
-          <footer className="flex items-center justify-between border-t border-[#1b1b22] px-5 py-4 font-mono text-[10px] text-[#62626e]">
+          <footer className="flex items-center justify-between border-t border-[#1b1b22] px-5 py-4 font-mono text-[10px] text-[#8a8a96]">
             <span>nud0 · El Cortijo</span>
             <span>/juez</span>
           </footer>
@@ -372,7 +375,7 @@ export default function JudgePage() {
           <div className="flex items-center justify-between gap-3">
             <div>
               <Nud0Logo tone="dark" size="sm" />
-              <div className="mt-0.5 pl-7 font-mono text-[10px] tracking-[0.03em] text-[#62626e]">
+              <div className="mt-0.5 pl-7 font-mono text-[10px] tracking-[0.03em] text-[#8a8a96]">
                 El Cortijo · Vespucio Norte
               </div>
             </div>
@@ -400,7 +403,7 @@ export default function JudgePage() {
                 className={`rounded-[6px] border px-2 py-1.5 text-center font-mono text-[10px] font-semibold uppercase tracking-[0.04em] transition-colors ${
                   active
                     ? "border-[#2a2a34] bg-[#17171c] text-[#f7f7f9]"
-                    : "border-transparent text-[#62626e]"
+                    : "border-transparent text-[#8a8a96]"
                 }`}
               >
                 {step.label}
@@ -443,7 +446,9 @@ export default function JudgePage() {
               Mira la pantalla grande
             </h2>
             <p className="mt-2 max-w-[280px] text-[13.5px] leading-relaxed text-[#a8a8b2]">
-              El gemelo revisa 192 combinaciones y descarta las que mueven el taco.
+              {busyKind === "optimize"
+                ? "El gemelo revisa 192 combinaciones y descarta las que mueven el taco."
+                : "Actualizando la pantalla…"}
             </p>
           </section>
         )}
@@ -464,7 +469,7 @@ export default function JudgePage() {
 
             {/* 3 Priority Cards */}
             <div className="mt-6">
-              <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#62626e]">
+              <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8a8a96]">
                 <span>PRIORIDAD PRINCIPAL</span>
                 <span>192 COMBINACIONES</span>
               </div>
@@ -501,7 +506,7 @@ export default function JudgePage() {
                           </span>
                           <span
                             className={`mt-0.5 block text-[12.5px] leading-snug ${
-                              selected ? "text-[#c4c7f2]" : "text-[#a8a8b2]"
+                              selected ? "text-[#e3e5fb]" : "text-[#a8a8b2]"
                             }`}
                           >
                             {o.hint}
@@ -526,7 +531,7 @@ export default function JudgePage() {
 
             {/* 2 Architectural Condition Toggles */}
             <div className="mt-6">
-              <div className="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#62626e]">
+              <div className="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8a8a96]">
                 CONDICIONES DE BORDE
               </div>
               <div className="divide-y divide-[#1b1b22] overflow-hidden rounded-[8px] border border-[#2a2a34] bg-[#121218]">
@@ -555,7 +560,7 @@ export default function JudgePage() {
 
             {/* Free Text Input */}
             <div className="mt-6">
-              <div className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#62626e]">
+              <div className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8a8a96]">
                 O DILO CON TUS PALABRAS (VELUM / MISTRAL)
               </div>
               <textarea
@@ -564,7 +569,7 @@ export default function JudgePage() {
                 rows={2}
                 maxLength={300}
                 placeholder="Ej.: «me importa más el taco que la plata»"
-                className="w-full rounded-[8px] border border-[#2a2a34] bg-[#0a0a0e] px-3.5 py-3 text-[13.5px] leading-relaxed text-[#f7f7f9] placeholder:text-[#62626e] focus:border-[#8893e8] focus:outline-none focus:ring-2 focus:ring-[#4c5cc8]/20"
+                className="w-full rounded-[8px] border border-[#2a2a34] bg-[#0a0a0e] px-3.5 py-3 text-[13.5px] leading-relaxed text-[#f7f7f9] placeholder:text-[#8a8a96] focus:border-[#8893e8] focus:outline-none focus:ring-2 focus:ring-[#4c5cc8]/20"
               />
             </div>
 
@@ -600,7 +605,7 @@ export default function JudgePage() {
                 <span className="block text-2xl font-extrabold leading-none tabular-nums text-[#f7f7f9]">
                   {fmtInt(countBase)}
                 </span>
-                <span className="mt-1.5 block font-mono text-[9.5px] uppercase text-[#62626e]">
+                <span className="mt-1.5 block font-mono text-[9.5px] uppercase text-[#8a8a96]">
                   {opt.needAccess ? "Con acceso" : "Evaluadas"}
                 </span>
               </div>
@@ -608,7 +613,7 @@ export default function JudgePage() {
                 <span className="block text-2xl font-extrabold leading-none tabular-nums text-[#e8452c]">
                   {fmtInt(opt.discardedMoved)}
                 </span>
-                <span className="mt-1.5 block font-mono text-[9.5px] uppercase text-[#62626e]">
+                <span className="mt-1.5 block font-mono text-[9.5px] uppercase text-[#8a8a96]">
                   Mueven taco
                 </span>
               </div>
@@ -616,7 +621,7 @@ export default function JudgePage() {
                 <span className="block text-2xl font-extrabold leading-none tabular-nums text-[#35c98a]">
                   {fmtInt(opt.feasibleCount)}
                 </span>
-                <span className="mt-1.5 block font-mono text-[9.5px] uppercase text-[#62626e]">
+                <span className="mt-1.5 block font-mono text-[9.5px] uppercase text-[#8a8a96]">
                   Sirven
                 </span>
               </div>
@@ -625,7 +630,7 @@ export default function JudgePage() {
                   <span className="block text-2xl font-extrabold leading-none tabular-nums text-[#a8a8b2]">
                     {fmtInt(countRest)}
                   </span>
-                  <span className="mt-1.5 block font-mono text-[9.5px] uppercase text-[#62626e]">
+                  <span className="mt-1.5 block font-mono text-[9.5px] uppercase text-[#8a8a96]">
                     No mejoran o repiten
                   </span>
                 </div>
@@ -667,7 +672,7 @@ export default function JudgePage() {
                   </div>
 
                   <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-[#2a2a34] pt-3.5">
-                    <span className="font-mono text-[10px] uppercase text-[#62626e]">
+                    <span className="font-mono text-[10px] uppercase text-[#8a8a96]">
                       Costo estimado
                     </span>
                     <div className="text-right">
@@ -735,17 +740,35 @@ export default function JudgePage() {
         {/* STAGE 2 FALLBACK (ask without optimizer) */}
         {stage === "ingenieria" && !busy && !opt && st?.explanation && (
           <section className="animate-surface-enter flex-1 space-y-4 bg-[#0a0a0e] px-5 py-7">
-            <p className="rounded-[8px] border border-[#2a2a34] bg-[#17171c] p-4 text-sm leading-relaxed text-[#f7f7f9]">
-              {st.explanation}
-            </p>
-            <button
-              type="button"
-              onClick={() => send({ type: "stage", stage: "social" })}
-              className="pressable flex h-[52px] w-full items-center justify-center gap-2 rounded-[8px] bg-[#4c5cc8] font-mono text-[12.5px] font-bold uppercase tracking-[0.06em] text-white hover:bg-[#3a48b8]"
-            >
-              <span>¿Y para la gente?</span>
-              <ArrowRight size={16} />
-            </button>
+            {st.explanation.startsWith("No reconocí") ? (
+              <>
+                <p className="rounded-[8px] border border-[#2a2a34] bg-[#17171c] p-4 text-sm leading-relaxed text-[#f7f7f9]">
+                  No reconocí un cambio concreto; prueba con «menos taco», «menos plata» o «menos molestia en la obra».
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setEditing(true)}
+                  className="pressable flex h-[52px] w-full items-center justify-center gap-2 rounded-[8px] bg-[#4c5cc8] font-mono text-[12.5px] font-bold uppercase tracking-[0.06em] text-white hover:bg-[#3a48b8]"
+                >
+                  <RotateCcw size={16} />
+                  <span>Cambiar mi prioridad</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="rounded-[8px] border border-[#2a2a34] bg-[#17171c] p-4 text-sm leading-relaxed text-[#f7f7f9]">
+                  {st.explanation}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => send({ type: "stage", stage: "social" })}
+                  className="pressable flex h-[52px] w-full items-center justify-center gap-2 rounded-[8px] bg-[#4c5cc8] font-mono text-[12.5px] font-bold uppercase tracking-[0.06em] text-white hover:bg-[#3a48b8]"
+                >
+                  <span>¿Y para la gente?</span>
+                  <ArrowRight size={16} />
+                </button>
+              </>
+            )}
           </section>
         )}
 
@@ -806,14 +829,14 @@ export default function JudgePage() {
                 <div className="rounded-[8px] border border-[#2a2a34] bg-[#17171c] px-4 py-3.5">
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-mono text-[10.5px] font-semibold uppercase text-[#a8a8b2]">
-                      Costo compensado en valor social del tiempo
+                      Costo estimado (obra + refuerzo)
                     </span>
                     <span className="shrink-0 text-[15px] font-extrabold tabular-nums text-[#f7f7f9]">
-                      {fmtMonths(invest.months)}
+                      {`${fmtInt(invest.investMClp)} MM CLP`}
                     </span>
                   </div>
-                  <div className="mt-1 font-mono text-[10px] text-[#62626e]">
-                    Costo estimado {fmtInt(invest.investMClp)} MM CLP, por validar
+                  <div className="mt-1 font-mono text-[10px] text-[#a8a8b2]">
+                    Por validar con Patagónica y la concesionaria
                   </div>
                 </div>
               )}
@@ -837,7 +860,7 @@ export default function JudgePage() {
         )}
 
         {/* Mobile Architectural Footer */}
-        <footer className="flex items-center justify-between border-t border-[#1b1b22] bg-[#0e0e12] px-5 py-4 font-mono text-[10px] text-[#62626e]">
+        <footer className="flex items-center justify-between border-t border-[#1b1b22] bg-[#0e0e12] px-5 py-4 font-mono text-[10px] text-[#8a8a96]">
           <span>nud0 · El Cortijo</span>
           <span>Sesión {sid}</span>
         </footer>
