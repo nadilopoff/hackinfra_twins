@@ -3,6 +3,7 @@
 // Celular del juez: escanea el QR de la mesa, dice qué le importa y aprieta APLICAR.
 // El optimizador elige entre las 192 combinaciones evaluadas en el gemelo y la pantalla grande cambia frente a él.
 import { useCallback, useEffect, useState } from "react";
+import { Nud0Logo } from "@/components/Nud0Logo";
 import {
   fmtInt,
   fmtMonths,
@@ -76,7 +77,10 @@ export default function JudgePage() {
   if (!sid) {
     return (
       <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 p-6 text-slate-200">
-        <div className="text-xs uppercase tracking-widest text-amber-300">NudoCero · El Cortijo</div>
+        <div className="flex items-center gap-2.5">
+          <Nud0Logo size="sm" />
+          <span className="text-xs uppercase tracking-widest text-amber-300">· El Cortijo</span>
+        </div>
         <h1 className="text-2xl font-bold">Tú decides</h1>
         <p className="text-sm text-slate-400">Escanea el QR de la pantalla o escribe el código de 6 letras que aparece junto a él.</p>
         <form
@@ -109,7 +113,10 @@ export default function JudgePage() {
     <main className="mx-auto min-h-screen max-w-md px-4 pb-10 pt-5 font-sans text-slate-100">
       <header className="mb-4 flex items-center justify-between">
         <div>
-          <div className="text-xs uppercase tracking-widest text-amber-300">NudoCero · El Cortijo</div>
+          <div className="mb-0.5 flex items-center gap-2">
+            <Nud0Logo size="sm" />
+            <span className="text-xs uppercase tracking-widest text-amber-300">· El Cortijo</span>
+          </div>
           <h1 className="text-xl font-bold">Tú decides</h1>
         </div>
         <span className="rounded-full bg-white/10 px-2 py-1 font-mono text-xs text-slate-300">{sid}</span>

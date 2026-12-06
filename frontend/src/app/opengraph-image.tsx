@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "NudoCero — Gemelo digital de movilidad urbana · El Cortijo / Vespucio Norte";
+export const alt = "nud0 — Gemelo digital de movilidad urbana · El Cortijo / Vespucio Norte";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -23,18 +23,17 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-            <div
-              style={{
-                width: "12px",
-                height: "12px",
-                borderRadius: "999px",
-                backgroundColor: "#22C55E",
-              }}
-            />
-            <span style={{ fontSize: "24px", fontWeight: 700, letterSpacing: "-0.02em" }}>
-              NudoCero
-            </span>
+          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "2px" }}>
+              <span style={{ fontSize: "34px", fontWeight: 700, letterSpacing: "-0.05em", color: "#F3F4F6" }}>
+                nud
+              </span>
+              <svg width="32" height="32" viewBox="0 0 44 44" fill="none">
+                <path d="M22 4C11.5 4 4 11.8 4 22C4 32.2 11.5 40 22 40C32.5 40 40 32.2 40 22" stroke="#F3F4F6" strokeWidth="5.5" strokeLinecap="round" />
+                <path d="M27.2 5.6C33.6 7.6 38.2 13 39.5 19.6" stroke="#22C55E" strokeWidth="5.5" strokeLinecap="round" />
+                <circle cx="38.2" cy="7.2" r="3.4" fill="#22C55E" />
+              </svg>
+            </div>
             <span style={{ fontSize: "20px", color: "#9CA3AF" }}>
               El Cortijo / Autopista Vespucio Norte
             </span>

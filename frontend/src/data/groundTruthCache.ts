@@ -369,7 +369,7 @@ export const SEQUENCE_FALLBACK: SequenceResponse = {
       cumulativeHours60: 596525.3,
     },
     nudoceroSequence: {
-      label: "Secuencia NudoCero: bahía primero, acceso después",
+      label: "Secuencia nud0: bahía primero, acceso después",
       curve: buildPiecewiseCurve([
         { untilMonth: 2, monthlyDelta: 0 },
         { untilMonth: 6, monthlyDelta: 13647.245 },

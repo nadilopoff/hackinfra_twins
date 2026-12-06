@@ -1,4 +1,4 @@
-# NudoCero — Guion Oficial Torneo por Mesas (110s · Estructura de 3 Bloques)
+# nud0 — Guion Oficial Torneo por Mesas (110s · Estructura de 3 Bloques)
 
 > **Evento:** Hack Infra Futuro 2026 · Track 02 (Digital Twins · Sponsor: **Patagónica**)  
 > **Estructura oficial del equipo (alineada al 35% de Impacto en la rúbrica):**  
@@ -47,7 +47,7 @@
   2. **`[0:36 – 0:56]` Acto C — La Decisión + Optimizador 192 combinaciones (Velum):** Mostrar fase `post_construction` (`51 s → 20 s`, **`¿Movió el taco? NO`**) y el barrido del optimizador **Velum** de **192 combinaciones**.
   3. **`[0:56 – 1:10]` QR Juez + Prueba Viva:** Mostrar el **QR reproducible** (hash determinista) y los botones de prueba en vivo (*Quitar pista de desaceleración*, *Obra de día sin plan*, *Mall abierto +25%* y *What-If* Mistral).
 - **Tú dices:**
-  > *"Para resolverlo sin humo construimos **NudoCero**: un **gemelo digital CTM determinista** que corre en milisegundos con **exactamente la misma demanda y semilla (`#42`)**, acoplado a un **optimizador con Velum que barre las 192 combinaciones posibles** de diseño y plan de obra.  
+  > *"Para resolverlo sin humo construimos **nud0**: un **gemelo digital CTM determinista** que corre en milisegundos con **exactamente la misma demanda y semilla (`#42`)**, acoplado a un **optimizador con Velum que barre las 192 combinaciones posibles** de diseño y plan de obra.  
   > Mira lo que demuestra en 3 actos:  
   > **En obra (Acto B):** primero, la trampa clásica —un acceso sin pista de desaceleración limpia la caletera, pero tira la fila a Vespucio Troncal (`25` a `290 segundos`) y prende **`¿Movió el taco? SÍ`**. Segundo, lo que nadie mide: construir sin plan destruye **`472.598 horas-persona`** en 8 meses (`30 meses` de payback). Al activar nuestro **Plan de Refuerzo** (faena nocturna, camiones fuera de punta, desvío y semáforos de contingencia), el daño cae a **`11.582 horas`** (**`-98%`**) y el payback baja a **menos de 1 mes (`0,7 meses`)**.  
   > **En la decisión (Acto C):** al barrer las **192 combinaciones**, el optimizador descarta 96 que mueven el taco y revela nuestra tesis: **'No elijas una obra, elige una secuencia.'** Incluso habilitar primero la bahía interna de camiones baja la demora de **`51` a `15 segundos`** sin romper la calle, y el enlace completo con plan deja la red en **`20 segundos`** con **`¿Movió el taco? NO`**.  
@@ -94,7 +94,7 @@
    > *"Precisamente por eso nuestro lema es **'No elijas una obra, elige una secuencia.'** El precedente **DS MOP 133** tomó ~5 años (2015–2020), mientras un **IMIV** tiene plazo SEREMITT de **60 días** (DS 30) y **Contraloría `OF144352N26`** aclara que modificar concesión no requiere consulta ciudadana obligatoria. La secuencia permite aliviar hoy con la bahía interna y ejecutar la obra definitiva sin destruir **`472.598 horas-persona`** en faena (`-98%`, payback `<1 mes`)."*
 
 6. ***"¿Por qué Vespucio Norte aprobaría o acompañaría esto?"***  
-   > *"Con tarifas TAG 2026 verificadas (P8 `$653 / $1.306 / $1.960`) y concesión vigente hasta **2033**, el incentivo crítico de Vespucio Norte es proteger su nivel de servicio y no comerse un derrame en troncal (`25 → 290 s` en el Preset 1). NudoCero entrega evidencia reproducible con hash y QR de que la solución elegida marca **`¿Movió el taco? NO`**."*
+   > *"Con tarifas TAG 2026 verificadas (P8 `$653 / $1.306 / $1.960`) y concesión vigente hasta **2033**, el incentivo crítico de Vespucio Norte es proteger su nivel de servicio y no comerse un derrame en troncal (`25 → 290 s` en el Preset 1). nud0 entrega evidencia reproducible con hash y QR de que la solución elegida marca **`¿Movió el taco? NO`**."*
 
 7. ***"¿Esto solo sirve para El Cortijo o escala a otras comunas y ciudades?"***  
    > *"El motor CTM, el optimizador de **192 combinaciones (Velum)**, el **QR reproducible** y el cosechador **Croma** son completamente agnósticos al lugar: cargas cualquier grafo OSM + demanda + precios MDSF 2026 y en segundos evalúas el impacto social real de cualquier acceso, obra pública o corredor de buses en Chile."*

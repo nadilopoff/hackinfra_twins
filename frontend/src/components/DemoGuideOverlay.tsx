@@ -48,7 +48,7 @@ const GUIDE_STEPS: readonly GuidePresetStep[] = [
   },
   {
     presetId: "nudocero_optimal",
-    title: "3. Óptimo NudoCero (0,7 meses) y secuencia",
+    title: "3. Óptimo nud0 (0,7 meses) y secuencia",
     timing: "1:00 – 1:50",
     dotColor: "bg-[#22C55E]",
     activeBorder: "border-l-[#22C55E]",

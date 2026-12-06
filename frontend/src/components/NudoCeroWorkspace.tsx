@@ -54,6 +54,7 @@ import {
 } from "@/types/contract";
 import { DemoGuideOverlay } from "@/components/DemoGuideOverlay";
 import { FichaModal } from "@/components/FichaModal";
+import { Nud0Logo } from "@/components/Nud0Logo";
 import { PaybackChart } from "@/components/PaybackChart";
 import { PerksStatusBar } from "@/components/PerksStatusBar";
 import { JudgeResultCard } from "@/components/JudgeResultCard";
@@ -532,8 +533,9 @@ export function NudoCeroWorkspace() {
       >
         <div className="mx-auto flex max-w-[1720px] flex-wrap items-center justify-between gap-3">
           {/* Brand */}
-          <div className="flex items-baseline gap-2.5">
-            <h1 className="font-display text-base font-bold tracking-tight">NudoCero</h1>
+          <div className="flex items-center gap-2.5">
+            <h1 className="sr-only">nud0</h1>
+            <Nud0Logo tone={projectorMode ? "light" : "dark"} size="md" />
             <span className={`hidden text-xs sm:inline ${mutedCls}`}>El Cortijo / Vespucio Norte</span>
           </div>
 

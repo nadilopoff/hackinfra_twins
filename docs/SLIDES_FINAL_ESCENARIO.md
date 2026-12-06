@@ -1,4 +1,4 @@
-# NudoCero — Deck Oficial Final en Escenario (5 Slides · Estructura de 3 Bloques)
+# nud0 — Deck Oficial Final en Escenario (5 Slides · Estructura de 3 Bloques)
 
 > **Estructura oficial (alineada al 35% de Impacto en la rúbrica):**  
 > - **Bloque 1 · Problemática Social** → Slide 1  
@@ -98,7 +98,7 @@ Comparamos escenarios con **exactamente la misma demanda y semilla (`#42`)**, au
 `Misma obra, construida con plan de refuerzo y secuencia: se paga en semanas, protege al transporte público y no traslada la congestión.`
 
 > **Notas del presentador (45s):**  
-> *"Este es el corazón de NudoCero: el **impacto social**. Según el gemelo CTM con la misma demanda, devolvemos **15.700 horas-persona cada mes** a quienes trabajan y viven en el sector; reducimos en **98%** el daño durante la construcción —bajando el retorno de **30 meses a menos de 1 mes**— y liberamos los **20 buses por hora de Red Movilidad** sin empujar el taco hacia otra calle. Valorado con el precio social oficial del **MDSF 2026 ($3.338 por hora-pasajero)**, hablamos de **$856 millones al año en valor social del tiempo** —siendo totalmente transparentes: esto es bienestar para las personas, no plata en caja."*
+> *"Este es el corazón de nud0: el **impacto social**. Según el gemelo CTM con la misma demanda, devolvemos **15.700 horas-persona cada mes** a quienes trabajan y viven en el sector; reducimos en **98%** el daño durante la construcción —bajando el retorno de **30 meses a menos de 1 mes**— y liberamos los **20 buses por hora de Red Movilidad** sin empujar el taco hacia otra calle. Valorado con el precio social oficial del **MDSF 2026 ($3.338 por hora-pasajero)**, hablamos de **$856 millones al año en valor social del tiempo** —siendo totalmente transparentes: esto es bienestar para las personas, no plata en caja."*
 
 ---
 
@@ -129,7 +129,7 @@ Comparamos escenarios con **exactamente la misma demanda y semilla (`#42`)**, au
 ## Anexo — Prompt Rápido para Autogenerar en Gamma.app (Opcional)
 
 ```text
-Crea una presentación ejecutiva oscura de exactamente 5 slides (16:9, fondo asfalto #0B0C0E, tarjetas #121417, bordes #22262C, acentos verde #22C55E, ámbar #F59E0B, rojo #EF4444, tipografía geométrica + números tabular-nums) para "NudoCero" (Hack Infra Futuro 2026, Track 02 Patagónica, El Cortijo × Vespucio Norte).
+Crea una presentación ejecutiva oscura de exactamente 5 slides (16:9, fondo asfalto #0B0C0E, tarjetas #121417, bordes #22262C, acentos verde #22C55E, ámbar #F59E0B, rojo #EF4444, tipografía geométrica + números tabular-nums) para "nud0" (Hack Infra Futuro 2026, Track 02 Patagónica, El Cortijo × Vespucio Norte).
 Estructura estricta de 3 bloques (foco principal en Impacto Social = 35% rúbrica) y cero humo:
 - Slide 1 (Problemática Social): 20 buses/h de Red Movilidad (11 recorridos, dato duro verificado) atrapados en la puerta de El Cortijo a 333 m de Metro Los Libertadores; 1,2 km de fila y 4 min 16 s en caletera (según gemelo CTM, misma demanda); Mall Abierto US$ 25,2M; EAE MINVU 2024.
 - Slide 2 (Solución Ingenieril): Gemelo CTM determinista (seed #42, 5 semillas) + optimizador Velum barriendo 192 combinaciones (96 descartadas por spillback). Trampa Preset 1: troncal 25 -> 290 s (¿Movió el taco? SÍ). Hallazgo: "No elijas una obra, elige una secuencia" (Solo bahía 51 -> 15 s; solución completa 51 -> 20 s).
