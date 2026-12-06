@@ -4,7 +4,7 @@
 // 1) Suspenso (~3 s): las 192 combinaciones YA evaluadas en el gemelo se revelan; las que mueven el taco quedan en rojo.
 // 2) Resultado: panel grande a la derecha + banner sobre los mapas (antes / después, con zoom a El Cortijo).
 // 3) "¿Y para la gente?": el mismo panel muestra la solución social.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Sparkles, Users, Volume2, VolumeX, X, XCircle } from "lucide-react";
 import { requestVoiceAudio, type RemoteSessionState } from "@/lib/api";
 import { fmtInt, fmtMonths, fmtPct, fmtSec, investmentRecovery, worksRecovery } from "@/lib/remote";
@@ -48,9 +48,9 @@ export function JudgeMoment({ state }: { state: RemoteSessionState }) {
   const spokenSeq = useRef<number>(-1);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Cada decisión nueva del juez en modo ingeniería dispara el suspenso
+  // Cada decisión nueva del juez en modo ingeniería dispara el suspenso (layout effect: el ganador no se pinta ni un frame antes)
   const [scanStart, setScanStart] = useState<number | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (state.seq === lastSeq.current) return;
     lastSeq.current = state.seq;
     if (state.stage === "ingenieria" && opt) {
