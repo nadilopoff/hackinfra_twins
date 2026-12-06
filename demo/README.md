@@ -1,4 +1,4 @@
-# NudoCero · frontend de respaldo (`demo/`)
+# nud0 · frontend de respaldo (`demo/`)
 
 App Next.js independiente (plan B de la demo de mesa). Funciona **con o sin backend y sin internet**.
 
@@ -83,7 +83,7 @@ Capturas: `screenshots/con-backend-pagina-completa.png`, `screenshots/sin-backen
   Funciona sin backend. Pasos: (1) hoy · (2) acceso mal hecho mueve el taco · (3) Valle de la Muerte sin plan ·
   (4) Plan de Refuerzo · (5) curvas de secuencia + optimizador · (6) datos verificados + precedente Walmart.
 - **Secuencia** (`POST /api/sequence`, respaldo `sequence.json`): 3 curvas acumuladas a 60 meses (todo junto,
-  secuencia NudoCero, solo bahía de camiones), con el mes en que empieza a rendir cada una.
+  secuencia nud0, solo bahía de camiones), con el mes en que empieza a rendir cada una.
 - **Robustez** (`GET /api/sensitivity`, respaldo `sensitivity.json`): mapa de calor preset × demanda (×0,8…×1,25)
   con traslado, payback y demora post-obra, más el chip "veredicto estable en 5 semillas".
 - **Escenarios precalculados**: sin backend, `compare` busca primero en `public/mock/index.json` por igualdad del

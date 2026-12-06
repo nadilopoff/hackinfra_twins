@@ -28,8 +28,8 @@ export const PRESETS: PresetMeta[] = [
   },
   {
     key: "preset3_nudocero_refuerzo",
-    short: "3 · NudoCero",
-    label: "Solución NudoCero + Plan de Refuerzo en Obra",
+    short: "3 · nud0",
+    label: "Solución nud0 + Plan de Refuerzo en Obra",
     expect: "Cero spillback, payback mínimo",
   },
 ];
