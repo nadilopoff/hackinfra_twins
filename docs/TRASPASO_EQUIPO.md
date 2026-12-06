@@ -7,8 +7,6 @@ hecho y en producción. Si algo se rompe, despierten a Seba.
 | Hora | Qué | Quién |
 |---|---|---|
 | 8:00–9:00 | Publicar el post en LinkedIn (ver abajo) | Nahum o Mati |
-| ~9:30 | Seba/Claude integra las últimas mejoras (/santiago v2, README, ficha PDF) | automático |
-| ~10:00 | QA final automático de todo el sitio | automático |
 | ~11:00 | **Ensayo real**: uno hace de juez con su celular por el wifi del evento, el otro presenta | Nahum + Mati |
 | **12:00** | **Congelamiento**: no se toca nada más, salvo algo roto | todos |
 | **antes de 13:00** | **Entrega en platform.hackinfrafuturo.cl** (login con Discord) | Nahum o Mati |
@@ -28,7 +26,7 @@ hecho y en producción. Si algo se rompe, despierten a Seba.
 - `docs/CHECKLIST_MESA.md`: qué abrir, en qué orden, qué hacer si falla algo. **Léanlo antes del ensayo.**
 - `docs/GUION_DEMO_JUEZ.md`: guion de 3 min + 6 preguntas difíciles con respuesta honesta (incluidas la de calibración y la del modelo de negocio).
 - `docs/POST_LINKEDIN.md`: texto del post + primer comentario con links.
-- `docs/FICHA_BREVE.pdf`: ficha de 1 página (requisito del track) para adjuntar en la entrega (si aún no está, llega ~9:30).
+- `docs/FICHA_BREVE.pdf`: ficha de 1 página (requisito del track) para adjuntar en la entrega.
 - `docs/CALIBRACION.md`, `docs/COSTOS_REFERENCIA.md`, `docs/OTROS_NUDOS.md`: respaldo si el jurado pregunta.
 
 ## Post de LinkedIn (8–9 am)
@@ -77,7 +75,7 @@ Impacto 35 % · Creatividad 25 % · Funcionalidad 25 % (que funcione de punta a 
 4. Cerrar con "sirve para cualquier nudo" (/santiago) si hay tiempo.
 
 **Si falla:**
-- Si falla el wifi: datos móviles del celular. Si cae todo: `bash scripts/mesa_local.sh` (sitio local) o el video `tour.mp4`.
+- Si falla el wifi: datos móviles del celular. Plan B local: `REBUILD=1 bash scripts/mesa_local.sh` una vez, después del congelamiento de las 12:00 y con internet; si cae todo en la mesa, `bash scripts/mesa_local.sh` (reutiliza ese build) o el video `tour.mp4`.
 - Si la voz no suena: hacer clic en la página primero, o seguir sin voz.
 
 ## Cifras que se pueden decir (siempre "según el gemelo, con la misma demanda")
@@ -95,9 +93,9 @@ Impacto 35 % · Creatividad 25 % · Funcionalidad 25 % (que funcione de punta a 
 | 738–1.850 MM CLP | costos con rango y fuente, por validar |
 
 - **No decir** "se paga en X" hablando de plata, ni "ahorro de $X millones".
-- **Si preguntan por calibración:** la autopista está contrastada con datos públicos (pórtico P10 del MOP, 12 % de
+- **Si preguntan por calibración:** la autopista está contrastada con datos públicos (pórticos P10 y P11 del MOP, 12 % de
   camiones, tarifa de saturación de 08 a 09 solo hacia el oriente, que es donde el gemelo forma la fila). La demanda
-  propia de El Cortijo es supuesta. El primer dato que pediríamos a Patagónica: el registro horario de su portón.
+  propia de El Cortijo es supuesta. El primer dato que pediríamos a Patagónica: el registro horario de portería.
 - **Si preguntan por el modelo de negocio (15 s, es hipótesis):** "Lo paga quien hoy arriesga el error: el desarrollador
   que debe mitigar y la concesionaria que protege su nivel de servicio. Por nudo o por suscripción; el precio lo
   validaríamos con Patagónica, nuestro primer cliente natural." No inventar precios ni tamaño de mercado. Está en la
