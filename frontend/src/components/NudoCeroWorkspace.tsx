@@ -1023,7 +1023,7 @@ export function NudoCeroWorkspace() {
                   </span>
                   <p className="mt-1 text-[13px] leading-[1.5] text-[var(--ink-body)]">
                     La SEREMITT tiene hasta {imivDeadline ?? "60 días corridos"} para revisar un IMIV (DS 30, art. {imivArticle}). Walmart / Autopista
-                    Central: unos 5 años y 2 meses del oficio al decreto (DS 133).
+                    Central: unos 5 años y 2 meses del oficio a la publicación del decreto (DS 133).
                   </p>
                 </div>
                 <div className="px-4 py-3">

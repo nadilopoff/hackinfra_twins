@@ -63,7 +63,7 @@ const TODAY: { step: string; who: string; duration: string; refs: Ref[] }[] = [
   {
     step: "El privado paga la mitigación a la concesionaria",
     who: "Desarrollador (paga), concesionaria (diseña y construye), SEREMITT (RCA vial) y MOP (decreto). Sin licitación nueva.",
-    duration: "Walmart / Autopista Central (DS 133): unos 5 años y 2 meses desde el oficio. Pago único de UF 98.483,02.",
+    duration: "Walmart / Autopista Central (DS 133): unos 5 años y 2 meses del oficio de la SEREMITT (2015) a la publicación del decreto (2020). Pago único de UF 98.483,02.",
     refs: [{ label: "DS 133 · bcn.cl", href: BCN("1146557") }, { label: "Contraloría OF144352N26 vía Croma" }],
   },
   {
@@ -82,7 +82,7 @@ const TODAY: { step: string; who: string; duration: string; refs: Ref[] }[] = [
 
 const NUD0_STEPS: { title: string; text: string }[] = [
   { title: "Red y demanda", text: "Red de OpenStreetMap (23 arcos) y la misma demanda para todas las alternativas." },
-  { title: "192 combinaciones", text: "El motor de tráfico propio las corre en las 4 fases. Un compare tarda ~250 ms." },
+  { title: "192 combinaciones", text: "El motor de tráfico propio las corre en las 4 fases. Cada comparación tarda ~250 ms." },
   { title: "Veredicto anti-traslado", text: "Arco por arco: 96 de las 192 mueven el taco a otra calle y quedan fuera." },
   { title: "Ficha y WhatsApp", text: "Ficha con supuestos y fuentes, y la respuesta al celular con nota de voz." },
 ];
@@ -156,7 +156,7 @@ export function HoyVsNud0() {
           <BlurFade delay={0.3}>
             <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-2xl border border-[color-mix(in_srgb,var(--vermilion)_35%,transparent)] p-4">
               <span className="font-mono text-xl tabular-nums text-vermilion">≈ 5 años y 2 meses</span>
-              <span className="text-sm text-ink-body">del oficio al decreto en el caso Walmart / Autopista Central (DS 133)</span>
+              <span className="text-sm text-ink-body">del oficio de la SEREMITT a la publicación del decreto en el caso Walmart / Autopista Central (DS 133)</span>
             </div>
           </BlurFade>
         </div>
@@ -224,9 +224,9 @@ const USERS: { who: string; role: string; decision: string; help: string; refs: 
   {
     who: "UOCT",
     role: "Órgano consultado y operador de semáforos",
-    decision: "Pronunciarse en la consulta del IMIV (15 días) y programar los semáforos de contingencia en la obra.",
+    decision: "Pronunciarse en la consulta del IMIV (30 días corridos; 15 si es el informe corregido) y programar los semáforos de contingencia en la obra.",
     help: "Muestra qué refuerzo baja más las horas-persona perdidas en la obra. Recomienda, no controla, como Green Light.",
-    refs: [{ label: "DS 30 art. 4.3.1", href: BCN("1131679") }],
+    refs: [{ label: "DS 30 art. 4.3.1 y 4.3.3", href: BCN("1131679") }],
   },
   {
     who: "Concesionaria Vespucio Norte",
@@ -536,7 +536,7 @@ export function PorDentro() {
           {/* Salidas */}
           <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">Salidas</p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Box title="Gemelo y ficha">API FastAPI · compare en ~250 ms · ficha con supuestos y fuentes</Box>
+            <Box title="Gemelo y ficha">API FastAPI · comparación en ~250 ms · ficha con supuestos y fuentes</Box>
             <Box title="WhatsApp · Kapso">Webhook con firma HMAC y botones de respuesta</Box>
             <Box title="Voz · ElevenLabs">Nota de voz con el veredicto</Box>
             <Box title="Control por QR · Redis">El juez elige en su celular; la sesión vive en Redis</Box>
