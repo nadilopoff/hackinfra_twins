@@ -59,13 +59,25 @@ y en la Ficha Breve. La Ficha es donde va la profundidad, no la pantalla.
 | CAPEX 2.690 MM CLP, costo del refuerzo | **no ponerlo en grande**; "estimación por validar con Patagónica" | Supuesto |
 | "Ahorro de 856 MM CLP/año" | solo como "valor social del tiempo", nunca como plata que alguien recibe | Es valor social, no caja |
 
-## Demo en vivo (lo que más pega)
+## Demo en vivo: el juez decide con el optimizador (QR)
 
-Un solo momento interactivo, en el acto B o C: **el juez decide**.
-1. Le pasamos el control: "¿Qué cambiarías?". Tres botones grandes: **Quitar pista de desaceleración** · **Obra de día sin plan** · **Mall abierto +25 %**.
-   Y un cuadro para escribir lo que quiera (`/api/what-if` con Mistral).
-2. El motor recalcula **en vivo** (~20 ms en local) y el mapa cambia delante de él: la fila se mueve a la troncal, aparece "¿Movió el taco? SÍ".
-3. Mostrar el hash reproducible: "mismo escenario, mismo resultado; escanéalo y lo corres tú".
+Primero la **solución de ingeniería**, después la **solución social**. El juez no elige A/B/C: dice qué le importa.
 
-Para que no falle en la mesa: backend y front corriendo **locales en el notebook** (no Vercel), los 3 botones precalculados
-como respaldo, y el video `demo/screenshots/tour.mp4` como plan C.
+1. En la pantalla: botón **Modo juez** (abajo a la izquierda) → aparece un QR. El juez lo escanea (`/juez` en su celular).
+2. En el celular elige **qué le importa**: *Menos taco* · *Menos plata* · *Menos molestia en la obra*, y dos condiciones:
+   *Quiero el acceso directo desde Vespucio* y *Con el mall abierto (+25 %)*. O lo escribe: «me importa más el taco que la plata».
+3. Aprieta **APLICAR**. El optimizador revisa las **192 combinaciones** ya evaluadas en el gemelo, **descarta las 96 que mueven
+   el taco** y elige la mejor para su prioridad. El mapa de la pantalla cambia frente a él.
+4. **"¿Y para la gente?"** → la pantalla muestra la solución social: **15.701 horas-persona ahorradas al mes**, demora
+   **51 s → 20 s**, **20 buses/h** liberados y en cuánto se paga.
+
+Lo que va a pasar (para que nadie se sorprenda en la mesa):
+- Sin condiciones, el gemelo dice que **lo mejor es la bahía de camiones sin obra vial** (−70 % de demora, 260 MM CLP). Es el
+  hallazgo honesto: decirlo así ("el gemelo nos contradijo") suma, no resta.
+- Si exige el acceso directo: *menos plata* → acceso + pista sin refuerzo, pero **la obra sube la demora +257 %**;
+  *menos molestia* → el mismo acceso con faena nocturna y camiones fuera de punta: **+17 %**. Ese contraste es el mensaje:
+  **"No elijas una obra, elige una secuencia."**
+- El mapa base es **satelital** (Esri). `?mapa=oscuro` vuelve al mapa oscuro.
+
+Para que no falle: el celular necesita la web pública (nudocero.vercel.app) y la sesión vive en Redis en Vercel. Plan B: los
+3 presets en la pantalla. Plan C: el video `demo/screenshots/tour.mp4`.

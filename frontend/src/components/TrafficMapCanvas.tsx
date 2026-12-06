@@ -200,8 +200,39 @@ function createLandmarkMarkerElement(landmark: NetworkLandmark, compact: boolean
   return wrapper;
 }
 
-// Estilo vectorial CARTO Dark Matter (sin marca de agua "API KEY REQUIRED" de los tiles raster)
+// Mapa base: SATELITAL por defecto (Esri World Imagery, oscurecido para que la fila roja resalte) con nombres de calles.
+// `?mapa=oscuro` vuelve al vectorial CARTO Dark Matter. Sin red: fondo oscuro y las capas propias igual se dibujan.
 const BASEMAP_STYLE_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
+
+const SATELLITE_STYLE: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    satellite: {
+      type: "raster",
+      tiles: [`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution: "Imágenes © Esri, Maxar, Earthstar Geographics",
+    },
+    labels: {
+      type: "raster",
+      tiles: [`${ESRI}/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}`],
+      tileSize: 256,
+      maxzoom: 19,
+    },
+  },
+  layers: [
+    { id: "bg", type: "background", paint: { "background-color": "#0a0f18" } },
+    {
+      id: "satellite",
+      type: "raster",
+      source: "satellite",
+      paint: { "raster-brightness-max": 0.82, "raster-saturation": -0.2, "raster-contrast": 0.05 },
+    },
+    { id: "labels", type: "raster", source: "labels", paint: { "raster-opacity": 0.55 } },
+  ],
+};
 
 // Respaldo sin red: solo fondo oscuro; las capas propias se agregan igual en "style.load"
 const FALLBACK_STYLE: maplibregl.StyleSpecification = {
@@ -210,7 +241,17 @@ const FALLBACK_STYLE: maplibregl.StyleSpecification = {
   layers: [{ id: "bg", type: "background", paint: { "background-color": "#0a0f18" } }],
 };
 
+function wantsDarkBasemap(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return new URLSearchParams(window.location.search).get("mapa") === "oscuro";
+  } catch {
+    return false;
+  }
+}
+
 async function loadBasemapStyle(timeoutMs = 4000): Promise<maplibregl.StyleSpecification> {
+  if (!wantsDarkBasemap()) return SATELLITE_STYLE;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -975,7 +1016,7 @@ export function TrafficMapCanvas({
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const err = (e as any)?.error;
         const msg = String(err?.url ?? err?.message ?? "");
-        if (/cartocdn|Failed to fetch|AJAXError/i.test(msg)) return;
+        if (/cartocdn|arcgisonline|Failed to fetch|AJAXError/i.test(msg)) return;
         console.warn(err ?? e);
       });
 

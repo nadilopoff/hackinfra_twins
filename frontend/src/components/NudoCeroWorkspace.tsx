@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { JudgeRemote } from "@/components/JudgeRemote";
 import {
   Activity,
   AlertTriangle,
@@ -1500,6 +1501,13 @@ export function NudoCeroWorkspace() {
 
       {/* DISCRETE PRESENTER GUIDE OVERLAY (TOGGLE WITH KEY 'G') */}
       <DemoGuideOverlay activePresetId={activePresetId} onSelectPreset={handleApplyPreset} />
+      <JudgeRemote
+        onApply={(req, phase) => {
+          setActivePresetId("custom");
+          setRequest({ ...req, phase: undefined });
+          setSelectedPhase(phase);
+        }}
+      />
     </div>
   );
 }
