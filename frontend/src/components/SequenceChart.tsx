@@ -2,6 +2,7 @@
 
 import React, { useId, useMemo } from "react";
 import {
+
   Area,
   AreaChart,
   CartesianGrid,
@@ -11,6 +12,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+
+const fmt1 = (x: number) => x.toLocaleString("es-CL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 export interface SequenceCurvePoint {
   month: number;
@@ -129,9 +132,9 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
       </div>
 
       <p className="mt-1 text-xs leading-relaxed text-[var(--ink-body)] tabular-nums">
-        Habilitar la bahía primero baja la demora de {delaysSec.base.toFixed(1)} s a{" "}
-        {delaysSec.truckBayOnly.toFixed(1)} s antes de abrir la faena ({delaysSec.worksWithBay.toFixed(1)} s en obra
-        frente a {delaysSec.worksAllAtOnce.toFixed(1)} s todo junto).
+        Habilitar la bahía primero baja la demora de {fmt1(delaysSec.base)} s a{" "}
+        {fmt1(delaysSec.truckBayOnly)} s antes de abrir la faena ({fmt1(delaysSec.worksWithBay)} s en obra
+        frente a {fmt1(delaysSec.worksAllAtOnce)} s todo junto).
       </p>
 
       <div className={`mt-3 w-full ${compact ? "h-48" : "h-56"} ${loading ? "opacity-60" : ""}`}>
@@ -258,7 +261,7 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
             {formatKHours(paths.truckBayOnly.cumulativeHours60)}
           </div>
           <div className="text-[10.5px] text-[var(--ink-muted)]">
-            {delaysSec.truckBayOnly.toFixed(1)} s desde {formatPositiveMonth(paths.truckBayOnly.firstPositiveMonth)}
+            {fmt1(delaysSec.truckBayOnly)} s desde {formatPositiveMonth(paths.truckBayOnly.firstPositiveMonth)}
           </div>
         </div>
         <div>
@@ -267,7 +270,7 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
             {formatKHours(paths.nudoceroSequence.cumulativeHours60)}
           </div>
           <div className="text-[10.5px] text-[var(--ink-muted)]">
-            {delaysSec.fullPost.toFixed(1)} s post-obra ({formatPositiveMonth(paths.nudoceroSequence.firstPositiveMonth)})
+            {fmt1(delaysSec.fullPost)} s post-obra ({formatPositiveMonth(paths.nudoceroSequence.firstPositiveMonth)})
           </div>
         </div>
         <div>
