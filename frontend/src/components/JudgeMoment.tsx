@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Sparkles, Users, Volume2, VolumeX, X, XCircle } from "lucide-react";
 import { requestVoiceAudio, type RemoteSessionState } from "@/lib/api";
-import { fmtInt, fmtMonths, fmtPct, fmtSec } from "@/lib/remote";
+import { fmtInt, fmtMonths, fmtPct, fmtSec, investmentRecovery, worksRecovery } from "@/lib/remote";
 
 const SCAN_MS = 3200;
 type Cell = "moved" | "ok" | "none" | "winner";
@@ -33,13 +33,18 @@ function Big({ value, label, tone }: { value: string; label: string; tone: strin
   );
 }
 
+// Preferencia de "silenciar voz": sobrevive al desmontaje del panel (entre decisiones), no a una recarga.
+let mutedPref = false;
+
 export function JudgeMoment({ state }: { state: RemoteSessionState }) {
   const opt = state.optimizer;
   const [phase, setPhase] = useState<"scan" | "result">("result");
   const [progress, setProgress] = useState(1);
   const [closedSeq, setClosedSeq] = useState<number | null>(null);
   const lastSeq = useRef<number>(-1);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(() => mutedPref);
+  // seq cuyo resultado ya se reveló en pantalla (la voz solo se pide después del suspenso)
+  const [revealedSeq, setRevealedSeq] = useState(-1);
   const spokenSeq = useRef<number>(-1);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -49,6 +54,7 @@ export function JudgeMoment({ state }: { state: RemoteSessionState }) {
     if (state.seq === lastSeq.current) return;
     lastSeq.current = state.seq;
     if (state.stage === "ingenieria" && opt) {
+      audioRef.current?.pause();
       setPhase("scan");
       setProgress(0);
       setScanStart(performance.now());
@@ -56,6 +62,7 @@ export function JudgeMoment({ state }: { state: RemoteSessionState }) {
       setPhase("result");
       setProgress(1);
       setScanStart(null);
+      setRevealedSeq(state.seq);
     }
   }, [state.seq, state.stage, opt]);
 
@@ -67,7 +74,11 @@ export function JudgeMoment({ state }: { state: RemoteSessionState }) {
       const p = Math.min(1, (performance.now() - scanStart) / SCAN_MS);
       setProgress(p);
       if (p < 1) raf = requestAnimationFrame(tick);
-      else done = setTimeout(() => setPhase("result"), 450);
+      else
+        done = setTimeout(() => {
+          setPhase("result");
+          setRevealedSeq(lastSeq.current);
+        }, 450);
     };
     raf = requestAnimationFrame(tick);
     return () => {
@@ -78,17 +89,18 @@ export function JudgeMoment({ state }: { state: RemoteSessionState }) {
 
   // Voz (ElevenLabs): lee la frase de Velum al revelar el resultado y el resumen social. Si falla, silencio.
   useEffect(() => {
-    if (muted || phase !== "result" || spokenSeq.current === state.seq || state.stage === "hoy") return;
+    if (muted || phase !== "result" || revealedSeq !== state.seq || spokenSeq.current === state.seq || state.stage === "hoy") return;
     const s = state.summary;
     const text =
       state.stage === "social" && s
         ? `Según el gemelo, con la misma demanda, la gente ahorra ${Math.round(s.monthlySavedHoursPost).toLocaleString("es-CL")} horas al mes, y la demora baja de ${Math.round(s.baseAvgDelaySec)} a ${Math.round(s.avgDelaySec)} segundos por vehículo.`
         : opt?.narrative;
     if (!text) return;
-    spokenSeq.current = state.seq;
     let cancelled = false;
     void requestVoiceAudio(text).then(({ audioUrl }) => {
       if (cancelled || !audioUrl) return;
+      // Solo cuenta como "dicha" si llegó el audio (un efecto cancelado no la consume).
+      spokenSeq.current = state.seq;
       audioRef.current?.pause();
       const a = new Audio(audioUrl);
       audioRef.current = a;
@@ -97,7 +109,7 @@ export function JudgeMoment({ state }: { state: RemoteSessionState }) {
     return () => {
       cancelled = true;
     };
-  }, [phase, state.seq, state.stage, state.summary, opt?.narrative, muted]);
+  }, [phase, revealedSeq, state.seq, state.stage, state.summary, opt?.narrative, muted]);
 
   useEffect(() => () => audioRef.current?.pause(), []);
 
@@ -111,6 +123,10 @@ export function JudgeMoment({ state }: { state: RemoteSessionState }) {
   const s = state.summary;
   const shown = Math.floor(progress * cells.length);
   const movedShown = cells.slice(0, shown).filter((c) => c === "moved").length;
+  const countBase = opt ? (opt.needAccess ? opt.consideredCount : opt.evaluated) : 0;
+  const countRest = opt ? Math.max(0, countBase - opt.discardedMoved - opt.feasibleCount) : 0;
+  const recovery = s ? worksRecovery(s, w ? w.roadWorks : undefined) : null;
+  const invest = s ? investmentRecovery(s) : null;
 
   // ---------- 1) suspenso ----------
   if (phase === "scan" && opt) {
@@ -157,7 +173,7 @@ export function JudgeMoment({ state }: { state: RemoteSessionState }) {
   const social = state.stage === "social";
   return (
     <>
-      <div className="pointer-events-none fixed left-4 right-[calc(33vw+1rem)] top-[64px] z-[70]">
+      <div className="pointer-events-none fixed left-[max(1rem,calc((100vw_-_1720px)/2_+_1rem))] right-[calc(max(1rem,calc((100vw_-_1720px)/2_+_1rem))_+_min(100vw,1720px)/3)] top-[64px] z-[70]">
         <div className="pointer-events-auto inline-flex max-w-full items-center gap-3 rounded-xl border border-amber-300/40 bg-[#0B0C0E]/90 px-4 py-2.5 shadow-2xl backdrop-blur">
           <Sparkles size={18} className="shrink-0 text-amber-300" />
           <span className="truncate text-[15px] text-slate-200">
@@ -173,7 +189,7 @@ export function JudgeMoment({ state }: { state: RemoteSessionState }) {
         </div>
       </div>
 
-      <aside className="fixed bottom-4 right-4 top-[64px] z-[70] flex w-[calc(33vw-1rem)] min-w-[380px] flex-col overflow-y-auto rounded-2xl border border-white/10 bg-[#0B0C0E] p-6 shadow-2xl">
+      <aside className="fixed bottom-4 right-[max(1rem,calc((100vw_-_1720px)/2_+_1rem))] top-[64px] z-[70] flex w-[calc(min(100vw,1720px)/3_-_1rem)] min-w-[380px] flex-col overflow-y-auto rounded-2xl border border-white/10 bg-[#0B0C0E] p-6 shadow-2xl">
         <div className="mb-3 flex items-center justify-between">
           <span className="text-[12px] uppercase tracking-[0.25em] text-amber-300">
             {social ? "Solución social" : "Solución de ingeniería"} · {state.sessionId}
@@ -181,7 +197,10 @@ export function JudgeMoment({ state }: { state: RemoteSessionState }) {
           <span className="flex items-center gap-3">
             <button
               onClick={() => {
-                setMuted((m) => !m);
+                setMuted((m) => {
+                  mutedPref = !m;
+                  return !m;
+                });
                 audioRef.current?.pause();
               }}
               aria-label={muted ? "Activar voz" : "Silenciar voz"}
@@ -207,9 +226,12 @@ export function JudgeMoment({ state }: { state: RemoteSessionState }) {
         {!social && opt && (
           <>
             <div className="flex gap-4 text-[14px] text-slate-400">
-              <span>{fmtInt(opt.evaluated)} evaluadas</span>
+              <span>
+                {fmtInt(countBase)} {opt.needAccess ? "con acceso" : "evaluadas"}
+              </span>
               <span className="text-red-300">{fmtInt(opt.discardedMoved)} mueven el taco</span>
               <span className="text-emerald-300">{fmtInt(opt.feasibleCount)} sirven</span>
+              {countRest > 0 && <span className="text-slate-500">{fmtInt(countRest)} no mejoran o repiten otra</span>}
             </div>
             {w ? (
               <>
@@ -224,7 +246,7 @@ export function JudgeMoment({ state }: { state: RemoteSessionState }) {
                   <Big
                     value={w.roadWorks ? fmtPct(w.worksDelayDeltaPct) : "0"}
                     label={w.roadWorks ? "demora mientras se construye" : "sin obra vial: no cierra pistas"}
-                    tone={w.roadWorks && w.worksDelayDeltaPct > 50 ? "text-red-400" : "text-amber-200"}
+                    tone={!w.roadWorks || w.worksDelayDeltaPct <= 0 ? "text-emerald-400" : w.worksDelayDeltaPct > 50 ? "text-red-400" : "text-amber-200"}
                   />
                   <Big value="NO" label="¿mueve el taco a otra calle?" tone="text-emerald-400" />
                   <Big value={`${fmtInt(w.totalCostMClp)}`} label="MM CLP estimados (por validar)" tone="text-white" />
@@ -256,9 +278,18 @@ export function JudgeMoment({ state }: { state: RemoteSessionState }) {
             <div className="mt-5 grid grid-cols-1 gap-3">
               <Big value={`${fmtSec(s.baseAvgDelaySec)} → ${fmtSec(s.avgDelaySec)}`} label="demora media por vehículo" tone="text-white" />
               <div className="grid grid-cols-2 gap-3">
-                <Big value={fmtInt(s.busesPerHourCaletera ?? 20)} label="buses/h que hoy quedan atrapados (Red Movilidad)" tone="text-white" />
-                <Big value={fmtMonths(s.paybackMonthsReinforced)} label="la obra se paga en" tone="text-emerald-400" />
+                {s.busesPerHourCaletera !== undefined && (
+                  <Big value={fmtInt(s.busesPerHourCaletera)} label="buses/h que hoy quedan atrapados (Red Movilidad)" tone="text-white" />
+                )}
+                {recovery && <Big value={recovery.value} label={recovery.label} tone="text-emerald-400" />}
               </div>
+              {invest && (
+                <Big
+                  value={fmtMonths(invest.months)}
+                  label={`el costo estimado (${fmtInt(invest.investMClp)} MM CLP, por validar) se compensa en valor social del tiempo en`}
+                  tone="text-white"
+                />
+              )}
             </div>
             <p className="mt-4 text-[12px] leading-snug text-slate-500">
               Valor social del tiempo 3.338 CLP/h-persona (MDSF 2026): es tiempo de la gente, no plata que alguien recibe.
