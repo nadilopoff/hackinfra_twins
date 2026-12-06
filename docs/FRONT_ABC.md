@@ -93,3 +93,13 @@ Para que no falle: el celular necesita la web pública (nudocero.vercel.app) y l
 - **Clic** en el sector, el mall, la rampa propuesta o la bahía abre una ficha con costo estimado, plazo de obra, demora durante
   y después de la obra, si mueve el taco y en cuánto se paga. Datos de `GET /api/sector` (respaldo `public/mock/sector.json`).
   Si abre el mall sin hacer nada, la demora sube de 49 a 265 s y la fila de 1,1 a 2,9 km, según el gemelo.
+
+## nud0 es para cualquier nudo con congestión (El Cortijo = caso piloto)
+
+Lo que debe decir el front (textos sugeridos):
+- **Titular de portada:** "nud0 · Prueba obras viales antes de construirlas, en cualquier nudo con congestión."
+- **Bajada:** "Caso piloto: Sector El Cortijo / Vespucio Norte (Conchalí)". El Cortijo va como *caso*, nunca como el nombre del producto.
+- **Acto C, una línea extra:** "El mismo gemelo sirve para cualquier cruce, corredor o acceso: cambian la red (OpenStreetMap), la
+  demanda y el menú de obras; el motor, la auditoría anti-traslado y el optimizador son los mismos."
+- **Opcional:** un chip "Próximos nudos" que lleve a `docs/OTROS_NUDOS.md` (candidatos reales con fuente).
+- No mostrar cifras de otros nudos: solo El Cortijo está modelado. Detalle honesto en `docs/REPLICAR_EN_OTRO_NUDO.md`.
