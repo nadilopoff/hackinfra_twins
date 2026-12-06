@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import { useHydratedReducedMotion } from "./useHydratedReducedMotion";
 import { ArrowDown, Bot, Building2, Bus, Landmark, Check, HardHat, Home, TrainFront, Cpu, MessageSquare, Moon, QrCode, Scale, Sparkles, TrafficCone, Truck, Volume2, Waypoints, type LucideIcon } from "lucide-react";
@@ -980,12 +981,40 @@ function Atrapados() {
   );
 }
 
-/* ESCENARIO · DEMO EN VIVO: link + QR + el mapa del gemelo en cuadros (capturas de nudocero.vercel.app). */
-const DEMO_TILES: { src: string; title: string; text: string }[] = [
-  { src: "/presentacion/mapa_A.jpg", title: "1 · Hoy", text: "La fila para entrar a El Cortijo ocupa la caletera (rojo)." },
-  { src: "/presentacion/mapa_B.jpg", title: "2 · Durante la obra", text: "Sin plan (izq.) la cola se extiende; con Plan de Refuerzo (der.) casi no." },
-  { src: "/presentacion/mapa_C.jpg", title: "3 · Obra terminada", text: "Misma demanda: la fila desaparece y el taco no se muda a la troncal." },
-];
+/* ESCENARIO · DEMO EN VIVO: grabación del flujo del juez (celular + gemelo) + QR. */
+/** Reproduce la grabación desde 0 cada vez que la slide entra en pantalla (Nahum la narra en vivo). */
+function DemoVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && e.intersectionRatio > 0.5) {
+          v.currentTime = 0;
+          v.play().catch(() => {});
+        } else if (!e.isIntersecting) {
+          v.pause();
+        }
+      },
+      { threshold: [0, 0.5] },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <video
+      ref={ref}
+      src="/presentacion/demo_celu.mp4"
+      poster="/presentacion/demo_celu_poster.jpg"
+      muted
+      playsInline
+      controls
+      preload="auto"
+      className="aspect-video w-full rounded-2xl border border-hairline-mid bg-black object-contain"
+    />
+  );
+}
 
 function DemoEnVivo() {
   return (
@@ -994,21 +1023,18 @@ function DemoEnVivo() {
       <Title>
         Pruébenlo ustedes: <span className="text-indigoBrand-light">nudocero.vercel.app</span>
       </Title>
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_240px]">
-        <div className="grid gap-3 md:grid-cols-3">
-          {DEMO_TILES.map((t, i) => (
-            <BlurFade key={t.src} delay={0.08 * i} className="h-full">
-              <figure className="h-full overflow-hidden rounded-2xl border border-hairline-mid bg-[color-mix(in_srgb,var(--side-lane)_70%,transparent)]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={t.src} alt={`Mapa del gemelo: ${t.title}`} className="aspect-[1.72] w-full object-cover" loading="lazy" />
-                <figcaption className="p-3">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-indigoBrand-light">{t.title}</p>
-                  <p className="mt-1 text-sm leading-snug text-ink-body">{t.text}</p>
-                </figcaption>
-              </figure>
-            </BlurFade>
-          ))}
-        </div>
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_220px]">
+        <BlurFade>
+          <figure>
+            <DemoVideo />
+            <figcaption className="mt-3 grid gap-2 font-mono text-[11px] uppercase leading-snug tracking-[0.14em] text-ink-body sm:grid-cols-4">
+              <span><span className="text-indigoBrand-light">1 ·</span> El juez escanea el QR</span>
+              <span><span className="text-indigoBrand-light">2 ·</span> Elige qué le importa y aplica</span>
+              <span><span className="text-indigoBrand-light">3 ·</span> 192 combinaciones: fuera las que mueven el taco</span>
+              <span><span className="text-indigoBrand-light">4 ·</span> ¿Y para la gente? → WhatsApp</span>
+            </figcaption>
+          </figure>
+        </BlurFade>
         <BlurFade delay={0.25}>
           <a
             href="https://nudocero.vercel.app"
@@ -1017,13 +1043,13 @@ function DemoEnVivo() {
             className="block rounded-2xl border border-[var(--indigo)] bg-[color-mix(in_srgb,var(--indigo)_12%,var(--side-lane))] p-4 text-center outline-none transition-colors hover:border-[var(--indigo-light)] focus-visible:ring-2 focus-visible:ring-[var(--indigo-light)]"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/presentacion/qr_demo.svg" alt="QR a nudocero.vercel.app" className="mx-auto w-full max-w-[180px] rounded-lg bg-white p-2" />
+            <img src="/presentacion/qr_demo.svg" alt="QR a nudocero.vercel.app" className="mx-auto w-full max-w-[170px] rounded-lg bg-white p-2" />
             <p className="mt-3 font-mono text-xs uppercase tracking-[0.18em] text-ink">Abrir el gemelo ↗</p>
-            <p className="mt-1 text-xs leading-snug text-ink-body">En la demo: botón «QR Juez», elijan qué les importa y la decisión llega a su WhatsApp con nota de voz.</p>
+            <p className="mt-1 text-xs leading-snug text-ink-body">Izquierda: el celular del juez. Derecha: el gemelo reaccionando en vivo.</p>
           </a>
         </BlurFade>
       </div>
-      <Source>Capturas del gemelo en vivo (nudocero.vercel.app), misma demanda en las 4 fases · comparación nueva en ≈ 250 ms</Source>
+      <Source>Grabación real de nudocero.vercel.app en producción (celular del juez + pantalla), misma demanda en las 4 fases · sin cortes, 36 s</Source>
     </Slide>
   );
 }
