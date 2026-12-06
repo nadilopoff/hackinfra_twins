@@ -1,0 +1,28 @@
+{
+ "cachedAt": "2026-12-06T05:28:19.595293+00:00",
+ "payload": {
+  "path": "/cl/contraloria-cl/dictamenes-search/v1",
+  "payload": {
+   "query": "pista de desaceleración",
+   "per_page": 8
+  }
+ },
+ "value": {
+  "as_of": "2026-12-05T11:03:38.440Z",
+  "query": "pista de desaceleración",
+  "number": null,
+  "year": null,
+  "from_date": null,
+  "to_date": null,
+  "criterion": null,
+  "status": null,
+  "references": null,
+  "total": 0,
+  "total_is_exact": true,
+  "page": 1,
+  "per_page": 8,
+  "total_pages": 0,
+  "count": 0,
+  "results": []
+ }
+}

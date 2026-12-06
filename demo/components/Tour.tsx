@@ -55,7 +55,7 @@ export const TOUR_STEPS: TourStep[] = [
       : "La obra sin plan colapsa el nudo durante meses.",
   },
   {
-    title: "4 · NudoCero: Plan de Refuerzo en obra",
+    title: "4 · nud0: Plan de Refuerzo en obra",
     target: "sec-payback",
     preset: "preset3_nudocero_refuerzo",
     scene: { left: "construction_reinforced", right: "post_construction", t: 2400, play: true },

@@ -1,0 +1,576 @@
+{
+ "generatedAt": "2026-12-06T05:34:37+00:00",
+ "provider": "Croma (api.croma.run): web-extract, Ley Chile, Contraloría",
+ "reference": {
+  "ufDate": "2026-12-06",
+  "ufClp": 41481.24,
+  "ufSource": "https://www.sii.cl/valores_y_fechas/uf/uf2026.htm",
+  "note": "MM CLP = UF × UF de la fecha de referencia / 1.000.000. Montos en CLP se pasan a UF con la UF del día de adjudicación o publicación."
+ },
+ "benchmarks": [
+  {
+   "id": "pirque_pista_desaceleracion",
+   "category": "pista_desaceleracion",
+   "description": "Construcción pista de desaceleración Av. Virginia Subercaseaux frente al CESFAM (Pirque), código BIP 40075504; vía local, no autopista",
+   "unit": "pista de desaceleración (largo no publicado en la ficha)",
+   "quantity": 1,
+   "sourceUrl": "https://www.todolicitaciones.cl/licitacion/2719-47-B226/const-pista-desaceleracion-av-virg-subercaseax",
+   "officialUrl": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2719-47-B226",
+   "sourceType": "Mercado Público (monto neto replicado por todolicitaciones.cl; fecha desde la ficha oficial)",
+   "verified": true,
+   "evidence": "al / Construcción de obras civiles y infraestructuras | | Proveedor: | SOCIEDAD DE INGENIERIA, CONSTRUCCIONES Y SOLUCIONES VIALES VIALETICA L | | --- | --- | | Monto Unitario | $ 199.094.176 | | Total | $ 199.094.176 | Organismo Comprador Municipalidad de Pirque Ver Compras Ver Perfil Región Metropolitana de Santiago — Pirque MUNICIPALIDAD DE PIRQU",
+   "notes": "La prensa local informa una inversión cercana a $237 millones (incluye ITO): e > La pista en avenida Virginia Subercaseaux considera una inversión cercana a $237 millones y su adjudicación fue aprobada por seis votos a favor y uno",
+   "costOriginal": {
+    "value": 199094176.0,
+    "currency": "CLP",
+    "date": "2026-11-23"
+   },
+   "costUf": 4810.0,
+   "costMClp": 199.5,
+   "unitCostUf": 4810.0,
+   "unitCostMClp": 199.525,
+   "year": 2026,
+   "conversion": "CLP / UF del 2026-11-23 (41.391,69, SII https://www.sii.cl/valores_y_fechas/uf/uf2026.htm)"
+  },
+  {
+   "id": "semaforo_2684-9-LP26",
+   "category": "semaforo_interseccion",
+   "description": "Mejoramiento y semaforización cruce Madrid – El Mirador (Villa Alemana)",
+   "unit": "intersección semaforizada (convencional)",
+   "quantity": 1,
+   "sourceUrl": "https://www.todolicitaciones.cl/licitacion/2684-9-LP26/pp-n84-2025-semaforizacion-en-cruce-madrid-el-mirador-comuna-de-v",
+   "officialUrl": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2684-9-LP26",
+   "sourceType": "Mercado Público (monto adjudicado replicado por todolicitaciones.cl; fecha desde la ficha oficial)",
+   "verified": true,
+   "evidence": "dificios en general / Construcción de obras civiles y infraestructuras | | Proveedor: | TEK CHILE S A | | --- | --- | | Monto Unitario | $ 108.723.444 | | Total | $ 108.723.444 | Organismo C",
+   "costOriginal": {
+    "value": 108723444.0,
+    "currency": "CLP",
+    "date": "2026-03-27"
+   },
+   "costUf": 2728.9,
+   "costMClp": 113.2,
+   "unitCostUf": 2728.88,
+   "unitCostMClp": 113.198,
+   "year": 2026,
+   "conversion": "CLP / UF del 2026-03-27 (39.841,72, SII https://www.sii.cl/valores_y_fechas/uf/uf2026.htm)"
+  },
+  {
+   "id": "semaforo_2684-58-LP25",
+   "category": "semaforo_interseccion",
+   "description": "Mejoramiento y semaforización cruce Madrid – I. Carrera Pinto (Villa Alemana)",
+   "unit": "intersección semaforizada (convencional)",
+   "quantity": 1,
+   "sourceUrl": "https://www.todolicitaciones.cl/licitacion/2684-58-LP25/pp-no68-2025-mejoramiento-y-semaforizacion-cruce-madrid-con-igna",
+   "officialUrl": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2684-58-LP25",
+   "sourceType": "Mercado Público (monto adjudicado replicado por todolicitaciones.cl; fecha desde la ficha oficial)",
+   "verified": true,
+   "evidence": "neral / Construcción de obras civiles y infraestructuras | | Proveedor: | AUTOMATICA Y REGULACION S A | | --- | --- | | Monto Unitario | $ 121.793.751 | | Total | $ 121.793.751 | Organismo C",
+   "costOriginal": {
+    "value": 121793751.0,
+    "currency": "CLP",
+    "date": "2026-02-06"
+   },
+   "costUf": 3068.6,
+   "costMClp": 127.3,
+   "unitCostUf": 3068.57,
+   "unitCostMClp": 127.288,
+   "year": 2026,
+   "conversion": "CLP / UF del 2026-02-06 (39.690,68, SII https://www.sii.cl/valores_y_fechas/uf/uf2026.htm)"
+  },
+  {
+   "id": "semaforo_3935-131-LP25",
+   "category": "semaforo_interseccion",
+   "description": "Construcción semáforos Bustos – Errázuriz (Freire)",
+   "unit": "intersección semaforizada (convencional)",
+   "quantity": 1,
+   "sourceUrl": "https://www.todolicitaciones.cl/licitacion/3935-131-LP25/construccion-semaforos-calle-bustos-interseccion-errazuriz-comu",
+   "officialUrl": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=3935-131-LP25",
+   "sourceType": "Mercado Público (monto adjudicado replicado por todolicitaciones.cl; fecha desde la ficha oficial)",
+   "verified": true,
+   "evidence": "y publicaciones / Etiquetado y accesorios / Etiquetado | | Proveedor: | INGENIERIA LA SEBASTIANA SPA | | --- | --- | | Monto Unitario | $ 59.478.701 | | Total | $ 59.478.701 | Organismo Co",
+   "costOriginal": {
+    "value": 59478701.0,
+    "currency": "CLP",
+    "date": "2026-02-25"
+   },
+   "costUf": 1495.4,
+   "costMClp": 62.0,
+   "unitCostUf": 1495.43,
+   "unitCostMClp": 62.032,
+   "year": 2026,
+   "conversion": "CLP / UF del 2026-02-25 (39.773,62, SII https://www.sii.cl/valores_y_fechas/uf/uf2026.htm)"
+  },
+  {
+   "id": "semaforo_2732-48-LQ23",
+   "category": "semaforo_interseccion",
+   "description": "Mejoramiento vial intersección Malloquito – Rosales con sistema semaforizado (Peñaflor, RM)",
+   "unit": "intersección semaforizada (convencional)",
+   "quantity": 1,
+   "sourceUrl": "https://www.todolicitaciones.cl/licitacion/2732-48-LQ23/mejoramiento-vial-interseccion-malloquito-con-rosales-penaflor",
+   "officialUrl": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=2732-48-LQ23",
+   "sourceType": "Mercado Público (monto adjudicado replicado por todolicitaciones.cl; fecha desde la ficha oficial)",
+   "verified": true,
+   "evidence": "neral / Construcción de obras civiles y infraestructuras | | Proveedor: | AUTOMATICA Y REGULACION S A | | --- | --- | | Monto Unitario | $ 85.291.203 | | Total | $ 85.291.203 | Organismo Co",
+   "costOriginal": {
+    "value": 85291203.0,
+    "currency": "CLP",
+    "date": "2024-05-03"
+   },
+   "costUf": 2288.0,
+   "costMClp": 94.9,
+   "unitCostUf": 2288.05,
+   "unitCostMClp": 94.911,
+   "year": 2024,
+   "conversion": "CLP / UF del 2024-05-03 (37.276,86, SII https://www.sii.cl/valores_y_fechas/uf/uf2024.htm)"
+  },
+  {
+   "id": "mop_terceras_pistas_velasquez",
+   "category": "pista_km_urbana",
+   "description": "Terceras pistas Autopista Central, eje General Velásquez (Renca), Km 4,4–6,5: una pista más por sentido en 2 km (de 4 a 6 pistas), con iluminación",
+   "unit": "pista-km (2 km × 2 sentidos = 4 pista-km)",
+   "quantity": 4,
+   "sourceUrl": "https://concesiones.mop.gob.cl/mop-inicia-operacion-de-nuevas-terceras-pistas-en-eje-general-velasquez-con-una-inversion-de-us-53-millones/",
+   "sourceType": "DGC MOP (nota oficial, 9-jul-2024)",
+   "verified": true,
+   "evidence": "punta, tanto en el ingreso como en la salida de Santiago.La iniciativa tuvo una inversión aproximada de US$5,3 millones y se complementa con los trabajos que Autopista Central ejecuta desde mediados de junio de este año en el sector de Pue … 23 y mayo de este año, y consideran la incorporación de una tercera pista en el tramo de dos kilómetros entre Puente Gran Envergadura (Km 4,4; altura Río Mapocho) y la Pasarela Peatonal Las Margaritas (Km 6,5). Además de au … 6,5). Además de aumentar la capacidad de calzadas en un 50% pasando de 4 a 6 pistas, y reducir los tiempos",
+   "notes": "Inversión «aproximada»; obra dentro de una autopista urbana concesionada en operación (incluye desvíos y faena junto a tránsito).",
+   "costOriginal": {
+    "value": 5300000.0,
+    "currency": "USD",
+    "date": "2024-07-09"
+   },
+   "costUf": 132136.2,
+   "costMClp": 5481.2,
+   "unitCostUf": 33034.06,
+   "unitCostMClp": 1370.294,
+   "year": 2024,
+   "conversion": "USD × dólar observado promedio julio 2024 (937,56) / UF del 2024-07-09 (37.605,64); ambos SII"
+  },
+  {
+   "id": "vne_opt6_enlace_molino",
+   "category": "enlace_desnivelado",
+   "description": "Obras Priorizadas Tramo 6 de Vespucio Norte (CAR N°3, DS MOP 118/2021): enlace tipo molino Vespucio Norte – Ruta 68, ingeniería y construcción (contrato EPC Ferrovial)",
+   "unit": "enlace completo",
+   "quantity": 1,
+   "sourceUrl": "https://www.avn.cl/Content/AVN/pdfs/memorias/AVN_memoria_2022.pdf",
+   "sourceType": "Memoria anual 2022 Sociedad Concesionaria Vespucio Norte",
+   "verified": true,
+   "evidence": "alle Obras Pasarela Mercurio” (“PID OPM”) y las “Obras Pasarela Mercurio” (“OPM”). La licitación de las obras fue adjudicada mediante un Contrato de Ingeniería y Construcción a la empresa Contratista Ferrovial Construcción Chile S.A. por un monto de UF. 1.221.173,08 neto de IVA. El primer semestre de 2022, comenzaron las primeras actuaciones de desvíos para las “OPT6”, orientadas a facilitar los",
+   "costOriginal": {
+    "value": 1221173.08,
+    "currency": "UF",
+    "date": "2022-12-31"
+   },
+   "costUf": 1221173.1,
+   "costMClp": 50655.8,
+   "unitCostUf": 1221173.08,
+   "unitCostMClp": 50655.774,
+   "year": 2022,
+   "conversion": "monto original en UF"
+  },
+  {
+   "id": "enlace_vespucio_independencia",
+   "category": "enlace_desnivelado",
+   "description": "Enlace Américo Vespucio – Independencia (concesión Santiago–Colina–Los Andes): viaducto de 4 pistas de 140 m y ramales desnivelados; sin expropiaciones",
+   "unit": "enlace completo",
+   "quantity": 1,
+   "sourceUrl": "https://chicureo.com/proyectos/mop/enlace_indep.htm",
+   "sourceType": "Minuta técnica MOP (17-abr-2001) reproducida por chicureo.com (fuente secundaria)",
+   "verified": false,
+   "evidence": "ente la condición del saneamiento de aguas en el sector. El costo de la obra estimado para esta primera etapa es de UF 322.000, sin incluir expropiaciones, siendo su plazo de construcción de 18 meses, obras que fueron iniciadas durante el mes de octubre del año 2000 con la instalación",
+   "notes": "Valor de 2001 en UF: la UF corrige por IPC, no por el costo de construcción.",
+   "costOriginal": {
+    "value": 322000.0,
+    "currency": "UF",
+    "date": "2001-04-17"
+   },
+   "costUf": 322000.0,
+   "costMClp": 13357.0,
+   "unitCostUf": 322000.0,
+   "unitCostMClp": 13356.959,
+   "year": 2001,
+   "conversion": "monto original en UF"
+  },
+  {
+   "id": "mop_estacionamiento_camiones_cuya",
+   "category": "patio_camiones",
+   "description": "Construcción de estacionamiento para camiones sector Cuya, Ruta A-306 (Dirección de Vialidad, Arica y Parinacota), BIP 40063221-0; pavimentado, incluye acceso desde la ruta",
+   "unit": "camión estacionado (capacidad 40)",
+   "quantity": 40,
+   "sourceUrl": "https://planeamiento.mop.gob.cl/uploads/sites/12/2026/04/Contratos-Iniciados-marzo-de-2026.pdf",
+   "officialUrl": "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=687236-18-O124",
+   "sourceType": "MOP Planeamiento, contratos iniciados marzo 2026 (monto adjudicado)",
+   "verified": true,
+   "evidence": "D 406442 40063221-0 CONSTRUCCION DE ESTACIONAMIENTO PARA CAMIONES SECTOR DE CUYA 13-mar-26 Contratación de Obras Propuesta publica 99579630-9 CONSTRUCTORA FENIX SOCIEDAD ANONIMA 2.257.072.333 Tarapacá … capacidad: nisterio de Obras Públicas levanta un recinto diseñado para albergar de manera segura a 40 camiones, una obra esperada",
+   "notes": "Capacidad informada por prensa regional (vilasradio.cl, 21-jul-2026). Obra rural con su propio acceso: cota alta para una bahía dentro de un predio.",
+   "costOriginal": {
+    "value": 2257072333.0,
+    "currency": "CLP",
+    "date": "2026-03-13"
+   },
+   "costUf": 56651.0,
+   "costMClp": 2350.0,
+   "unitCostUf": 1416.27,
+   "unitCostMClp": 58.749,
+   "year": 2026,
+   "conversion": "CLP / UF del 2026-03-13 (39.841,72, SII https://www.sii.cl/valores_y_fechas/uf/uf2026.htm)"
+  },
+  {
+   "id": "epi_parqueadero_camiones_iquique",
+   "category": "patio_camiones_m2",
+   "description": "Parqueadero de camiones ex Astillero, Puerto de Iquique: carpeta de estabilizado de ~11.800 m² (sin pavimento de hormigón)",
+   "unit": "m² de patio estabilizado",
+   "quantity": 11800.0,
+   "sourceUrl": "https://epi.cl/tres-empresas-presentaron-ofertas-para-construir-parqueadero-de-camiones-en-el-puerto-de-iquique/",
+   "sourceType": "Empresa Portuaria Iquique (empresa del Estado), nota del 25-sep-2019; inversión estimada antes de adjudicar",
+   "verified": true,
+   "evidence": "estructura, Noticias - Obras tienen una inversión aproximada de $400 millones de pesos y permitirá dinamizar el tránsito al interior del … ro Marco Chilena contempla la conformación de una carpeta de estabilizado de un área aproximada de 11.800 m2 para estacionamiento de camiones, elimi",
+   "costOriginal": {
+    "value": 400000000.0,
+    "currency": "CLP",
+    "date": "2019-09-25"
+   },
+   "costUf": 14265.7,
+   "costMClp": 591.8,
+   "unitCostUf": 1.21,
+   "unitCostMClp": 0.05,
+   "year": 2019,
+   "conversion": "CLP / UF del 2019-09-25 (28.039,19, SII https://www.sii.cl/valores_y_fechas/uf/uf2019.htm)"
+  },
+  {
+   "id": "serviu_patio_hormigon_m2",
+   "category": "pavimento_m2",
+   "description": "Pavimento para patio de camiones: calzada de hormigón (HCV) e=0,25 m + base granular CBR 100% e=0,20 m (P.U. con GG, utilidad e IVA)",
+   "unit": "m² pavimentado",
+   "quantity": 1,
+   "evidence": "| 8.14 | Calzada H.C.V. e= 0,25 m. | m2 | 1,1321 | 1,8861 | + | 5.5 | Base Granular. CBR ≥( 100 % ) e= 0,20m. | m2 | 0,2900 | 0,4832 |; factor total 1,666",
+   "sourceUrl": "https://serviuvalparaiso.minvu.gob.cl/wp-content/uploads/2025/04/RES.-EX.-N%C2%B0-3803-DE-FECHA-17-04-2025-LISTADO-OBRAS-NUEVAS.pdf",
+   "sourceType": "SERVIU Región de Valparaíso, Res. Ex. 3803 del 17-04-2025 (precios unitarios referenciales, UF al 28-02-2025)",
+   "verified": true,
+   "costOriginal": {
+    "value": 2.3693,
+    "currency": "UF",
+    "date": "2025-02-28"
+   },
+   "costUf": 2.3693,
+   "costMClp": 0.0983,
+   "unitCostUf": 2.37,
+   "unitCostMClp": 0.098,
+   "year": 2025,
+   "conversion": "monto original en UF"
+  },
+  {
+   "id": "serviu_pista_auxiliar_asfalto_m2",
+   "category": "pavimento_m2",
+   "description": "Pista auxiliar temporal: carpeta asfáltica e=0,05 m + base granular CBR 100% e=0,20 m (P.U. con GG, utilidad e IVA)",
+   "unit": "m² pavimentado",
+   "quantity": 1,
+   "evidence": "| 8.2 | Carpeta Asfáltica e= 0,05 m. | m2 | 0,5426 | 0,9040 | + | 5.5 | Base Granular. CBR ≥( 100 % ) e= 0,20m. | m2 | 0,2900 | 0,4832 |",
+   "sourceUrl": "https://serviuvalparaiso.minvu.gob.cl/wp-content/uploads/2025/04/RES.-EX.-N%C2%B0-3803-DE-FECHA-17-04-2025-LISTADO-OBRAS-NUEVAS.pdf",
+   "sourceType": "SERVIU Región de Valparaíso, Res. Ex. 3803 del 17-04-2025 (precios unitarios referenciales, UF al 28-02-2025)",
+   "verified": true,
+   "costOriginal": {
+    "value": 1.3872,
+    "currency": "UF",
+    "date": "2025-02-28"
+   },
+   "costUf": 1.3872,
+   "costMClp": 0.0575,
+   "unitCostUf": 1.39,
+   "unitCostMClp": 0.058,
+   "year": 2025,
+   "conversion": "monto original en UF"
+  },
+  {
+   "id": "ds270_pid_obras_tramo6",
+   "category": "ingenieria",
+   "description": "Monto máximo que reconoce el MOP por el proyecto de ingeniería de detalle «PID Obras Tramo 6» de Vespucio Norte",
+   "unit": "proyecto de ingeniería",
+   "quantity": 1,
+   "sourceUrl": "https://www.bcn.cl/leychile/navegar?idNorma=1102702",
+   "sourceType": "Ley Chile vía Croma: Decreto 270 MOP",
+   "verified": true,
+   "evidence": "r concepto de la totalidad de las actividades requeridas para elaborar, desarrollar, gestionar y tramitar el denominado \"PID Obras Tramo 6\" se fija en la cantidad de UF 80.000 (ochenta mil unidades de fomento), neta de IVA. El valor de",
+   "costOriginal": {
+    "value": 80000.0,
+    "currency": "UF",
+    "date": "2016-12-21"
+   },
+   "costUf": 80000.0,
+   "costMClp": 3318.5,
+   "unitCostUf": 80000.0,
+   "unitCostMClp": 3318.499,
+   "year": 2016,
+   "conversion": "monto original en UF"
+  },
+  {
+   "id": "ds133_walmart_pago_concesionaria",
+   "category": "precedente_financiamiento",
+   "description": "Walmart Chile paga a Autopista Central una suma única por conservar y operar las «Obras de Mitigación Walmart» incorporadas al contrato (las obras las ejecutó Walmart a su cargo)",
+   "unit": "pago único (no es el costo de construcción)",
+   "quantity": null,
+   "sourceUrl": "https://www.bcn.cl/leychile/navegar?idNorma=1146557",
+   "sourceType": "Ley Chile vía Croma: Decreto 133 MOP",
+   "verified": true,
+   "evidence": "rio, y en la respectiva ampliación del sistema de gestión de tráfico. El acuerdo, además, detalló en su cláusula sexta que Walmart Chile S.A. pagará a Sociedad Concesionaria Autopista Central S.A. la suma única y total de UF 98.483,02 (noventa y ocho mil cuatrocientas ochenta y tres coma cero dos Unidades de Fome",
+   "costOriginal": {
+    "value": 98483.02,
+    "currency": "UF",
+    "date": "2019-11-11"
+   },
+   "costUf": 98483.0,
+   "costMClp": 4085.2,
+   "unitCostUf": null,
+   "unitCostMClp": null,
+   "year": 2019,
+   "conversion": "monto original en UF"
+  },
+  {
+   "id": "cencosud_54_mitigaciones",
+   "category": "precedente_financiamiento",
+   "description": "Plan de mitigación vial de Costanera Center autorizado por la SEREMITT: 54 medidas a cargo de Cencosud",
+   "unit": "medida de mitigación",
+   "quantity": 54,
+   "sourceUrl": "https://www.df.cl/empresas/retail/el-millonario-costo-para-cencosud-que-tuvo-la-paralizacion-del",
+   "sourceType": "Diario Financiero, 29-mar-2019 (prensa)",
+   "verified": false,
+   "evidence": "y el gobierno. El grupo deberá realizar 54 mitigaciones viales con un costo estimado de hasta US$ 35 millones luego que Secretaría Regional Ministerial de Transportes y Telecomunicaciones (Seremitt) autorizara las modificaciones",
+   "notes": "Monto «hasta»: es un tope estimado, no un costo ejecutado.",
+   "costOriginal": {
+    "value": 35000000.0,
+    "currency": "USD",
+    "date": "2019-03-29"
+   },
+   "costUf": 847747.4,
+   "costMClp": 35165.6,
+   "unitCostUf": 15699.03,
+   "unitCostMClp": 651.215,
+   "year": 2019,
+   "conversion": "USD × dólar observado promedio marzo 2019 (667,68) / UF del 2019-03-29 (27.565,76); ambos SII"
+  },
+  {
+   "id": "enlace_penuelas_2012",
+   "category": "enlace_desnivelado",
+   "description": "Enlace Peñuelas (Ruta 5 Norte, Coquimbo): paso superior sobre la calzada oriente",
+   "unit": "enlace completo",
+   "quantity": 1,
+   "sourceUrl": "https://www.diarioeldia.cl/noticias/2012/10/18/26099-autoridades-colocan-primera-piedra-de-enlace-penuelas",
+   "sourceType": "Diario El Día, 18-oct-2012 (prensa)",
+   "verified": false,
+   "evidence": "adjudicada a la Constructora Internacional, representa una inversión de 7.500 millones de pesos. El proyecto incluye la construcción de un paso superior sobre la calzada orien",
+   "costOriginal": {
+    "value": 7500000000.0,
+    "currency": "CLP_2012",
+    "date": "2012-10-18"
+   },
+   "costUf": null,
+   "costMClp": null,
+   "unitCostUf": null,
+   "unitCostMClp": null,
+   "year": 2012,
+   "conversion": "sin conversión (no hay tabla UF del año en el SII vía Croma)"
+  }
+ ],
+ "unitRanges": {
+  "semaforoInterseccionUf": {
+   "n": 4,
+   "min": 1495.43,
+   "p50": 2508.47,
+   "max": 3068.57
+  },
+  "pistaKmUrbanaUf": {
+   "n": 1,
+   "min": 33034.06,
+   "p50": 33034.06,
+   "max": 33034.06
+  },
+  "patioCamionesUfPorM2": {
+   "n": 2,
+   "min": 1.21,
+   "p50": 1.79,
+   "max": 2.37
+  }
+ },
+ "factors": {
+  "nightLaborLawChile": {
+   "value": 0,
+   "unit": "% recargo legal",
+   "evidence": "Chile.- No hay recargo por trabajar de noche, ello solo cobra relevancia para el caso en que las horas extraordinarias sean realizadas en horario nocturno, caso en el cual tendrán un recargo de 50% sobre el sueldo pactado para la jornada ordinaria.",
+   "sourceUrl": "https://chirgwin.cl/wp-content/uploads/2026/03/Costo-Laboral-2026-Final-febrero.pdf",
+   "sourceType": "Andersen Chile, «Costo Laboral 2026» (feb-2026)",
+   "verified": true
+  },
+  "nightWorkCostPremiumIdot": {
+   "min": 10.0,
+   "max": 25.0,
+   "unit": "% sobre el costo diurno",
+   "evidence": "t night that are not so apparent. The biggest is cost, with night work generally adding a 10% to 25% increase compared to the day. The logistical challenges of material deliveries, equipmen",
+   "sourceUrl": "https://idot.illinois.gov/about-idot/stay-connected/idot-blog/nighttime-the-right-time-for-construction.html",
+   "sourceType": "Illinois DOT (EE.UU.), 13-nov-2025 — referencia internacional",
+   "verified": true
+  },
+  "truckOffPeakTollDiscountPrecedent": {
+   "value": 50.0,
+   "unit": "% de rebaja del peaje (camiones 2+ ejes, 00:00–07:00)",
+   "evidence": "Para incentivar que los camiones no transiten en los horarios de mayor flujo de vehículos particulares, se aplicará una rebaja del 50% en la tarifa para este tipo de transporte de dos o más ejes, exclusivamente en horario de madrugada (00:00 a 07:00 hrs): - Jueves 30: Ruta",
+   "sourceUrl": "https://www.gob.cl/noticias/peaje-luca-fin-semana-largo-medidas-feriados-iglesias-evangelicas-todos-santos/",
+   "sourceType": "Gobierno de Chile (gob.cl), fin de semana largo de noviembre 2025 — rutas interurbanas concesionadas",
+   "verified": true
+  }
+ },
+ "proposals": {
+  "capexAccessMClp": {
+   "current": 1850,
+   "proposed": {
+    "min": 738.1,
+    "p50": 738.1,
+    "max": null
+   },
+   "basis": "Rampa a nivel de 506 m y 1 pista (arco acc_direct_ramp de la red) × UF 33.034/pista-km (terceras pistas MOP General Velásquez 2024) + 6,6% de ingeniería (PID Tramo 6 / OPT6 de Vespucio Norte).",
+   "caveat": "No hay referencia directa de una rampa de acceso a un predio. Si la rampa necesita estructura (paso desnivelado o muros altos), la clase de obra pasa a «enlace», con referencias de UF 322.000 (Vespucio–Independencia, 2001) a UF 1,22 millones (OPT6 Vespucio Norte, 2022). Expropiaciones y cambios de servicios no están incluidos."
+  },
+  "capexDecelLaneMClp": {
+   "current": 420,
+   "proposed": {
+    "min": 199.5,
+    "p50": null,
+    "max": null
+   },
+   "basis": "Pista de desaceleración adjudicada en Pirque (2026): 199,5 MM CLP en vía local. Para una pista de autopista, el costo por largo es UF 33.034/pista-km ⇒ 137 MM CLP cada 100 m. El valor actual (420 MM CLP) equivale a ≈ 307 m de pista a ese costo.",
+   "caveat": "El largo de la pista de desaceleración no está en la red del modelo ni en una fuente: lo debe fijar el diseño (Manual de Carreteras / Patagónica)."
+  },
+  "capexAdaptiveSignalsMClp": {
+   "current": 160,
+   "proposed": {
+    "min": 124.1,
+    "p50": 208.1,
+    "max": 254.6
+   },
+   "basis": "2 intersecciones semaforizadas en el modelo (cal_eb_nudo, cal_wb_nudo) × costo por intersección de 4 licitaciones adjudicadas 2024–2026 (UF 1.495 – 2.508 – 3.069).",
+   "caveat": "Son semáforos convencionales (obra civil + controlador). No encontré un costo chileno con fuente del extra por control adaptativo (detectores y software)."
+  },
+  "capexTruckBayMClp": {
+   "current": 260,
+   "proposed": null,
+   "unitCosts": {
+    "pavimentoHormigonUfPorM2": 2.369,
+    "pavimentoHormigonMClpPorM2": 0.0983,
+    "estabilizadoUfPorM2": 1.21,
+    "estabilizadoMClpPorM2": 0.0502,
+    "estacionamientoMopUfPorCamion": 1416.0,
+    "estacionamientoMopMClpPorCamion": 58.7
+   },
+   "basis": "Con 260 MM CLP se pavimentan ≈ 2.645 m² de patio de hormigón (SERVIU 2025) o ≈ 5.180 m² de estabilizado (Iquique 2019); al costo por camión del estacionamiento MOP de Cuya alcanza para ≈ 4,4 camiones.",
+   "caveat": "El tamaño de la bahía (m² o número de camiones) no está definido en el modelo: el total depende de esa cifra."
+  },
+  "reinforcementNightWorkMClp": {
+   "current": 70,
+   "proposedPctOfWorks": {
+    "min": 10.0,
+    "max": 25.0
+   },
+   "basis": "En Chile no hay recargo legal por trabajo nocturno (Andersen 2026); el sobrecosto viene de iluminación, logística y productividad. Referencia internacional: +10% a +25% sobre el costo de la faena diurna (IDOT 2025). Sobre la rampa a nivel derivada arriba (738 MM CLP) da 74–184 MM CLP; sobre el capex actual del acceso (1.850 MM CLP), 185–462 MM CLP.",
+   "caveat": "El % aplica solo a la parte de la obra que se hace de noche."
+  },
+  "reinforcementDetourMClp": {
+   "current": 45,
+   "unitCosts": {
+    "pistaAuxiliarUfPorM2": 1.387,
+    "senalizacionProvisoriaPctCostoDirecto": 1.0
+   },
+   "example": {
+    "lengthM": 263.9,
+    "widthM": null,
+    "note": "Por cada m de pista auxiliar de ancho w (m): 1,387 UF/m² × w. El tramo en obra del modelo (cal_eb_nudo) mide 264 m; el ancho de pista no viene de una fuente en este informe."
+   },
+   "basis": "SERVIU Valparaíso 2025: carpeta asfáltica 5 cm + base 20 cm; señalización provisoria = 1% del costo directo de la obra."
+  },
+  "reinforcementTempSignalsMClp": {
+   "current": 25,
+   "proposed": null,
+   "basis": "Sin fuente: no encontré costos publicados de reprogramar semáforos de contingencia. Se mantiene como supuesto."
+  },
+  "reinforcementTruckShiftMClpPerPct": {
+   "current": 1.2,
+   "proposed": null,
+   "mechanismPrecedent": {
+    "value": 50.0,
+    "unit": "% de rebaja del peaje (camiones 2+ ejes, 00:00–07:00)",
+    "evidence": "Para incentivar que los camiones no transiten en los horarios de mayor flujo de vehículos particulares, se aplicará una rebaja del 50% en la tarifa para este tipo de transporte de dos o más ejes, exclusivamente en horario de madrugada (00:00 a 07:00 hrs): - Jueves 30: Ruta",
+    "sourceUrl": "https://www.gob.cl/noticias/peaje-luca-fin-semana-largo-medidas-feriados-iglesias-evangelicas-todos-santos/",
+    "sourceType": "Gobierno de Chile (gob.cl), fin de semana largo de noviembre 2025 — rutas interurbanas concesionadas",
+    "verified": true
+   },
+   "basis": "Sin fuente para el costo por punto porcentual. Hay un precedente del mecanismo: el Gobierno rebajó un 50% el peaje a camiones de 2+ ejes de 00:00 a 07:00 (nov-2025). El costo sería 50% × peaje camión × camiones desplazados × días; las tarifas de categorías 2 y 3 están en el tarifario MOP 2026 de Vespucio Norte, pero su asignación por pórtico requiere revisión manual."
+  }
+ },
+ "contraloriaChecked": [
+  {
+   "query": "pista de desaceleración",
+   "results": []
+  },
+  {
+   "query": "obras de mitigación vial costo concesionaria",
+   "results": [
+    {
+     "id": "E188454N22",
+     "date": "2022-02-24",
+     "subject": "No se advierten reparos que formular respecto de lo obrado por el Ministerio de Obras Públicas en relación con la idea de iniciativa privada del proyecto “Orbital Sur Santiago”."
+    },
+    {
+     "id": "060075N15",
+     "date": "2015-07-29",
+     "subject": "Sobre modificaciones a medidas de mitigación de los proyectos inmobiliarios que indica, en la comuna de Colina."
+    },
+    {
+     "id": "018416N08",
+     "date": "2008-04-22",
+     "subject": "Se pronuncia sobre la procedencia de que la Dirección General de Obras Públicas pague a empresa los mayores costos en que habría incurrido en la ejecución del contrato sobre construcción Eje Caupolicá"
+    }
+   ]
+  }
+ ],
+ "notFound": [
+  "Mercado Público no es un dataset de Croma: las licitaciones se leen con web-extract de la ficha pública (mercadopublico.cl) y de todolicitaciones.cl.",
+  "BIP (MDSF): las fichas no se pudieron leer vía Croma; se citan los códigos BIP que aparecen en las licitaciones.",
+  "SEIA: no encontré inversión declarada por obra vial de un mall (solo totales del proyecto).",
+  "Costo extra del control adaptativo de semáforos en Chile.",
+  "Costo de programar semáforos de contingencia.",
+  "Costo por punto porcentual de camiones movidos fuera de punta."
+ ],
+ "cacheFiles": [
+  "083c0f7d2b168414.json",
+  "0932493430fb2128.json",
+  "20844dcf7545bce0.json",
+  "2a395ef73b665035.json",
+  "2a8bc5c6221cc5fc.json",
+  "3fda9bd981cf4cca.json",
+  "4f50671c3d299764.json",
+  "503a473054c490a5.json",
+  "504a2c43d28b8882.json",
+  "6150c2a0c64333ac.json",
+  "6186a4e88ee26945.json",
+  "66c7455d6e9e47ca.json",
+  "6d6b9d8932579859.json",
+  "6f32bcf6c60b6e8c.json",
+  "8f734784241d1c1d.json",
+  "9fe1699f6f9d5e80.json",
+  "a1b62704fe22677d.json",
+  "b12063baebe79b8c.json",
+  "b2997537d9ee9257.json",
+  "b61b055e4fdaebc4.json",
+  "b917007b602fd6e8.json",
+  "bd4db2f9b95caf35.json",
+  "bdd09f0a97a02921.json",
+  "c3f743d18e0e47ed.json",
+  "c5c7b61cdbcf6916.json",
+  "cce3b1924bb1070b.json",
+  "d48810c2cdab4e69.json",
+  "db25265859575668.json",
+  "df0d1c15cca8f8eb.json",
+  "df75532843bcde8a.json",
+  "f19c62921cb3903a.json",
+  "fe424ff55109d654.json"
+ ]
+}

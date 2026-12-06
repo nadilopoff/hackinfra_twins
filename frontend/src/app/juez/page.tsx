@@ -10,7 +10,9 @@ import {
   Check,
   Coins,
   HardHat,
+  MessageCircle,
   RotateCcw,
+  Send,
   ShoppingBag,
   Sparkles,
   Users,
@@ -23,6 +25,7 @@ import {
   fmtPct,
   fmtSec,
   getRemoteSession,
+  getWhatsappInfo,
   sendRemoteAction,
   type RemoteObjective,
   type RemoteState,
@@ -145,6 +148,52 @@ function DeltaBar({ label, deltaPct }: { label: string; deltaPct: number }) {
   );
 }
 
+/** Recibir la decisión por WhatsApp (Kapso responde) y reenviarla al encargado de la obra. */
+function WhatsappShare({ sid, number, st }: { sid: string; number: string | null; st: RemoteState }) {
+  const w = st.optimizer?.winner;
+  const s = st.summary;
+  const summary = [
+    `nud0 · Nudo Vespucio Norte / El Cortijo (sesión ${sid})`,
+    w ? `Recomendación: ${w.label}` : st.label ? `Escenario: ${st.label}` : "",
+    w ? `Demora de la red ${fmtPct(w.postDelayDeltaPct)} vs hoy${w.roadWorks ? ` · durante la obra ${fmtPct(w.worksDelayDeltaPct)}` : " · sin obra vial"} · no mueve el taco` : "",
+    w ? `Costo estimado ${fmtInt(w.totalCostMClp)} MM CLP (por validar)` : "",
+    s ? `${fmtInt(s.monthlySavedHoursPost)} horas-persona ahorradas al mes · se paga en ${fmtMonths(s.paybackMonthsReinforced)}` : "",
+    "Ver el gemelo: https://nudocero.vercel.app",
+  ].filter(Boolean).join("\n");
+  return (
+    <div className="mt-4 space-y-2.5 rounded-[10px] border border-[#0e0e12]/25 bg-[#0e0e12] p-4 text-[#f7f7f9]">
+      <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#35c98a]">
+        Llévatelo por WhatsApp
+      </div>
+      {number && (
+        <a
+          href={`https://wa.me/${number}?text=${encodeURIComponent(`nud0 ${sid}`)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-[8px] bg-[#25D366] px-4 text-[14px] font-extrabold text-[#0e0e12]"
+        >
+          <MessageCircle size={18} />
+          <span>Recibe la ficha en tu WhatsApp</span>
+        </a>
+      )}
+      <a
+        href={`https://wa.me/?text=${encodeURIComponent(summary)}`}
+        target="_blank"
+        rel="noreferrer"
+        className="pressable flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-[#2a2a34] bg-[#17171c] px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-[#f7f7f9] hover:border-[#3a3a48]"
+      >
+        <Send size={14} />
+        <span>Mándasela al encargado de la obra</span>
+      </a>
+      {number && (
+        <p className="font-mono text-[10px] leading-snug text-[#a8a8b2]">
+          Solo envías el código de la sesión; no guardamos tu número.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function JudgePage() {
   const [sid, setSid] = useState<string | null>(null);
   const [st, setSt] = useState<RemoteState | null>(null);
@@ -155,11 +204,15 @@ export default function JudgePage() {
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [waNumber, setWaNumber] = useState<string | null>(null);
 
   useEffect(() => {
     const s = new URLSearchParams(window.location.search).get("s");
     setSid(s ? s.toUpperCase() : null);
     if (!s) return;
+    getWhatsappInfo()
+      .then((i) => setWaNumber(i.enabled && i.number ? i.number : null))
+      .catch(() => setWaNumber(null));
     getRemoteSession(s)
       .then(setSt)
       .catch(() => setError("No encontramos la sesión. Escanea de nuevo el QR de la pantalla."));
@@ -664,10 +717,12 @@ export default function JudgePage() {
               <strong className="font-bold text-[#0e0e12]">Nota transparente:</strong> Según el gemelo, con la misma demanda. Valor social del tiempo $3.338 CLP/h-persona (MDSF 2026): es tiempo de la gente, no flujo de caja. Costos por validar con Patagónica.
             </p>
 
+            {st && <WhatsappShare sid={sid} number={waNumber} st={st} />}
+
             <button
               type="button"
               onClick={() => send({ type: "stage", stage: "hoy" })}
-              className="pressable mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-[8px] bg-[#0e0e12] font-mono text-[11.5px] font-bold uppercase tracking-[0.06em] text-white hover:bg-[#17171c]"
+              className="pressable mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[8px] bg-[#0e0e12] font-mono text-[11.5px] font-bold uppercase tracking-[0.06em] text-white hover:bg-[#17171c]"
             >
               <RotateCcw size={15} />
               <span>Probar otra prioridad</span>

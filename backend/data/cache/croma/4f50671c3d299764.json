@@ -1,0 +1,21 @@
+{
+ "cachedAt": "2026-12-06T05:25:07.327560+00:00",
+ "payload": {
+  "path": "/global/extract/markdown/v1",
+  "payload": {
+   "url": "https://www.diarioeldia.cl/noticias/2012/10/18/26099-autoridades-colocan-primera-piedra-de-enlace-penuelas",
+   "effort": "standard",
+   "include_metadata": true
+  }
+ },
+ "value": {
+  "url": "https://www.diarioeldia.cl/noticias/2012/10/18/26099-autoridades-colocan-primera-piedra-de-enlace-penuelas",
+  "markdown": "Primera piedra del Enlace Peñuelas para aliviar Ruta 5 Norte · Diario El Día\n\n# Primera piedra del Enlace Peñuelas para aliviar Ruta 5 Norte\n\nInicia construcción del Enlace Peñuelas con inversión de $7.500 millones para mejorar flujo vehicular en la Ruta 5 Norte y potenciar la conectividad regional.\n\nRedacción El Día Redacción\n\nPublicado · 18 oct 2012, 01:00 p. m.\n\nLa Subsecretaria de Obras Públicas, Loreto Silva, encabezó la ceremonia de instalación de la primera piedra para el nuevo Enlace Peñuelas, una obra vial destinada a mitigar la congestión en la Ruta 5 Norte.\n\nLa iniciativa, adjudicada a la Constructora Internacional, representa una inversión de 7.500 millones de pesos. El proyecto incluye la construcción de un paso superior sobre la calzada oriente de la Ruta 5 Norte, mientras que las actuales calzadas poniente y oriente (en el sector de calle Las Parcelas) se convertirán en calles locales o caleteras.\n\nLas vías expresas del paso superior contarán con doble calzada, dos pistas por sentido. Además, se contempla la ampliación de la Avenida Peñuelas y del cruce ferroviario. Como parte del diseño, se incorporarán ciclovías en la acera norte, siguiendo la tendencia de incorporar espacios para movilidad sostenible en los proyectos de infraestructura de la zona.\n\n## Comentarios · 0 comentarios\n\nLos lectores con sesión iniciada pueden comentar. Se moderan los comentarios según el Código de Ética.\n\nAún no hay comentarios. Sé el primero en aportar.",
+  "metadata": {
+   "title": "Primera piedra del Enlace Peñuelas para aliviar Ruta 5 Norte · Diario El Día",
+   "author": "Redacción El Día",
+   "published_at": "2012-10-18T16:00:00.000Z",
+   "image": "https://pub-842bf45c06a4464f8fc0574e066331e6.r2.dev/media/lg-3941.webp"
+  }
+ }
+}

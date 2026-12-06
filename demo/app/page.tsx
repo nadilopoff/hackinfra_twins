@@ -193,7 +193,7 @@ export default function Home() {
       <header className="no-print sticky top-0 z-20 border-b border-grid bg-page/90 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
           <div className="flex items-baseline gap-2">
-            <span className="text-lg font-bold tracking-tight text-ink">Nudo<span className="text-s1">Cero</span></span>
+            <span className="text-lg font-bold tracking-tight text-ink">nud<span className="text-s1">0</span></span>
             <span className="hidden text-xs text-muted 2xl:inline">Gemelo digital · Vespucio Norte / El Cortijo (Conchalí)</span>
           </div>
           <Segmented value={tab} onChange={setTab} options={[{ value: "gemelo", label: "Gemelo digital" }, { value: "ficha", label: "Ficha Breve" }]} />

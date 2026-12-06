@@ -33,7 +33,9 @@ let health: { ok: boolean; at: number } | null = null;
 let healthInflight: Promise<boolean> | null = null;
 export async function backendUp(): Promise<boolean> {
   if (health && Date.now() - health.at < 15000) return health.ok;
-  healthInflight ??= fetchJson<{ status: string }>(`${API}/health`, undefined, 1500)
+  // Con el proxy por defecto se consulta /backend-health (siempre 200) para no ensuciar la consola sin backend.
+  const probe = API === "/nc-api" ? "/backend-health" : `${API}/health`;
+  healthInflight ??= fetchJson<{ status: string }>(probe, undefined, 1500)
     .then((h) => h.status === "ok")
     .catch(() => false)
     .then((ok) => { health = { ok, at: Date.now() }; healthInflight = null; return ok; });
@@ -212,6 +214,6 @@ export const getSequence = (req: SimulationRequest) => {
   return withFallback(
     () => fetchJson<SequenceResponse>(`${API}/sequence`, post(body), 8000),
     () => loadStatic<SequenceResponse>("/mock/sequence.json"),
-    "Sin backend: curvas precalculadas para el escenario NudoCero por defecto.",
+    "Sin backend: curvas precalculadas para el escenario nud0 por defecto.",
   );
 };

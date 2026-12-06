@@ -23,93 +23,93 @@
     "1.0": {
      "moved": true,
      "paybackReinforced": 999.0,
-     "postVsBasePct": 290.2
+     "postVsBasePct": 306.3
     },
     "0.8": {
      "moved": true,
      "paybackReinforced": 999.0,
-     "postVsBasePct": 325.3
+     "postVsBasePct": 377.7
     },
     "0.9": {
      "moved": true,
      "paybackReinforced": 999.0,
-     "postVsBasePct": 362.0
+     "postVsBasePct": 400.0
     },
     "1.1": {
      "moved": true,
      "paybackReinforced": 999.0,
-     "postVsBasePct": 153.4
+     "postVsBasePct": 158.0
     },
     "1.25": {
      "moved": true,
      "paybackReinforced": 999.0,
-     "postVsBasePct": 75.8
+     "postVsBasePct": 77.3
     }
    }
   },
   "preset2_obra_diurna_sin_refuerzo": {
    "verdictStableAcrossSeeds": true,
    "movedCongestionPost": false,
-   "paybackReinforcedMin": 34.2,
-   "paybackReinforcedMax": 35.9,
+   "paybackReinforcedMin": 37.4,
+   "paybackReinforcedMax": 39.2,
    "byDemand": {
     "1.0": {
      "moved": false,
-     "paybackReinforced": 35.9,
-     "postVsBasePct": -61.6
+     "paybackReinforced": 39.2,
+     "postVsBasePct": -60.1
     },
     "0.8": {
      "moved": false,
      "paybackReinforced": 999.0,
-     "postVsBasePct": -93.8
+     "postVsBasePct": -93.1
     },
     "0.9": {
      "moved": false,
-     "paybackReinforced": 38.1,
-     "postVsBasePct": -96.2
+     "paybackReinforced": 42.7,
+     "postVsBasePct": -95.9
     },
     "1.1": {
      "moved": true,
-     "paybackReinforced": 30.6,
-     "postVsBasePct": -35.1
+     "paybackReinforced": 33.0,
+     "postVsBasePct": -34.0
     },
     "1.25": {
      "moved": false,
-     "paybackReinforced": 25.4,
-     "postVsBasePct": -22.5
+     "paybackReinforced": 26.8,
+     "postVsBasePct": -21.8
     }
    }
   },
   "preset3_nudocero_refuerzo": {
    "verdictStableAcrossSeeds": true,
    "movedCongestionPost": false,
-   "paybackReinforcedMin": 0.3,
-   "paybackReinforcedMax": 1.3,
+   "paybackReinforcedMin": 0.4,
+   "paybackReinforcedMax": 1.4,
    "byDemand": {
     "1.0": {
      "moved": false,
-     "paybackReinforced": 0.7,
-     "postVsBasePct": -61.6
+     "paybackReinforced": 0.8,
+     "postVsBasePct": -60.1
     },
     "0.8": {
      "moved": false,
      "paybackReinforced": 0.0,
-     "postVsBasePct": -93.8
+     "postVsBasePct": -93.1
     },
     "0.9": {
      "moved": false,
      "paybackReinforced": 0.0,
-     "postVsBasePct": -96.2
+     "postVsBasePct": -95.9
     },
     "1.1": {
      "moved": true,
      "paybackReinforced": 0.0,
-     "postVsBasePct": -35.1
+     "postVsBasePct": -34.0
     },
     "1.25": {
      "moved": false,
      "paybackReinforced": 0.0,
-     "postVsBasePct": -22.5
+     "postVsBasePct": -21.8
     }
    }
   }
@@ -121,10 +121,10 @@
    "peakMultiplier": 1.0,
    "movedCongestionPost": true,
    "spillbackScorePost": 0.91,
-   "delayBaseSec": 51.1,
-   "delayPostSec": 199.4,
+   "delayBaseSec": 49.1,
+   "delayPostSec": 199.5,
    "delayRawSec": 182.3,
-   "delayReinforcedSec": 87.5,
+   "delayReinforcedSec": 85.4,
    "paybackRaw": 999.0,
    "paybackReinforced": 999.0
   },
@@ -134,10 +134,10 @@
    "peakMultiplier": 1.0,
    "movedCongestionPost": true,
    "spillbackScorePost": 0.92,
-   "delayBaseSec": 52.1,
-   "delayPostSec": 201.6,
+   "delayBaseSec": 50.1,
+   "delayPostSec": 201.7,
    "delayRawSec": 183.4,
-   "delayReinforcedSec": 89.1,
+   "delayReinforcedSec": 87.0,
    "paybackRaw": 999.0,
    "paybackReinforced": 999.0
   },
@@ -147,10 +147,10 @@
    "peakMultiplier": 1.0,
    "movedCongestionPost": true,
    "spillbackScorePost": 0.942,
-   "delayBaseSec": 46.0,
-   "delayPostSec": 196.4,
-   "delayRawSec": 175.9,
-   "delayReinforcedSec": 82.8,
+   "delayBaseSec": 44.0,
+   "delayPostSec": 196.5,
+   "delayRawSec": 176.0,
+   "delayReinforcedSec": 80.7,
    "paybackRaw": 999.0,
    "paybackReinforced": 999.0
   },
@@ -160,10 +160,10 @@
    "peakMultiplier": 1.0,
    "movedCongestionPost": true,
    "spillbackScorePost": 0.937,
-   "delayBaseSec": 47.9,
+   "delayBaseSec": 45.8,
    "delayPostSec": 195.3,
    "delayRawSec": 176.6,
-   "delayReinforcedSec": 81.1,
+   "delayReinforcedSec": 79.0,
    "paybackRaw": 999.0,
    "paybackReinforced": 999.0
   },
@@ -173,10 +173,10 @@
    "peakMultiplier": 1.0,
    "movedCongestionPost": true,
    "spillbackScorePost": 0.939,
-   "delayBaseSec": 47.6,
+   "delayBaseSec": 45.6,
    "delayPostSec": 203.0,
    "delayRawSec": 178.9,
-   "delayReinforcedSec": 85.3,
+   "delayReinforcedSec": 83.1,
    "paybackRaw": 999.0,
    "paybackReinforced": 999.0
   },
@@ -186,10 +186,10 @@
    "peakMultiplier": 0.8,
    "movedCongestionPost": true,
    "spillbackScorePost": 0.967,
-   "delayBaseSec": 14.6,
+   "delayBaseSec": 13.0,
    "delayPostSec": 62.1,
    "delayRawSec": 80.1,
-   "delayReinforcedSec": 10.4,
+   "delayReinforcedSec": 9.5,
    "paybackRaw": 999.0,
    "paybackReinforced": 999.0
   },
@@ -199,10 +199,10 @@
    "peakMultiplier": 0.9,
    "movedCongestionPost": true,
    "spillbackScorePost": 0.989,
-   "delayBaseSec": 26.3,
+   "delayBaseSec": 24.3,
    "delayPostSec": 121.5,
    "delayRawSec": 121.6,
-   "delayReinforcedSec": 34.1,
+   "delayReinforcedSec": 32.4,
    "paybackRaw": 999.0,
    "paybackReinforced": 999.0
   },
@@ -212,10 +212,10 @@
    "peakMultiplier": 1.1,
    "movedCongestionPost": true,
    "spillbackScorePost": 0.795,
-   "delayBaseSec": 117.5,
+   "delayBaseSec": 115.4,
    "delayPostSec": 297.7,
    "delayRawSec": 273.0,
-   "delayReinforcedSec": 151.8,
+   "delayReinforcedSec": 149.6,
    "paybackRaw": 999.0,
    "paybackReinforced": 999.0
   },
@@ -225,10 +225,10 @@
    "peakMultiplier": 1.25,
    "movedCongestionPost": true,
    "spillbackScorePost": 0.64,
-   "delayBaseSec": 266.8,
-   "delayPostSec": 469.1,
+   "delayBaseSec": 264.6,
+   "delayPostSec": 469.2,
    "delayRawSec": 460.9,
-   "delayReinforcedSec": 308.1,
+   "delayReinforcedSec": 305.6,
    "paybackRaw": 999.0,
    "paybackReinforced": 999.0
   },
@@ -238,12 +238,12 @@
    "peakMultiplier": 1.0,
    "movedCongestionPost": false,
    "spillbackScorePost": 0.0,
-   "delayBaseSec": 51.1,
+   "delayBaseSec": 49.1,
    "delayPostSec": 19.6,
    "delayRawSec": 202.5,
    "delayReinforcedSec": 202.5,
-   "paybackRaw": 35.9,
-   "paybackReinforced": 35.9
+   "paybackRaw": 39.2,
+   "paybackReinforced": 39.2
   },
   {
    "preset": "preset2_obra_diurna_sin_refuerzo",
@@ -251,12 +251,12 @@
    "peakMultiplier": 1.0,
    "movedCongestionPost": false,
    "spillbackScorePost": 0.0,
-   "delayBaseSec": 52.1,
-   "delayPostSec": 19.9,
+   "delayBaseSec": 50.1,
+   "delayPostSec": 20.0,
    "delayRawSec": 203.6,
    "delayReinforcedSec": 203.6,
-   "paybackRaw": 35.0,
-   "paybackReinforced": 35.0
+   "paybackRaw": 38.3,
+   "paybackReinforced": 38.3
   },
   {
    "preset": "preset2_obra_diurna_sin_refuerzo",
@@ -264,12 +264,12 @@
    "peakMultiplier": 1.0,
    "movedCongestionPost": false,
    "spillbackScorePost": 0.0,
-   "delayBaseSec": 46.0,
+   "delayBaseSec": 44.0,
    "delayPostSec": 14.4,
    "delayRawSec": 196.2,
    "delayReinforcedSec": 196.2,
-   "paybackRaw": 35.6,
-   "paybackReinforced": 35.6
+   "paybackRaw": 38.9,
+   "paybackReinforced": 38.9
   },
   {
    "preset": "preset2_obra_diurna_sin_refuerzo",
@@ -277,12 +277,12 @@
    "peakMultiplier": 1.0,
    "movedCongestionPost": false,
    "spillbackScorePost": 0.0,
-   "delayBaseSec": 47.9,
+   "delayBaseSec": 45.8,
    "delayPostSec": 15.2,
    "delayRawSec": 196.8,
    "delayReinforcedSec": 196.8,
-   "paybackRaw": 34.2,
-   "paybackReinforced": 34.2
+   "paybackRaw": 37.4,
+   "paybackReinforced": 37.4
   },
   {
    "preset": "preset2_obra_diurna_sin_refuerzo",
@@ -290,12 +290,12 @@
    "peakMultiplier": 1.0,
    "movedCongestionPost": false,
    "spillbackScorePost": 0.0,
-   "delayBaseSec": 47.6,
+   "delayBaseSec": 45.6,
    "delayPostSec": 15.6,
    "delayRawSec": 199.1,
    "delayReinforcedSec": 199.1,
-   "paybackRaw": 35.3,
-   "paybackReinforced": 35.3
+   "paybackRaw": 38.6,
+   "paybackReinforced": 38.6
   },
   {
    "preset": "preset2_obra_diurna_sin_refuerzo",
@@ -303,7 +303,7 @@
    "peakMultiplier": 0.8,
    "movedCongestionPost": false,
    "spillbackScorePost": 0.0,
-   "delayBaseSec": 14.6,
+   "delayBaseSec": 13.0,
    "delayPostSec": 0.9,
    "delayRawSec": 102.9,
    "delayReinforcedSec": 102.9,
@@ -316,12 +316,12 @@
    "peakMultiplier": 0.9,
    "movedCongestionPost": false,
    "spillbackScorePost": 0.0,
-   "delayBaseSec": 26.3,
+   "delayBaseSec": 24.3,
    "delayPostSec": 1.0,
    "delayRawSec": 142.7,
    "delayReinforcedSec": 142.7,
-   "paybackRaw": 38.1,
-   "paybackReinforced": 38.1
+   "paybackRaw": 42.7,
+   "paybackReinforced": 42.7
   },
   {
    "preset": "preset2_obra_diurna_sin_refuerzo",
@@ -329,12 +329,12 @@
    "peakMultiplier": 1.1,
    "movedCongestionPost": true,
    "spillbackScorePost": 0.12,
-   "delayBaseSec": 117.5,
+   "delayBaseSec": 115.4,
    "delayPostSec": 76.2,
    "delayRawSec": 293.1,
    "delayReinforcedSec": 293.1,
-   "paybackRaw": 30.6,
-   "paybackReinforced": 30.6
+   "paybackRaw": 33.0,
+   "paybackReinforced": 33.0
   },
   {
    "preset": "preset2_obra_diurna_sin_refuerzo",
@@ -342,12 +342,12 @@
    "peakMultiplier": 1.25,
    "movedCongestionPost": false,
    "spillbackScorePost": 0.0,
-   "delayBaseSec": 266.8,
+   "delayBaseSec": 264.6,
    "delayPostSec": 206.8,
    "delayRawSec": 481.8,
    "delayReinforcedSec": 481.8,
-   "paybackRaw": 25.4,
-   "paybackReinforced": 25.4
+   "paybackRaw": 26.8,
+   "paybackReinforced": 26.8
   },
   {
    "preset": "preset3_nudocero_refuerzo",
@@ -355,12 +355,12 @@
    "peakMultiplier": 1.0,
    "movedCongestionPost": false,
    "spillbackScorePost": 0.0,
-   "delayBaseSec": 51.1,
+   "delayBaseSec": 49.1,
    "delayPostSec": 19.6,
    "delayRawSec": 182.3,
-   "delayReinforcedSec": 59.7,
-   "paybackRaw": 30.1,
-   "paybackReinforced": 0.7
+   "delayReinforcedSec": 57.8,
+   "paybackRaw": 33.0,
+   "paybackReinforced": 0.8
   },
   {
    "preset": "preset3_nudocero_refuerzo",
@@ -368,12 +368,12 @@
    "peakMultiplier": 1.0,
    "movedCongestionPost": false,
    "spillbackScorePost": 0.0,
-   "delayBaseSec": 52.1,
-   "delayPostSec": 19.9,
+   "delayBaseSec": 50.1,
+   "delayPostSec": 20.0,
    "delayRawSec": 183.4,
-   "delayReinforcedSec": 63.1,
-   "paybackRaw": 29.4,
-   "paybackReinforced": 1.2
+   "delayReinforcedSec": 61.1,
+   "paybackRaw": 32.2,
+   "paybackReinforced": 1.3
   },
   {
    "preset": "preset3_nudocero_refuerzo",
@@ -381,12 +381,12 @@
    "peakMultiplier": 1.0,
    "movedCongestionPost": false,
    "spillbackScorePost": 0.0,
-   "delayBaseSec": 46.0,
+   "delayBaseSec": 44.0,
    "delayPostSec": 14.4,
-   "delayRawSec": 175.9,
-   "delayReinforcedSec": 56.2,
-   "paybackRaw": 29.8,
-   "paybackReinforced": 1.0
+   "delayRawSec": 176.0,
+   "delayReinforcedSec": 54.3,
+   "paybackRaw": 32.7,
+   "paybackReinforced": 1.2
   },
   {
    "preset": "preset3_nudocero_refuerzo",
@@ -394,12 +394,12 @@
    "peakMultiplier": 1.0,
    "movedCongestionPost": false,
    "spillbackScorePost": 0.0,
-   "delayBaseSec": 47.9,
+   "delayBaseSec": 45.8,
    "delayPostSec": 15.2,
    "delayRawSec": 176.6,
-   "delayReinforcedSec": 54.3,
-   "paybackRaw": 28.6,
-   "paybackReinforced": 0.3
+   "delayReinforcedSec": 52.4,
+   "paybackRaw": 31.4,
+   "paybackReinforced": 0.4
   },
   {
    "preset": "preset3_nudocero_refuerzo",
@@ -407,12 +407,12 @@
    "peakMultiplier": 1.0,
    "movedCongestionPost": false,
    "spillbackScorePost": 0.0,
-   "delayBaseSec": 47.6,
+   "delayBaseSec": 45.6,
    "delayPostSec": 15.6,
    "delayRawSec": 178.9,
-   "delayReinforcedSec": 59.2,
-   "paybackRaw": 29.6,
-   "paybackReinforced": 1.3
+   "delayReinforcedSec": 57.2,
+   "paybackRaw": 32.4,
+   "paybackReinforced": 1.4
   },
   {
    "preset": "preset3_nudocero_refuerzo",
@@ -420,11 +420,11 @@
    "peakMultiplier": 0.8,
    "movedCongestionPost": false,
    "spillbackScorePost": 0.0,
-   "delayBaseSec": 14.6,
+   "delayBaseSec": 13.0,
    "delayPostSec": 0.9,
    "delayRawSec": 80.1,
    "delayReinforcedSec": 7.4,
-   "paybackRaw": 45.0,
+   "paybackRaw": 999.0,
    "paybackReinforced": 0.0
   },
   {
@@ -433,11 +433,11 @@
    "peakMultiplier": 0.9,
    "movedCongestionPost": false,
    "spillbackScorePost": 0.0,
-   "delayBaseSec": 26.3,
+   "delayBaseSec": 24.3,
    "delayPostSec": 1.0,
    "delayRawSec": 121.6,
-   "delayReinforcedSec": 16.8,
-   "paybackRaw": 30.2,
+   "delayReinforcedSec": 15.4,
+   "paybackRaw": 34.0,
    "paybackReinforced": 0.0
   },
   {
@@ -446,11 +446,11 @@
    "peakMultiplier": 1.1,
    "movedCongestionPost": true,
    "spillbackScorePost": 0.12,
-   "delayBaseSec": 117.5,
+   "delayBaseSec": 115.4,
    "delayPostSec": 76.2,
    "delayRawSec": 273.0,
-   "delayReinforcedSec": 116.4,
-   "paybackRaw": 26.3,
+   "delayReinforcedSec": 114.3,
+   "paybackRaw": 28.4,
    "paybackReinforced": 0.0
   },
   {
@@ -459,11 +459,11 @@
    "peakMultiplier": 1.25,
    "movedCongestionPost": false,
    "spillbackScorePost": 0.0,
-   "delayBaseSec": 266.8,
+   "delayBaseSec": 264.6,
    "delayPostSec": 206.8,
    "delayRawSec": 460.9,
-   "delayReinforcedSec": 240.0,
-   "paybackRaw": 22.3,
+   "delayReinforcedSec": 237.7,
+   "paybackRaw": 23.7,
    "paybackReinforced": 0.0
   }
  ]

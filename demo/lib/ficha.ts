@@ -9,7 +9,7 @@ export function buildLocalFicha(r: CompareSimulationResponse, unverified: string
   const p = r.phases, pb = r.payback, q = r.request;
   const b = p.base.kpis, raw = p.construction_raw.kpis, rei = p.construction_reinforced.kpis, post = p.post_construction.kpis;
   return {
-    title: "NudoCero · Ficha Breve · Nudo El Cortijo / Vespucio Norte",
+    title: "nud0 · Ficha Breve · Nudo El Cortijo / Vespucio Norte",
     subtitle: `Hash reproducible ${r.reproducibleHash.slice(0, 12)} · cifras de costos y tarifas no verificadas`,
     source: "local",
     unverifiedAssumptions: unverified,

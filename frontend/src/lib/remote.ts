@@ -104,6 +104,8 @@ export const sendRemoteAction = (sid: string, action: RemoteAction) =>
     body: JSON.stringify(action),
   }, 30000);
 
+export const getWhatsappInfo = () => call<{ enabled: boolean; number: string | null }>("/api/whatsapp/info", undefined, 6000);
+
 // ---------- formato (es-CL) ----------
 export const fmtInt = (x: number) => Math.round(x).toLocaleString("es-CL");
 export const fmtPct = (x: number) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(Math.round(x))} %`;

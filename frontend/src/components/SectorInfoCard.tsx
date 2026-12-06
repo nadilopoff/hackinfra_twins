@@ -10,6 +10,8 @@ export interface InterventionCard {
   edges: string[];
   what: string;
   costMClp: number;
+  costRangeMClp?: [number, number] | null;
+  costSources?: string[];
   costVerified: boolean;
   costNote: string;
   months: number;
@@ -67,7 +69,10 @@ function Intervention({ c }: { c: InterventionCard }) {
       <div className="text-[13px] font-bold text-white">{c.name}</div>
       <p className="mt-0.5 text-[11px] leading-snug text-slate-400">{c.what}</p>
       <div className="mt-1.5">
-        <Row k="Costo estimado" v={`${n0(c.costMClp)} MM CLP*`} />
+        <Row
+          k={c.costRangeMClp ? "Costo (rango con fuente)" : "Costo estimado"}
+          v={c.costRangeMClp ? `${n0(c.costRangeMClp[0])}–${n0(c.costRangeMClp[1])} MM CLP` : `${n0(c.costMClp)} MM CLP*`}
+        />
         <Row k="Plazo de obra" v={`${c.months.toLocaleString("es-CL")} meses*`} />
         <Row
           k="Durante la obra"
@@ -82,6 +87,16 @@ function Intervention({ c }: { c: InterventionCard }) {
         <Row k="¿Mueve el taco a otra calle?" v={c.movesCongestion ? "SÍ" : "NO"} tone={c.movesCongestion ? "text-red-400" : "text-emerald-400"} />
         <Row k="Se paga en" v={months(c.paybackMonths)} tone={c.paybackMonths >= 999 ? "text-red-400" : "text-emerald-400"} />
       </div>
+      {c.costSources && c.costSources.length > 0 && (
+        <details className="mt-1.5 text-[10px] leading-snug text-slate-500">
+          <summary className="cursor-pointer text-slate-400">De dónde sale el costo</summary>
+          <ul className="mt-1 list-disc space-y-0.5 pl-3">
+            {c.costSources.map((src, i) => (
+              <li key={i}>{src}</li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }
@@ -132,7 +147,7 @@ export function SectorInfoCard({ data, target, onClose }: { data: SectorData; ta
       {cards.length > 0 && <div className="space-y-2">{cards.map((c) => <Intervention key={c.id} c={c} />)}</div>}
 
       <p className="mt-2 text-[10px] leading-snug text-slate-500">
-        Cifras del gemelo con la misma demanda. *Costos y plazos: estimación del equipo, por validar con Patagónica.
+        Cifras del gemelo con la misma demanda. *Plazos y costos sin rango: estimación del equipo. Rangos con fuente: docs/COSTOS_REFERENCIA.md. Todo por validar con Patagónica.
         Mapa: © OpenStreetMap.
       </p>
     </div>
