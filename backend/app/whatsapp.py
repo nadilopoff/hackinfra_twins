@@ -74,6 +74,38 @@ def send_text(to: str, body: str) -> bool:
         return False
 
 
+def send_voice(to: str, audio: bytes) -> bool:
+    """Sube el mp3 a WhatsApp (Kapso) y lo manda como audio."""
+    base = f"https://api.kapso.ai/meta/whatsapp/v24.0/{os.getenv('KAPSO_PHONE_NUMBER_ID')}"
+    hdr = {"X-API-Key": os.getenv("KAPSO_API_KEY") or ""}
+    try:
+        up = httpx.post(f"{base}/media", headers=hdr, data={"messaging_product": "whatsapp", "type": "audio/mpeg"},
+                        files={"file": ("nud0.mp3", audio, "audio/mpeg")}, timeout=8)
+        mid = up.json().get("id") if up.status_code < 300 else None
+        if not mid:
+            return False
+        r = httpx.post(f"{base}/messages", headers={**hdr, "Content-Type": "application/json"},
+                       json={"messaging_product": "whatsapp", "recipient_type": "individual", "to": to, "type": "audio",
+                             "audio": {"id": mid}}, timeout=8)
+        return r.status_code < 300
+    except (httpx.HTTPError, ValueError):
+        return False
+
+
+def voice_text(st: dict) -> str | None:
+    """Guion corto de la nota de voz (≈20 s): la frase de Velum + lo que gana la gente. Solo cifras del gemelo."""
+    opt, s = st.get("optimizer") or {}, st.get("summary") or {}
+    w = opt.get("winner")
+    if not w:
+        return None
+    parts = [f"Hola, soy nud0. Para tu prioridad, {opt.get('objectiveLabel', '').lower()}, gana: {w['label'].split(' · ')[0].lower().replace(' + ', ' y ')}."]
+    if opt.get("narrative"):
+        parts.append(_thousands(opt["narrative"]))
+    if s:
+        parts.append(f"Según el gemelo, con la misma demanda, la gente ahorra {_n(s.get('monthlySavedHoursPost', 0))} horas al mes.")
+    return " ".join(parts)
+
+
 def _n(x: float) -> str:
     return f"{x:,.0f}".replace(",", ".")
 
@@ -167,4 +199,11 @@ def handle(event: dict) -> str:
     m = CODE.search(text.replace("NUD0", " ").replace("NUDO", " "))
     st = remote.get(m.group(1)) if m else None
     ok = send_text(to, compose(st) if st else HELP)
-    return ("enviado" if ok else "error-envio") + ("" if st else "-ayuda")
+    voice = ""
+    if ok and st:
+        from .integrations.elevenlabs import client as eleven
+        vt = voice_text(st)
+        audio = eleven.tts(vt) if vt else None
+        if audio:
+            voice = "+voz" if send_voice(to, audio) else "+voz-error"
+    return ("enviado" if ok else "error-envio") + ("" if st else "-ayuda") + voice

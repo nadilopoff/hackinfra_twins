@@ -19,6 +19,7 @@ def test_webhook_flow(monkeypatch):
     monkeypatch.setenv("KAPSO_PHONE_NUMBER_ID", "999")
     sent = []
     monkeypatch.setattr(whatsapp, "send_text", lambda to, body: sent.append((to, body)) or True)
+    monkeypatch.setattr(whatsapp, "send_voice", lambda to, audio: True)
     sid = client.post("/api/remote/session").json()["sessionId"]
     client.post(f"/api/remote/{sid}/action", json={"type": "optimize", "objective": "obra", "needAccess": True})
     event = {"message": {"id": "wamid.T1", "type": "text", "from": "56900000000", "text": {"body": f"nud0 {sid.lower()}"},
@@ -26,7 +27,7 @@ def test_webhook_flow(monkeypatch):
     raw = json.dumps(event).encode()
     assert client.post("/api/whatsapp/webhook", content=raw, headers={"X-Webhook-Signature": "mala"}).status_code == 401
     r = client.post("/api/whatsapp/webhook", content=raw, headers={"X-Webhook-Signature": _sign(raw, "test_secret")})
-    assert r.status_code == 200 and r.json()["results"] == ["enviado"]
+    assert r.status_code == 200 and r.json()["results"][0].startswith("enviado")
     to, body = sent[0]
     assert to == "56900000000" and "Gana:" in body and "NO" in body and sid in body
     # reintento de Kapso con el mismo id: no se responde dos veces
