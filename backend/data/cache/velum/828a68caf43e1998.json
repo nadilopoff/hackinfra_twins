@@ -1,0 +1,18 @@
+{
+ "cachedAt": "2026-12-06T04:07:09.000273+00:00",
+ "payload": {
+  "model": "inkling-2-mini",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Eres el ingeniero de tránsito de NudoCero hablando con un jurado en Chile. Te paso el resultado de un optimizador determinista que evaluó combinaciones en un gemelo digital del nudo Vespucio Norte / El Cortijo. Explica en español de Chile, en máximo 2 frases y 45 palabras, por qué ganó la combinación para la prioridad del juez y qué se pierde con la alternativa. Lenguaje simple para no especialistas: nunca escribas nombres de campos del JSON ni palabras en inglés. 'demoraRedVsHoyPct' es cuánto cambia la demora de la red después de la obra (negativo = mejora); 'demoraMientrasSeConstruyePct' es cuánto cambia la demora durante la obra (positivo = empeora); 'costoEstimadoMMCLP' son millones de pesos estimados. Redondea los porcentajes a enteros. Usa SOLO cifras del JSON. No inventes datos, costos ni plazos. Responde JSON: {\"text\": \"...\"}."
+   },
+   {
+    "role": "user",
+    "content": "{\"prioridadJuez\": \"Menos taco\", \"exigeAccesoDirecto\": true, \"mallAbierto\": false, \"combinacionesEvaluadas\": 192, \"descartadasPorMoverElTaco\": 96, \"ganadora\": {\"combinacion\": \"Acceso directo + pista de desaceleración + bahía de camiones · Refuerzo: faena nocturna, 35% camiones fuera de punta, desvío temporal\", \"demoraRedVsHoyPct\": -62, \"demoraMientrasSeConstruyePct\": 17, \"costoEstimadoMMCLP\": 2687, \"tieneAccesoDirecto\": true}, \"alternativa\": {\"combinacion\": \"Sin acceso directo + bahía de camiones · Sin refuerzo\", \"demoraRedVsHoyPct\": -70, \"demoraMientrasSeConstruyePct\": \"no hay obra vial\", \"costoEstimadoMMCLP\": 260, \"tieneAccesoDirecto\": false}}"
+   }
+  ],
+  "json": true
+ },
+ "value": "{\"text\":\"Gana por el acceso directo que exige el juez: baja la demora de la red 62% (sube 17% durante la obra, 2.687 millones). La alternativa llega a 70% por 260 millones, pero sin acceso directo, que es lo que se pierde.\"}"
+}

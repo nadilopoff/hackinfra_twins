@@ -203,9 +203,18 @@ export default function JudgePage() {
                 <Big label="costo estimado (MM CLP, por validar)" value={fmtInt(w.totalCostMClp)} />
                 <Big label="¿mueve el taco?" value="NO" tone="green" />
               </div>
+
+              {opt.narrative && (
+                <div className="rounded-lg border border-sky-400/25 bg-sky-400/5 p-3">
+                  <p className="text-[15px] leading-snug text-slate-100">{opt.narrative}</p>
+                  <p className="mt-1 text-[10px] uppercase tracking-wider text-sky-300/80">
+                    {opt.narrativeSource === "velum" ? "Redactado por Velum · cifras del gemelo" : "Cifras del gemelo"}
+                  </p>
+                </div>
+              )}
               {opt.alternative && (
                 <p className="rounded-xl bg-white/5 p-3 text-sm text-slate-300">
-                  {opt.needAccess ? "Sin exigir el acceso" : "Si exiges el acceso directo"}, lo mejor sería:{" "}
+                  {w.access ? "Sin acceso directo" : "Con acceso directo"}, lo mejor sería:{" "}
                   <b>{opt.alternative.label}</b> ({fmtPct(opt.alternative.postDelayDeltaPct)} de demora,{" "}
                   {fmtInt(opt.alternative.totalCostMClp)} MM CLP).
                 </p>

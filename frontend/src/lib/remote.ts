@@ -29,6 +29,9 @@ export interface RemoteOptimizer {
   feasibleCount: number;
   winner: RemoteRow | null;
   alternative: RemoteRow | null;
+  /** 2 frases: por qué ganó. Redactado por Velum (cifras del gemelo) o plantilla si Velum no respondió */
+  narrative?: string;
+  narrativeSource?: "velum" | "plantilla";
 }
 
 export interface RemoteSummary {

@@ -28,6 +28,7 @@ def test_optimizer_judge_flow():
     opt = free["optimizer"]
     assert free["stage"] == "ingenieria" and opt["evaluated"] == 192 and opt["discardedMoved"] > 0
     assert free["summary"]["movedCongestion"] is False and opt["winner"]["postDelayDeltaPct"] < 0
+    assert opt["narrative"] and opt["narrativeSource"] in ("velum", "plantilla")
     # exigir el acceso: gana un diseño con acceso y pista; barato vs sin molestia difieren en la obra
     cheap = act({"type": "optimize", "objective": "plata", "needAccess": True})["optimizer"]["winner"]
     calm = act({"type": "optimize", "objective": "obra", "needAccess": True})["optimizer"]["winner"]

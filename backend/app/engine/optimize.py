@@ -173,7 +173,8 @@ def pick(rows: list[dict], objective: str = "taco", need_access: bool = False) -
     key = keys.get(objective, keys["taco"])
     winner = min(ok, key=key) if ok else None
     # contraste honesto: lo mejor del otro lado (con acceso si no se exigió, sin acceso si se exigió)
-    other = [r for r in rows if r["access"] != need_access and not r["moved"] and r["postDelayDeltaPct"] < 0
+    side = winner["access"] if winner else need_access
+    other = [r for r in rows if r["access"] != side and not r["moved"] and r["postDelayDeltaPct"] < 0
              and (r["roadWorks"] or not _has_reinforcement(r))]
     alt = min(other, key=key) if other else None
     return {

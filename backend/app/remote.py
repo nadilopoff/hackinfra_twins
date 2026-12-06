@@ -161,12 +161,11 @@ def optimize_for(st: dict, objective: str, need_access: bool, mall: bool, compar
         return
     req = C.SimulationRequest.model_validate(w["request"])
     _apply(st, "optimizer", compare_fn, req=req, focus="post_construction")
-    st.update({
-        "label": "Optimizador: " + res["objectiveLabel"].lower(),
-        "stage": "ingenieria",
-        "optimizer": {**{k: v for k, v in res.items() if k not in ("winner", "alternative")}, "mall": mall,
-                      "winner": _fmt_row(w), "alternative": _fmt_row(res["alternative"])},
-    })
+    opt = {**{k: v for k, v in res.items() if k not in ("winner", "alternative")}, "mall": mall,
+           "winner": _fmt_row(w), "alternative": _fmt_row(res["alternative"])}
+    from .ai import judge_narration
+    opt["narrative"], opt["narrativeSource"] = judge_narration(opt)
+    st.update({"label": "Optimizador: " + res["objectiveLabel"].lower(), "stage": "ingenieria", "optimizer": opt})
 
 
 def create(compare_fn) -> dict:

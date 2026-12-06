@@ -45,6 +45,14 @@ export function JudgeResultCard({ state }: { state: RemoteSessionState }) {
                 />
                 <Stat value="NO" label="¿movió el taco?" tone="text-emerald-400" />
               </div>
+              {opt.narrative && (
+                <div className="mt-3 rounded-lg border border-sky-400/25 bg-sky-400/5 p-3">
+                  <p className="text-[15px] leading-snug text-slate-100">{opt.narrative}</p>
+                  <p className="mt-1 text-[10px] uppercase tracking-wider text-sky-300/80">
+                    {opt.narrativeSource === "velum" ? "Redactado por Velum · cifras del gemelo" : "Cifras del gemelo"}
+                  </p>
+                </div>
+              )}
             </>
           ) : (
             <div className="mt-2 text-red-300">Ninguna combinación cumple sin mover el taco.</div>

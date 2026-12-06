@@ -122,3 +122,56 @@ def optimize_reasoning(res: C.OptimizeResponse) -> C.OptimizeResponse:
         return res.model_copy(update={"reasoning": txt + " (Redactado por Velum sobre el barrido determinista.)"})
     except (LLMError, KeyError, TypeError):
         return res
+
+
+# ---------- Modo juez: Velum narra por qué ganó la combinación (las cifras son del gemelo) ----------
+JUDGE_SYSTEM = (
+    "Eres el ingeniero de tránsito de NudoCero hablando con un jurado en Chile. Te paso el resultado de un optimizador "
+    "determinista que evaluó combinaciones en un gemelo digital del nudo Vespucio Norte / El Cortijo. Explica en español "
+    "de Chile, en máximo 2 frases y 45 palabras, por qué ganó la combinación para la prioridad del juez y qué se pierde "
+    "con la alternativa. Lenguaje simple para no especialistas: nunca escribas nombres de campos del JSON ni palabras en "
+    "inglés. 'demoraRedVsHoyPct' es cuánto cambia la demora de la red después de la obra (negativo = mejora); "
+    "'demoraMientrasSeConstruyePct' es cuánto cambia la demora durante la obra (positivo = empeora); "
+    "'costoEstimadoMMCLP' son millones de pesos estimados. Redondea los porcentajes a enteros. Usa SOLO cifras del JSON. "
+    "No inventes datos, costos ni plazos. Responde JSON: {\"text\": \"...\"}."
+)
+
+
+def _judge_template(opt: dict) -> str:
+    w, alt = opt.get("winner"), opt.get("alternative")
+    if not w:
+        return "Ninguna combinación cumple esa prioridad sin trasladar la fila a otra calle."
+    wd = w["worksDelayDeltaPct"]
+    obra = ("sin obra vial" if not w["roadWorks"] else
+            f"mientras se construye la demora sube {wd:.0f}%" if wd > 0 else f"mientras se construye la demora no sube ({wd:+.0f}%)")
+    txt = (f"De {opt['evaluated']} combinaciones, {opt['discardedMoved']} mueven el taco y se descartan. "
+           f"Para «{opt['objectiveLabel'].lower()}» gana {w['label']}: {w['postDelayDeltaPct']:+.0f}% de demora en la red y {obra}.")
+    if alt:
+        txt += f" La alternativa ({alt['label']}) logra {alt['postDelayDeltaPct']:+.0f}% por {alt['totalCostMClp']:,.0f} MM CLP.".replace(",", ".")
+    return txt
+
+
+def judge_narration(opt: dict, timeout: float = 6.0) -> tuple[str, str]:
+    """(texto, fuente). Velum redacta; si tarda, falla o inventa una cifra, se usa la plantilla determinista."""
+    def row(r):
+        return None if not r else {
+            "combinacion": r["label"], "demoraRedVsHoyPct": round(r["postDelayDeltaPct"]),
+            "demoraMientrasSeConstruyePct": round(r["worksDelayDeltaPct"]) if r["roadWorks"] else "no hay obra vial",
+            "costoEstimadoMMCLP": round(r["totalCostMClp"]), "tieneAccesoDirecto": r["access"],
+        }
+    payload = {
+        "prioridadJuez": opt.get("objectiveLabel"), "exigeAccesoDirecto": opt.get("needAccess"), "mallAbierto": opt.get("mall"),
+        "combinacionesEvaluadas": opt.get("evaluated"), "descartadasPorMoverElTaco": opt.get("discardedMoved"),
+        "ganadora": row(opt.get("winner")),
+        "alternativa": row(opt.get("alternative")),
+    }
+    if not payload["ganadora"]:
+        return _judge_template(opt), "plantilla"
+    src = json.dumps(payload, ensure_ascii=False)
+    try:
+        txt = str(velum.chat_json(JUDGE_SYSTEM, src, timeout=timeout)["text"]).strip()
+        if txt and len(txt) < 420 and _subset(txt, src) and "mil millones" not in txt.lower():
+            return txt, "velum"
+    except (LLMError, KeyError, TypeError):
+        pass
+    return _judge_template(opt), "plantilla"
