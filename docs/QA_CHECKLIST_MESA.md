@@ -1,3 +1,5 @@
+> ⚠️ **OBSOLETO (6-dic, 06:00):** este documento tiene cifras y nombres antiguos. Usar `docs/GUION_DEMO_JUEZ.md`, `docs/CHECKLIST_MESA.md` y la presentación `/nud0/presentacion`.
+
 # NudoCero — Checklist QA Pre-Mesa (3 Minutos · 1 Página)
 
 > **Cuándo usarlo:** Exactamente **5 minutos antes** del Torneo por Mesas.  

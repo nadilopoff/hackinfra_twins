@@ -1,3 +1,5 @@
+> ⚠️ **OBSOLETO (6-dic, 06:00):** este documento tiene cifras y nombres antiguos. Usar `docs/GUION_DEMO_JUEZ.md`, `docs/CHECKLIST_MESA.md` y la presentación `/nud0/presentacion`.
+
 # nud0 — Deck Oficial Final en Escenario (5 Slides · Estructura de 3 Bloques)
 
 > **Estructura oficial (alineada al 35% de Impacto en la rúbrica):**  

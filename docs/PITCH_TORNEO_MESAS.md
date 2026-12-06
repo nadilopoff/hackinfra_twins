@@ -1,3 +1,5 @@
+> ⚠️ **OBSOLETO (6-dic, 06:00):** este documento tiene cifras y nombres antiguos. Usar `docs/GUION_DEMO_JUEZ.md`, `docs/CHECKLIST_MESA.md` y la presentación `/nud0/presentacion`.
+
 # nud0 — Guion Oficial Torneo por Mesas (110s · Estructura de 3 Bloques)
 
 > **Evento:** Hack Infra Futuro 2026 · Track 02 (Digital Twins · Sponsor: **Patagónica**)  
