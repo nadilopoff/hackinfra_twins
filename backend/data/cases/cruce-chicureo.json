@@ -1,0 +1,5904 @@
+{
+ "case": {
+  "id": "cruce-chicureo",
+  "name": "Cruce Chicureo: acceso al mall Parque Chicureo",
+  "description": "Exploratorio. Autopista Los Libertadores, caleteras de General San Martín y Av. Chicureo, en la punta mañana. Compara la red antes de la mitigación del mall Parque Chicureo con la mitigación construida (acceso semaforizado ~200 m al oriente, semaforización poniente y pista nueva en la caletera poniente), con la misma demanda supuesta.",
+  "label": "Exploratorio: red OSM real, demanda supuesta (sin aforos)",
+  "exploratory": true,
+  "sources": [
+   "https://www.chicureohoy.cl/actualidad/alta-congestion-en-cruce-chicureo-a-una-semana-de-activacion-del-nuevo-semaforo/",
+   "https://www.chicureohoy.cl/actualidad/nuevo-cruce-semaforizado-sera-el-principal-acceso-a-mall-de-chicureo/",
+   "https://www.chicureohoy.cl/actualidad/concejo-municipal-prioriza-proyectos-para-mejorar-la-conectividad-en-chicureo/"
+  ],
+  "bbox": [
+   -70.706,
+   -33.2891,
+   -70.6974,
+   -33.2819
+  ]
+ },
+ "seed": 42,
+ "horizonSec": 3600.0,
+ "reproducibleHash": "af775c16bbcf3d03d1497ce63eaa1e0a47482bbee76b5ae1eb0a46f9b55b42c2",
+ "network": {
+  "source": "OpenStreetMap (api.openstreetmap.org/api/0.6/map), © colaboradores de OSM, ODbL",
+  "osmFile": "osm_case_87648d898035.osm",
+  "nodeCount": 47,
+  "signals": 8,
+  "pole": {
+   "name": "Mall Parque Chicureo",
+   "location": [
+    -70.6996,
+    -33.2841
+   ],
+   "node": "277060507",
+   "exitNode": "277060507"
+  },
+  "corridors": [
+   {
+    "id": "acceso_mall_oriente",
+    "name": "Acceso al mall por el cruce nuevo (oriente)",
+    "lengthM": 157.5,
+    "audited": true,
+    "targeted": false
+   },
+   {
+    "id": "autopista_los_libertadores",
+    "name": "Autopista Los Libertadores",
+    "lengthM": 858.9,
+    "audited": true,
+    "targeted": false
+   },
+   {
+    "id": "avenida_chicureo",
+    "name": "Avenida Chicureo",
+    "lengthM": 843.3,
+    "audited": true,
+    "targeted": true
+   },
+   {
+    "id": "enlaces",
+    "name": "Enlaces y ramales (sin nombre en OSM)",
+    "lengthM": 476.1,
+    "audited": true,
+    "targeted": false
+   },
+   {
+    "id": "general_san_martin",
+    "name": "General San Martín",
+    "lengthM": 3079.2,
+    "audited": true,
+    "targeted": true
+   },
+   {
+    "id": "polo",
+    "name": "Mall Parque Chicureo",
+    "lengthM": 221.8,
+    "audited": true,
+    "targeted": false
+   }
+  ],
+  "edges": [
+   {
+    "id": "src0000",
+    "corridor": "autopista_los_libertadores",
+    "corridorName": "Autopista Los Libertadores",
+    "highway": "motorway",
+    "role": "source",
+    "lanes": 2,
+    "freeFlowKmh": 120.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049704827"
+    ],
+    "coordinates": [
+     [
+      -70.702846,
+      -33.281735
+     ],
+     [
+      -70.702791,
+      -33.281914
+     ]
+    ]
+   },
+   {
+    "id": "src0001",
+    "corridor": "autopista_los_libertadores",
+    "corridorName": "Autopista Los Libertadores",
+    "highway": "motorway",
+    "role": "source",
+    "lanes": 2,
+    "freeFlowKmh": 120.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "700430826"
+    ],
+    "coordinates": [
+     [
+      -70.701618,
+      -33.287465
+     ],
+     [
+      -70.701539,
+      -33.285667
+     ]
+    ]
+   },
+   {
+    "id": "src0002",
+    "corridor": "avenida_chicureo",
+    "corridorName": "Avenida Chicureo",
+    "highway": "secondary",
+    "role": "source",
+    "lanes": 2,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "740403498"
+    ],
+    "coordinates": [
+     [
+      -70.697091,
+      -33.285496
+     ],
+     [
+      -70.697429,
+      -33.28549
+     ]
+    ]
+   },
+   {
+    "id": "src0003",
+    "corridor": "enlaces",
+    "corridorName": "Enlaces y ramales (sin nombre en OSM)",
+    "highway": "motorway_link",
+    "role": "source",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049704826"
+    ],
+    "coordinates": [
+     [
+      -70.702889,
+      -33.281828
+     ],
+     [
+      -70.702866,
+      -33.281937
+     ]
+    ]
+   },
+   {
+    "id": "src0004",
+    "corridor": "enlaces",
+    "corridorName": "Enlaces y ramales (sin nombre en OSM)",
+    "highway": "motorway_link",
+    "role": "source",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "25422334"
+    ],
+    "coordinates": [
+     [
+      -70.701662,
+      -33.289119
+     ],
+     [
+      -70.701629,
+      -33.288953
+     ]
+    ]
+   },
+   {
+    "id": "src0005",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "tertiary",
+    "role": "source",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1133827678"
+    ],
+    "coordinates": [
+     [
+      -70.70206,
+      -33.289159
+     ],
+     [
+      -70.702052,
+      -33.289031
+     ]
+    ]
+   },
+   {
+    "id": "src0006",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "tertiary",
+    "role": "source",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1133827679"
+    ],
+    "coordinates": [
+     [
+      -70.701544,
+      -33.289508
+     ],
+     [
+      -70.701519,
+      -33.288732
+     ]
+    ]
+   },
+   {
+    "id": "src0007",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "source",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "499592610"
+    ],
+    "coordinates": [
+     [
+      -70.702414,
+      -33.281879
+     ],
+     [
+      -70.702339,
+      -33.282085
+     ]
+    ]
+   },
+   {
+    "id": "src0008",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "tertiary",
+    "role": "source",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "924661918"
+    ],
+    "coordinates": [
+     [
+      -70.703128,
+      -33.281891
+     ],
+     [
+      -70.703096,
+      -33.282095
+     ]
+    ]
+   },
+   {
+    "id": "e0009",
+    "corridor": "autopista_los_libertadores",
+    "corridorName": "Autopista Los Libertadores",
+    "highway": "motorway",
+    "role": "road",
+    "lanes": 2,
+    "freeFlowKmh": 120.0,
+    "realLengthM": 426.9,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049704823",
+     "25422315"
+    ],
+    "coordinates": [
+     [
+      -70.701539,
+      -33.285667
+     ],
+     [
+      -70.701534,
+      -33.285303
+     ],
+     [
+      -70.701543,
+      -33.285114
+     ],
+     [
+      -70.701559,
+      -33.284926
+     ],
+     [
+      -70.701583,
+      -33.284738
+     ],
+     [
+      -70.701614,
+      -33.284554
+     ],
+     [
+      -70.701652,
+      -33.284371
+     ],
+     [
+      -70.701698,
+      -33.284189
+     ],
+     [
+      -70.701759,
+      -33.283983
+     ],
+     [
+      -70.701831,
+      -33.283779
+     ],
+     [
+      -70.701911,
+      -33.283577
+     ],
+     [
+      -70.702043,
+      -33.283256
+     ],
+     [
+      -70.702448,
+      -33.282308
+     ],
+     [
+      -70.702517,
+      -33.282134
+     ],
+     [
+      -70.70258,
+      -33.281957
+     ]
+    ]
+   },
+   {
+    "id": "e0010",
+    "corridor": "autopista_los_libertadores",
+    "corridorName": "Autopista Los Libertadores",
+    "highway": "motorway",
+    "role": "road",
+    "lanes": 2,
+    "freeFlowKmh": 120.0,
+    "realLengthM": 431.9,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049704827",
+     "25422302"
+    ],
+    "coordinates": [
+     [
+      -70.702791,
+      -33.281914
+     ],
+     [
+      -70.702728,
+      -33.282092
+     ],
+     [
+      -70.702625,
+      -33.282363
+     ],
+     [
+      -70.702515,
+      -33.282633
+     ],
+     [
+      -70.702146,
+      -33.283515
+     ],
+     [
+      -70.702078,
+      -33.283672
+     ],
+     [
+      -70.702015,
+      -33.283831
+     ],
+     [
+      -70.701958,
+      -33.283991
+     ],
+     [
+      -70.701908,
+      -33.284148
+     ],
+     [
+      -70.701863,
+      -33.284306
+     ],
+     [
+      -70.701824,
+      -33.284475
+     ],
+     [
+      -70.701794,
+      -33.284646
+     ],
+     [
+      -70.70177,
+      -33.284815
+     ],
+     [
+      -70.701752,
+      -33.284984
+     ],
+     [
+      -70.70174,
+      -33.285139
+     ],
+     [
+      -70.701732,
+      -33.285295
+     ],
+     [
+      -70.701731,
+      -33.285423
+     ],
+     [
+      -70.701733,
+      -33.285545
+     ],
+     [
+      -70.701738,
+      -33.285668
+     ]
+    ]
+   },
+   {
+    "id": "e0011",
+    "corridor": "avenida_chicureo",
+    "corridorName": "Avenida Chicureo",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 2,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 168.5,
+    "signal": true,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049624745",
+     "1049624746",
+     "445725679"
+    ],
+    "coordinates": [
+     [
+      -70.701306,
+      -33.285496
+     ],
+     [
+      -70.701192,
+      -33.2855
+     ],
+     [
+      -70.701111,
+      -33.285502
+     ],
+     [
+      -70.701031,
+      -33.285501
+     ],
+     [
+      -70.700953,
+      -33.285497
+     ],
+     [
+      -70.700875,
+      -33.285491
+     ],
+     [
+      -70.700731,
+      -33.285479
+     ],
+     [
+      -70.700661,
+      -33.285477
+     ],
+     [
+      -70.70015,
+      -33.285481
+     ],
+     [
+      -70.699849,
+      -33.285485
+     ],
+     [
+      -70.699792,
+      -33.285486
+     ],
+     [
+      -70.699738,
+      -33.285487
+     ],
+     [
+      -70.699494,
+      -33.28549
+     ]
+    ]
+   },
+   {
+    "id": "e0012",
+    "corridor": "avenida_chicureo",
+    "corridorName": "Avenida Chicureo",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 2,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 168.5,
+    "signal": true,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049624745",
+     "1049624746",
+     "445725679"
+    ],
+    "coordinates": [
+     [
+      -70.699494,
+      -33.28549
+     ],
+     [
+      -70.699738,
+      -33.285487
+     ],
+     [
+      -70.699792,
+      -33.285486
+     ],
+     [
+      -70.699849,
+      -33.285485
+     ],
+     [
+      -70.70015,
+      -33.285481
+     ],
+     [
+      -70.700661,
+      -33.285477
+     ],
+     [
+      -70.700731,
+      -33.285479
+     ],
+     [
+      -70.700875,
+      -33.285491
+     ],
+     [
+      -70.700953,
+      -33.285497
+     ],
+     [
+      -70.701031,
+      -33.285501
+     ],
+     [
+      -70.701111,
+      -33.285502
+     ],
+     [
+      -70.701192,
+      -33.2855
+     ],
+     [
+      -70.701306,
+      -33.285496
+     ]
+    ]
+   },
+   {
+    "id": "e0013",
+    "corridor": "avenida_chicureo",
+    "corridorName": "Avenida Chicureo",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 2,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 70.5,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1112383319"
+    ],
+    "coordinates": [
+     [
+      -70.697654,
+      -33.285486
+     ],
+     [
+      -70.698004,
+      -33.285479
+     ],
+     [
+      -70.698119,
+      -33.285476
+     ],
+     [
+      -70.698413,
+      -33.28547
+     ]
+    ]
+   },
+   {
+    "id": "e0014",
+    "corridor": "avenida_chicureo",
+    "corridorName": "Avenida Chicureo",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 2,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 92.6,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1112383321"
+    ],
+    "coordinates": [
+     [
+      -70.699494,
+      -33.28549
+     ],
+     [
+      -70.69896,
+      -33.285584
+     ],
+     [
+      -70.69874,
+      -33.285625
+     ],
+     [
+      -70.698615,
+      -33.28566
+     ],
+     [
+      -70.698526,
+      -33.285684
+     ]
+    ]
+   },
+   {
+    "id": "e0015",
+    "corridor": "avenida_chicureo",
+    "corridorName": "Avenida Chicureo",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 2,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 100.7,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1112383322"
+    ],
+    "coordinates": [
+     [
+      -70.698413,
+      -33.28547
+     ],
+     [
+      -70.699069,
+      -33.285461
+     ],
+     [
+      -70.699243,
+      -33.285464
+     ],
+     [
+      -70.699369,
+      -33.285474
+     ],
+     [
+      -70.699494,
+      -33.28549
+     ]
+    ]
+   },
+   {
+    "id": "e0016",
+    "corridor": "avenida_chicureo",
+    "corridorName": "Avenida Chicureo",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 2,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 69.1,
+    "signal": true,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "25422319"
+    ],
+    "coordinates": [
+     [
+      -70.702049,
+      -33.28549
+     ],
+     [
+      -70.701431,
+      -33.285494
+     ],
+     [
+      -70.701306,
+      -33.285496
+     ]
+    ]
+   },
+   {
+    "id": "e0017",
+    "corridor": "avenida_chicureo",
+    "corridorName": "Avenida Chicureo",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 2,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 69.1,
+    "signal": true,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "25422319"
+    ],
+    "coordinates": [
+     [
+      -70.701306,
+      -33.285496
+     ],
+     [
+      -70.701431,
+      -33.285494
+     ],
+     [
+      -70.702049,
+      -33.28549
+     ]
+    ]
+   },
+   {
+    "id": "e0018",
+    "corridor": "avenida_chicureo",
+    "corridorName": "Avenida Chicureo",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 2,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 83.2,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "740403497"
+    ],
+    "coordinates": [
+     [
+      -70.698526,
+      -33.285684
+     ],
+     [
+      -70.698304,
+      -33.285738
+     ],
+     [
+      -70.698197,
+      -33.285755
+     ],
+     [
+      -70.698055,
+      -33.285768
+     ],
+     [
+      -70.697932,
+      -33.285756
+     ],
+     [
+      -70.697795,
+      -33.28573
+     ],
+     [
+      -70.697654,
+      -33.285693
+     ]
+    ]
+   },
+   {
+    "id": "e0019",
+    "corridor": "avenida_chicureo",
+    "corridorName": "Avenida Chicureo",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 2,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 21.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "740403498"
+    ],
+    "coordinates": [
+     [
+      -70.697429,
+      -33.28549
+     ],
+     [
+      -70.697654,
+      -33.285486
+     ]
+    ]
+   },
+   {
+    "id": "e0020",
+    "corridor": "enlaces",
+    "corridorName": "Enlaces y ramales (sin nombre en OSM)",
+    "highway": "motorway_link",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 65.9,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049704825"
+    ],
+    "coordinates": [
+     [
+      -70.702656,
+      -33.283165
+     ],
+     [
+      -70.702574,
+      -33.283753
+     ]
+    ]
+   },
+   {
+    "id": "e0021",
+    "corridor": "enlaces",
+    "corridorName": "Enlaces y ramales (sin nombre en OSM)",
+    "highway": "motorway_link",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 94.1,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049704826"
+    ],
+    "coordinates": [
+     [
+      -70.702866,
+      -33.281937
+     ],
+     [
+      -70.702798,
+      -33.2823
+     ],
+     [
+      -70.702714,
+      -33.282773
+     ]
+    ]
+   },
+   {
+    "id": "e0022",
+    "corridor": "enlaces",
+    "corridorName": "Enlaces y ramales (sin nombre en OSM)",
+    "highway": "motorway_link",
+    "role": "road",
+    "lanes": 2,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 43.9,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "25422328"
+    ],
+    "coordinates": [
+     [
+      -70.702714,
+      -33.282773
+     ],
+     [
+      -70.702682,
+      -33.282965
+     ],
+     [
+      -70.702656,
+      -33.283165
+     ]
+    ]
+   },
+   {
+    "id": "e0023",
+    "corridor": "enlaces",
+    "corridorName": "Enlaces y ramales (sin nombre en OSM)",
+    "highway": "motorway_link",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 84.8,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "25422334"
+    ],
+    "coordinates": [
+     [
+      -70.701629,
+      -33.288953
+     ],
+     [
+      -70.701602,
+      -33.288786
+     ],
+     [
+      -70.701579,
+      -33.288619
+     ],
+     [
+      -70.701546,
+      -33.288427
+     ],
+     [
+      -70.701499,
+      -33.288199
+     ]
+    ]
+   },
+   {
+    "id": "e0024",
+    "corridor": "enlaces",
+    "corridorName": "Enlaces y ramales (sin nombre en OSM)",
+    "highway": "motorway_link",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 129.1,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "25422340"
+    ],
+    "coordinates": [
+     [
+      -70.702022,
+      -33.28785
+     ],
+     [
+      -70.701981,
+      -33.288457
+     ],
+     [
+      -70.701955,
+      -33.288722
+     ],
+     [
+      -70.701942,
+      -33.288878
+     ],
+     [
+      -70.70193,
+      -33.289009
+     ]
+    ]
+   },
+   {
+    "id": "e0025",
+    "corridor": "enlaces",
+    "corridorName": "Enlaces y ramales (sin nombre en OSM)",
+    "highway": "secondary_link",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 30.0,
+    "realLengthM": 28.8,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "740403495"
+    ],
+    "coordinates": [
+     [
+      -70.697654,
+      -33.285693
+     ],
+     [
+      -70.697618,
+      -33.285672
+     ],
+     [
+      -70.697602,
+      -33.285657
+     ],
+     [
+      -70.697591,
+      -33.285643
+     ],
+     [
+      -70.697583,
+      -33.285626
+     ],
+     [
+      -70.697577,
+      -33.285608
+     ],
+     [
+      -70.697576,
+      -33.285588
+     ],
+     [
+      -70.697577,
+      -33.285571
+     ],
+     [
+      -70.697582,
+      -33.285553
+     ],
+     [
+      -70.697592,
+      -33.285536
+     ],
+     [
+      -70.697603,
+      -33.285521
+     ],
+     [
+      -70.697618,
+      -33.285506
+     ],
+     [
+      -70.697632,
+      -33.285497
+     ],
+     [
+      -70.697654,
+      -33.285486
+     ]
+    ]
+   },
+   {
+    "id": "e0026",
+    "corridor": "enlaces",
+    "corridorName": "Enlaces y ramales (sin nombre en OSM)",
+    "highway": "secondary_link",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 30.0,
+    "realLengthM": 29.6,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "740403496"
+    ],
+    "coordinates": [
+     [
+      -70.698413,
+      -33.28547
+     ],
+     [
+      -70.698485,
+      -33.285501
+     ],
+     [
+      -70.698516,
+      -33.285528
+     ],
+     [
+      -70.698526,
+      -33.285542
+     ],
+     [
+      -70.698533,
+      -33.285556
+     ],
+     [
+      -70.69854,
+      -33.285582
+     ],
+     [
+      -70.69854,
+      -33.285604
+     ],
+     [
+      -70.698536,
+      -33.285627
+     ],
+     [
+      -70.698526,
+      -33.285684
+     ]
+    ]
+   },
+   {
+    "id": "e0027",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 166.7,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049624741",
+     "1049624742"
+    ],
+    "coordinates": [
+     [
+      -70.702022,
+      -33.28785
+     ],
+     [
+      -70.702008,
+      -33.287438
+     ],
+     [
+      -70.701997,
+      -33.287025
+     ],
+     [
+      -70.70199,
+      -33.286598
+     ],
+     [
+      -70.701993,
+      -33.286352
+     ]
+    ]
+   },
+   {
+    "id": "e0028",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 166.7,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049624741",
+     "1049624742"
+    ],
+    "coordinates": [
+     [
+      -70.701993,
+      -33.286352
+     ],
+     [
+      -70.70199,
+      -33.286598
+     ],
+     [
+      -70.701997,
+      -33.287025
+     ],
+     [
+      -70.702008,
+      -33.287438
+     ],
+     [
+      -70.702022,
+      -33.28785
+     ]
+    ]
+   },
+   {
+    "id": "e0029",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 106.3,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049624743"
+    ],
+    "coordinates": [
+     [
+      -70.702049,
+      -33.28549
+     ],
+     [
+      -70.702066,
+      -33.285391
+     ],
+     [
+      -70.702073,
+      -33.285357
+     ],
+     [
+      -70.702128,
+      -33.285092
+     ],
+     [
+      -70.702156,
+      -33.284959
+     ],
+     [
+      -70.70219,
+      -33.284827
+     ],
+     [
+      -70.702233,
+      -33.28469
+     ],
+     [
+      -70.702282,
+      -33.284555
+     ]
+    ]
+   },
+   {
+    "id": "e0030",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 2,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 106.3,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049624743"
+    ],
+    "coordinates": [
+     [
+      -70.702282,
+      -33.284555
+     ],
+     [
+      -70.702233,
+      -33.28469
+     ],
+     [
+      -70.70219,
+      -33.284827
+     ],
+     [
+      -70.702156,
+      -33.284959
+     ],
+     [
+      -70.702128,
+      -33.285092
+     ],
+     [
+      -70.702073,
+      -33.285357
+     ],
+     [
+      -70.702066,
+      -33.285391
+     ],
+     [
+      -70.702049,
+      -33.28549
+     ]
+    ]
+   },
+   {
+    "id": "e0031",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 93.2,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049624744",
+     "929802975"
+    ],
+    "coordinates": [
+     [
+      -70.702282,
+      -33.284555
+     ],
+     [
+      -70.702417,
+      -33.284172
+     ],
+     [
+      -70.702473,
+      -33.28402
+     ],
+     [
+      -70.702534,
+      -33.283859
+     ],
+     [
+      -70.702574,
+      -33.283753
+     ]
+    ]
+   },
+   {
+    "id": "e0032",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 93.2,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049624744",
+     "929802975"
+    ],
+    "coordinates": [
+     [
+      -70.702574,
+      -33.283753
+     ],
+     [
+      -70.702534,
+      -33.283859
+     ],
+     [
+      -70.702473,
+      -33.28402
+     ],
+     [
+      -70.702417,
+      -33.284172
+     ],
+     [
+      -70.702282,
+      -33.284555
+     ]
+    ]
+   },
+   {
+    "id": "e0033",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 119.2,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049710550"
+    ],
+    "coordinates": [
+     [
+      -70.701424,
+      -33.287128
+     ],
+     [
+      -70.701432,
+      -33.28722
+     ],
+     [
+      -70.701453,
+      -33.287459
+     ],
+     [
+      -70.701465,
+      -33.287625
+     ],
+     [
+      -70.701481,
+      -33.287833
+     ],
+     [
+      -70.701499,
+      -33.288199
+     ]
+    ]
+   },
+   {
+    "id": "e0034",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 119.2,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049710550"
+    ],
+    "coordinates": [
+     [
+      -70.701499,
+      -33.288199
+     ],
+     [
+      -70.701481,
+      -33.287833
+     ],
+     [
+      -70.701465,
+      -33.287625
+     ],
+     [
+      -70.701453,
+      -33.287459
+     ],
+     [
+      -70.701432,
+      -33.28722
+     ],
+     [
+      -70.701424,
+      -33.287128
+     ]
+    ]
+   },
+   {
+    "id": "e0035",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 2,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 59.2,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1112383316"
+    ],
+    "coordinates": [
+     [
+      -70.701424,
+      -33.287128
+     ],
+     [
+      -70.701406,
+      -33.28698
+     ],
+     [
+      -70.701393,
+      -33.286925
+     ],
+     [
+      -70.701376,
+      -33.286853
+     ],
+     [
+      -70.701364,
+      -33.286784
+     ],
+     [
+      -70.701347,
+      -33.2866
+     ]
+    ]
+   },
+   {
+    "id": "e0036",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 59.2,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1112383316"
+    ],
+    "coordinates": [
+     [
+      -70.701347,
+      -33.2866
+     ],
+     [
+      -70.701364,
+      -33.286784
+     ],
+     [
+      -70.701376,
+      -33.286853
+     ],
+     [
+      -70.701393,
+      -33.286925
+     ],
+     [
+      -70.701406,
+      -33.28698
+     ],
+     [
+      -70.701424,
+      -33.287128
+     ]
+    ]
+   },
+   {
+    "id": "e0037",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 123.0,
+    "signal": true,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1112383317",
+     "1112383318"
+    ],
+    "coordinates": [
+     [
+      -70.701347,
+      -33.2866
+     ],
+     [
+      -70.701341,
+      -33.286513
+     ],
+     [
+      -70.701318,
+      -33.28624
+     ],
+     [
+      -70.701315,
+      -33.286123
+     ],
+     [
+      -70.701318,
+      -33.286032
+     ],
+     [
+      -70.701318,
+      -33.285929
+     ],
+     [
+      -70.701313,
+      -33.285852
+     ],
+     [
+      -70.701308,
+      -33.285631
+     ],
+     [
+      -70.701307,
+      -33.285594
+     ],
+     [
+      -70.701306,
+      -33.285496
+     ]
+    ]
+   },
+   {
+    "id": "e0038",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 123.0,
+    "signal": true,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1112383317",
+     "1112383318"
+    ],
+    "coordinates": [
+     [
+      -70.701306,
+      -33.285496
+     ],
+     [
+      -70.701307,
+      -33.285594
+     ],
+     [
+      -70.701308,
+      -33.285631
+     ],
+     [
+      -70.701313,
+      -33.285852
+     ],
+     [
+      -70.701318,
+      -33.285929
+     ],
+     [
+      -70.701318,
+      -33.286032
+     ],
+     [
+      -70.701315,
+      -33.286123
+     ],
+     [
+      -70.701318,
+      -33.28624
+     ],
+     [
+      -70.701341,
+      -33.286513
+     ],
+     [
+      -70.701347,
+      -33.2866
+     ]
+    ]
+   },
+   {
+    "id": "e0039",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "tertiary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 131.4,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1133827678"
+    ],
+    "coordinates": [
+     [
+      -70.702052,
+      -33.289031
+     ],
+     [
+      -70.702045,
+      -33.288675
+     ],
+     [
+      -70.702022,
+      -33.28785
+     ]
+    ]
+   },
+   {
+    "id": "e0040",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "tertiary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 131.4,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1133827678"
+    ],
+    "coordinates": [
+     [
+      -70.702022,
+      -33.28785
+     ],
+     [
+      -70.702045,
+      -33.288675
+     ],
+     [
+      -70.702052,
+      -33.289031
+     ]
+    ]
+   },
+   {
+    "id": "e0041",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "tertiary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 59.4,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1133827679"
+    ],
+    "coordinates": [
+     [
+      -70.701499,
+      -33.288199
+     ],
+     [
+      -70.701519,
+      -33.288732
+     ]
+    ]
+   },
+   {
+    "id": "e0042",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "tertiary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 59.4,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1133827679"
+    ],
+    "coordinates": [
+     [
+      -70.701519,
+      -33.288732
+     ],
+     [
+      -70.701499,
+      -33.288199
+     ]
+    ]
+   },
+   {
+    "id": "e0043",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 394.2,
+    "signal": true,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "499592610"
+    ],
+    "coordinates": [
+     [
+      -70.702339,
+      -33.282085
+     ],
+     [
+      -70.702253,
+      -33.282288
+     ],
+     [
+      -70.701789,
+      -33.283359
+     ],
+     [
+      -70.701688,
+      -33.283595
+     ],
+     [
+      -70.701596,
+      -33.283833
+     ],
+     [
+      -70.701521,
+      -33.284048
+     ],
+     [
+      -70.701489,
+      -33.284151
+     ],
+     [
+      -70.701454,
+      -33.284264
+     ],
+     [
+      -70.701421,
+      -33.284364
+     ],
+     [
+      -70.701394,
+      -33.284458
+     ],
+     [
+      -70.701363,
+      -33.284584
+     ],
+     [
+      -70.701342,
+      -33.284721
+     ],
+     [
+      -70.701318,
+      -33.284887
+     ],
+     [
+      -70.701307,
+      -33.285082
+     ],
+     [
+      -70.701304,
+      -33.285295
+     ],
+     [
+      -70.701304,
+      -33.285337
+     ],
+     [
+      -70.701306,
+      -33.285496
+     ]
+    ]
+   },
+   {
+    "id": "e0044",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 394.2,
+    "signal": true,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "499592610"
+    ],
+    "coordinates": [
+     [
+      -70.701306,
+      -33.285496
+     ],
+     [
+      -70.701304,
+      -33.285337
+     ],
+     [
+      -70.701304,
+      -33.285295
+     ],
+     [
+      -70.701307,
+      -33.285082
+     ],
+     [
+      -70.701318,
+      -33.284887
+     ],
+     [
+      -70.701342,
+      -33.284721
+     ],
+     [
+      -70.701363,
+      -33.284584
+     ],
+     [
+      -70.701394,
+      -33.284458
+     ],
+     [
+      -70.701421,
+      -33.284364
+     ],
+     [
+      -70.701454,
+      -33.284264
+     ],
+     [
+      -70.701489,
+      -33.284151
+     ],
+     [
+      -70.701521,
+      -33.284048
+     ],
+     [
+      -70.701596,
+      -33.283833
+     ],
+     [
+      -70.701688,
+      -33.283595
+     ],
+     [
+      -70.701789,
+      -33.283359
+     ],
+     [
+      -70.702253,
+      -33.282288
+     ],
+     [
+      -70.702339,
+      -33.282085
+     ]
+    ]
+   },
+   {
+    "id": "e0045",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "tertiary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 191.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "924661917",
+     "924661918"
+    ],
+    "coordinates": [
+     [
+      -70.703096,
+      -33.282095
+     ],
+     [
+      -70.703055,
+      -33.282306
+     ],
+     [
+      -70.703015,
+      -33.28247
+     ],
+     [
+      -70.702977,
+      -33.282624
+     ],
+     [
+      -70.702906,
+      -33.282872
+     ],
+     [
+      -70.70285,
+      -33.28304
+     ],
+     [
+      -70.702758,
+      -33.283282
+     ],
+     [
+      -70.702658,
+      -33.283539
+     ],
+     [
+      -70.702574,
+      -33.283753
+     ]
+    ]
+   },
+   {
+    "id": "e0046",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "tertiary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 191.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "924661917",
+     "924661918"
+    ],
+    "coordinates": [
+     [
+      -70.702574,
+      -33.283753
+     ],
+     [
+      -70.702658,
+      -33.283539
+     ],
+     [
+      -70.702758,
+      -33.283282
+     ],
+     [
+      -70.70285,
+      -33.28304
+     ],
+     [
+      -70.702906,
+      -33.282872
+     ],
+     [
+      -70.702977,
+      -33.282624
+     ],
+     [
+      -70.703015,
+      -33.28247
+     ],
+     [
+      -70.703055,
+      -33.282306
+     ],
+     [
+      -70.703096,
+      -33.282095
+     ]
+    ]
+   },
+   {
+    "id": "e0047",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 2,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 96.1,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "929802974"
+    ],
+    "coordinates": [
+     [
+      -70.702049,
+      -33.28549
+     ],
+     [
+      -70.702016,
+      -33.285736
+     ],
+     [
+      -70.701999,
+      -33.285892
+     ],
+     [
+      -70.701999,
+      -33.285993
+     ],
+     [
+      -70.701999,
+      -33.286154
+     ],
+     [
+      -70.701999,
+      -33.28622
+     ],
+     [
+      -70.701993,
+      -33.286352
+     ]
+    ]
+   },
+   {
+    "id": "e0048",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "road",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 96.1,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "929802974"
+    ],
+    "coordinates": [
+     [
+      -70.701993,
+      -33.286352
+     ],
+     [
+      -70.701999,
+      -33.28622
+     ],
+     [
+      -70.701999,
+      -33.286154
+     ],
+     [
+      -70.701999,
+      -33.285993
+     ],
+     [
+      -70.701999,
+      -33.285892
+     ],
+     [
+      -70.702016,
+      -33.285736
+     ],
+     [
+      -70.702049,
+      -33.28549
+     ]
+    ]
+   },
+   {
+    "id": "snk0049",
+    "corridor": "autopista_los_libertadores",
+    "corridorName": "Autopista Los Libertadores",
+    "highway": "motorway",
+    "role": "sink",
+    "lanes": 2,
+    "freeFlowKmh": 120.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1049704823"
+    ],
+    "coordinates": [
+     [
+      -70.70258,
+      -33.281957
+     ],
+     [
+      -70.702635,
+      -33.28178
+     ]
+    ]
+   },
+   {
+    "id": "snk0050",
+    "corridor": "autopista_los_libertadores",
+    "corridorName": "Autopista Los Libertadores",
+    "highway": "motorway",
+    "role": "sink",
+    "lanes": 2,
+    "freeFlowKmh": 100.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "700430824"
+    ],
+    "coordinates": [
+     [
+      -70.701738,
+      -33.285668
+     ],
+     [
+      -70.701816,
+      -33.287465
+     ]
+    ]
+   },
+   {
+    "id": "snk0051",
+    "corridor": "avenida_chicureo",
+    "corridorName": "Avenida Chicureo",
+    "highway": "secondary",
+    "role": "sink",
+    "lanes": 2,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1112383320"
+    ],
+    "coordinates": [
+     [
+      -70.697654,
+      -33.285693
+     ],
+     [
+      -70.697338,
+      -33.285617
+     ]
+    ]
+   },
+   {
+    "id": "snk0052",
+    "corridor": "enlaces",
+    "corridorName": "Enlaces y ramales (sin nombre en OSM)",
+    "highway": "motorway_link",
+    "role": "sink",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "25422340"
+    ],
+    "coordinates": [
+     [
+      -70.70193,
+      -33.289009
+     ],
+     [
+      -70.701914,
+      -33.289125
+     ]
+    ]
+   },
+   {
+    "id": "snk0053",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "tertiary",
+    "role": "sink",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1133827678"
+    ],
+    "coordinates": [
+     [
+      -70.702052,
+      -33.289031
+     ],
+     [
+      -70.70206,
+      -33.289159
+     ]
+    ]
+   },
+   {
+    "id": "snk0054",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "tertiary",
+    "role": "sink",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "1133827679"
+    ],
+    "coordinates": [
+     [
+      -70.701519,
+      -33.288732
+     ],
+     [
+      -70.701544,
+      -33.289508
+     ]
+    ]
+   },
+   {
+    "id": "snk0055",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "secondary",
+    "role": "sink",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "499592610"
+    ],
+    "coordinates": [
+     [
+      -70.702339,
+      -33.282085
+     ],
+     [
+      -70.702414,
+      -33.281879
+     ]
+    ]
+   },
+   {
+    "id": "snk0056",
+    "corridor": "general_san_martin",
+    "corridorName": "General San Martín",
+    "highway": "tertiary",
+    "role": "sink",
+    "lanes": 1,
+    "freeFlowKmh": 50.0,
+    "realLengthM": 200.0,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [
+     "924661918"
+    ],
+    "coordinates": [
+     [
+      -70.703096,
+      -33.282095
+     ],
+     [
+      -70.703128,
+      -33.281891
+     ]
+    ]
+   },
+   {
+    "id": "pole_in",
+    "corridor": "polo",
+    "corridorName": "Mall Parque Chicureo",
+    "highway": "pole",
+    "role": "pole_in",
+    "lanes": 1,
+    "freeFlowKmh": 30.0,
+    "realLengthM": 221.8,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [],
+    "coordinates": [
+     [
+      -70.701306,
+      -33.285496
+     ],
+     [
+      -70.6996,
+      -33.2841
+     ]
+    ]
+   },
+   {
+    "id": "pole_out",
+    "corridor": "polo",
+    "corridorName": "Mall Parque Chicureo",
+    "highway": "pole",
+    "role": "pole_out",
+    "lanes": 1,
+    "freeFlowKmh": 30.0,
+    "realLengthM": 221.8,
+    "signal": false,
+    "proposedOnly": false,
+    "osmWayIds": [],
+    "coordinates": [
+     [
+      -70.6996,
+      -33.2841
+     ],
+     [
+      -70.701306,
+      -33.285496
+     ]
+    ]
+   },
+   {
+    "id": "acceso_mall_oriente",
+    "corridor": "acceso_mall_oriente",
+    "corridorName": "Acceso al mall por el cruce nuevo (oriente)",
+    "highway": "proposed",
+    "role": "pole_in",
+    "lanes": 1,
+    "freeFlowKmh": 30.0,
+    "realLengthM": 157.5,
+    "signal": false,
+    "proposedOnly": true,
+    "osmWayIds": [],
+    "coordinates": [
+     [
+      -70.699494,
+      -33.28549
+     ],
+     [
+      -70.6997,
+      -33.2848
+     ],
+     [
+      -70.6996,
+      -33.2841
+     ]
+    ]
+   }
+  ]
+ },
+ "assumptions": [
+  {
+   "key": "demand.sourceVc",
+   "value": 0.9,
+   "unit": "v/c",
+   "source": "Supuesto: cada arco de entrada en el borde del bbox inyecta este v/c de punta (sin aforos)",
+   "verified": false
+  },
+  {
+   "key": "demand.maxInternalVc",
+   "value": null,
+   "unit": "v/c",
+   "source": "Supuesto: si con los giros supuestos un arco interno superaría este v/c en flujo libre, todas las entradas de borde se escalan por igual (evita un atasco total artificial)",
+   "verified": false
+  },
+  {
+   "key": "demand.sourceScale",
+   "value": 1.0,
+   "unit": "x",
+   "source": "Factor aplicado a todas las entradas de borde por demand.maxInternalVc (1 = sin escalar)",
+   "verified": false
+  },
+  {
+   "key": "demand.truckShare",
+   "value": 0.08,
+   "unit": "fracción",
+   "source": "Supuesto: proporción de camiones en la demanda",
+   "verified": false
+  },
+  {
+   "key": "network.laneDefaults",
+   "value": {
+    "motorway": {
+     "onewayLanes": 3,
+     "twoWayLanesPerDir": 3
+    },
+    "trunk": {
+     "onewayLanes": 2,
+     "twoWayLanesPerDir": 2
+    },
+    "primary": {
+     "onewayLanes": 2,
+     "twoWayLanesPerDir": 2
+    },
+    "secondary": {
+     "onewayLanes": 2,
+     "twoWayLanesPerDir": 1
+    },
+    "tertiary": {
+     "onewayLanes": 1,
+     "twoWayLanesPerDir": 1
+    },
+    "motorway_link": {
+     "onewayLanes": 1,
+     "twoWayLanesPerDir": 1
+    },
+    "trunk_link": {
+     "onewayLanes": 1,
+     "twoWayLanesPerDir": 1
+    },
+    "primary_link": {
+     "onewayLanes": 1,
+     "twoWayLanesPerDir": 1
+    },
+    "secondary_link": {
+     "onewayLanes": 1,
+     "twoWayLanesPerDir": 1
+    },
+    "tertiary_link": {
+     "onewayLanes": 1,
+     "twoWayLanesPerDir": 1
+    }
+   },
+   "unit": "pistas",
+   "source": "Supuesto por clase OSM cuando la vía no trae el tag lanes",
+   "verified": false
+  },
+  {
+   "key": "network.freeFlowKmhDefaults",
+   "value": {
+    "motorway": 80.0,
+    "trunk": 70.0,
+    "primary": 50.0,
+    "secondary": 50.0,
+    "tertiary": 40.0,
+    "motorway_link": 50.0,
+    "trunk_link": 40.0,
+    "primary_link": 30.0,
+    "secondary_link": 30.0,
+    "tertiary_link": 30.0
+   },
+   "unit": "km/h",
+   "source": "Supuesto por clase OSM cuando la vía no trae maxspeed",
+   "verified": false
+  },
+  {
+   "key": "network.continueBonus",
+   "value": 2.0,
+   "unit": "x",
+   "source": "Supuesto de giros: reparto ∝ pistas, seguir por la misma vía pesa este factor, sin vueltas en U (sin conteos de giro)",
+   "verified": false
+  },
+  {
+   "key": "network.borderLengthM",
+   "value": 200,
+   "unit": "m",
+   "source": "Largo nominal de los arcos de entrada/salida en el borde del bbox",
+   "verified": false
+  },
+  {
+   "key": "network.minEdgeLength",
+   "value": "v_libre·dt",
+   "unit": "m",
+   "source": "Arcos más cortos que una celda CTM se modelan con largo de una celda (evita cuellos artificiales)",
+   "verified": false
+  },
+  {
+   "key": "audit.queueThresholdM",
+   "value": 300,
+   "unit": "m",
+   "source": "Umbral de derrame por corredor (por defecto; el spec puede fijarlo por corredor)",
+   "verified": false
+  },
+  {
+   "key": "demand.sourceOverrides",
+   "value": [
+    {
+     "edgeId": "src0000",
+     "vehPerHour": 2800
+    },
+    {
+     "edgeId": "src0001",
+     "vehPerHour": 1400
+    },
+    {
+     "edgeId": "src0002",
+     "vehPerHour": 1900
+    },
+    {
+     "edgeId": "src0003",
+     "vehPerHour": 350
+    },
+    {
+     "edgeId": "src0004",
+     "vehPerHour": 350
+    },
+    {
+     "edgeId": "src0005",
+     "vehPerHour": 250
+    },
+    {
+     "edgeId": "src0006",
+     "vehPerHour": 250
+    },
+    {
+     "edgeId": "src0007",
+     "vehPerHour": 500
+    },
+    {
+     "edgeId": "src0008",
+     "vehPerHour": 450
+    }
+   ],
+   "unit": "veh/h",
+   "source": "Supuesto del spec: volumen de punta por arco de entrada (sin aforos)",
+   "verified": false
+  },
+  {
+   "key": "network.turnWeights",
+   "value": {
+    "e0015": {
+     "e0014": 0.0
+    },
+    "e0013": {
+     "e0026": 0.1
+    },
+    "e0018": {
+     "e0025": 0.1
+    },
+    "e0017": {
+     "e0029": 0.5
+    }
+   },
+   "unit": "x",
+   "source": "Supuesto del equipo (sin conteos de giro): retornos de doble calzada de uso marginal y punta mañana hacia el sur",
+   "verified": false
+  },
+  {
+   "key": "pole.demand",
+   "value": {
+    "inVehPerHour": 250,
+    "outVehPerHour": 100
+   },
+   "unit": "veh/h",
+   "source": "Supuesto del equipo: IMIV del mall Parque Chicureo no disponible",
+   "verified": false
+  },
+  {
+   "key": "pole.gateCapacityPceS",
+   "value": 0.15,
+   "unit": "PCE/s",
+   "source": "Supuesto del spec: capacidad de recepción del polo",
+   "verified": false
+  },
+  {
+   "key": "construction.works[0]",
+   "value": {
+    "edges": {
+     "ids": [
+      "e0047"
+     ]
+    },
+    "closedLanes": 1,
+    "capFactor": 0.7
+   },
+   "unit": "-",
+   "source": "Supuesto del spec: alcance de la obra",
+   "verified": false
+  },
+  {
+   "key": "construction.works[1]",
+   "value": {
+    "edges": {
+     "ids": [
+      "e0028"
+     ]
+    },
+    "closedLanes": 0,
+    "capFactor": 0.7
+   },
+   "unit": "-",
+   "source": "Supuesto del spec: alcance de la obra",
+   "verified": false
+  },
+  {
+   "key": "construction.works[2]",
+   "value": {
+    "edges": {
+     "ids": [
+      "e0015",
+      "e0014"
+     ]
+    },
+    "closedLanes": 0,
+    "capFactor": 0.7
+   },
+   "unit": "-",
+   "source": "Supuesto del spec: alcance de la obra",
+   "verified": false
+  },
+  {
+   "key": "intervention.actions[0]",
+   "value": {
+    "type": "new_edge",
+    "id": "acceso_mall_oriente",
+    "name": "Acceso al mall por el cruce nuevo (oriente)",
+    "corridor": "acceso_mall_oriente",
+    "from": [
+     -70.6995,
+     -33.2855
+    ],
+    "to": "pole",
+    "via": [
+     [
+      -70.6997,
+      -33.2848
+     ]
+    ],
+    "lanes": 1,
+    "freeFlowKmh": 30,
+    "poleShare": 0.7
+   },
+   "unit": "-",
+   "source": "Supuesto del spec: intervención propuesta",
+   "verified": false
+  },
+  {
+   "key": "intervention.actions[1]",
+   "value": {
+    "type": "capacity",
+    "edges": {
+     "ids": [
+      "e0015"
+     ]
+    },
+    "capFactor": 0.5
+   },
+   "unit": "-",
+   "source": "Supuesto del spec: intervención propuesta",
+   "verified": false
+  },
+  {
+   "key": "intervention.actions[2]",
+   "value": {
+    "type": "capacity",
+    "edges": {
+     "ids": [
+      "e0030",
+      "e0048"
+     ]
+    },
+    "capFactor": 0.5
+   },
+   "unit": "-",
+   "source": "Supuesto del spec: intervención propuesta",
+   "verified": false
+  },
+  {
+   "key": "intervention.actions[3]",
+   "value": {
+    "type": "capacity",
+    "edges": {
+     "ids": [
+      "e0047",
+      "e0028"
+     ]
+    },
+    "addLanes": 1
+   },
+   "unit": "-",
+   "source": "Supuesto del spec: intervención propuesta",
+   "verified": false
+  },
+  {
+   "key": "engine.assumptions",
+   "value": "backend/data/assumptions.yaml",
+   "unit": "-",
+   "source": "Física CTM, factores de obra, umbrales de auditoría y ocupación: los mismos supuestos de El Cortijo",
+   "verified": false
+  }
+ ],
+ "phases": {
+  "base": {
+   "kpis": {
+    "avgDelaySec": 65.9,
+    "maxQueueMeters": 1006.5,
+    "completedTrips": 7943.0,
+    "pendingTrips": 386.0,
+    "avgSpeedKmh": 28.7,
+    "totalHoursLostPeak": 199.1,
+    "generated": 8329.9
+   },
+   "corridorDelaySec": {
+    "avenida_chicureo": 227.7,
+    "general_san_martin": 0.1,
+    "autopista_los_libertadores": 0.1,
+    "enlaces": 0.0,
+    "acceso_mall_oriente": 0.0,
+    "polo": 0.1
+   },
+   "corridorMaxQueueM": {
+    "avenida_chicureo": 1006.5,
+    "general_san_martin": 4.4,
+    "autopista_los_libertadores": 12.9,
+    "enlaces": 3.3,
+    "acceso_mall_oriente": 0.0,
+    "polo": 1.8
+   },
+   "spillback": {
+    "movedCongestion": false,
+    "spillbackScore": 0.0,
+    "verdict": "Situación actual (supuesta): referencia para comparar con la misma demanda. Ya hay fila sobre el umbral en: Avenida Chicureo.",
+    "targetsImproved": false,
+    "byCorridor": [
+     {
+      "id": "avenida_chicureo",
+      "name": "Avenida Chicureo",
+      "targeted": true,
+      "baseDelaySec": 227.7,
+      "phaseDelaySec": 227.7,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 1006.5,
+      "baseMaxQueueM": 1006.5,
+      "queueThresholdM": 300.0,
+      "status": "spillback_risk"
+     },
+     {
+      "id": "general_san_martin",
+      "name": "General San Martín",
+      "targeted": true,
+      "baseDelaySec": 0.1,
+      "phaseDelaySec": 0.1,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 4.4,
+      "baseMaxQueueM": 4.4,
+      "queueThresholdM": 300.0,
+      "status": "neutral"
+     },
+     {
+      "id": "autopista_los_libertadores",
+      "name": "Autopista Los Libertadores",
+      "targeted": false,
+      "baseDelaySec": 0.1,
+      "phaseDelaySec": 0.1,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 12.9,
+      "baseMaxQueueM": 12.9,
+      "queueThresholdM": 300.0,
+      "status": "neutral"
+     },
+     {
+      "id": "enlaces",
+      "name": "Enlaces y ramales (sin nombre en OSM)",
+      "targeted": false,
+      "baseDelaySec": 0.0,
+      "phaseDelaySec": 0.0,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 3.3,
+      "baseMaxQueueM": 3.3,
+      "queueThresholdM": 200.0,
+      "status": "neutral"
+     },
+     {
+      "id": "acceso_mall_oriente",
+      "name": "Acceso al mall por el cruce nuevo (oriente)",
+      "targeted": false,
+      "baseDelaySec": 0.0,
+      "phaseDelaySec": 0.0,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 0.0,
+      "baseMaxQueueM": 0.0,
+      "queueThresholdM": 150.0,
+      "status": "neutral"
+     },
+     {
+      "id": "polo",
+      "name": "Mall Parque Chicureo",
+      "targeted": false,
+      "baseDelaySec": 0.1,
+      "phaseDelaySec": 0.1,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 1.8,
+      "baseMaxQueueM": 1.8,
+      "queueThresholdM": 300.0,
+      "status": "neutral"
+     }
+    ]
+   },
+   "edges": {
+    "src0000": {
+     "maxQueueM": 12.9,
+     "peakOccupancy": 0.107,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 2784.3,
+     "loadVc": 0.773,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0001": {
+     "maxQueueM": 6.4,
+     "peakOccupancy": 0.056,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 1394.1,
+     "loadVc": 0.387,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0002": {
+     "maxQueueM": 1006.5,
+     "peakOccupancy": 0.636,
+     "minSpeedKmh": 10.3,
+     "throughputVehH": 1650.2,
+     "loadVc": 0.458,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0003": {
+     "maxQueueM": 3.3,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 346.0,
+     "loadVc": 0.192,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0004": {
+     "maxQueueM": 3.3,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 350.6,
+     "loadVc": 0.195,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0005": {
+     "maxQueueM": 2.4,
+     "peakOccupancy": 0.049,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 250.4,
+     "loadVc": 0.139,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0006": {
+     "maxQueueM": 2.3,
+     "peakOccupancy": 0.049,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 248.7,
+     "loadVc": 0.138,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0007": {
+     "maxQueueM": 4.4,
+     "peakOccupancy": 0.095,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 497.3,
+     "loadVc": 0.276,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0008": {
+     "maxQueueM": 4.4,
+     "peakOccupancy": 0.086,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 448.6,
+     "loadVc": 0.249,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0009": {
+     "maxQueueM": 5.3,
+     "peakOccupancy": 0.056,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 1389.9,
+     "loadVc": 0.386,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0010": {
+     "maxQueueM": 10.8,
+     "peakOccupancy": 0.107,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 2776.0,
+     "loadVc": 0.771,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0011": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.028,
+     "minSpeedKmh": 42.5,
+     "throughputVehH": 300.4,
+     "loadVc": 0.083,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0012": {
+     "maxQueueM": 106.2,
+     "peakOccupancy": 0.643,
+     "minSpeedKmh": 10.0,
+     "throughputVehH": 1554.5,
+     "loadVc": 0.432,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0013": {
+     "maxQueueM": 43.8,
+     "peakOccupancy": 0.634,
+     "minSpeedKmh": 10.4,
+     "throughputVehH": 1636.8,
+     "loadVc": 0.455,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0014": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.028,
+     "minSpeedKmh": 33.7,
+     "throughputVehH": 300.0,
+     "loadVc": 0.083,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0015": {
+     "maxQueueM": 63.4,
+     "peakOccupancy": 0.643,
+     "minSpeedKmh": 10.0,
+     "throughputVehH": 1581.0,
+     "loadVc": 0.439,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0016": {
+     "maxQueueM": 0.2,
+     "peakOccupancy": 0.016,
+     "minSpeedKmh": 45.8,
+     "throughputVehH": 172.7,
+     "loadVc": 0.048,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0017": {
+     "maxQueueM": 1.6,
+     "peakOccupancy": 0.096,
+     "minSpeedKmh": 46.3,
+     "throughputVehH": 1131.9,
+     "loadVc": 0.314,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0018": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.031,
+     "minSpeedKmh": 34.3,
+     "throughputVehH": 339.4,
+     "loadVc": 0.094,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0019": {
+     "maxQueueM": 43.3,
+     "peakOccupancy": 0.636,
+     "minSpeedKmh": 10.3,
+     "throughputVehH": 1639.4,
+     "loadVc": 0.455,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0020": {
+     "maxQueueM": 1.2,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.8,
+     "throughputVehH": 344.6,
+     "loadVc": 0.191,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0021": {
+     "maxQueueM": 1.6,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 345.4,
+     "loadVc": 0.192,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0022": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.033,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 345.0,
+     "loadVc": 0.096,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0023": {
+     "maxQueueM": 1.6,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 350.1,
+     "loadVc": 0.195,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0024": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.075,
+     "minSpeedKmh": 29.9,
+     "throughputVehH": 428.1,
+     "loadVc": 0.238,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0025": {
+     "maxQueueM": 0.0,
+     "peakOccupancy": 0.003,
+     "minSpeedKmh": 20.9,
+     "throughputVehH": 8.3,
+     "loadVc": 0.005,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0026": {
+     "maxQueueM": 0.2,
+     "peakOccupancy": 0.013,
+     "minSpeedKmh": 29.9,
+     "throughputVehH": 39.9,
+     "loadVc": 0.022,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0027": {
+     "maxQueueM": 0.2,
+     "peakOccupancy": 0.016,
+     "minSpeedKmh": 49.4,
+     "throughputVehH": 83.0,
+     "loadVc": 0.046,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0028": {
+     "maxQueueM": 3.9,
+     "peakOccupancy": 0.202,
+     "minSpeedKmh": 27.5,
+     "throughputVehH": 1162.7,
+     "loadVc": 0.646,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0029": {
+     "maxQueueM": 0.9,
+     "peakOccupancy": 0.046,
+     "minSpeedKmh": 40.4,
+     "throughputVehH": 267.3,
+     "loadVc": 0.148,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0030": {
+     "maxQueueM": 0.8,
+     "peakOccupancy": 0.038,
+     "minSpeedKmh": 47.7,
+     "throughputVehH": 394.5,
+     "loadVc": 0.11,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0031": {
+     "maxQueueM": 0.7,
+     "peakOccupancy": 0.046,
+     "minSpeedKmh": 32.1,
+     "throughputVehH": 266.8,
+     "loadVc": 0.148,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0032": {
+     "maxQueueM": 1.9,
+     "peakOccupancy": 0.075,
+     "minSpeedKmh": 49.4,
+     "throughputVehH": 395.3,
+     "loadVc": 0.22,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0033": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.061,
+     "minSpeedKmh": 28.6,
+     "throughputVehH": 349.0,
+     "loadVc": 0.194,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0034": {
+     "maxQueueM": 1.2,
+     "peakOccupancy": 0.057,
+     "minSpeedKmh": 49.7,
+     "throughputVehH": 298.7,
+     "loadVc": 0.166,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0035": {
+     "maxQueueM": 0.4,
+     "peakOccupancy": 0.029,
+     "minSpeedKmh": 49.5,
+     "throughputVehH": 298.3,
+     "loadVc": 0.083,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0036": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.061,
+     "minSpeedKmh": 38.7,
+     "throughputVehH": 349.7,
+     "loadVc": 0.194,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0037": {
+     "maxQueueM": 0.7,
+     "peakOccupancy": 0.057,
+     "minSpeedKmh": 47.9,
+     "throughputVehH": 297.7,
+     "loadVc": 0.165,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0038": {
+     "maxQueueM": 1.0,
+     "peakOccupancy": 0.061,
+     "minSpeedKmh": 43.4,
+     "throughputVehH": 350.2,
+     "loadVc": 0.195,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0039": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.024,
+     "minSpeedKmh": 49.8,
+     "throughputVehH": 124.9,
+     "loadVc": 0.069,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0040": {
+     "maxQueueM": 1.7,
+     "peakOccupancy": 0.135,
+     "minSpeedKmh": 13.5,
+     "throughputVehH": 773.2,
+     "loadVc": 0.43,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0041": {
+     "maxQueueM": 0.7,
+     "peakOccupancy": 0.093,
+     "minSpeedKmh": 38.9,
+     "throughputVehH": 523.4,
+     "loadVc": 0.291,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0042": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.024,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 124.2,
+     "loadVc": 0.069,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0043": {
+     "maxQueueM": 1.1,
+     "peakOccupancy": 0.048,
+     "minSpeedKmh": 49.6,
+     "throughputVehH": 246.9,
+     "loadVc": 0.137,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0044": {
+     "maxQueueM": 1.2,
+     "peakOccupancy": 0.063,
+     "minSpeedKmh": 25.5,
+     "throughputVehH": 363.6,
+     "loadVc": 0.202,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0045": {
+     "maxQueueM": 1.1,
+     "peakOccupancy": 0.043,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 223.6,
+     "loadVc": 0.124,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0046": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.079,
+     "minSpeedKmh": 41.0,
+     "throughputVehH": 437.6,
+     "loadVc": 0.243,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0047": {
+     "maxQueueM": 2.1,
+     "peakOccupancy": 0.101,
+     "minSpeedKmh": 41.2,
+     "throughputVehH": 1166.4,
+     "loadVc": 0.324,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0048": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.016,
+     "minSpeedKmh": 47.9,
+     "throughputVehH": 82.9,
+     "loadVc": 0.046,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0049": {
+     "maxQueueM": 3.2,
+     "peakOccupancy": 0.056,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 1387.9,
+     "loadVc": 0.386,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0050": {
+     "maxQueueM": 6.4,
+     "peakOccupancy": 0.129,
+     "minSpeedKmh": 99.8,
+     "throughputVehH": 2771.3,
+     "loadVc": 0.77,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0051": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.03,
+     "minSpeedKmh": 36.5,
+     "throughputVehH": 329.9,
+     "loadVc": 0.092,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0052": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.075,
+     "minSpeedKmh": 42.4,
+     "throughputVehH": 426.5,
+     "loadVc": 0.237,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0053": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.159,
+     "minSpeedKmh": 46.6,
+     "throughputVehH": 894.9,
+     "loadVc": 0.497,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0054": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.118,
+     "minSpeedKmh": 47.5,
+     "throughputVehH": 645.4,
+     "loadVc": 0.359,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0055": {
+     "maxQueueM": 1.1,
+     "peakOccupancy": 0.111,
+     "minSpeedKmh": 48.6,
+     "throughputVehH": 610.0,
+     "loadVc": 0.339,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0056": {
+     "maxQueueM": 1.1,
+     "peakOccupancy": 0.121,
+     "minSpeedKmh": 45.9,
+     "throughputVehH": 659.5,
+     "loadVc": 0.366,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "pole_in": {
+     "maxQueueM": 1.8,
+     "peakOccupancy": 0.063,
+     "minSpeedKmh": 7.2,
+     "throughputVehH": 217.9,
+     "loadVc": 0.121,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "pole_out": {
+     "maxQueueM": 0.9,
+     "peakOccupancy": 0.031,
+     "minSpeedKmh": 30.0,
+     "throughputVehH": 99.7,
+     "loadVc": 0.055,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    }
+   },
+   "demandInfo": {
+    "poleTargetInVehH": 250.0,
+    "poleExpectedInVehH": 249.9,
+    "newEdgeExpectedVehH": {},
+    "poleShareAtNode": 0.0966,
+    "demandVehH": 8350.0,
+    "sourceScale": 1.0,
+    "sourceScaleWorstEdge": null
+   }
+  },
+  "construction_raw": {
+   "kpis": {
+    "avgDelaySec": 70.1,
+    "maxQueueMeters": 1022.3,
+    "completedTrips": 7934.0,
+    "pendingTrips": 396.0,
+    "avgSpeedKmh": 27.7,
+    "totalHoursLostPeak": 211.5,
+    "generated": 8329.9
+   },
+   "corridorDelaySec": {
+    "avenida_chicureo": 227.8,
+    "general_san_martin": 4.7,
+    "autopista_los_libertadores": 0.1,
+    "enlaces": 0.0,
+    "acceso_mall_oriente": 0.0,
+    "polo": 0.1
+   },
+   "corridorMaxQueueM": {
+    "avenida_chicureo": 1022.3,
+    "general_san_martin": 6.9,
+    "autopista_los_libertadores": 12.9,
+    "enlaces": 3.3,
+    "acceso_mall_oriente": 0.0,
+    "polo": 1.2
+   },
+   "spillback": {
+    "movedCongestion": false,
+    "spillbackScore": 0.0,
+    "verdict": "Sin cambios relevantes de fila entre corredores.",
+    "targetsImproved": false,
+    "byCorridor": [
+     {
+      "id": "avenida_chicureo",
+      "name": "Avenida Chicureo",
+      "targeted": true,
+      "baseDelaySec": 227.7,
+      "phaseDelaySec": 227.8,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 1022.3,
+      "baseMaxQueueM": 1006.5,
+      "queueThresholdM": 300.0,
+      "status": "neutral"
+     },
+     {
+      "id": "general_san_martin",
+      "name": "General San Martín",
+      "targeted": true,
+      "baseDelaySec": 0.1,
+      "phaseDelaySec": 4.7,
+      "deltaDelayPct": 93.2,
+      "maxQueueM": 6.9,
+      "baseMaxQueueM": 4.4,
+      "queueThresholdM": 300.0,
+      "status": "neutral"
+     },
+     {
+      "id": "autopista_los_libertadores",
+      "name": "Autopista Los Libertadores",
+      "targeted": false,
+      "baseDelaySec": 0.1,
+      "phaseDelaySec": 0.1,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 12.9,
+      "baseMaxQueueM": 12.9,
+      "queueThresholdM": 300.0,
+      "status": "neutral"
+     },
+     {
+      "id": "enlaces",
+      "name": "Enlaces y ramales (sin nombre en OSM)",
+      "targeted": false,
+      "baseDelaySec": 0.0,
+      "phaseDelaySec": 0.0,
+      "deltaDelayPct": -0.0,
+      "maxQueueM": 3.3,
+      "baseMaxQueueM": 3.3,
+      "queueThresholdM": 200.0,
+      "status": "neutral"
+     },
+     {
+      "id": "acceso_mall_oriente",
+      "name": "Acceso al mall por el cruce nuevo (oriente)",
+      "targeted": false,
+      "baseDelaySec": 0.0,
+      "phaseDelaySec": 0.0,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 0.0,
+      "baseMaxQueueM": 0.0,
+      "queueThresholdM": 150.0,
+      "status": "neutral"
+     },
+     {
+      "id": "polo",
+      "name": "Mall Parque Chicureo",
+      "targeted": false,
+      "baseDelaySec": 0.1,
+      "phaseDelaySec": 0.1,
+      "deltaDelayPct": -0.0,
+      "maxQueueM": 1.2,
+      "baseMaxQueueM": 1.8,
+      "queueThresholdM": 300.0,
+      "status": "neutral"
+     }
+    ]
+   },
+   "edges": {
+    "src0000": {
+     "maxQueueM": 12.9,
+     "peakOccupancy": 0.107,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 2784.3,
+     "loadVc": 0.773,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0001": {
+     "maxQueueM": 6.4,
+     "peakOccupancy": 0.056,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 1394.1,
+     "loadVc": 0.387,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0002": {
+     "maxQueueM": 1022.3,
+     "peakOccupancy": 0.636,
+     "minSpeedKmh": 10.3,
+     "throughputVehH": 1646.3,
+     "loadVc": 0.457,
+     "underConstruction": false,
+     "deltaQueueM": 15.8
+    },
+    "src0003": {
+     "maxQueueM": 3.3,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 346.0,
+     "loadVc": 0.192,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0004": {
+     "maxQueueM": 3.3,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 350.6,
+     "loadVc": 0.195,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0005": {
+     "maxQueueM": 2.4,
+     "peakOccupancy": 0.049,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 250.4,
+     "loadVc": 0.139,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0006": {
+     "maxQueueM": 2.3,
+     "peakOccupancy": 0.049,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 248.7,
+     "loadVc": 0.138,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0007": {
+     "maxQueueM": 4.4,
+     "peakOccupancy": 0.095,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 497.3,
+     "loadVc": 0.276,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0008": {
+     "maxQueueM": 4.4,
+     "peakOccupancy": 0.086,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 448.6,
+     "loadVc": 0.249,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0009": {
+     "maxQueueM": 5.3,
+     "peakOccupancy": 0.056,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 1389.9,
+     "loadVc": 0.386,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0010": {
+     "maxQueueM": 10.8,
+     "peakOccupancy": 0.107,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 2776.0,
+     "loadVc": 0.771,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0011": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.031,
+     "minSpeedKmh": 41.9,
+     "throughputVehH": 340.7,
+     "loadVc": 0.095,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0012": {
+     "maxQueueM": 106.2,
+     "peakOccupancy": 0.643,
+     "minSpeedKmh": 10.0,
+     "throughputVehH": 1551.5,
+     "loadVc": 0.431,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0013": {
+     "maxQueueM": 43.8,
+     "peakOccupancy": 0.634,
+     "minSpeedKmh": 10.4,
+     "throughputVehH": 1633.7,
+     "loadVc": 0.454,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0014": {
+     "maxQueueM": 1.0,
+     "peakOccupancy": 0.063,
+     "minSpeedKmh": 15.4,
+     "throughputVehH": 339.7,
+     "loadVc": 0.135,
+     "underConstruction": true,
+     "deltaQueueM": 0.9
+    },
+    "e0015": {
+     "maxQueueM": 63.4,
+     "peakOccupancy": 0.643,
+     "minSpeedKmh": 10.0,
+     "throughputVehH": 1578.1,
+     "loadVc": 0.626,
+     "underConstruction": true,
+     "deltaQueueM": 0.0
+    },
+    "e0016": {
+     "maxQueueM": 0.3,
+     "peakOccupancy": 0.022,
+     "minSpeedKmh": 45.7,
+     "throughputVehH": 238.4,
+     "loadVc": 0.066,
+     "underConstruction": false,
+     "deltaQueueM": 0.1
+    },
+    "e0017": {
+     "maxQueueM": 1.0,
+     "peakOccupancy": 0.096,
+     "minSpeedKmh": 43.1,
+     "throughputVehH": 1133.1,
+     "loadVc": 0.315,
+     "underConstruction": false,
+     "deltaQueueM": -0.6
+    },
+    "e0018": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.035,
+     "minSpeedKmh": 35.1,
+     "throughputVehH": 378.9,
+     "loadVc": 0.105,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0019": {
+     "maxQueueM": 43.3,
+     "peakOccupancy": 0.636,
+     "minSpeedKmh": 10.3,
+     "throughputVehH": 1635.5,
+     "loadVc": 0.454,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0020": {
+     "maxQueueM": 1.2,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.8,
+     "throughputVehH": 344.6,
+     "loadVc": 0.191,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0021": {
+     "maxQueueM": 1.6,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 345.4,
+     "loadVc": 0.192,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0022": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.033,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 345.0,
+     "loadVc": 0.096,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0023": {
+     "maxQueueM": 1.6,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 350.1,
+     "loadVc": 0.195,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0024": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.063,
+     "minSpeedKmh": 44.9,
+     "throughputVehH": 355.1,
+     "loadVc": 0.197,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0025": {
+     "maxQueueM": 0.0,
+     "peakOccupancy": 0.003,
+     "minSpeedKmh": 22.4,
+     "throughputVehH": 9.2,
+     "loadVc": 0.005,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0026": {
+     "maxQueueM": 0.2,
+     "peakOccupancy": 0.013,
+     "minSpeedKmh": 29.9,
+     "throughputVehH": 39.8,
+     "loadVc": 0.022,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0027": {
+     "maxQueueM": 0.2,
+     "peakOccupancy": 0.016,
+     "minSpeedKmh": 49.4,
+     "throughputVehH": 83.0,
+     "loadVc": 0.046,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0028": {
+     "maxQueueM": 6.9,
+     "peakOccupancy": 0.329,
+     "minSpeedKmh": 11.7,
+     "throughputVehH": 943.1,
+     "loadVc": 0.748,
+     "underConstruction": true,
+     "deltaQueueM": 3.0
+    },
+    "e0029": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.072,
+     "minSpeedKmh": 37.8,
+     "throughputVehH": 418.3,
+     "loadVc": 0.232,
+     "underConstruction": false,
+     "deltaQueueM": -0.8
+    },
+    "e0030": {
+     "maxQueueM": 0.8,
+     "peakOccupancy": 0.038,
+     "minSpeedKmh": 47.7,
+     "throughputVehH": 394.5,
+     "loadVc": 0.11,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0031": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.072,
+     "minSpeedKmh": 30.5,
+     "throughputVehH": 417.5,
+     "loadVc": 0.232,
+     "underConstruction": false,
+     "deltaQueueM": -0.6
+    },
+    "e0032": {
+     "maxQueueM": 1.9,
+     "peakOccupancy": 0.075,
+     "minSpeedKmh": 49.4,
+     "throughputVehH": 395.3,
+     "loadVc": 0.22,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0033": {
+     "maxQueueM": 0.5,
+     "peakOccupancy": 0.063,
+     "minSpeedKmh": 27.6,
+     "throughputVehH": 359.3,
+     "loadVc": 0.2,
+     "underConstruction": false,
+     "deltaQueueM": -0.2
+    },
+    "e0034": {
+     "maxQueueM": 1.2,
+     "peakOccupancy": 0.057,
+     "minSpeedKmh": 49.7,
+     "throughputVehH": 298.7,
+     "loadVc": 0.166,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0035": {
+     "maxQueueM": 0.4,
+     "peakOccupancy": 0.029,
+     "minSpeedKmh": 49.5,
+     "throughputVehH": 298.3,
+     "loadVc": 0.083,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0036": {
+     "maxQueueM": 0.4,
+     "peakOccupancy": 0.063,
+     "minSpeedKmh": 36.5,
+     "throughputVehH": 360.1,
+     "loadVc": 0.2,
+     "underConstruction": false,
+     "deltaQueueM": -0.2
+    },
+    "e0037": {
+     "maxQueueM": 0.7,
+     "peakOccupancy": 0.057,
+     "minSpeedKmh": 47.9,
+     "throughputVehH": 297.7,
+     "loadVc": 0.165,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0038": {
+     "maxQueueM": 0.7,
+     "peakOccupancy": 0.063,
+     "minSpeedKmh": 41.0,
+     "throughputVehH": 360.6,
+     "loadVc": 0.2,
+     "underConstruction": false,
+     "deltaQueueM": -0.3
+    },
+    "e0039": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.024,
+     "minSpeedKmh": 49.8,
+     "throughputVehH": 124.9,
+     "loadVc": 0.069,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0040": {
+     "maxQueueM": 0.2,
+     "peakOccupancy": 0.11,
+     "minSpeedKmh": 14.3,
+     "throughputVehH": 627.1,
+     "loadVc": 0.348,
+     "underConstruction": false,
+     "deltaQueueM": -1.5
+    },
+    "e0041": {
+     "maxQueueM": 0.7,
+     "peakOccupancy": 0.095,
+     "minSpeedKmh": 41.2,
+     "throughputVehH": 533.7,
+     "loadVc": 0.296,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0042": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.024,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 124.2,
+     "loadVc": 0.069,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0043": {
+     "maxQueueM": 1.1,
+     "peakOccupancy": 0.048,
+     "minSpeedKmh": 49.6,
+     "throughputVehH": 246.9,
+     "loadVc": 0.137,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0044": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.065,
+     "minSpeedKmh": 27.6,
+     "throughputVehH": 374.0,
+     "loadVc": 0.208,
+     "underConstruction": false,
+     "deltaQueueM": -1.1
+    },
+    "e0045": {
+     "maxQueueM": 1.1,
+     "peakOccupancy": 0.043,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 223.6,
+     "loadVc": 0.124,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0046": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.104,
+     "minSpeedKmh": 40.8,
+     "throughputVehH": 587.7,
+     "loadVc": 0.327,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0047": {
+     "maxQueueM": 6.1,
+     "peakOccupancy": 0.328,
+     "minSpeedKmh": 18.0,
+     "throughputVehH": 949.2,
+     "loadVc": 0.753,
+     "underConstruction": true,
+     "deltaQueueM": 4.0
+    },
+    "e0048": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.016,
+     "minSpeedKmh": 47.9,
+     "throughputVehH": 82.9,
+     "loadVc": 0.046,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0049": {
+     "maxQueueM": 3.2,
+     "peakOccupancy": 0.056,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 1387.9,
+     "loadVc": 0.386,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0050": {
+     "maxQueueM": 6.4,
+     "peakOccupancy": 0.129,
+     "minSpeedKmh": 99.8,
+     "throughputVehH": 2771.3,
+     "loadVc": 0.77,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0051": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.034,
+     "minSpeedKmh": 39.1,
+     "throughputVehH": 368.4,
+     "loadVc": 0.102,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0052": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.063,
+     "minSpeedKmh": 45.9,
+     "throughputVehH": 353.7,
+     "loadVc": 0.197,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0053": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.134,
+     "minSpeedKmh": 46.1,
+     "throughputVehH": 749.4,
+     "loadVc": 0.416,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0054": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.12,
+     "minSpeedKmh": 48.0,
+     "throughputVehH": 655.7,
+     "loadVc": 0.364,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0055": {
+     "maxQueueM": 1.1,
+     "peakOccupancy": 0.113,
+     "minSpeedKmh": 48.6,
+     "throughputVehH": 620.3,
+     "loadVc": 0.345,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0056": {
+     "maxQueueM": 1.1,
+     "peakOccupancy": 0.146,
+     "minSpeedKmh": 45.8,
+     "throughputVehH": 809.1,
+     "loadVc": 0.449,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "pole_in": {
+     "maxQueueM": 1.2,
+     "peakOccupancy": 0.063,
+     "minSpeedKmh": 9.2,
+     "throughputVehH": 218.2,
+     "loadVc": 0.121,
+     "underConstruction": false,
+     "deltaQueueM": -0.6
+    },
+    "pole_out": {
+     "maxQueueM": 0.9,
+     "peakOccupancy": 0.031,
+     "minSpeedKmh": 30.0,
+     "throughputVehH": 99.7,
+     "loadVc": 0.055,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    }
+   },
+   "demandInfo": {
+    "poleTargetInVehH": 250.0,
+    "poleExpectedInVehH": 249.9,
+    "newEdgeExpectedVehH": {},
+    "poleShareAtNode": 0.0941,
+    "demandVehH": 8350.0,
+    "sourceScale": 1.0,
+    "sourceScaleWorstEdge": null
+   }
+  },
+  "construction_reinforced": {
+   "kpis": {
+    "avgDelaySec": 65.9,
+    "maxQueueMeters": 1006.4,
+    "completedTrips": 7942.0,
+    "pendingTrips": 386.0,
+    "avgSpeedKmh": 28.7,
+    "totalHoursLostPeak": 199.1,
+    "generated": 8328.4
+   },
+   "corridorDelaySec": {
+    "avenida_chicureo": 227.7,
+    "general_san_martin": 0.1,
+    "autopista_los_libertadores": 0.1,
+    "enlaces": 0.0,
+    "acceso_mall_oriente": 0.0,
+    "polo": 0.1
+   },
+   "corridorMaxQueueM": {
+    "avenida_chicureo": 1006.4,
+    "general_san_martin": 4.4,
+    "autopista_los_libertadores": 12.9,
+    "enlaces": 3.3,
+    "acceso_mall_oriente": 0.0,
+    "polo": 1.8
+   },
+   "spillback": {
+    "movedCongestion": false,
+    "spillbackScore": 0.0,
+    "verdict": "Sin cambios relevantes de fila entre corredores.",
+    "targetsImproved": false,
+    "byCorridor": [
+     {
+      "id": "avenida_chicureo",
+      "name": "Avenida Chicureo",
+      "targeted": true,
+      "baseDelaySec": 227.7,
+      "phaseDelaySec": 227.7,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 1006.4,
+      "baseMaxQueueM": 1006.5,
+      "queueThresholdM": 300.0,
+      "status": "neutral"
+     },
+     {
+      "id": "general_san_martin",
+      "name": "General San Martín",
+      "targeted": true,
+      "baseDelaySec": 0.1,
+      "phaseDelaySec": 0.1,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 4.4,
+      "baseMaxQueueM": 4.4,
+      "queueThresholdM": 300.0,
+      "status": "neutral"
+     },
+     {
+      "id": "autopista_los_libertadores",
+      "name": "Autopista Los Libertadores",
+      "targeted": false,
+      "baseDelaySec": 0.1,
+      "phaseDelaySec": 0.1,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 12.9,
+      "baseMaxQueueM": 12.9,
+      "queueThresholdM": 300.0,
+      "status": "neutral"
+     },
+     {
+      "id": "enlaces",
+      "name": "Enlaces y ramales (sin nombre en OSM)",
+      "targeted": false,
+      "baseDelaySec": 0.0,
+      "phaseDelaySec": 0.0,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 3.3,
+      "baseMaxQueueM": 3.3,
+      "queueThresholdM": 200.0,
+      "status": "neutral"
+     },
+     {
+      "id": "acceso_mall_oriente",
+      "name": "Acceso al mall por el cruce nuevo (oriente)",
+      "targeted": false,
+      "baseDelaySec": 0.0,
+      "phaseDelaySec": 0.0,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 0.0,
+      "baseMaxQueueM": 0.0,
+      "queueThresholdM": 150.0,
+      "status": "neutral"
+     },
+     {
+      "id": "polo",
+      "name": "Mall Parque Chicureo",
+      "targeted": false,
+      "baseDelaySec": 0.1,
+      "phaseDelaySec": 0.1,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 1.8,
+      "baseMaxQueueM": 1.8,
+      "queueThresholdM": 300.0,
+      "status": "neutral"
+     }
+    ]
+   },
+   "edges": {
+    "src0000": {
+     "maxQueueM": 12.9,
+     "peakOccupancy": 0.107,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 2784.3,
+     "loadVc": 0.773,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0001": {
+     "maxQueueM": 6.4,
+     "peakOccupancy": 0.056,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 1394.1,
+     "loadVc": 0.387,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0002": {
+     "maxQueueM": 1006.4,
+     "peakOccupancy": 0.636,
+     "minSpeedKmh": 10.3,
+     "throughputVehH": 1650.3,
+     "loadVc": 0.458,
+     "underConstruction": false,
+     "deltaQueueM": -0.1
+    },
+    "src0003": {
+     "maxQueueM": 3.3,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 346.0,
+     "loadVc": 0.192,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0004": {
+     "maxQueueM": 3.3,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 350.6,
+     "loadVc": 0.195,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0005": {
+     "maxQueueM": 2.4,
+     "peakOccupancy": 0.049,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 250.4,
+     "loadVc": 0.139,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0006": {
+     "maxQueueM": 2.3,
+     "peakOccupancy": 0.049,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 248.7,
+     "loadVc": 0.138,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0007": {
+     "maxQueueM": 4.4,
+     "peakOccupancy": 0.095,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 497.3,
+     "loadVc": 0.276,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0008": {
+     "maxQueueM": 4.4,
+     "peakOccupancy": 0.086,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 448.6,
+     "loadVc": 0.249,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0009": {
+     "maxQueueM": 5.3,
+     "peakOccupancy": 0.056,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 1389.9,
+     "loadVc": 0.386,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0010": {
+     "maxQueueM": 10.8,
+     "peakOccupancy": 0.107,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 2776.0,
+     "loadVc": 0.771,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0011": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.028,
+     "minSpeedKmh": 42.4,
+     "throughputVehH": 299.9,
+     "loadVc": 0.083,
+     "underConstruction": false,
+     "deltaQueueM": -0.0
+    },
+    "e0012": {
+     "maxQueueM": 106.2,
+     "peakOccupancy": 0.643,
+     "minSpeedKmh": 10.0,
+     "throughputVehH": 1554.5,
+     "loadVc": 0.432,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0013": {
+     "maxQueueM": 43.8,
+     "peakOccupancy": 0.634,
+     "minSpeedKmh": 10.4,
+     "throughputVehH": 1636.8,
+     "loadVc": 0.455,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0014": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.028,
+     "minSpeedKmh": 33.6,
+     "throughputVehH": 299.5,
+     "loadVc": 0.098,
+     "underConstruction": true,
+     "deltaQueueM": -0.0
+    },
+    "e0015": {
+     "maxQueueM": 63.4,
+     "peakOccupancy": 0.643,
+     "minSpeedKmh": 10.0,
+     "throughputVehH": 1581.0,
+     "loadVc": 0.517,
+     "underConstruction": true,
+     "deltaQueueM": 0.0
+    },
+    "e0016": {
+     "maxQueueM": 0.2,
+     "peakOccupancy": 0.016,
+     "minSpeedKmh": 45.8,
+     "throughputVehH": 172.7,
+     "loadVc": 0.048,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0017": {
+     "maxQueueM": 1.6,
+     "peakOccupancy": 0.096,
+     "minSpeedKmh": 46.3,
+     "throughputVehH": 1131.4,
+     "loadVc": 0.314,
+     "underConstruction": false,
+     "deltaQueueM": -0.0
+    },
+    "e0018": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.031,
+     "minSpeedKmh": 34.2,
+     "throughputVehH": 338.9,
+     "loadVc": 0.094,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0019": {
+     "maxQueueM": 43.3,
+     "peakOccupancy": 0.636,
+     "minSpeedKmh": 10.3,
+     "throughputVehH": 1639.5,
+     "loadVc": 0.455,
+     "underConstruction": false,
+     "deltaQueueM": -0.0
+    },
+    "e0020": {
+     "maxQueueM": 1.2,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.8,
+     "throughputVehH": 344.6,
+     "loadVc": 0.191,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0021": {
+     "maxQueueM": 1.6,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 345.4,
+     "loadVc": 0.192,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0022": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.033,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 345.0,
+     "loadVc": 0.096,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0023": {
+     "maxQueueM": 1.6,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 350.1,
+     "loadVc": 0.195,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0024": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.075,
+     "minSpeedKmh": 29.9,
+     "throughputVehH": 428.0,
+     "loadVc": 0.238,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0025": {
+     "maxQueueM": 0.0,
+     "peakOccupancy": 0.003,
+     "minSpeedKmh": 20.9,
+     "throughputVehH": 8.3,
+     "loadVc": 0.005,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0026": {
+     "maxQueueM": 0.2,
+     "peakOccupancy": 0.013,
+     "minSpeedKmh": 29.9,
+     "throughputVehH": 39.9,
+     "loadVc": 0.022,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0027": {
+     "maxQueueM": 0.2,
+     "peakOccupancy": 0.016,
+     "minSpeedKmh": 49.4,
+     "throughputVehH": 83.0,
+     "loadVc": 0.046,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0028": {
+     "maxQueueM": 3.8,
+     "peakOccupancy": 0.201,
+     "minSpeedKmh": 27.5,
+     "throughputVehH": 1162.3,
+     "loadVc": 0.76,
+     "underConstruction": true,
+     "deltaQueueM": -0.0
+    },
+    "e0029": {
+     "maxQueueM": 0.9,
+     "peakOccupancy": 0.046,
+     "minSpeedKmh": 40.4,
+     "throughputVehH": 267.2,
+     "loadVc": 0.148,
+     "underConstruction": false,
+     "deltaQueueM": -0.0
+    },
+    "e0030": {
+     "maxQueueM": 0.8,
+     "peakOccupancy": 0.038,
+     "minSpeedKmh": 47.7,
+     "throughputVehH": 394.5,
+     "loadVc": 0.11,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0031": {
+     "maxQueueM": 0.7,
+     "peakOccupancy": 0.046,
+     "minSpeedKmh": 32.0,
+     "throughputVehH": 266.7,
+     "loadVc": 0.148,
+     "underConstruction": false,
+     "deltaQueueM": -0.0
+    },
+    "e0032": {
+     "maxQueueM": 1.9,
+     "peakOccupancy": 0.075,
+     "minSpeedKmh": 49.4,
+     "throughputVehH": 395.3,
+     "loadVc": 0.22,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0033": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.061,
+     "minSpeedKmh": 28.6,
+     "throughputVehH": 348.7,
+     "loadVc": 0.194,
+     "underConstruction": false,
+     "deltaQueueM": -0.0
+    },
+    "e0034": {
+     "maxQueueM": 1.2,
+     "peakOccupancy": 0.057,
+     "minSpeedKmh": 49.7,
+     "throughputVehH": 298.7,
+     "loadVc": 0.166,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0035": {
+     "maxQueueM": 0.4,
+     "peakOccupancy": 0.029,
+     "minSpeedKmh": 49.5,
+     "throughputVehH": 298.3,
+     "loadVc": 0.083,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0036": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.061,
+     "minSpeedKmh": 38.7,
+     "throughputVehH": 349.5,
+     "loadVc": 0.194,
+     "underConstruction": false,
+     "deltaQueueM": -0.0
+    },
+    "e0037": {
+     "maxQueueM": 0.7,
+     "peakOccupancy": 0.057,
+     "minSpeedKmh": 47.9,
+     "throughputVehH": 297.7,
+     "loadVc": 0.165,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0038": {
+     "maxQueueM": 1.0,
+     "peakOccupancy": 0.061,
+     "minSpeedKmh": 43.4,
+     "throughputVehH": 350.0,
+     "loadVc": 0.194,
+     "underConstruction": false,
+     "deltaQueueM": -0.0
+    },
+    "e0039": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.024,
+     "minSpeedKmh": 49.8,
+     "throughputVehH": 124.9,
+     "loadVc": 0.069,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0040": {
+     "maxQueueM": 1.7,
+     "peakOccupancy": 0.135,
+     "minSpeedKmh": 13.4,
+     "throughputVehH": 772.9,
+     "loadVc": 0.429,
+     "underConstruction": false,
+     "deltaQueueM": -0.0
+    },
+    "e0041": {
+     "maxQueueM": 0.7,
+     "peakOccupancy": 0.093,
+     "minSpeedKmh": 38.9,
+     "throughputVehH": 523.1,
+     "loadVc": 0.291,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0042": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.024,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 124.2,
+     "loadVc": 0.069,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0043": {
+     "maxQueueM": 1.1,
+     "peakOccupancy": 0.048,
+     "minSpeedKmh": 49.6,
+     "throughputVehH": 246.9,
+     "loadVc": 0.137,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0044": {
+     "maxQueueM": 1.2,
+     "peakOccupancy": 0.063,
+     "minSpeedKmh": 25.3,
+     "throughputVehH": 363.4,
+     "loadVc": 0.202,
+     "underConstruction": false,
+     "deltaQueueM": -0.0
+    },
+    "e0045": {
+     "maxQueueM": 1.1,
+     "peakOccupancy": 0.043,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 223.6,
+     "loadVc": 0.124,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0046": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.079,
+     "minSpeedKmh": 41.0,
+     "throughputVehH": 437.5,
+     "loadVc": 0.243,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0047": {
+     "maxQueueM": 2.1,
+     "peakOccupancy": 0.101,
+     "minSpeedKmh": 41.2,
+     "throughputVehH": 1166.0,
+     "loadVc": 0.381,
+     "underConstruction": true,
+     "deltaQueueM": -0.0
+    },
+    "e0048": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.016,
+     "minSpeedKmh": 47.9,
+     "throughputVehH": 82.9,
+     "loadVc": 0.046,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0049": {
+     "maxQueueM": 3.2,
+     "peakOccupancy": 0.056,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 1387.9,
+     "loadVc": 0.386,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0050": {
+     "maxQueueM": 6.4,
+     "peakOccupancy": 0.129,
+     "minSpeedKmh": 99.8,
+     "throughputVehH": 2771.3,
+     "loadVc": 0.77,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0051": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.03,
+     "minSpeedKmh": 36.6,
+     "throughputVehH": 329.5,
+     "loadVc": 0.092,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0052": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.075,
+     "minSpeedKmh": 42.5,
+     "throughputVehH": 426.4,
+     "loadVc": 0.237,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0053": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.159,
+     "minSpeedKmh": 46.7,
+     "throughputVehH": 894.7,
+     "loadVc": 0.497,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0054": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.118,
+     "minSpeedKmh": 47.5,
+     "throughputVehH": 645.1,
+     "loadVc": 0.358,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0055": {
+     "maxQueueM": 1.1,
+     "peakOccupancy": 0.111,
+     "minSpeedKmh": 48.6,
+     "throughputVehH": 609.7,
+     "loadVc": 0.339,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0056": {
+     "maxQueueM": 1.1,
+     "peakOccupancy": 0.121,
+     "minSpeedKmh": 45.9,
+     "throughputVehH": 659.4,
+     "loadVc": 0.366,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "pole_in": {
+     "maxQueueM": 1.8,
+     "peakOccupancy": 0.063,
+     "minSpeedKmh": 7.2,
+     "throughputVehH": 217.9,
+     "loadVc": 0.121,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "pole_out": {
+     "maxQueueM": 0.9,
+     "peakOccupancy": 0.03,
+     "minSpeedKmh": 30.0,
+     "throughputVehH": 98.2,
+     "loadVc": 0.055,
+     "underConstruction": false,
+     "deltaQueueM": -0.0
+    }
+   },
+   "demandInfo": {
+    "poleTargetInVehH": 250.0,
+    "poleExpectedInVehH": 249.9,
+    "newEdgeExpectedVehH": {},
+    "poleShareAtNode": 0.0966,
+    "demandVehH": 8348.5,
+    "sourceScale": 1.0,
+    "sourceScaleWorstEdge": null
+   }
+  },
+  "post_construction": {
+   "kpis": {
+    "avgDelaySec": 66.3,
+    "maxQueueMeters": 1143.2,
+    "completedTrips": 7944.0,
+    "pendingTrips": 386.0,
+    "avgSpeedKmh": 28.6,
+    "totalHoursLostPeak": 200.0,
+    "generated": 8329.9
+   },
+   "corridorDelaySec": {
+    "avenida_chicureo": 233.3,
+    "general_san_martin": 0.1,
+    "autopista_los_libertadores": 0.1,
+    "enlaces": 0.0,
+    "acceso_mall_oriente": 0.1,
+    "polo": 0.1
+   },
+   "corridorMaxQueueM": {
+    "avenida_chicureo": 1143.2,
+    "general_san_martin": 4.4,
+    "autopista_los_libertadores": 12.9,
+    "enlaces": 3.3,
+    "acceso_mall_oriente": 1.4,
+    "polo": 0.9
+   },
+   "spillback": {
+    "movedCongestion": false,
+    "spillbackScore": 0.117,
+    "verdict": "Sin traslado neto de fila, pero hay riesgo de derrame en: Avenida Chicureo (fila 1143 m vs 1006 m hoy).",
+    "targetsImproved": false,
+    "byCorridor": [
+     {
+      "id": "avenida_chicureo",
+      "name": "Avenida Chicureo",
+      "targeted": true,
+      "baseDelaySec": 227.7,
+      "phaseDelaySec": 233.3,
+      "deltaDelayPct": 2.5,
+      "maxQueueM": 1143.2,
+      "baseMaxQueueM": 1006.5,
+      "queueThresholdM": 300.0,
+      "status": "spillback_risk"
+     },
+     {
+      "id": "general_san_martin",
+      "name": "General San Martín",
+      "targeted": true,
+      "baseDelaySec": 0.1,
+      "phaseDelaySec": 0.1,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 4.4,
+      "baseMaxQueueM": 4.4,
+      "queueThresholdM": 300.0,
+      "status": "neutral"
+     },
+     {
+      "id": "autopista_los_libertadores",
+      "name": "Autopista Los Libertadores",
+      "targeted": false,
+      "baseDelaySec": 0.1,
+      "phaseDelaySec": 0.1,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 12.9,
+      "baseMaxQueueM": 12.9,
+      "queueThresholdM": 300.0,
+      "status": "neutral"
+     },
+     {
+      "id": "enlaces",
+      "name": "Enlaces y ramales (sin nombre en OSM)",
+      "targeted": false,
+      "baseDelaySec": 0.0,
+      "phaseDelaySec": 0.0,
+      "deltaDelayPct": 0.0,
+      "maxQueueM": 3.3,
+      "baseMaxQueueM": 3.3,
+      "queueThresholdM": 200.0,
+      "status": "neutral"
+     },
+     {
+      "id": "acceso_mall_oriente",
+      "name": "Acceso al mall por el cruce nuevo (oriente)",
+      "targeted": false,
+      "baseDelaySec": 0.0,
+      "phaseDelaySec": 0.1,
+      "deltaDelayPct": 1.2,
+      "maxQueueM": 1.4,
+      "baseMaxQueueM": 0.0,
+      "queueThresholdM": 150.0,
+      "status": "neutral"
+     },
+     {
+      "id": "polo",
+      "name": "Mall Parque Chicureo",
+      "targeted": false,
+      "baseDelaySec": 0.1,
+      "phaseDelaySec": 0.1,
+      "deltaDelayPct": -0.1,
+      "maxQueueM": 0.9,
+      "baseMaxQueueM": 1.8,
+      "queueThresholdM": 300.0,
+      "status": "neutral"
+     }
+    ]
+   },
+   "edges": {
+    "src0000": {
+     "maxQueueM": 12.9,
+     "peakOccupancy": 0.107,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 2784.3,
+     "loadVc": 0.773,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0001": {
+     "maxQueueM": 6.4,
+     "peakOccupancy": 0.056,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 1394.1,
+     "loadVc": 0.387,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0002": {
+     "maxQueueM": 1143.2,
+     "peakOccupancy": 0.636,
+     "minSpeedKmh": 10.3,
+     "throughputVehH": 1616.1,
+     "loadVc": 0.449,
+     "underConstruction": false,
+     "deltaQueueM": 136.8
+    },
+    "src0003": {
+     "maxQueueM": 3.3,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 346.0,
+     "loadVc": 0.192,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0004": {
+     "maxQueueM": 3.3,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 350.6,
+     "loadVc": 0.195,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0005": {
+     "maxQueueM": 2.4,
+     "peakOccupancy": 0.049,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 250.4,
+     "loadVc": 0.139,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0006": {
+     "maxQueueM": 2.3,
+     "peakOccupancy": 0.049,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 248.7,
+     "loadVc": 0.138,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0007": {
+     "maxQueueM": 4.4,
+     "peakOccupancy": 0.095,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 497.3,
+     "loadVc": 0.276,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "src0008": {
+     "maxQueueM": 4.4,
+     "peakOccupancy": 0.086,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 448.6,
+     "loadVc": 0.249,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0009": {
+     "maxQueueM": 5.3,
+     "peakOccupancy": 0.056,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 1389.9,
+     "loadVc": 0.386,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0010": {
+     "maxQueueM": 10.8,
+     "peakOccupancy": 0.107,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 2776.0,
+     "loadVc": 0.771,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0011": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.028,
+     "minSpeedKmh": 42.7,
+     "throughputVehH": 298.6,
+     "loadVc": 0.083,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0012": {
+     "maxQueueM": 2.7,
+     "peakOccupancy": 0.118,
+     "minSpeedKmh": 49.1,
+     "throughputVehH": 1429.3,
+     "loadVc": 0.397,
+     "underConstruction": false,
+     "deltaQueueM": -103.5
+    },
+    "e0013": {
+     "maxQueueM": 43.8,
+     "peakOccupancy": 0.634,
+     "minSpeedKmh": 10.4,
+     "throughputVehH": 1602.0,
+     "loadVc": 0.445,
+     "underConstruction": false,
+     "deltaQueueM": -0.0
+    },
+    "e0014": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.025,
+     "minSpeedKmh": 34.0,
+     "throughputVehH": 274.2,
+     "loadVc": 0.076,
+     "underConstruction": false,
+     "deltaQueueM": -0.0
+    },
+    "e0015": {
+     "maxQueueM": 4.2,
+     "peakOccupancy": 0.129,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 1559.7,
+     "loadVc": 0.867,
+     "underConstruction": false,
+     "deltaQueueM": -59.2
+    },
+    "e0016": {
+     "maxQueueM": 0.2,
+     "peakOccupancy": 0.013,
+     "minSpeedKmh": 45.8,
+     "throughputVehH": 139.9,
+     "loadVc": 0.039,
+     "underConstruction": false,
+     "deltaQueueM": -0.0
+    },
+    "e0017": {
+     "maxQueueM": 1.6,
+     "peakOccupancy": 0.096,
+     "minSpeedKmh": 46.4,
+     "throughputVehH": 1130.7,
+     "loadVc": 0.314,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0018": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.029,
+     "minSpeedKmh": 34.6,
+     "throughputVehH": 312.7,
+     "loadVc": 0.087,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0019": {
+     "maxQueueM": 43.3,
+     "peakOccupancy": 0.636,
+     "minSpeedKmh": 10.3,
+     "throughputVehH": 1605.3,
+     "loadVc": 0.446,
+     "underConstruction": false,
+     "deltaQueueM": -0.0
+    },
+    "e0020": {
+     "maxQueueM": 1.2,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.8,
+     "throughputVehH": 344.6,
+     "loadVc": 0.191,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0021": {
+     "maxQueueM": 1.6,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 345.4,
+     "loadVc": 0.192,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0022": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.033,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 345.0,
+     "loadVc": 0.096,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0023": {
+     "maxQueueM": 1.6,
+     "peakOccupancy": 0.067,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 350.1,
+     "loadVc": 0.195,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0024": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.081,
+     "minSpeedKmh": 29.2,
+     "throughputVehH": 460.1,
+     "loadVc": 0.256,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0025": {
+     "maxQueueM": 0.0,
+     "peakOccupancy": 0.002,
+     "minSpeedKmh": 21.2,
+     "throughputVehH": 7.6,
+     "loadVc": 0.004,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0026": {
+     "maxQueueM": 0.2,
+     "peakOccupancy": 0.011,
+     "minSpeedKmh": 30.0,
+     "throughputVehH": 39.0,
+     "loadVc": 0.022,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0027": {
+     "maxQueueM": 0.2,
+     "peakOccupancy": 0.016,
+     "minSpeedKmh": 49.4,
+     "throughputVehH": 83.0,
+     "loadVc": 0.046,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0028": {
+     "maxQueueM": 2.1,
+     "peakOccupancy": 0.109,
+     "minSpeedKmh": 27.7,
+     "throughputVehH": 1258.8,
+     "loadVc": 0.35,
+     "underConstruction": false,
+     "deltaQueueM": -1.7
+    },
+    "e0029": {
+     "maxQueueM": 0.8,
+     "peakOccupancy": 0.035,
+     "minSpeedKmh": 40.7,
+     "throughputVehH": 202.6,
+     "loadVc": 0.113,
+     "underConstruction": false,
+     "deltaQueueM": -0.2
+    },
+    "e0030": {
+     "maxQueueM": 0.8,
+     "peakOccupancy": 0.038,
+     "minSpeedKmh": 47.7,
+     "throughputVehH": 394.5,
+     "loadVc": 0.219,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0031": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.035,
+     "minSpeedKmh": 32.6,
+     "throughputVehH": 202.2,
+     "loadVc": 0.112,
+     "underConstruction": false,
+     "deltaQueueM": -0.6
+    },
+    "e0032": {
+     "maxQueueM": 1.9,
+     "peakOccupancy": 0.075,
+     "minSpeedKmh": 49.4,
+     "throughputVehH": 395.3,
+     "loadVc": 0.22,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0033": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.061,
+     "minSpeedKmh": 28.7,
+     "throughputVehH": 347.7,
+     "loadVc": 0.193,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0034": {
+     "maxQueueM": 1.2,
+     "peakOccupancy": 0.057,
+     "minSpeedKmh": 49.7,
+     "throughputVehH": 298.7,
+     "loadVc": 0.166,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0035": {
+     "maxQueueM": 0.4,
+     "peakOccupancy": 0.029,
+     "minSpeedKmh": 49.5,
+     "throughputVehH": 298.3,
+     "loadVc": 0.083,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0036": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.061,
+     "minSpeedKmh": 38.8,
+     "throughputVehH": 348.4,
+     "loadVc": 0.194,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0037": {
+     "maxQueueM": 0.7,
+     "peakOccupancy": 0.057,
+     "minSpeedKmh": 47.9,
+     "throughputVehH": 297.7,
+     "loadVc": 0.165,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0038": {
+     "maxQueueM": 1.0,
+     "peakOccupancy": 0.061,
+     "minSpeedKmh": 43.5,
+     "throughputVehH": 348.9,
+     "loadVc": 0.194,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0039": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.024,
+     "minSpeedKmh": 49.8,
+     "throughputVehH": 124.9,
+     "loadVc": 0.069,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0040": {
+     "maxQueueM": 1.9,
+     "peakOccupancy": 0.146,
+     "minSpeedKmh": 13.7,
+     "throughputVehH": 837.1,
+     "loadVc": 0.465,
+     "underConstruction": false,
+     "deltaQueueM": 0.2
+    },
+    "e0041": {
+     "maxQueueM": 0.7,
+     "peakOccupancy": 0.093,
+     "minSpeedKmh": 38.9,
+     "throughputVehH": 522.1,
+     "loadVc": 0.29,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0042": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.024,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 124.2,
+     "loadVc": 0.069,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0043": {
+     "maxQueueM": 1.1,
+     "peakOccupancy": 0.048,
+     "minSpeedKmh": 49.6,
+     "throughputVehH": 246.9,
+     "loadVc": 0.137,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0044": {
+     "maxQueueM": 1.2,
+     "peakOccupancy": 0.064,
+     "minSpeedKmh": 25.7,
+     "throughputVehH": 363.4,
+     "loadVc": 0.202,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0045": {
+     "maxQueueM": 1.1,
+     "peakOccupancy": 0.043,
+     "minSpeedKmh": 49.9,
+     "throughputVehH": 223.6,
+     "loadVc": 0.124,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0046": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.068,
+     "minSpeedKmh": 42.4,
+     "throughputVehH": 373.2,
+     "loadVc": 0.207,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "e0047": {
+     "maxQueueM": 1.5,
+     "peakOccupancy": 0.073,
+     "minSpeedKmh": 41.3,
+     "throughputVehH": 1262.8,
+     "loadVc": 0.234,
+     "underConstruction": false,
+     "deltaQueueM": -0.6
+    },
+    "e0048": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.016,
+     "minSpeedKmh": 47.9,
+     "throughputVehH": 82.9,
+     "loadVc": 0.092,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0049": {
+     "maxQueueM": 3.2,
+     "peakOccupancy": 0.056,
+     "minSpeedKmh": 119.8,
+     "throughputVehH": 1387.9,
+     "loadVc": 0.386,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0050": {
+     "maxQueueM": 6.4,
+     "peakOccupancy": 0.129,
+     "minSpeedKmh": 99.8,
+     "throughputVehH": 2771.3,
+     "loadVc": 0.77,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0051": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.028,
+     "minSpeedKmh": 36.9,
+     "throughputVehH": 304.1,
+     "loadVc": 0.084,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0052": {
+     "maxQueueM": 0.1,
+     "peakOccupancy": 0.081,
+     "minSpeedKmh": 42.0,
+     "throughputVehH": 458.3,
+     "loadVc": 0.255,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0053": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.171,
+     "minSpeedKmh": 46.3,
+     "throughputVehH": 958.6,
+     "loadVc": 0.533,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0054": {
+     "maxQueueM": 0.6,
+     "peakOccupancy": 0.118,
+     "minSpeedKmh": 47.5,
+     "throughputVehH": 644.1,
+     "loadVc": 0.358,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0055": {
+     "maxQueueM": 1.1,
+     "peakOccupancy": 0.111,
+     "minSpeedKmh": 48.5,
+     "throughputVehH": 609.8,
+     "loadVc": 0.339,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "snk0056": {
+     "maxQueueM": 1.1,
+     "peakOccupancy": 0.11,
+     "minSpeedKmh": 45.9,
+     "throughputVehH": 595.4,
+     "loadVc": 0.331,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "pole_in": {
+     "maxQueueM": 0.5,
+     "peakOccupancy": 0.019,
+     "minSpeedKmh": 7.5,
+     "throughputVehH": 65.5,
+     "loadVc": 0.036,
+     "underConstruction": false,
+     "deltaQueueM": -1.2
+    },
+    "pole_out": {
+     "maxQueueM": 0.9,
+     "peakOccupancy": 0.031,
+     "minSpeedKmh": 30.0,
+     "throughputVehH": 99.7,
+     "loadVc": 0.055,
+     "underConstruction": false,
+     "deltaQueueM": 0.0
+    },
+    "acceso_mall_oriente": {
+     "maxQueueM": 1.4,
+     "peakOccupancy": 0.042,
+     "minSpeedKmh": 27.9,
+     "throughputVehH": 148.9,
+     "loadVc": 0.083,
+     "underConstruction": false,
+     "deltaQueueM": 1.4
+    }
+   },
+   "demandInfo": {
+    "poleTargetInVehH": 250.0,
+    "poleExpectedInVehH": 250.0,
+    "newEdgeExpectedVehH": {
+     "acceso_mall_oriente": 175.0
+    },
+    "poleShareAtNode": 0.0312,
+    "demandVehH": 8350.0,
+    "sourceScale": 1.0,
+    "sourceScaleWorstEdge": null
+   }
+  }
+ },
+ "personHours": {
+  "personTripsPeakHour": 10867.8,
+  "durationMonths": 6.0,
+  "monthlyLossHoursRaw": 836.8,
+  "monthlyLossHoursReinforced": 0.0,
+  "monthlySavedHoursPost": -79.7,
+  "constructionLostHoursRaw": 5020.9,
+  "constructionLostHoursReinforced": 0.0,
+  "paybackMonthsRaw": 999.0,
+  "paybackMonthsReinforced": 999.0,
+  "monthlyCurve": [
+   {
+    "month": 0,
+    "netHoursRaw": 0.0,
+    "netHoursReinforced": 0.0
+   },
+   {
+    "month": 1,
+    "netHoursRaw": -836.8,
+    "netHoursReinforced": 0.0
+   },
+   {
+    "month": 2,
+    "netHoursRaw": -1673.6,
+    "netHoursReinforced": 0.0
+   },
+   {
+    "month": 3,
+    "netHoursRaw": -2510.5,
+    "netHoursReinforced": 0.0
+   },
+   {
+    "month": 4,
+    "netHoursRaw": -3347.3,
+    "netHoursReinforced": 0.0
+   },
+   {
+    "month": 5,
+    "netHoursRaw": -4184.1,
+    "netHoursReinforced": 0.0
+   },
+   {
+    "month": 6,
+    "netHoursRaw": -5020.9,
+    "netHoursReinforced": 0.0
+   },
+   {
+    "month": 7,
+    "netHoursRaw": -5100.6,
+    "netHoursReinforced": -79.7
+   },
+   {
+    "month": 8,
+    "netHoursRaw": -5180.3,
+    "netHoursReinforced": -159.4
+   },
+   {
+    "month": 9,
+    "netHoursRaw": -5260.0,
+    "netHoursReinforced": -239.1
+   },
+   {
+    "month": 10,
+    "netHoursRaw": -5339.7,
+    "netHoursReinforced": -318.8
+   },
+   {
+    "month": 11,
+    "netHoursRaw": -5419.4,
+    "netHoursReinforced": -398.5
+   },
+   {
+    "month": 12,
+    "netHoursRaw": -5499.1,
+    "netHoursReinforced": -478.2
+   },
+   {
+    "month": 13,
+    "netHoursRaw": -5578.8,
+    "netHoursReinforced": -557.9
+   },
+   {
+    "month": 14,
+    "netHoursRaw": -5658.5,
+    "netHoursReinforced": -637.6
+   },
+   {
+    "month": 15,
+    "netHoursRaw": -5738.2,
+    "netHoursReinforced": -717.3
+   },
+   {
+    "month": 16,
+    "netHoursRaw": -5817.9,
+    "netHoursReinforced": -797.0
+   },
+   {
+    "month": 17,
+    "netHoursRaw": -5897.6,
+    "netHoursReinforced": -876.7
+   },
+   {
+    "month": 18,
+    "netHoursRaw": -5977.3,
+    "netHoursReinforced": -956.4
+   },
+   {
+    "month": 19,
+    "netHoursRaw": -6057.0,
+    "netHoursReinforced": -1036.1
+   },
+   {
+    "month": 20,
+    "netHoursRaw": -6136.7,
+    "netHoursReinforced": -1115.8
+   },
+   {
+    "month": 21,
+    "netHoursRaw": -6216.4,
+    "netHoursReinforced": -1195.5
+   },
+   {
+    "month": 22,
+    "netHoursRaw": -6296.1,
+    "netHoursReinforced": -1275.2
+   },
+   {
+    "month": 23,
+    "netHoursRaw": -6375.8,
+    "netHoursReinforced": -1354.9
+   },
+   {
+    "month": 24,
+    "netHoursRaw": -6455.5,
+    "netHoursReinforced": -1434.6
+   }
+  ]
+ },
+ "computeTimeMs": 390,
+ "specFile": "backend/data/cases/cruce-chicureo.spec.yaml",
+ "point": {
+  "id": "cruce-chicureo",
+  "name": "Cruce Chicureo: acceso al mall Parque Chicureo",
+  "comuna": "Colina",
+  "lat": -33.2855,
+  "lon": -70.7017,
+  "problem": "A una semana de activarse el nuevo semáforo de mitigación, el cruce semaforizado sigue concentrando congestión: filas hasta las cercanías de Algarrobal y caletera oriente de General San Martín congestionada desde Puertas de Chicureo hasta Camino Santa Luisa (Chicureo Hoy, 4-nov-2026).",
+  "problemSources": [
+   "https://www.chicureohoy.cl/actualidad/alta-congestion-en-cruce-chicureo-a-una-semana-de-activacion-del-nuevo-semaforo/"
+  ],
+  "pendingDecision": "Mitigación vial del mall Parque Chicureo (Vialidad Chacabuco): nuevo cruce semaforizado ~200 m al oriente como acceso principal al mall, semaforización total del cruce Chicureo y una pista nueva en la caletera poniente; entrega máxima junio de 2026. El 12-nov-2026 la alcaldesa, al pedir que las mitigaciones no se ejecuten sin planificación, se refirió a los problemas que generó el semáforo del cruce Chicureo. Queda abierto cómo programar los semáforos o qué pista adicional corrige el taco.",
+  "decisionSources": [
+   "https://www.chicureohoy.cl/actualidad/nuevo-cruce-semaforizado-sera-el-principal-acceso-a-mall-de-chicureo/",
+   "https://www.chicureohoy.cl/actualidad/concejo-municipal-prioriza-proyectos-para-mejorar-la-conectividad-en-chicureo/"
+  ],
+  "nud0Question": "¿La mitigación del mall (nuevo acceso semaforizado) alivió el cruce o trasladó la fila a la caletera y a Av. Chicureo? ¿Qué reparto de verdes o qué pista adicional la corrige sin cargar la autopista?",
+  "dataNeeded": "Programación semafórica actual de ambos cruces (UOCT o Vialidad), conteos de punta mañana en el cruce y en las caleteras, IMIV del mall Parque Chicureo y geometría de la pista nueva.",
+  "exploratoryFit": "Alta. Es casi el mismo problema que El Cortijo: un acceso a un mall desde la caletera de una autopista. Red compacta (autopista, dos caleteras, dos cruces semaforizados y Av. Chicureo) y una decisión concreta y reciente (semáforos y pista de mitigación). Sin aforos públicos: demanda supuesta."
+ },
+ "variants": [
+  {
+   "id": "verde_av_chicureo",
+   "name": "Mitigación + 10 puntos más de verde a Av. Chicureo hacia el poniente",
+   "description": "Reprogramación supuesta: verde 60% (en vez de 50%) en el cruce nuevo y en el cruce de la caletera oriente, sentido poniente.",
+   "label": "Exploratorio: red OSM real, demanda supuesta (sin aforos)",
+   "actions": [
+    {
+     "type": "new_edge",
+     "id": "acceso_mall_oriente",
+     "name": "Acceso al mall por el cruce nuevo (oriente)",
+     "corridor": "acceso_mall_oriente",
+     "from": [
+      -70.6995,
+      -33.2855
+     ],
+     "to": "pole",
+     "via": [
+      [
+       -70.6997,
+       -33.2848
+      ]
+     ],
+     "lanes": 1,
+     "freeFlowKmh": 30,
+     "poleShare": 0.7
+    },
+    {
+     "type": "capacity",
+     "edges": {
+      "ids": [
+       "e0015"
+      ]
+     },
+     "capFactor": 0.5
+    },
+    {
+     "type": "capacity",
+     "edges": {
+      "ids": [
+       "e0030",
+       "e0048"
+      ]
+     },
+     "capFactor": 0.5
+    },
+    {
+     "type": "capacity",
+     "edges": {
+      "ids": [
+       "e0047",
+       "e0028"
+      ]
+     },
+     "addLanes": 1
+    },
+    {
+     "type": "capacity",
+     "edges": {
+      "ids": [
+       "e0015"
+      ]
+     },
+     "capFactor": 1.2
+    },
+    {
+     "type": "signal_green",
+     "edges": {
+      "ids": [
+       "e0012"
+      ]
+     },
+     "greenBoost": 0.1
+    }
+   ],
+   "post": {
+    "kpis": {
+     "avgDelaySec": 11.3,
+     "maxQueueMeters": 219.2,
+     "completedTrips": 8213.0,
+     "pendingTrips": 116.0,
+     "avgSpeedKmh": 54.7,
+     "totalHoursLostPeak": 35.3,
+     "generated": 8329.9
+    },
+    "corridorDelaySec": {
+     "avenida_chicureo": 36.7,
+     "general_san_martin": 0.1,
+     "autopista_los_libertadores": 0.1,
+     "enlaces": 0.0,
+     "acceso_mall_oriente": 0.1,
+     "polo": 0.1
+    },
+    "corridorMaxQueueM": {
+     "avenida_chicureo": 219.2,
+     "general_san_martin": 4.4,
+     "autopista_los_libertadores": 12.9,
+     "enlaces": 3.3,
+     "acceso_mall_oriente": 1.4,
+     "polo": 0.9
+    },
+    "spillback": {
+     "movedCongestion": false,
+     "spillbackScore": 0.0,
+     "verdict": "No movió el taco: mejora Avenida Chicureo sin empeorar otros corredores.",
+     "targetsImproved": false,
+     "byCorridor": [
+      {
+       "id": "avenida_chicureo",
+       "name": "Avenida Chicureo",
+       "targeted": true,
+       "baseDelaySec": 227.7,
+       "phaseDelaySec": 36.7,
+       "deltaDelayPct": -83.9,
+       "maxQueueM": 219.2,
+       "baseMaxQueueM": 1006.5,
+       "queueThresholdM": 300.0,
+       "status": "improved"
+      },
+      {
+       "id": "general_san_martin",
+       "name": "General San Martín",
+       "targeted": true,
+       "baseDelaySec": 0.1,
+       "phaseDelaySec": 0.1,
+       "deltaDelayPct": 0.0,
+       "maxQueueM": 4.4,
+       "baseMaxQueueM": 4.4,
+       "queueThresholdM": 300.0,
+       "status": "neutral"
+      },
+      {
+       "id": "autopista_los_libertadores",
+       "name": "Autopista Los Libertadores",
+       "targeted": false,
+       "baseDelaySec": 0.1,
+       "phaseDelaySec": 0.1,
+       "deltaDelayPct": 0.0,
+       "maxQueueM": 12.9,
+       "baseMaxQueueM": 12.9,
+       "queueThresholdM": 300.0,
+       "status": "neutral"
+      },
+      {
+       "id": "enlaces",
+       "name": "Enlaces y ramales (sin nombre en OSM)",
+       "targeted": false,
+       "baseDelaySec": 0.0,
+       "phaseDelaySec": 0.0,
+       "deltaDelayPct": 0.0,
+       "maxQueueM": 3.3,
+       "baseMaxQueueM": 3.3,
+       "queueThresholdM": 200.0,
+       "status": "neutral"
+      },
+      {
+       "id": "acceso_mall_oriente",
+       "name": "Acceso al mall por el cruce nuevo (oriente)",
+       "targeted": false,
+       "baseDelaySec": 0.0,
+       "phaseDelaySec": 0.1,
+       "deltaDelayPct": 1.2,
+       "maxQueueM": 1.4,
+       "baseMaxQueueM": 0.0,
+       "queueThresholdM": 150.0,
+       "status": "neutral"
+      },
+      {
+       "id": "polo",
+       "name": "Mall Parque Chicureo",
+       "targeted": false,
+       "baseDelaySec": 0.1,
+       "phaseDelaySec": 0.1,
+       "deltaDelayPct": -0.1,
+       "maxQueueM": 0.9,
+       "baseMaxQueueM": 1.8,
+       "queueThresholdM": 300.0,
+       "status": "neutral"
+      }
+     ]
+    }
+   },
+   "personHours": {
+    "monthlySavedHoursPost": 10878.7,
+    "note": "Ahorro mensual de operación vs. la base. La obra propia de la variante no se modela."
+   }
+  },
+  {
+   "id": "pista_av_chicureo",
+   "name": "Mitigación + una pista más en Av. Chicureo hacia el poniente",
+   "description": "Pista adicional supuesta en Av. Chicureo hacia el poniente entre el cruce nuevo y el cruce Chicureo (y en el acceso al cruce nuevo).",
+   "label": "Exploratorio: red OSM real, demanda supuesta (sin aforos)",
+   "actions": [
+    {
+     "type": "new_edge",
+     "id": "acceso_mall_oriente",
+     "name": "Acceso al mall por el cruce nuevo (oriente)",
+     "corridor": "acceso_mall_oriente",
+     "from": [
+      -70.6995,
+      -33.2855
+     ],
+     "to": "pole",
+     "via": [
+      [
+       -70.6997,
+       -33.2848
+      ]
+     ],
+     "lanes": 1,
+     "freeFlowKmh": 30,
+     "poleShare": 0.7
+    },
+    {
+     "type": "capacity",
+     "edges": {
+      "ids": [
+       "e0015"
+      ]
+     },
+     "capFactor": 0.5
+    },
+    {
+     "type": "capacity",
+     "edges": {
+      "ids": [
+       "e0030",
+       "e0048"
+      ]
+     },
+     "capFactor": 0.5
+    },
+    {
+     "type": "capacity",
+     "edges": {
+      "ids": [
+       "e0047",
+       "e0028"
+      ]
+     },
+     "addLanes": 1
+    },
+    {
+     "type": "capacity",
+     "edges": {
+      "ids": [
+       "e0015",
+       "e0012"
+      ]
+     },
+     "addLanes": 1
+    }
+   ],
+   "post": {
+    "kpis": {
+     "avgDelaySec": 0.1,
+     "maxQueueMeters": 12.9,
+     "completedTrips": 8239.0,
+     "pendingTrips": 91.0,
+     "avgSpeedKmh": 67.1,
+     "totalHoursLostPeak": 0.4,
+     "generated": 8329.9
+    },
+    "corridorDelaySec": {
+     "avenida_chicureo": 0.1,
+     "general_san_martin": 0.1,
+     "autopista_los_libertadores": 0.1,
+     "enlaces": 0.0,
+     "acceso_mall_oriente": 0.0,
+     "polo": 0.1
+    },
+    "corridorMaxQueueM": {
+     "avenida_chicureo": 9.1,
+     "general_san_martin": 4.4,
+     "autopista_los_libertadores": 12.9,
+     "enlaces": 3.3,
+     "acceso_mall_oriente": 1.4,
+     "polo": 0.9
+    },
+    "spillback": {
+     "movedCongestion": false,
+     "spillbackScore": 0.0,
+     "verdict": "No movió el taco: mejora Avenida Chicureo sin empeorar otros corredores.",
+     "targetsImproved": false,
+     "byCorridor": [
+      {
+       "id": "avenida_chicureo",
+       "name": "Avenida Chicureo",
+       "targeted": true,
+       "baseDelaySec": 227.7,
+       "phaseDelaySec": 0.1,
+       "deltaDelayPct": -100.0,
+       "maxQueueM": 9.1,
+       "baseMaxQueueM": 1006.5,
+       "queueThresholdM": 300.0,
+       "status": "improved"
+      },
+      {
+       "id": "general_san_martin",
+       "name": "General San Martín",
+       "targeted": true,
+       "baseDelaySec": 0.1,
+       "phaseDelaySec": 0.1,
+       "deltaDelayPct": -0.1,
+       "maxQueueM": 4.4,
+       "baseMaxQueueM": 4.4,
+       "queueThresholdM": 300.0,
+       "status": "neutral"
+      },
+      {
+       "id": "autopista_los_libertadores",
+       "name": "Autopista Los Libertadores",
+       "targeted": false,
+       "baseDelaySec": 0.1,
+       "phaseDelaySec": 0.1,
+       "deltaDelayPct": 0.0,
+       "maxQueueM": 12.9,
+       "baseMaxQueueM": 12.9,
+       "queueThresholdM": 300.0,
+       "status": "neutral"
+      },
+      {
+       "id": "enlaces",
+       "name": "Enlaces y ramales (sin nombre en OSM)",
+       "targeted": false,
+       "baseDelaySec": 0.0,
+       "phaseDelaySec": 0.0,
+       "deltaDelayPct": -0.0,
+       "maxQueueM": 3.3,
+       "baseMaxQueueM": 3.3,
+       "queueThresholdM": 200.0,
+       "status": "neutral"
+      },
+      {
+       "id": "acceso_mall_oriente",
+       "name": "Acceso al mall por el cruce nuevo (oriente)",
+       "targeted": false,
+       "baseDelaySec": 0.0,
+       "phaseDelaySec": 0.0,
+       "deltaDelayPct": 0.9,
+       "maxQueueM": 1.4,
+       "baseMaxQueueM": 0.0,
+       "queueThresholdM": 150.0,
+       "status": "neutral"
+      },
+      {
+       "id": "polo",
+       "name": "Mall Parque Chicureo",
+       "targeted": false,
+       "baseDelaySec": 0.1,
+       "phaseDelaySec": 0.1,
+       "deltaDelayPct": -0.3,
+       "maxQueueM": 0.9,
+       "baseMaxQueueM": 1.8,
+       "queueThresholdM": 300.0,
+       "status": "neutral"
+      }
+     ]
+    }
+   },
+   "personHours": {
+    "monthlySavedHoursPost": 13110.2,
+    "note": "Ahorro mensual de operación vs. la base. La obra propia de la variante no se modela."
+   }
+  }
+ ],
+ "review": {
+  "confidence": "bajo",
+  "plausible": true,
+  "conclusive": false,
+  "summary": "La base reproduce el síntoma de la fuente (fila en Av. Chicureo hacia el poniente que sale del bbox hacia Algarrobal; caleteras y autopista fluidas), pero con demanda y giros supuestos. La obra sin plan empeora poco porque el cuello de botella es el semáforo del cruce Chicureo, aguas abajo de la faena. Con la mitigación, la fila no baja: el semáforo nuevo del cruce oriente pasa a ser el cuello y la fila se corre unos 140 m más hacia el oriente (no se traslada a otro corredor). Las variantes sugieren que el problema es de capacidad de Av. Chicureo hacia el poniente (verde o pista), no de la caletera poniente.",
+  "checks": [
+   "Base con fila en el punto conocido: sí (Av. Chicureo hacia el poniente, ~1 km, sobre el umbral de 300 m).",
+   "Obra sin plan empeora: sí, poco (+4 s/veh, +12 h-veh en la hora punta).",
+   "Demoras absurdas: no (máx. ~4 min/veh en Av. Chicureo; 66 s/veh promedio de red).",
+   "Fila que cruza todo el bbox sin razón: no; la fila se acumula en la entrada de Av. Chicureo (fuera del bbox, hacia Algarrobal), como dice la fuente."
+  ],
+  "limits": [
+   "Sin aforos: la magnitud de la fila depende casi entera del volumen supuesto de Av. Chicureo (1.900 veh/h) y del verde supuesto (50%).",
+   "El CTM no modela fases en conflicto: más verde a Av. Chicureo no le quita verde a las caleteras (variante de verde optimista).",
+   "El semáforo nuevo se modela como capacidad × 0,5 (el constructor no crea semáforos).",
+   "Ubicación de la pista nueva de la caletera poniente: interpretación del equipo; la fuente no la detalla.",
+   "No hay viajes del mall en punta mañana publicados (IMIV no disponible): 250 entran y 100 salen, supuesto."
+  ]
+ }
+}
