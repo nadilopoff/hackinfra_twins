@@ -1,0 +1,181 @@
+# Gemelo EXPLORATORIO: red OSM real, demanda supuesta (sin aforos).
+# Todo lo numérico de este archivo es supuesto del equipo salvo lo que cita una fuente. Regenerar:
+#   .venv/bin/python backend/scripts/build_case.py cd-lo-aguirre
+id: cd-lo-aguirre
+name: "Centro de Distribución Lo Aguirre (Walmart): ampliación con acceso único por Ruta 68"
+comuna: Pudahuel
+location: [-70.8495, -33.4462]
+description: >-
+  Acceso al CD Lo Aguirre (Pudahuel). Red real de OSM: Ruta 68 en ambos sentidos con sus enlaces, la caletera
+  de Ruta 68, Camino Lo Aguirre Sur, Av. Los Valles, la rotonda Los Valles, Camino Las Flores y Av. Del Canal.
+  El EISTU del proyecto, según el documento de preguntas frecuentes de Walmart (17-nov-2025), concluye que
+  «el único punto con saturación corresponde a un arco de Ruta 68 (vía concesionada)», y el predio se accede
+  solo por Camino Lo Aguirre Sur y la caletera de Ruta 68. No encontramos prensa sobre taco diario en este
+  acceso: el problema documentado es la saturación de ese arco.
+problem: >-
+  El EISTU declara saturado un arco de Ruta 68 (vía concesionada). El predio se accede únicamente por Camino Lo
+  Aguirre Sur y Ruta 68.
+pendingDecision: >-
+  Ampliación de 65.614 m² (total 128.428 m²) con RCA favorable (mayo de 2025); 793 estacionamientos proyectados
+  (393 de camiones). Mitigaciones comprometidas: aperturas de mediana y dispositivos en Lo Aguirre Sur / caletera
+  Ruta 68 y en la rotonda Los Vientos / Los Valles / Las Flores, y un semáforo en Av. Del Canal / Av. Las Flores
+  «sujeto a estudio y aprobación de UOCT».
+nud0Question: >-
+  Con la ampliación operando, ¿los camiones que entran y salen por Lo Aguirre Sur cargan el arco ya saturado de
+  Ruta 68? ¿Conviene el semáforo de Av. Del Canal / Las Flores, una bahía de espera de camiones o ventanas
+  horarias de despacho?
+dataNeeded: >-
+  EISTU completo (expediente SEIA), aforos de Ruta 68 y de la caletera (concesionaria), perfil horario de
+  llegadas de camiones del CD y geometría de la rotonda Los Vientos.
+sources:
+  - https://cdloaguirre.walmartchile.cl/wp-content/uploads/2025/11/QA_Comunitario_CDLoA_20251117.pdf
+decisionSources:
+  - https://cdloaguirre.walmartchile.cl/wp-content/uploads/2025/11/QA_Comunitario_CDLoA_20251117.pdf
+  - https://cdloaguirre.walmartchile.cl/2025/05/20/walmart-chile-invierte-us200-millones-en-la-ampliacion-de-lo-aguirre-la-operacion-automatizada-mas-ambiciosa-de-la-region/
+  - https://seia.sea.gob.cl/expediente/ficha/fichaPrincipal.php?id_expediente=2162134777&modo=ficha
+
+# Ampliado respecto de la sugerencia (-70.8538,-33.4498,-70.8452,-33.4426) para incluir Camino Lo Aguirre Sur
+# y la caletera de Ruta 68, que son el acceso real del predio y quedaban fuera.
+bbox: [-70.8600, -33.4540, -70.8430, -33.4415]   # W, S, E, N
+osmPath: backend/data/cache/osm_case_9a75c01c20e6.osm   # descarga de la API oficial de OSM para ese bbox (versionada)
+seed: 42
+horizonSec: 3600
+horizonMonths: 24
+
+demand:
+  # Punta mañana supuesta. Sin aforos: las cifras de Ruta 68 se fijaron para que el arco hacia Santiago aguas abajo
+  # de la entrada de la caletera quede cerca de saturación, que es lo único que dice la fuente (un arco de Ruta 68
+  # saturado; no dice cuál ni en qué sentido). Interpretación del equipo: es el sentido hacia Santiago en la punta
+  # mañana, donde se suman los camiones que salen del CD por la caletera.
+  sourceVc: 0.9
+  sourceVcByClass: {tertiary: 0.25}   # calles locales (Ciudad de los Valles, Del Canal, Las Flores): 25% de su capacidad
+  truckShare: 0.08
+  maxInternalVc: null                 # sin reescalado automático: la demanda de Ruta 68 va fija abajo
+  sourceOverrides:
+    - {edgeId: src0007, vehPerHour: 3000}   # Ruta 68 hacia Santiago (oriente), 2 pistas al entrar al bbox. Supuesto
+    - {edgeId: src0006, vehPerHour: 2400}   # Ruta 68 hacia la costa (poniente), 3 pistas. Supuesto
+    - {edgeId: src0005, vehPerHour: 500}    # caletera Ruta 68 desde el poniente (incluye camiones que llegan al CD). Supuesto
+
+network:
+  continueBonus: 2.0
+  borderLengthM: 200
+
+audit:
+  corridors:
+    - "Ruta 68"
+    - {id: caletera_ruta_68, queueThresholdM: 200}
+    - {id: avenida_lo_aguirre_sur, queueThresholdM: 200}
+    - "Avenida Los Valles"
+    - "Rotonda Los Valles"
+    - "Avenida del Canal"
+    - {id: enlaces, queueThresholdM: 250}
+    - polo
+  targets: ["Ruta 68", "Caletera Ruta 68"]
+  defaultQueueThresholdM: 300
+
+pole:
+  name: CD Lo Aguirre (Walmart)
+  location: [-70.8536, -33.4474]
+  accessPoint: [-70.8582, -33.4460]   # caletera Ruta 68 junto a Camino Lo Aguirre Sur (acceso único, Walmart 17-nov-2025)
+  exitPoint: [-70.8582, -33.4460]     # sale a la caletera y de ahí al enlace de entrada a Ruta 68 hacia Santiago
+  inVehPerHour: 250
+  outVehPerHour: 250
+  truckShare: 0.4
+  gateCapacityPceS: 0.12
+  maxShare: 0.6
+  demandSource: >-
+    Supuesto del equipo: 250 veh/h entrando y 250 saliendo en la hora punta, 40% camiones a la salida. La fuente
+    solo da 793 estacionamientos (393 de camiones); no hay perfil horario de llegadas. La entrada se obtiene
+    desviando tráfico de la caletera, con la mezcla de esa vía (8% camiones). Portería 0,12 PCE/s (supuesto, entre
+    los 0,085 sin bahía y 0,30 con bahía usados en El Cortijo).
+
+construction:
+  # Interpretación del equipo: la obra es la del propio paquete de mitigación en Lo Aguirre Sur / caletera Ruta 68
+  # (aperturas de mediana y dispositivos). La fuente no da plazo ni método: 3 meses y una pista cerrada son supuestos.
+  durationMonths: 3
+  works:
+    - edges: {corridor: "Caletera Ruta 68", near: [-70.8582, -33.4460], radiusM: 120}
+      closedLanes: 1
+      source: "Interpretación del equipo: obra de aperturas de mediana y dispositivos en la caletera Ruta 68 (QA Walmart 17-nov-2025). Pista cerrada y plazo supuestos"
+    - edges: {corridor: "Avenida Lo Aguirre Sur", near: [-70.8582, -33.4462], radiusM: 120}
+      closedLanes: 1
+      source: "Interpretación del equipo: obra en el empalme Lo Aguirre Sur / caletera (QA Walmart 17-nov-2025). Supuesto"
+  reinforcement:
+    nightWorkOnly: true          # trabajo nocturno: en punta sin cierre de pistas, solo fricción
+    truckOffPeakShiftPct: 0      # las ventanas de despacho se evalúan aparte (variante), no como parte de la obra
+    tempSignalsActive: false     # no hay semáforos en el área según OSM
+
+intervention:
+  name: Paquete de mitigación comprometido (interpretación del equipo)
+  note: >-
+    La fuente lista las mitigaciones pero no su diseño. Se modela la intervención genérica más cercana a cada una.
+    El semáforo de Av. Del Canal / Av. Las Flores NO se modela: el constructor no agrega semáforos nuevos y está
+    «sujeto a estudio y aprobación de UOCT».
+  actions:
+    # Se usa capFactor (no addLanes): en el constructor los giros se reparten según las pistas de salida, y sumar una
+    # pista desviaría tráfico hacia Ruta 68 por un artefacto del supuesto de giros, no por la obra.
+    # e0031/e0032 = los dos tramos de ~36 m del empalme Lo Aguirre Sur ↔ caletera (ids estables con el .osm versionado).
+    - type: capacity
+      edges: {ids: [e0031, e0032]}
+      capFactor: 2.0
+      source: "Interpretación del equipo: apertura de mediana y dispositivos en Lo Aguirre Sur / caletera = el empalme pasa de 1 a 2 pistas efectivas de viraje (QA Walmart 17-nov-2025). Supuesto"
+    - type: capacity
+      edges: {corridor: "Rotonda Los Valles"}
+      capFactor: 1.1
+      source: "Interpretación del equipo: dispositivos en la rotonda Los Vientos / Los Valles / Las Flores = +10% de capacidad (QA Walmart 17-nov-2025). Supuesto"
+
+# Alternativas de la pregunta de nud0, corridas con la misma red, semilla y demanda base. Solo cambia la fase post.
+variants:
+  - id: bahia_camiones
+    name: Bahía de espera de camiones
+    note: "Sube la capacidad de recepción del CD de 0,12 a 0,30 PCE/s (valor con bahía de El Cortijo). Supuesto"
+    intervention:
+      actions:
+        - {type: pole_gate, capPceS: 0.30, source: "Supuesto: bahía de pre-acumulación como en El Cortijo (assumptions.yaml)"}
+  - id: ventanas_despacho
+    name: Ventanas horarias de despacho
+    note: >-
+      Saca de la hora punta el 30% de los camiones que salen del CD (de 100 a 70 camiones en la hora, sobre los 250 veh/h supuestos);
+      se despachan en valle. Cambia la demanda del polo en punta, no la del día. Supuesto.
+    pole: {outVehPerHour: 220, truckShare: 0.318}
+    intervention: {actions: []}
+
+checkSeeds: [1, 7, 42, 99, 123]
+
+# Revisión de ingeniería de tránsito (equipo, 6-dic-2026), escrita después de correr el caso. Se copia al .json.
+review:
+  status: exploratorio_plausible
+  confidence: baja
+  findings:
+    - >-
+      Base: la única fila del área queda en Ruta 68 hacia Santiago, aguas arriba de la entrada de la caletera
+      (~200 m, demora ~15 s/veh en el corredor), que es donde el EISTU declara saturación. La calibramos para que
+      quedara ahí: no es una validación.
+    - >-
+      Obra sin plan (pista cerrada en la caletera y en el empalme con Lo Aguirre Sur): empeora la red (+2,5 s/veh
+      de media en 5 semillas, mismo signo en todas) y derrama fila a Lo Aguirre Sur (~230 m). Ruta 68 mejora un
+      poco porque la obra raciona lo que entra desde la caletera.
+    - >-
+      Paquete de mitigación comprometido (interpretado): no cambia nada medible. Actúa sobre el empalme y la
+      rotonda, que no están congestionados en este supuesto, y no toca el arco de Ruta 68.
+    - >-
+      Bahía de camiones: tampoco cambia nada, porque la portería (0,12 PCE/s supuesto) no es el cuello de botella
+      con 250 veh/h de entrada. Distinto de El Cortijo, donde la portería sí lo era.
+    - >-
+      Ventanas de despacho (30% de los camiones de salida fuera de la punta): −3,5 s/veh de media en 5 semillas,
+      mismo signo en todas, sin trasladar fila. Es la única palanca que toca el arco saturado.
+  caveats:
+    - >-
+      Muy sensible a la demanda de Ruta 68: con 2.850 veh/h hacia Santiago casi no hay fila en la base (2 s/veh) y
+      con 3.150 la fila llega a ~530 m (29 s/veh). Sin aforos de la concesionaria no se sabe en qué punto de esa
+      curva está el arco real.
+    - >-
+      Muy sensible a la demanda del CD: 250 → 350 veh/h de salida casi triplica la demora (11,5 → 28 s/veh).
+      El perfil horario de camiones es el dato que más falta.
+    - >-
+      La entrada al CD hereda la mezcla de la caletera (8% camiones): subestima los camiones de entrada.
+    - >-
+      El semáforo de Av. Del Canal / Av. Las Flores no se modela (el constructor no agrega semáforos nuevos).
+    - >-
+      Giros supuestos (proporcionales a pistas): la salida a Los Valles desde Ruta 68 se lleva ~20% del flujo,
+      probablemente más que en la realidad.
