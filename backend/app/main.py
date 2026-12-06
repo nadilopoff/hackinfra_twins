@@ -236,6 +236,13 @@ def sequence(req: C.SimulationRequest):
     return run_sequence(req)
 
 
+@app.get("/api/sector")
+def sector():
+    """Sector El Cortijo (polígono OSM), sitio aproximado del mall y fichas por intervención (no es parte del contrato 6.2)."""
+    from .sector import sector_info
+    return sector_info()
+
+
 @app.get("/api/sensitivity")
 def sensitivity():
     """Robustez: veredictos de los 3 presets con 5 semillas y 5 niveles de demanda (precalculado; no es parte del contrato 6.2)."""
