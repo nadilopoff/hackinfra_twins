@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useHydratedReducedMotion } from "./useHydratedReducedMotion";
-import { ArrowDown, Bot, Bus, Check, HardHat, Home, TrainFront, Cpu, MessageSquare, Moon, QrCode, Scale, Sparkles, TrafficCone, Truck, Volume2, Waypoints, type LucideIcon } from "lucide-react";
+import { ArrowDown, Bot, Building2, Bus, Landmark, Check, HardHat, Home, TrainFront, Cpu, MessageSquare, Moon, QrCode, Scale, Sparkles, TrafficCone, Truck, Volume2, Waypoints, type LucideIcon } from "lucide-react";
 import { AmbientBackground } from "@/components/presentacion/AmbientBackground";
 import { LogoSwarm } from "@/components/presentacion/LogoSwarm";
 import { GraciasMosaic } from "@/components/presentacion/GraciasMosaic";
@@ -46,14 +46,15 @@ const SLIDES: SlideMeta[] = [
 /** Modo escenario = formato oficial de la Fase 1 (3 min): 01 pitch con presentación · 02 flujo principal en vivo ·
  *  03 por qué es técnicamente complejo. Los tiempos suman ~180 s. */
 const SLIDES_ESCENARIO: SlideMeta[] = [
-  { id: "portada", label: "Portada", seconds: 20 },
-  { id: "problema", label: "El problema", seconds: 14 },
+  { id: "portada", label: "Portada", seconds: 12 },
+  { id: "roles", label: "Ustedes deciden (roles)", seconds: 14 },
+  { id: "problema", label: "El problema", seconds: 12 },
   { id: "atrapados", label: "Quién queda atrapado", seconds: 14 },
   { id: "hoy", label: "Hoy vs con nud0", seconds: 14 },
   { id: "hallazgo", label: "La trampa y la obra", seconds: 22 },
   { id: "gemelo", label: "Demo en vivo (QR)", seconds: 38 },
   { id: "por-dentro", label: "Por qué es complejo", seconds: 22 },
-  { id: "impacto", label: "Para la gente · cualquier nudo", seconds: 28 },
+  { id: "impacto", label: "Para la gente · cualquier nudo", seconds: 24 },
   { id: "gracias", label: "Gracias", seconds: 8 },
 ];
 
@@ -69,6 +70,7 @@ export function PresentationDeck({ escenario = false }: { escenario?: boolean })
         <PresentationChrome slides={SLIDES_ESCENARIO} escenario />
         <main className="relative z-10">
           <Portada escenario />
+          <Roles />
           <Problema />
           <Atrapados />
           <HoyVsNud0 />
@@ -158,6 +160,13 @@ function Portada({ escenario = false }: { escenario?: boolean }) {
               {TEAM}
             </p>
           </BlurFade>
+          {escenario ? (
+            <BlurFade delay={0.4} yOffset={6} duration={0.45}>
+              <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.32em] text-indigoBrand-light sm:text-xs">
+                3 estudiantes de primer año · 24 horas
+              </p>
+            </BlurFade>
+          ) : null}
           {escenario ? null : (
             <BlurFade delay={0.4} yOffset={6} duration={0.45}>
               <Link
@@ -883,6 +892,62 @@ const ATRAPADOS: { who: string; text: string; data: string; icon: LucideIcon }[]
     icon: Home,
   },
 ];
+
+/* ESCENARIO · ROLES: el jurado no evalúa desde afuera; cada uno se sienta en una silla real del nudo. */
+const ROLES: { who: string; pain: string; pick: string; icon: LucideIcon }[] = [
+  {
+    who: "Gerencia de la concesionaria",
+    pain: "Si la troncal se tranca, pierde nivel de servicio y TAG: ≈ 870 MM CLP al año en juego.",
+    pick: "En el QR elige «Menos taco»",
+    icon: Waypoints,
+  },
+  {
+    who: "Desarrollador de El Cortijo",
+    pain: "Paga la mitigación del IMIV (Ley 20.958). Quiere la obra que cumpla al menor costo.",
+    pick: "En el QR elige «Menos plata»",
+    icon: Building2,
+  },
+  {
+    who: "Municipio y vecinos de Conchalí",
+    pain: "Ocho meses de faena en la puerta: micros atrasadas, camiones y obreros en la calzada.",
+    pick: "En el QR elige «Menos molestia en la obra»",
+    icon: Home,
+  },
+  {
+    who: "MOP · Seremi de Transportes",
+    pain: "Aprueba o rechaza. Su regla: ninguna obra puede mudar el taco a la calle de al lado.",
+    pick: "El gemelo descarta 96 de 192 por esa regla",
+    icon: Landmark,
+  },
+];
+
+function Roles() {
+  return (
+    <Slide id="roles">
+      <Eyebrow>Por tres minutos</Eyebrow>
+      <Title>
+        Ustedes no son jurado. <span className="text-indigoBrand-light">Son los dueños del nudo.</span>
+      </Title>
+      <Body>Cada uno se sienta en una silla real de El Cortijo. Al final, deciden con su celular.</Body>
+      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {ROLES.map((r, i) => {
+          const Icon = r.icon;
+          return (
+            <BlurFade key={r.who} delay={0.06 * i} className="h-full">
+              <SpotlightCard className="flex h-full flex-col p-5">
+                <Icon className="h-6 w-6 text-indigoBrand-light" />
+                <p className="mt-3 text-lg font-semibold leading-snug text-ink">{r.who}</p>
+                <p className="mt-2 text-sm leading-snug text-ink-body">{r.pain}</p>
+                <p className="mt-auto pt-4 font-mono text-[11px] uppercase leading-snug tracking-[0.12em] text-[var(--amber)]">{r.pick}</p>
+              </SpotlightCard>
+            </BlurFade>
+          );
+        })}
+      </div>
+      <Source>Roles ilustrativos · TAG: gemelo, preset 1 (−866,7 MM CLP/año) · IMIV: Ley 20.958 / DS 30 · regla de no traslado: 96 de 192 combinaciones descartadas</Source>
+    </Slide>
+  );
+}
 
 function Atrapados() {
   return (
