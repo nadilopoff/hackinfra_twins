@@ -19,6 +19,11 @@ interface SequencePanelProps {
   request: SimulationRequest;
   /** Solo se consulta la API cuando hay backend en vivo. */
   enabled: boolean;
+  /**
+   * true mientras /api/simulate/compare de este request no ha respondido. /api/sequence tarda varios
+   * segundos y, si corre en paralelo, el compare supera su timeout y la UI cae a "precalculado".
+   */
+  paused?: boolean;
 }
 
 const PATH_ORDER = ["allAtOnce", "nudoceroSequence", "truckBayOnly"] as const;
@@ -55,7 +60,7 @@ function humanizePreset(key: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-export function SequencePanel({ request, enabled }: SequencePanelProps) {
+export function SequencePanel({ request, enabled, paused = false }: SequencePanelProps) {
   const [seq, setSeq] = useState<SequenceResponse | null>(null);
   const [sens, setSens] = useState<SensitivityResponse | null>(null);
   const reqKey = JSON.stringify([
@@ -70,6 +75,7 @@ export function SequencePanel({ request, enabled }: SequencePanelProps) {
       setSeq(null);
       return;
     }
+    if (paused) return;
     let cancelled = false;
     getSequence(request).then((r) => {
       if (!cancelled) setSeq(r);
@@ -78,13 +84,14 @@ export function SequencePanel({ request, enabled }: SequencePanelProps) {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, reqKey]);
+  }, [enabled, paused, reqKey]);
 
   useEffect(() => {
     if (!enabled) {
       setSens(null);
       return;
     }
+    if (paused || sens) return;
     let cancelled = false;
     getSensitivity().then((r) => {
       if (!cancelled) setSens(r);
@@ -92,7 +99,8 @@ export function SequencePanel({ request, enabled }: SequencePanelProps) {
     return () => {
       cancelled = true;
     };
-  }, [enabled]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, paused]);
 
   const paths = useMemo(
     () => (seq ? PATH_ORDER.filter((k) => seq.paths[k]).map((k) => ({ key: k, ...seq.paths[k] })) : []),

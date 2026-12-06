@@ -149,6 +149,8 @@ export function NudoCeroWorkspace() {
   // Simulation result (immediately hydrated synchronously with deterministic local engine so zero blank states)
   const [sim, setSim] = useState<CompareSimulationResponse>(() => runLocalComparison(initialPreset.request));
   const [isSimulating, setIsSimulating] = useState(false);
+  // Request al que corresponde `sim` (para no lanzar /api/sequence en paralelo al compare)
+  const [simRequest, setSimRequest] = useState<SimulationRequest | null>(null);
   // false hasta que resuelve el primer compare (API o fallback local): evita mostrar cifras provisorias
   // del motor local que luego saltan, y evita el mismatch de hidratación de computeTimeMs.
   const [hasFirstResult, setHasFirstResult] = useState(false);
@@ -258,6 +260,7 @@ export function NudoCeroWorkspace() {
         }
       }
       setSim(data);
+      setSimRequest(request);
       setSimMode(mode);
       simModeRef.current = mode;
       setBackendMode(mode);
@@ -1075,7 +1078,11 @@ export function NudoCeroWorkspace() {
                   </div>
 
                   {/* Secuencia de obra + robustez (extras API, ocultos sin backend) */}
-                  <SequencePanel request={request} enabled={backendMode === "fastapi_live"} />
+                  <SequencePanel
+                    request={request}
+                    enabled={backendMode === "fastapi_live"}
+                    paused={isSimulating || simRequest !== request}
+                  />
 
                   {/* Construction & Reinforcement Sliders */}
                   <div className="rounded-xl border border-slate-800 bg-[#0f1522] p-3.5 space-y-3">
