@@ -6,63 +6,71 @@ interface Nud0LogoProps {
   tone?: "dark" | "light";
   size?: "sm" | "md" | "lg";
   className?: string;
+  showWordmark?: boolean;
 }
 
-const HEIGHT_CLASS: Record<NonNullable<Nud0LogoProps["size"]>, string> = {
-  sm: "h-5",
-  md: "h-6",
-  lg: "h-8",
+const MARK_SIZE: Record<NonNullable<Nud0LogoProps["size"]>, string> = {
+  sm: "h-5 w-5",
+  md: "h-6 w-6",
+  lg: "h-8 w-8",
+};
+
+const TEXT_SIZE: Record<NonNullable<Nud0LogoProps["size"]>, string> = {
+  sm: "text-[18px] leading-none tracking-[-0.04em]",
+  md: "text-[22px] leading-none tracking-[-0.045em]",
+  lg: "text-[28px] leading-none tracking-[-0.05em]",
 };
 
 /**
- * Logo oficial de nud0 — Propuesta 01 "Cero Desatado".
- * Tipografía geométrica moderna (Space Grotesk) + "0" con arco superior abierto en verde:
- * el nudo cerrado se libera en flujo continuo.
+ * Nueva identidad visual nud0 — "Enlace Desatado".
+ * Símbolo arquitectónico de dos rampas viales que se desanudan sin cruce de fricción
+ * alrededor de un nodo de secuenciación en índigo (#4C5CC8).
  */
-export function Nud0Logo({ tone = "dark", size = "md", className = "" }: Nud0LogoProps) {
-  const ink = tone === "light" ? "#0B0C0E" : "#F3F4F6";
-  const accent = tone === "light" ? "#16A34A" : "#22C55E";
+export function Nud0Logo({
+  tone = "dark",
+  size = "md",
+  className = "",
+  showWordmark = true,
+}: Nud0LogoProps) {
+  const isLight = tone === "light";
+  const plateBg = isLight ? "#0E0E12" : "#F7F7F9";
+  const pathInk = isLight ? "#F7F7F9" : "#0E0E12";
+  const nodeAccent = isLight ? "#8893E8" : "#4C5CC8";
+  const wordmarkColor = isLight ? "text-[#0E0E12]" : "text-[#F7F7F9]";
 
   return (
     <span
-      className={`inline-flex items-center select-none ${className}`}
+      className={`group inline-flex items-center gap-2 select-none ${className}`}
       aria-label="nud0"
     >
       <svg
-        viewBox="0 0 156 48"
+        viewBox="0 0 24 24"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className={`${HEIGHT_CLASS[size]} w-auto`}
+        className={`${MARK_SIZE[size]} shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]`}
         role="img"
         aria-hidden="true"
       >
-        <text
-          x="2"
-          y="37"
-          fill={ink}
-          fontFamily="var(--font-space-grotesk), 'Space Grotesk', system-ui, sans-serif"
-          fontWeight="700"
-          fontSize="38"
-          letterSpacing="-1.9"
-        >
-          nud
-        </text>
-        <g transform="translate(81, 6)">
-          <path
-            d="M18 3.5C9.4 3.5 3.5 9.8 3.5 18C3.5 26.2 9.4 32.5 18 32.5C26.6 32.5 32.5 26.2 32.5 18"
-            stroke={ink}
-            strokeWidth="4.6"
-            strokeLinecap="round"
-          />
-          <path
-            d="M22.2 4.8C27.5 6.4 31.2 10.8 32.2 16.2"
-            stroke={accent}
-            strokeWidth="4.6"
-            strokeLinecap="round"
-          />
-          <circle cx="31.2" cy="5.8" r="2.7" fill={accent} />
-        </g>
+        <rect x="2" y="2" width="20" height="20" rx="4.5" fill={plateBg} />
+        <path
+          d="M2 12C8 12 10 8 12 2"
+          stroke={pathInk}
+          strokeWidth="2.55"
+          strokeLinecap="round"
+        />
+        <path
+          d="M12 22C14 16 16 12 22 12"
+          stroke={pathInk}
+          strokeWidth="2.55"
+          strokeLinecap="round"
+        />
+        <circle cx="12" cy="12" r="2.35" fill={nodeAccent} />
       </svg>
+      {showWordmark && (
+        <span className={`font-sans font-extrabold ${TEXT_SIZE[size]} ${wordmarkColor}`}>
+          nud<span className={isLight ? "text-[#3A48B8]" : "text-[#8893E8]"}>0</span>
+        </span>
+      )}
     </span>
   );
 }

@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "nud0 — Gemelo digital de movilidad urbana · El Cortijo / Vespucio Norte";
+export const alt = "nud0 — Gemelo digital determinista · El Cortijo / Vespucio Norte";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -15,58 +15,62 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#0B0C0E",
-          color: "#F3F4F6",
+          backgroundColor: "#0E0E12",
+          color: "#F7F7F9",
           padding: "56px 64px",
           fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif",
-          border: "1px solid #22262C",
+          border: "1px solid #1B1B22",
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "2px" }}>
-              <span style={{ fontSize: "34px", fontWeight: 700, letterSpacing: "-0.05em", color: "#F3F4F6" }}>
-                nud
+          <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="2" width="20" height="20" rx="4.5" fill="#F7F7F9" />
+              <path d="M2 12C8 12 10 8 12 2" stroke="#0E0E12" strokeWidth="2.55" strokeLinecap="round" />
+              <path d="M12 22C14 16 16 12 22 12" stroke="#0E0E12" strokeWidth="2.55" strokeLinecap="round" />
+              <circle cx="12" cy="12" r="2.35" fill="#4C5CC8" />
+            </svg>
+            <div style={{ display: "flex", alignItems: "baseline", gap: "14px" }}>
+              <span style={{ fontSize: "34px", fontWeight: 800, letterSpacing: "-0.045em", color: "#F7F7F9" }}>
+                nud0
               </span>
-              <svg width="32" height="32" viewBox="0 0 44 44" fill="none">
-                <path d="M22 4C11.5 4 4 11.8 4 22C4 32.2 11.5 40 22 40C32.5 40 40 32.2 40 22" stroke="#F3F4F6" strokeWidth="5.5" strokeLinecap="round" />
-                <path d="M27.2 5.6C33.6 7.6 38.2 13 39.5 19.6" stroke="#22C55E" strokeWidth="5.5" strokeLinecap="round" />
-                <circle cx="38.2" cy="7.2" r="3.4" fill="#22C55E" />
-              </svg>
+              <span style={{ fontSize: "19px", color: "#A8A8B2" }}>
+                El Cortijo / Autopista Vespucio Norte
+              </span>
             </div>
-            <span style={{ fontSize: "20px", color: "#9CA3AF" }}>
-              El Cortijo / Autopista Vespucio Norte
-            </span>
           </div>
           <span
             style={{
-              fontSize: "18px",
-              color: "#9CA3AF",
-              border: "1px solid #22262C",
-              borderRadius: "8px",
+              fontSize: "15px",
+              fontWeight: 600,
+              letterSpacing: "0.06em",
+              textTransform: "uppercase",
+              color: "#8893E8",
+              border: "1px solid #2A2A34",
+              borderRadius: "6px",
               padding: "8px 14px",
-              backgroundColor: "#121417",
+              backgroundColor: "#17171C",
             }}
           >
-            Hack Infra Futuro 2026 · Track 02 Patagónica
+            HACK INFRA FUTURO 2026 · TRACK 02 PATAGÓNICA
           </span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "18px", maxWidth: "980px" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "18px", maxWidth: "1000px" }}>
           <div
             style={{
-              fontSize: "58px",
-              fontWeight: 700,
-              lineHeight: 1.08,
-              letterSpacing: "-0.03em",
+              fontSize: "64px",
+              fontWeight: 800,
+              lineHeight: 1.04,
+              letterSpacing: "-0.04em",
               color: "#FFFFFF",
             }}
           >
             No elijas una obra, elige una secuencia.
           </div>
-          <div style={{ fontSize: "24px", lineHeight: 1.4, color: "#9CA3AF" }}>
-            Gemelo digital determinista (CTM multiclase sobre 23 arcos reales de OSM) que mide
-            congestión, traslado de fila, impacto durante la construcción y retorno vial.
+          <div style={{ fontSize: "23px", lineHeight: 1.4, color: "#A8A8B2" }}>
+            Gemelo digital CTM determinista sobre 23 arcos reales de OSM: mide congestión, traslado
+            de fila (spillback), costo oculto en obra y retorno vial.
           </div>
         </div>
 
@@ -74,7 +78,7 @@ export default function OpenGraphImage() {
           style={{
             display: "flex",
             gap: "16px",
-            borderTop: "1px solid #22262C",
+            borderTop: "1px solid #2A2A34",
             paddingTop: "28px",
           }}
         >
@@ -83,15 +87,17 @@ export default function OpenGraphImage() {
               flex: 1,
               display: "flex",
               flexDirection: "column",
-              backgroundColor: "#121417",
-              border: "1px solid #22262C",
-              borderRadius: "10px",
+              backgroundColor: "#17171C",
+              border: "1px solid #2A2A34",
+              borderRadius: "8px",
               padding: "18px 22px",
             }}
           >
-            <span style={{ fontSize: "16px", color: "#9CA3AF" }}>Solo bahía de camiones</span>
-            <span style={{ fontSize: "34px", fontWeight: 700, color: "#22C55E", marginTop: "4px" }}>
-              51,1 s → 15,2 s
+            <span style={{ fontSize: "13px", letterSpacing: "0.06em", textTransform: "uppercase", color: "#A8A8B2" }}>
+              AHORRO POST-OBRA
+            </span>
+            <span style={{ fontSize: "34px", fontWeight: 800, color: "#35C98A", marginTop: "6px" }}>
+              14.600 h-p/mes
             </span>
           </div>
 
@@ -100,15 +106,17 @@ export default function OpenGraphImage() {
               flex: 1,
               display: "flex",
               flexDirection: "column",
-              backgroundColor: "#121417",
-              border: "1px solid #22262C",
-              borderRadius: "10px",
+              backgroundColor: "#17171C",
+              border: "1px solid #2A2A34",
+              borderRadius: "8px",
               padding: "18px 22px",
             }}
           >
-            <span style={{ fontSize: "16px", color: "#9CA3AF" }}>Payback vial con refuerzo</span>
-            <span style={{ fontSize: "34px", fontWeight: 700, color: "#F3F4F6", marginTop: "4px" }}>
-              35,9 m → 0,7 m
+            <span style={{ fontSize: "13px", letterSpacing: "0.06em", textTransform: "uppercase", color: "#A8A8B2" }}>
+              DEMORA RED · PAYBACK
+            </span>
+            <span style={{ fontSize: "34px", fontWeight: 800, color: "#8893E8", marginTop: "6px" }}>
+              49 s → 20 s · &lt;1 mes
             </span>
           </div>
 
@@ -117,15 +125,17 @@ export default function OpenGraphImage() {
               flex: 1,
               display: "flex",
               flexDirection: "column",
-              backgroundColor: "#121417",
-              border: "1px solid #22262C",
-              borderRadius: "10px",
+              backgroundColor: "#17171C",
+              border: "1px solid #2A2A34",
+              borderRadius: "8px",
               padding: "18px 22px",
             }}
           >
-            <span style={{ fontSize: "16px", color: "#9CA3AF" }}>Anti-spillback y permisos</span>
-            <span style={{ fontSize: "34px", fontWeight: 700, color: "#F59E0B", marginTop: "4px" }}>
-              192 comb. · Croma
+            <span style={{ fontSize: "13px", letterSpacing: "0.06em", textTransform: "uppercase", color: "#A8A8B2" }}>
+              ANTI-SPILLBACK · CROMA
+            </span>
+            <span style={{ fontSize: "34px", fontWeight: 800, color: "#F5A623", marginTop: "6px" }}>
+              192 comb. · 96 desc.
             </span>
           </div>
         </div>

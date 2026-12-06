@@ -89,12 +89,12 @@ function Intervention({ c }: { c: InterventionCard }) {
 export function SectorInfoCard({ data, target, onClose }: { data: SectorData; target: InfoTarget; onClose: () => void }) {
   const cards = target.kind === "interventions" ? data.interventions.filter((c) => target.ids.includes(c.id)) : [];
   return (
-    <div className="pointer-events-auto absolute right-2.5 top-12 z-20 max-h-[80%] w-[min(92%,340px)] overflow-y-auto rounded-xl border border-white/10 bg-[#0B0C0E]/95 p-3 text-slate-200 shadow-2xl backdrop-blur">
-      <div className="mb-1 flex items-start justify-between gap-2">
-        <span className="text-[10px] uppercase tracking-widest text-amber-300">
+    <div className="pointer-events-auto animate-surface-enter absolute right-2.5 top-12 z-20 max-h-[80%] w-[min(92%,340px)] overflow-y-auto rounded-[10px] border border-[#2a2a34] bg-[#0e0e12]/96 p-3.5 text-[#f7f7f9] shadow-2xl backdrop-blur-md">
+      <div className="mb-1.5 flex items-start justify-between gap-2">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8893e8]">
           {target.kind === "sector" ? "Sector" : target.kind === "mall" ? "Proyecto" : "Intervención"}
         </span>
-        <button onClick={onClose} aria-label="Cerrar ficha" className="text-slate-400 hover:text-white">
+        <button onClick={onClose} aria-label="Cerrar ficha" className="text-[#a8a8b2] hover:text-white">
           <X size={14} />
         </button>
       </div>

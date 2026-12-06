@@ -100,12 +100,12 @@ export function DemoGuideOverlay({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`no-print fixed bottom-3 right-3 z-40 inline-flex items-center gap-2 rounded-lg border border-[#22262C] bg-[#121417]/95 px-2.5 py-1.5 text-xs text-[#9CA3AF] hover:border-[#303640] hover:text-[#F3F4F6] ${className}`}
+        className={`no-print pressable fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-[8px] border border-[#2a2a34] bg-[#17171c]/95 px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-[#a8a8b2] shadow-lg backdrop-blur-sm hover:border-[#8893e8] hover:text-[#f7f7f9] ${className}`}
         title="Mostrar guía de presentador (tecla G)"
         aria-expanded={false}
       >
         <span>Guía de mesa</span>
-        <kbd className="rounded border border-[#22262C] bg-[#171A1F] px-1.5 py-0.5 font-mono text-[10px] text-[#9CA3AF]">
+        <kbd className="rounded border border-[#2a2a34] bg-[#0a0a0e] px-1.5 py-0.5 font-mono text-[10px] text-[#8893e8]">
           G
         </kbd>
       </button>
@@ -115,7 +115,7 @@ export function DemoGuideOverlay({
   return (
     <aside
       aria-label="Guía rápida de presentador"
-      className={`no-print fixed bottom-3 right-3 z-40 w-[400px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-[#22262C] bg-[#121417] text-[#F3F4F6] shadow-2xl ${className}`}
+      className={`no-print animate-surface-enter fixed bottom-4 right-4 z-40 w-[400px] max-w-[calc(100vw-1.5rem)] rounded-[12px] border border-[#2a2a34] bg-[#0e0e12] text-[#f7f7f9] shadow-2xl ${className}`}
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-3 border-b border-[#22262C] px-4 py-3">

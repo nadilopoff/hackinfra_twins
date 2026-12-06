@@ -2,11 +2,15 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowUpRight,
   Check,
   ChevronDown,
   ChevronUp,
+  Copy,
+  Download,
   FileText,
   Link2,
+  Monitor,
   Moon,
   Pause,
   Play,
@@ -16,7 +20,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   Smartphone,
-  Sun,
   Volume2,
   VolumeX,
   Zap,
@@ -41,6 +44,7 @@ import {
 } from "@/lib/api";
 import { buildLocalFicha, runLocalComparison } from "@/lib/localSim";
 import { buildShareableScenarioUrl, decodeScenarioFromSearchParams } from "@/lib/reproUrl";
+import { judgeUrl } from "@/lib/remote";
 import {
   CompareSimulationResponse,
   FichaResponse,
@@ -54,19 +58,19 @@ import {
 } from "@/types/contract";
 import { DemoGuideOverlay } from "@/components/DemoGuideOverlay";
 import { FichaModal } from "@/components/FichaModal";
+import { JudgeMoment } from "@/components/JudgeMoment";
 import { Nud0Logo } from "@/components/Nud0Logo";
 import { PaybackChart } from "@/components/PaybackChart";
 import { PerksStatusBar } from "@/components/PerksStatusBar";
-import { JudgeMoment } from "@/components/JudgeMoment";
-import { judgeUrl } from "@/lib/remote";
 import { QrRemoteModal } from "@/components/QrRemoteModal";
 import { RobustnessPanel } from "@/components/RobustnessPanel";
 import { SequenceChart } from "@/components/SequenceChart";
 import { TrafficMapCanvas } from "@/components/TrafficMapCanvas";
 
 type StoryAct = "A" | "B" | "C";
-type DetailTab = "kpis" | "sequence" | "terreno" | "optimizer";
+type DetailTab = "sequence" | "kpis" | "terreno" | "optimizer";
 type JudgeChoiceKey = "none" | "sin_pista" | "obra_sin_plan" | "mall25" | "custom";
+type PhonePriority = "Menos taco" | "Menos plata" | "Menos molestia en la obra";
 
 interface CameraState {
   center: [number, number];
@@ -101,7 +105,7 @@ function formatKmOrM(meters: number) {
 
 function formatPaybackLabel(months: number) {
   if (months >= 999) return ">60 meses";
-  if (months < 1) return "menos de 1 mes";
+  if (months < 1) return "< 1 mes";
   return `${months.toFixed(1).replace(".", ",")} meses`;
 }
 
@@ -117,7 +121,7 @@ export function NudoCeroWorkspace() {
   const [judgeChoice, setJudgeChoice] = useState<JudgeChoiceKey>("none");
   const [request, setRequest] = useState<SimulationRequest>(optimalRequest);
 
-  // Collapsible deep-dive panel ("Ver detalle" — hidden by default for maximum clarity)
+  // Collapsible technical deep-dive drawer directly under the twin stage
   const [showDetails, setShowDetails] = useState<boolean>(false);
   const [detailTab, setDetailTab] = useState<DetailTab>("sequence");
   const [projectorMode, setProjectorMode] = useState<boolean>(false);
@@ -142,21 +146,51 @@ export function NudoCeroWorkspace() {
   const [isParsingWhatIf, setIsParsingWhatIf] = useState(false);
   const [whatIfNote, setWhatIfNote] = useState<string | null>(null);
 
-  // Modals & voice
+  // Modals, voice & interactive landing preview state
   const [fichaOpen, setFichaOpen] = useState(false);
   const [fichaData, setFichaData] = useState<FichaResponse>(() =>
     buildLocalFicha(runLocalComparison(optimalRequest))
   );
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [phoneSyncOn, setPhoneSyncOn] = useState(true);
+  const [phonePriority, setPhonePriority] = useState<PhonePriority>("Menos taco");
+  const [judgeFeedback, setJudgeFeedback] = useState<string>("");
 
-  // QR Remote Control state (Seba's /api/remote/*)
+  // QR Remote Control state (/api/remote/*)
   const [qrOpen, setQrOpen] = useState(false);
   const [remoteSession, setRemoteSession] = useState<RemoteSessionState | null>(null);
   const [remoteLoading, setRemoteLoading] = useState(false);
   const [remoteBanner, setRemoteBanner] = useState<string | null>(null);
   const lastSeqRef = useRef<number>(0);
+
+  // Progressive scroll reveal observer
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const targets = Array.from(document.querySelectorAll(".reveal-on-scroll, .reveal-phone"));
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) {
+      targets.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.12 }
+    );
+    targets.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   // Reflect projector mode on <html>
   useEffect(() => {
@@ -211,7 +245,7 @@ export function NudoCeroWorkspace() {
     };
   }, []);
 
-  // Run compare first, then sequence (clean sequencing per Seba's QA fix 3be940b)
+  // Run compare first, then sequence
   useEffect(() => {
     let cancelled = false;
     setIsSimulating(true);
@@ -233,7 +267,7 @@ export function NudoCeroWorkspace() {
     };
   }, [request]);
 
-  // Poll QR Remote session every 1.2s while active so judge's phone drives the big screen live
+  // Poll QR Remote session every 1.2s while active
   useEffect(() => {
     const sid = remoteSession?.sessionId;
     if (!sid) return;
@@ -277,17 +311,16 @@ export function NudoCeroWorkspace() {
 
           if (next.choice === "optimizer") {
             setJudgeChoice("custom");
-            // Momento juez: zoom a El Cortijo para que se vea el antes / después de la fila
             setCamera({ center: [-70.6962, -33.3672], zoom: 15.3, bearing: -8, pitch: 24 });
           }
           setRemoteBanner(
             next.optimizer && next.stage !== "social"
               ? `Optimizador · ${next.optimizer.objectiveLabel.toLowerCase()}: ${next.optimizer.winner?.label ?? "ninguna combinación cumple"}`
               : next.stage === "social"
-              ? "Lo que gana la gente"
-              : next.question
-              ? `Pregunta del juez: “${next.question}”`
-              : `Juez seleccionó: ${next.label}`
+                ? "Lo que gana la gente"
+                : next.question
+                  ? `Pregunta del juez: “${next.question}”`
+                  : `Juez seleccionó: ${next.label}`
           );
         }
       } catch {
@@ -312,9 +345,9 @@ export function NudoCeroWorkspace() {
     return () => clearInterval(iv);
   }, [isPlaying, playbackSpeed, totalFrames]);
 
-  // Actions for Acts A / B / C and the 3 "El juez decide" buttons
+  // Actions for Acts A / B / C and live scenario controls
   const goToAct = useCallback(
-    (nextAct: StoryAct) => {
+    (nextAct: StoryAct, scrollToTwin = false) => {
       setAct(nextAct);
       if (nextAct === "A") {
         setJudgeChoice("none");
@@ -324,6 +357,9 @@ export function NudoCeroWorkspace() {
           setJudgeChoice("none");
           setRequest(optimalRequest);
         }
+      }
+      if (scrollToTwin && typeof document !== "undefined") {
+        document.getElementById("gemelo")?.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     },
     [judgeChoice, optimalRequest]
@@ -335,10 +371,10 @@ export function NudoCeroWorkspace() {
       setWhatIfNote(null);
       setFrameIdx(28);
       if (choice === "sin_pista") {
-        setRequest(DEMO_PRESETS[0].request); // Preset 1: Acceso sin pista -> movedCongestion=true
+        setRequest(DEMO_PRESETS[0].request);
         setAct("C");
       } else if (choice === "obra_sin_plan") {
-        setRequest(DEMO_PRESETS[1].request); // Preset 2: Obra diurna 2 pistas sin refuerzo
+        setRequest(DEMO_PRESETS[1].request);
         setAct("B");
         setActBWithPlan(false);
       } else if (choice === "mall25") {
@@ -365,7 +401,7 @@ export function NudoCeroWorkspace() {
     [applyJudgeChoice]
   );
 
-  // Instant zero-lag keyboard shortcuts: A/B/C (or 1/2/3), Space, P
+  // Instant keyboard shortcuts: A/B/C (or 1/2/3), Space, P
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
@@ -415,8 +451,10 @@ export function NudoCeroWorkspace() {
     }
   };
 
-  // El celular no alcanza el notebook de la mesa: en local el QR apunta a la web pública (judgeUrl)
-  const remoteUrl = useMemo(() => (remoteSession?.sessionId ? judgeUrl(remoteSession.sessionId) : ""), [remoteSession?.sessionId]);
+  const remoteUrl = useMemo(
+    () => (remoteSession?.sessionId ? judgeUrl(remoteSession.sessionId) : ""),
+    [remoteSession?.sessionId]
+  );
 
   const handleOpenFicha = async () => {
     const res = await generateFicha(sim);
@@ -488,6 +526,18 @@ export function NudoCeroWorkspace() {
     setIsOptimizing(false);
   };
 
+  const handleCopySummary = async () => {
+    const summaryText = `nud0 · El Cortijo / Vespucio Norte (CTM semilla ${request.seed}, hash ${sim.reproducibleHash.slice(0, 8)}): Hoy ${formatKmOrM(basePhase.kpis.maxQueueMeters)} de fila y ${Math.round(basePhase.kpis.avgDelaySec)} s/veh. Con Plan de Refuerzo: obra ${rawLost.toLocaleString("es-CL")} → ${reinfLost.toLocaleString("es-CL")} h-persona (−${workSavedPct}%), post-obra ${Math.round(postPhase.kpis.avgDelaySec)} s/veh, +${Math.round(sim.payback.monthlySavedHoursPost).toLocaleString("es-CL")} h-persona/mes ahorradas, payback ${formatPaybackLabel(sim.payback.paybackMonthsReinforced)}, ¿movió el taco? ${movedPost ? "SÍ" : "NO"}.`;
+    try {
+      await navigator.clipboard.writeText(summaryText);
+    } catch {
+      // Ignore clipboard restriction
+    }
+    setCopiedSummary(true);
+    setJudgeFeedback("Resumen ejecutivo CTM copiado al portapapeles.");
+    setTimeout(() => setCopiedSummary(false), 2200);
+  };
+
   // Derive active map phases cleanly for Acts A / B / C
   const basePhase = sim.phases.base;
   const rawPhase = sim.phases.construction_raw;
@@ -511,842 +561,1599 @@ export function NudoCeroWorkspace() {
   const troncalPost = postPhase.spillback.byCorridor.find((c) => c.id === "vespucio_troncal");
   const busesPerHour = groundTruth.transit?.busesPerHourCaleteraEb ?? 20;
   const busRoutesCount = groundTruth.transit?.routesAtFrontStops?.length ?? 11;
+  const metroDistanceM = groundTruth.transit?.metro?.distanceM ?? 333;
   const rawLost = Math.round(sim.payback.constructionLostHoursRaw);
   const reinfLost = Math.round(sim.payback.constructionLostHoursReinforced);
   const workSavedPct = rawLost > 0 ? Math.round(((rawLost - reinfLost) / rawLost) * 100) : 0;
   const movedPost = postPhase.spillback.movedCongestion;
+  const monthlySaved = Math.round(sim.payback.monthlySavedHoursPost);
+  const vstClp = groundTruth.socialPrices?.vstUrbanInVehicleClpPerPaxHour ?? 3338;
+  const tagP8 = groundTruth.tagTariffs[0];
+  const mallInvestment = groundTruth.sponsor?.mallProject?.investmentMUsd ?? 25.2;
+  const walmartUf = groundTruth.legal?.privateMitigationPrecedent?.privatePaymentToConcessionaireUf ?? 98483;
 
   const demandCars = Math.round(request.demandProfile.carsPerHour * (request.demandProfile.peakMultiplier ?? 1));
   const demandTrucks = Math.round(request.demandProfile.trucksPerHour * (request.demandProfile.peakMultiplier ?? 1));
 
-  const borderCls = projectorMode ? "border-[#D4D8E0]" : "border-[#22262C]";
-  const surfaceCls = projectorMode ? "bg-white" : "bg-[#121417]";
-  const mutedCls = projectorMode ? "text-slate-600" : "text-[#9CA3AF]";
+  // Hero KPI content per act (animated cleanly on change)
+  const kpiKey = `${act}-${actBWithPlan ? "plan" : "raw"}-${judgeChoice}-${movedPost ? "moved" : "ok"}`;
+
+  const heroKpi = useMemo(() => {
+    if (act === "A") {
+      return {
+        eyebrow: "FILA HORA PUNTA · EL CORTIJO",
+        value: formatKmOrM(basePhase.kpis.maxQueueMeters),
+        tone: "text-[var(--vermilion)]",
+        sub: `${formatMinSec(caleteraBase?.baseDelaySec ?? basePhase.kpis.avgDelaySec)} de demora en caletera con ${busesPerHour} buses/h Red Movilidad atrapados.`,
+        minis: [
+          { label: "DEMORA RED", val: `${Math.round(basePhase.kpis.avgDelaySec)} s/veh`, tone: "text-[var(--ink)]" },
+          { label: "BUSES ATRAPADOS", val: `${busesPerHour} buses/h (${busRoutesCount} rec.)`, tone: "text-[var(--ink)]" },
+          { label: "¿MOVIÓ EL TACO?", val: "LÍNEA BASE", tone: "text-[var(--vermilion)]" },
+        ],
+      };
+    }
+    if (act === "B") {
+      return {
+        eyebrow: actBWithPlan ? "OBRA · CON PLAN DE REFUERZO" : "OBRA · SIN PLAN (DIURNA)",
+        value: `${(actBWithPlan ? reinfLost : rawLost).toLocaleString("es-CL")} h`,
+        tone: actBWithPlan ? "text-[var(--green)]" : "text-[var(--vermilion)]",
+        sub: actBWithPlan
+          ? `Horas-persona perdidas en obra: baja −${workSavedPct}% frente a construir sin plan (${rawLost.toLocaleString("es-CL")} h).`
+          : `Faena diurna sin mitigación colapsa el nudo y empuja el payback vial a ${formatPaybackLabel(sim.payback.paybackMonthsRaw)}.`,
+        minis: [
+          {
+            label: "PAYBACK VIAL",
+            val: `${formatPaybackLabel(sim.payback.paybackMonthsRaw)} → ${formatPaybackLabel(sim.payback.paybackMonthsReinforced)}`,
+            tone: "text-[var(--green)]",
+          },
+          {
+            label: "DEMORA EN OBRA",
+            val: `${Math.round((actBWithPlan ? reinfPhase : rawPhase).kpis.avgDelaySec)} s/veh`,
+            tone: actBWithPlan ? "text-[var(--amber)]" : "text-[var(--vermilion)]",
+          },
+          {
+            label: "¿MOVIÓ EL TACO?",
+            val: movedPost ? "SÍ · TRONCAL" : "NO",
+            tone: movedPost ? "text-[var(--vermilion)]" : "text-[var(--green)]",
+          },
+        ],
+      };
+    }
+    if (movedPost) {
+      return {
+        eyebrow: "ALERTA · LA TRAMPA DEL ACCESO SIMPLE",
+        value: `${Math.round(troncalPost?.phaseDelaySec ?? 290)} s/veh`,
+        tone: "text-[var(--vermilion)]",
+        sub: `Sin pista de desaceleración el frenazo rebalsa Vespucio Troncal (${Math.round(troncalPost?.baseDelaySec ?? 25)} s → ${Math.round(troncalPost?.phaseDelaySec ?? 290)} s/veh).`,
+        minis: [
+          {
+            label: "DEMORA MEDIA RED",
+            val: `${Math.round(basePhase.kpis.avgDelaySec)} → ${Math.round(postPhase.kpis.avgDelaySec)} s`,
+            tone: "text-[var(--vermilion)]",
+          },
+          { label: "PAYBACK VIAL", val: formatPaybackLabel(sim.payback.paybackMonthsReinforced), tone: "text-[var(--vermilion)]" },
+          { label: "¿MOVIÓ EL TACO?", val: "SÍ · SPILLBACK", tone: "text-[var(--vermilion)]" },
+        ],
+      };
+    }
+    return {
+      eyebrow: "AHORRO POST-OBRA · SECUENCIA ÓPTIMA",
+      value: monthlySaved.toLocaleString("es-CL"),
+      tone: "text-[var(--green)]",
+      sub: "horas-persona ahorradas al mes tras la obra, sin trasladar fila a la autopista.",
+      minis: [
+        {
+          label: "DEMORA MEDIA RED",
+          val: `${Math.round(basePhase.kpis.avgDelaySec)} → ${Math.round(postPhase.kpis.avgDelaySec)} s/veh`,
+          tone: "text-[var(--ink)]",
+        },
+        {
+          label: "PAYBACK CON PLAN",
+          val: formatPaybackLabel(sim.payback.paybackMonthsReinforced),
+          tone: "text-[var(--green)]",
+        },
+        { label: "¿MOVIÓ EL TACO?", val: "NO", tone: "text-[var(--green)]" },
+      ],
+    };
+  }, [
+    act,
+    actBWithPlan,
+    basePhase.kpis.avgDelaySec,
+    basePhase.kpis.maxQueueMeters,
+    busRoutesCount,
+    busesPerHour,
+    caleteraBase?.baseDelaySec,
+    monthlySaved,
+    movedPost,
+    postPhase.kpis.avgDelaySec,
+    rawLost,
+    rawPhase,
+    reinfLost,
+    reinfPhase,
+    sim.payback.paybackMonthsRaw,
+    sim.payback.paybackMonthsReinforced,
+    troncalPost?.baseDelaySec,
+    troncalPost?.phaseDelaySec,
+    workSavedPct,
+  ]);
+
+  const evidenceItems = useMemo(
+    () => [
+      {
+        title: "Valor social del tiempo",
+        label: "VALOR SOCIAL DEL TIEMPO",
+        value: `$${Math.round(vstClp).toLocaleString("es-CL")} CLP/h-persona`,
+        auth: "FUENTE: MOP · MDSF 2026",
+        chip: "Oficial · MDSF",
+      },
+      {
+        title: "Tarifas TAG P8 vigentes",
+        label: "BASE / PUNTA / SATURACIÓN",
+        value: tagP8
+          ? `$${Math.round(tagP8.offPeakClp)} / $${Math.round(tagP8.peakClp).toLocaleString("es-CL")} / $${Math.round(tagP8.saturationClp).toLocaleString("es-CL")}`
+          : "$653 / $1.306 / $1.960",
+        auth: "FUENTE: CONCESIÓN VESPUCIO NORTE",
+        chip: "Oficial · MOP TAG",
+      },
+      {
+        title: "Concesión Vespucio Norte",
+        label: "VIGENCIA CONTRATO",
+        value: "Hasta 2033",
+        auth: "FUENTE: MOP · CONCESIONES",
+        chip: "Oficial · Concesión",
+      },
+      {
+        title: "Precedente privado DS MOP 133",
+        label: "INVERSIÓN PRIVADA MITIGACIÓN",
+        value: `UF ${Math.round(walmartUf).toLocaleString("es-CL")}`,
+        auth: "FUENTE: DS MOP 133 · WALMART (BCN.CL)",
+        chip: "Precedente · DS 133",
+      },
+      {
+        title: "IMIV 60 días",
+        label: "PLAZO REVISIÓN LEGAL",
+        value: "60 días hábiles",
+        auth: "FUENTE: LEY 20.958 · DS 30 MTT · BCN.CL",
+        chip: "Regulación · DS 30",
+      },
+      {
+        title: "Proyecto Mall El Cortijo",
+        label: "INVERSIÓN PROYECTADA",
+        value: `US$ ${mallInvestment.toFixed(1).replace(".", ",")} M`,
+        auth: "FUENTE: PRENSA / CROMA (PATAGÓNICA)",
+        chip: "Oportunidad · Cofinanciamiento",
+      },
+    ],
+    [mallInvestment, tagP8, vstClp, walmartUf]
+  );
+
+  const handlePhonePreviewSelect = (prio: PhonePriority) => {
+    setPhonePriority(prio);
+    if (prio === "Menos taco") {
+      applyJudgeChoice("none");
+      setJudgeFeedback("Prioridad «Menos taco» aplicada en el gemelo: secuencia óptima activa.");
+    } else if (prio === "Menos plata") {
+      applyJudgeChoice("obra_sin_plan");
+      setJudgeFeedback("Prioridad «Menos plata» sin refuerzo: observa el salto de demora en obra.");
+    } else {
+      setRequest(optimalRequest);
+      setAct("B");
+      setActBWithPlan(true);
+      setJudgeChoice("none");
+      setJudgeFeedback("Prioridad «Menos molestia en la obra»: Plan de Refuerzo reduce 97% el daño vial.");
+    }
+  };
 
   return (
-    <div
-      className={`flex min-h-screen flex-col transition-colors duration-200 ${
-        projectorMode ? "bg-[#F4F5F7] text-[#0F172A]" : "bg-[#0B0C0E] text-[#F3F4F6]"
-      }`}
-    >
-      {/* ULTRA-CLEAN SINGLE-ROW 52px HEADER */}
-      <header
-        className={`no-print sticky top-0 z-30 border-b px-4 py-2 ${borderCls} ${
-          projectorMode ? "bg-white/95" : "bg-[#0B0C0E]/95"
-        } backdrop-blur-sm`}
-      >
-        <div className="mx-auto flex max-w-[1720px] flex-wrap items-center justify-between gap-3">
-          {/* Brand */}
-          <div className="flex items-center gap-2.5">
-            <h1 className="sr-only">nud0</h1>
-            <Nud0Logo tone={projectorMode ? "light" : "dark"} size="md" />
-            <span className={`hidden text-xs sm:inline ${mutedCls}`}>El Cortijo / Vespucio Norte</span>
-          </div>
+    <div id="top" className="min-h-screen bg-[var(--canvas)] text-[var(--ink)]">
+      {/* =====================================================================
+          1. ARCHITECTURAL STICKY NAVIGATION BAR (72px)
+         ===================================================================== */}
+      <header className="no-print sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--canvas)]/90 backdrop-blur-md">
+        <div className="nud0-container">
+          <nav className="flex min-h-[68px] flex-wrap items-center justify-between gap-4 py-2.5" aria-label="Navegación principal">
+            <a href="#top" className="inline-flex items-center gap-3">
+              <Nud0Logo tone={projectorMode ? "light" : "dark"} size="md" />
+              <span className="hidden border-l border-[var(--hairline-mid)] pl-3 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)] xl:inline">
+                El Cortijo · Vespucio Norte
+              </span>
+            </a>
 
-          {/* 3-ACT STORY NAVIGATION (A · B · C) */}
-          <div
-            className={`inline-flex items-center rounded-lg border p-0.5 ${borderCls} ${
-              projectorMode ? "bg-[#EEF0F4]" : "bg-[#121417]"
-            }`}
-            role="tablist"
-            aria-label="Actos de la historia"
-          >
-            {(
-              [
-                { id: "A" as StoryAct, label: "A · Hoy" },
-                { id: "B" as StoryAct, label: "B · La obra" },
-                { id: "C" as StoryAct, label: "C · La decisión" },
-              ] as const
-            ).map((item) => {
-              const active = act === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => goToAct(item.id)}
-                  className={`pressable rounded-md px-3.5 py-1 text-xs font-semibold ${
-                    active
-                      ? projectorMode
-                        ? "bg-[#0F172A] text-white"
-                        : "bg-[#F3F4F6] text-[#0B0C0E]"
-                      : projectorMode
-                        ? "text-slate-600 hover:text-slate-950"
-                        : "text-[#9CA3AF] hover:text-[#F3F4F6]"
-                  }`}
+            <div className="hidden items-center gap-8 lg:flex">
+              {[
+                { href: "#gemelo", label: "Gemelo A · B · C" },
+                { href: "#secuencia", label: "Secuencia" },
+                { href: "#evidencia", label: "Evidencia" },
+                { href: "#juez", label: "Modo Juez" },
+                { href: "#social", label: "Social" },
+              ].map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="text-[14px] font-semibold text-[var(--ink-body)] transition-colors duration-150 hover:text-[var(--ink)]"
                 >
                   {item.label}
-                </button>
-              );
-            })}
-          </div>
+                </a>
+              ))}
+            </div>
 
-          {/* Quiet Utility Actions */}
-          <div className="flex items-center gap-1.5">
-            <PerksStatusBar
-              compact
-              backendMode={backendMode}
-              onConnectionChange={({ mode }) => {
-                setBackendMode(mode);
-                if (mode === "fastapi_live") {
-                  Promise.all([getNetworkGraph(), getGroundTruth(), getSensitivity()]).then(
-                    ([netRes, gtRes, sensRes]) => {
-                      setNetwork(netRes.data);
-                      setGroundTruth(gtRes.data);
-                      setSensitivityData(sensRes.data);
-                    }
-                  );
-                }
-              }}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <PerksStatusBar
+                compact
+                backendMode={backendMode}
+                onConnectionChange={({ mode }) => {
+                  setBackendMode(mode);
+                  if (mode === "fastapi_live") {
+                    Promise.all([getNetworkGraph(), getGroundTruth(), getSensitivity()]).then(
+                      ([netRes, gtRes, sensRes]) => {
+                        setNetwork(netRes.data);
+                        setGroundTruth(gtRes.data);
+                        setSensitivityData(sensRes.data);
+                      }
+                    );
+                  }
+                }}
+              />
 
-            <button
-              type="button"
-              onClick={handleOpenQr}
-              className={`pressable inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium ${
-                remoteSession
-                  ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-400"
-                  : `${borderCls} ${surfaceCls} hover:border-[#303640]`
-              }`}
-              title="Abrir código QR para que el juez controle el gemelo desde su celular"
-            >
-              <QrCode className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{remoteSession ? `QR ${remoteSession.sessionId}` : "QR Juez"}</span>
-            </button>
+              <button
+                type="button"
+                onClick={handleOpenFicha}
+                className="pressable inline-flex h-8 items-center gap-1.5 rounded-[7px] bg-[var(--hairline-strong)] px-3 font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--ink)] hover:bg-[var(--indigo)] hover:text-white"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Ficha PDF</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => setProjectorMode((m) => !m)}
-              className={`pressable inline-flex h-8 w-8 items-center justify-center rounded-md border ${
-                projectorMode
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : `${borderCls} ${surfaceCls} hover:border-[#303640]`
-              }`}
-              title="Modo proyector alto contraste (tecla P)"
-              aria-label="Modo proyector"
-            >
-              {projectorMode ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
-            </button>
+              <button
+                type="button"
+                onClick={() => setProjectorMode((m) => !m)}
+                className={`pressable inline-flex h-8 items-center gap-1.5 rounded-[7px] px-3 font-mono text-[11px] font-semibold uppercase tracking-[0.05em] ${
+                  projectorMode
+                    ? "bg-[var(--indigo)] text-white"
+                    : "bg-[var(--hairline-strong)] text-[var(--ink)] hover:bg-[#48485a]"
+                }`}
+                title="Alternar modo proyector alto contraste (tecla P)"
+                aria-label="Modo proyector"
+              >
+                {projectorMode ? <Moon className="h-3.5 w-3.5" /> : <Monitor className="h-3.5 w-3.5" />}
+                <span className="hidden sm:inline">Proyector</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={handleOpenFicha}
-              className={`pressable inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-semibold ${
-                projectorMode
-                  ? "bg-[#0F172A] text-white hover:bg-slate-800"
-                  : "bg-[#F3F4F6] text-[#0B0C0E] hover:bg-white"
-              }`}
-            >
-              <FileText className="h-3.5 w-3.5" />
-              <span>Ficha</span>
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={handleOpenQr}
+                className={`pressable inline-flex h-8 items-center gap-1.5 rounded-[7px] px-3 font-mono text-[11px] font-semibold uppercase tracking-[0.05em] ${
+                  remoteSession
+                    ? "border border-[var(--green)]/60 bg-[var(--green)]/15 text-[var(--green)]"
+                    : "bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]"
+                }`}
+                title="Abrir código QR para que el juez controle el gemelo desde su celular"
+              >
+                <QrCode className="h-3.5 w-3.5" />
+                <span>{remoteSession ? `QR ${remoteSession.sessionId}` : "QR Juez"}</span>
+              </button>
+            </div>
+          </nav>
         </div>
       </header>
 
-      {/* MAIN STAGE: 70% MAP + 30% PRECISION STORY COLUMN */}
-      <main className="no-print mx-auto flex w-full max-w-[1720px] flex-1 flex-col gap-3 p-3 lg:p-4">
-        <div className="grid flex-1 gap-4 lg:grid-cols-12">
-          {/* LEFT 8 COLS: DOMINANT MAP STAGE */}
-          <section className="flex flex-col gap-2.5 lg:col-span-8">
-            <div
-              className={`grid min-h-[460px] flex-1 gap-2.5 lg:min-h-[540px] ${
-                act === "A" ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2"
-              }`}
-            >
-              {act === "A" && (
-                <TrafficMapCanvas
-                  title="Hoy · hora punta"
-                  badgeText="Fila frente a El Cortijo"
-                  badgeTone="red"
-                  network={network}
-                  edgeStates={basePhase.frames[frameIdx % basePhase.frames.length]?.edges ?? []}
-                  isPlaying={isPlaying}
-                  playbackSpeed={playbackSpeed}
-                  syncedCamera={camera}
-                  onCameraMove={setCamera}
-                  projectorMode={projectorMode}
-                  showLegend
-                  showControls
-                />
-              )}
-
-              {act === "B" && (
-                <>
-                  <TrafficMapCanvas
-                    title="Durante la obra"
-                    badgeText="Sin plan de refuerzo"
-                    badgeTone="red"
-                    network={network}
-                    edgeStates={rawPhase.frames[frameIdx % rawPhase.frames.length]?.edges ?? []}
-                    isPlaying={isPlaying}
-                    playbackSpeed={playbackSpeed}
-                    syncedCamera={camera}
-                    onCameraMove={setCamera}
-                    projectorMode={projectorMode}
-                    showLegend
-                    showControls={false}
-                    compact
-                  />
-                  <TrafficMapCanvas
-                    title="Durante la obra"
-                    badgeText="Con Plan de Refuerzo"
-                    badgeTone="amber"
-                    network={network}
-                    edgeStates={reinfPhase.frames[frameIdx % reinfPhase.frames.length]?.edges ?? []}
-                    isPlaying={isPlaying}
-                    playbackSpeed={playbackSpeed}
-                    syncedCamera={camera}
-                    onCameraMove={setCamera}
-                    projectorMode={projectorMode}
-                    showLegend={false}
-                    showControls
-                    compact
-                  />
-                </>
-              )}
-
-              {act === "C" && (
-                <>
-                  <TrafficMapCanvas
-                    title="Hoy · línea base"
-                    badgeText="Misma demanda"
-                    badgeTone="neutral"
-                    network={network}
-                    edgeStates={basePhase.frames[frameIdx % basePhase.frames.length]?.edges ?? []}
-                    isPlaying={isPlaying}
-                    playbackSpeed={playbackSpeed}
-                    syncedCamera={camera}
-                    onCameraMove={setCamera}
-                    projectorMode={projectorMode}
-                    showLegend
-                    showControls={false}
-                    compact
-                  />
-                  <TrafficMapCanvas
-                    title="Post-obra · propuesta"
-                    badgeText={movedPost ? "Mueve el taco a troncal" : "Obra terminada"}
-                    badgeTone={movedPost ? "red" : "emerald"}
-                    network={network}
-                    edgeStates={postPhase.frames[frameIdx % postPhase.frames.length]?.edges ?? []}
-                    isPlaying={isPlaying}
-                    playbackSpeed={playbackSpeed}
-                    syncedCamera={camera}
-                    onCameraMove={setCamera}
-                    projectorMode={projectorMode}
-                    showLegend={false}
-                    showControls
-                    compact
-                  />
-                </>
-              )}
-            </div>
-
-            {/* MINIMAL 38px REPRODUCIBLE PLAYBACK FOOTER */}
-            <div
-              className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-1.5 ${borderCls} ${surfaceCls}`}
-            >
-              <div className="flex flex-1 items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setIsPlaying((p) => !p)}
-                  className={`pressable inline-flex h-7 w-7 items-center justify-center rounded-md border ${borderCls}`}
-                  aria-label={isPlaying ? "Pausar" : "Reproducir"}
-                >
-                  {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                </button>
-                <span className="font-mono text-xs font-semibold tabular-nums">{formatClock(currentTSec)}</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={Math.max(1, totalFrames - 1)}
-                  value={Math.min(frameIdx, Math.max(0, totalFrames - 1))}
-                  onChange={(e) => setFrameIdx(Number(e.target.value))}
-                  aria-label="Minuto de la hora punta"
-                  className="h-1 max-w-[220px] flex-1 cursor-pointer appearance-none rounded-full bg-[#2A2F38] accent-[#F3F4F6]"
-                />
-                <button
-                  type="button"
-                  onClick={() => setPlaybackSpeed((s) => (s === 1 ? 2 : s === 2 ? 5 : 1))}
-                  className={`pressable h-6 rounded border px-1.5 font-mono text-[11px] tabular-nums ${borderCls}`}
-                >
-                  {playbackSpeed}x
-                </button>
+      <main className="no-print">
+        {/* ===================================================================
+            2. ARCHITECTURAL HERO + LIVE INTERACTIVE DIGITAL TWIN FRAME
+           =================================================================== */}
+        <section className="dotted-guide-wrap border-b border-[var(--hairline)] pb-16 pt-12 lg:pb-24 lg:pt-16">
+          <div className="nud0-container">
+            {/* Editorial Hero Header */}
+            <div className="mx-auto mb-10 max-w-4xl text-center lg:mb-12">
+              <div className="mb-5 inline-flex items-center gap-2 rounded border border-[var(--hairline-mid)] bg-[var(--side-lane)] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--indigo-light)]">
+                <span className="live-dot-pulse h-1.5 w-1.5 rounded-full bg-[var(--green)]" />
+                <span>Gemelo digital CTM · 23 arcos reales OSM · El Cortijo</span>
               </div>
 
-              <div className={`flex flex-wrap items-center gap-3 font-mono text-[11px] tabular-nums ${mutedCls}`}>
-                <span>
-                  Misma demanda: {demandCars.toLocaleString("es-CL")} autos/h · {demandTrucks} camiones/h
+              <h1 className="font-sans text-[42px] font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-[64px] lg:text-[92px]">
+                <span className="hero-line-mask">
+                  <span className="hero-line hero-line-l1 anim-line">No elijas una obra,</span>
                 </span>
-                <span title={`Hash SHA-256 reproducible: ${sim.reproducibleHash}`}>
-                  Semilla {request.seed} · {sim.reproducibleHash.slice(0, 8)}
-                  {isSimulating ? " · calculando" : ` · ${Math.round(sim.computeTimeMs)} ms`}
+                <span className="hero-line-mask">
+                  <span className="hero-line hero-line-l2 anim-line anim-line-d2">elige una secuencia.</span>
                 </span>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    if (typeof window === "undefined") return;
-                    const url = buildShareableScenarioUrl(
-                      `${window.location.origin}${window.location.pathname}`,
-                      request,
-                      focusedPhase
-                    );
-                    window.history.replaceState(null, "", url);
-                    try {
-                      await navigator.clipboard.writeText(url);
-                    } catch {
-                      // Ignore clipboard errors
-                    }
-                    setCopiedLink(true);
-                    setTimeout(() => setCopiedLink(false), 1800);
-                  }}
-                  className="inline-flex items-center gap-1 hover:text-white"
-                  title="Copiar enlace reproducible"
-                >
-                  {copiedLink ? <Check className="h-3 w-3 text-emerald-400" /> : <Link2 className="h-3 w-3" />}
-                  <span>{copiedLink ? "Copiado" : "Enlace"}</span>
-                </button>
-              </div>
+                <span className="hero-line-mask">
+                  <span className="hero-line hero-line-l3 anim-line anim-line-d3">Santiago, Vespucio Norte.</span>
+                </span>
+              </h1>
+
+              <p className="mx-auto mt-5 max-w-[700px] text-[15px] leading-[1.65] text-[var(--ink-body)] sm:text-[16px]">
+                Gemelo digital determinista sobre el nudo El Cortijo / Autopista Vespucio Norte (Conchalí). Mide congestión, traslado de fila (spillback), impacto durante la construcción y retorno vial con la misma demanda y semilla reproducible.
+              </p>
             </div>
-          </section>
 
-          {/* RIGHT 4 COLS: ONE BIG NUMBER + TWO SUPPORTS + ONE SENTENCE + "EL JUEZ DECIDE" */}
-          <aside className={`flex flex-col justify-between rounded-lg border p-5 lg:col-span-4 ${borderCls} ${surfaceCls}`}>
-            <div className="space-y-5">
-              {/* Live Remote Judge Notification (only appears when judge triggers from phone) */}
-              {remoteBanner && (
-                <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-500/35 bg-emerald-500/[0.08] px-3 py-2 text-xs text-emerald-300">
-                  <span className="flex items-center gap-1.5 truncate">
-                    <Smartphone className="h-3.5 w-3.5 shrink-0" />
-                    <span className="truncate">{remoteBanner}</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setRemoteBanner(null)}
-                    className="text-[11px] opacity-75 hover:opacity-100"
-                  >
-                    Cerrar
-                  </button>
-                </div>
-              )}
-
-              {/* ACT A · HOY */}
-              {act === "A" && (
-                <div className="space-y-4">
-                  <div>
-                    <div className="text-xs font-medium text-red-400">Acto A · Situación actual</div>
-                    <h2 className="mt-1 font-display text-xl font-bold leading-snug tracking-tight">
-                      El taco no está en la autopista, está en la puerta de El Cortijo.
-                    </h2>
-                  </div>
-
-                  <div className={`border-y py-4 ${borderCls}`}>
-                    <div className="font-display text-5xl font-bold tracking-tight tabular-nums text-red-400">
-                      {formatKmOrM(basePhase.kpis.maxQueueMeters)}
-                    </div>
-                    <div className={`mt-1 text-sm ${mutedCls}`}>
-                      de fila frente a El Cortijo en hora punta
-                    </div>
-                  </div>
-
-                  <ul className="space-y-2.5 text-sm">
-                    <li className="flex items-baseline justify-between gap-3">
-                      <span className={mutedCls}>Demora en la caletera</span>
-                      <span className="font-mono font-semibold tabular-nums">
-                        {formatMinSec(caleteraBase?.baseDelaySec ?? basePhase.kpis.avgDelaySec)} / veh
-                      </span>
-                    </li>
-                    <li className="flex items-baseline justify-between gap-3">
-                      <span className={mutedCls}>Buses Red Movilidad atrapados</span>
-                      <span className="font-mono font-semibold tabular-nums">
-                        {busesPerHour} buses/h ({busRoutesCount} recorridos)
-                      </span>
-                    </li>
-                  </ul>
-
-                  <p className={`text-sm leading-relaxed ${mutedCls}`}>
-                    Hoy la fila para entrar a El Cortijo bloquea la caletera y retrasa al transporte público.
-                  </p>
-                </div>
-              )}
-
-              {/* ACT B · LA OBRA */}
-              {act === "B" && (
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between gap-2">
+            {/* LIVE 3-COLUMN INTERACTIVE DIGITAL TWIN FRAME (#gemelo) */}
+            <div
+              id="gemelo"
+              className="anim-map scroll-mt-24 overflow-hidden rounded-[10px] border border-[var(--hairline-mid)] bg-[var(--map-well)] shadow-[0_28px_80px_rgba(0,0,0,0.45)]"
+              aria-label="Módulo interactivo del gemelo digital nud0"
+            >
+              <div className="grid grid-cols-1 xl:grid-cols-[252px_1fr_276px]">
+                {/* LEFT LANE: A·B·C ACT SELECTOR + LIVE SCENARIO CONTROLS */}
+                <div className="flex flex-col justify-between gap-5 border-b border-[var(--hairline)] bg-[var(--side-lane)] p-5 xl:border-b-0 xl:border-r">
+                  <div className="space-y-5">
                     <div>
-                      <div className="text-xs font-medium text-amber-400">Acto B · Meses de construcción</div>
-                      <h2 className="mt-1 font-display text-xl font-bold leading-snug tracking-tight">
-                        El costo que nadie mide: los meses de obra.
-                      </h2>
+                      <div className="mb-3 flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                        <span className="live-dot-pulse h-1.5 w-1.5 rounded-full bg-[var(--green)]" />
+                        <span>GEMELO CTM · 3 ACTOS</span>
+                      </div>
+
+                      <div className="flex flex-col gap-2" role="tablist" aria-label="Actos del gemelo digital">
+                        {(
+                          [
+                            {
+                              id: "A" as StoryAct,
+                              code: "A · HOY",
+                              name: "Demanda real",
+                              meta: `${formatKmOrM(basePhase.kpis.maxQueueMeters)} fila · ${busesPerHour} buses/h`,
+                            },
+                            {
+                              id: "B" as StoryAct,
+                              code: "B · LA OBRA",
+                              name: "Costo oculto",
+                              meta: `Payback ${formatPaybackLabel(sim.payback.paybackMonthsRaw)} → ${formatPaybackLabel(sim.payback.paybackMonthsReinforced)}`,
+                            },
+                            {
+                              id: "C" as StoryAct,
+                              code: "C · LA DECISIÓN",
+                              name: "Secuencia óptima",
+                              meta: `${monthlySaved.toLocaleString("es-CL")} h-p/mes · ${movedPost ? "Spillback" : "Sin spillback"}`,
+                            },
+                          ] as const
+                        ).map((tab) => {
+                          const active = act === tab.id;
+                          return (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              role="tab"
+                              aria-selected={active}
+                              onClick={() => goToAct(tab.id)}
+                              className={`pressable w-full rounded-[6px] border px-3.5 py-3 text-left transition-all duration-150 ${
+                                active
+                                  ? "border-[var(--indigo-light)] bg-[var(--indigo)] text-white shadow-[0_10px_24px_rgba(76,92,200,0.28)]"
+                                  : "border-[var(--hairline-mid)] bg-[var(--map-well)] text-[var(--ink)] hover:border-[var(--hairline-strong)]"
+                              }`}
+                            >
+                              <span
+                                className={`block font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] ${
+                                  active ? "text-white" : "text-[var(--indigo-light)]"
+                                }`}
+                              >
+                                {tab.code}
+                              </span>
+                              <span className="mt-0.5 block text-[14px] font-bold leading-snug">
+                                {tab.name}
+                              </span>
+                              <span
+                                className={`mt-1 block font-mono text-[10px] tabular-nums ${
+                                  active ? "text-[var(--indigo-bright)]" : "text-[var(--ink-muted)]"
+                                }`}
+                              >
+                                {tab.meta}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Single Clean Toggle: Sin plan vs Con Plan de Refuerzo */}
-                  <div className={`inline-flex rounded-lg border p-0.5 ${borderCls}`}>
-                    <button
-                      type="button"
-                      onClick={() => setActBWithPlan(false)}
-                      className={`pressable rounded-md px-3 py-1 text-xs font-medium ${
-                        !actBWithPlan
-                          ? "bg-red-500/20 text-red-300"
-                          : `${mutedCls} hover:text-white`
-                      }`}
-                    >
-                      Sin plan
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActBWithPlan(true)}
-                      className={`pressable rounded-md px-3 py-1 text-xs font-medium ${
-                        actBWithPlan
-                          ? "bg-emerald-500/20 text-emerald-300"
-                          : `${mutedCls} hover:text-white`
-                      }`}
-                    >
-                      Con Plan de Refuerzo
-                    </button>
-                  </div>
+                    {/* Act B Plan Toggle */}
+                    {act === "B" && (
+                      <div className="animate-surface-enter border-t border-[var(--hairline-mid)] pt-4">
+                        <div className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                          MÉTODO CONSTRUCTIVO
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5 rounded-[6px] border border-[var(--hairline-mid)] bg-[var(--map-well)] p-1">
+                          <button
+                            type="button"
+                            onClick={() => setActBWithPlan(false)}
+                            className={`pressable rounded px-2 py-1.5 font-mono text-[10px] font-semibold uppercase ${
+                              !actBWithPlan
+                                ? "bg-[var(--vermilion)]/20 text-[#ff8c7a]"
+                                : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                            }`}
+                          >
+                            Sin plan
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setActBWithPlan(true)}
+                            className={`pressable rounded px-2 py-1.5 font-mono text-[10px] font-semibold uppercase ${
+                              actBWithPlan
+                                ? "bg-[var(--green)]/20 text-[var(--green)]"
+                                : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                            }`}
+                          >
+                            Refuerzo
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
-                  <div className={`border-y py-4 ${borderCls}`}>
-                    <div className="flex items-baseline gap-2.5">
-                      <span className="font-display text-4xl font-bold tracking-tight tabular-nums">
-                        {actBWithPlan
-                          ? `${reinfLost.toLocaleString("es-CL")} h`
-                          : `${rawLost.toLocaleString("es-CL")} h`}
-                      </span>
-                      {actBWithPlan && workSavedPct > 0 && (
-                        <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-emerald-400">
-                          −{workSavedPct}%
+                    {/* Quick Scenario / Judge Controls */}
+                    <div className="border-t border-[var(--hairline-mid)] pt-4">
+                      <div className="mb-2.5 flex items-center justify-between">
+                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                          EL JUEZ DECIDE
                         </span>
+                        {judgeChoice !== "none" && (
+                          <button
+                            type="button"
+                            onClick={() => applyJudgeChoice("none")}
+                            className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[var(--indigo-light)] hover:text-[var(--ink)]"
+                          >
+                            <RotateCcw className="h-2.5 w-2.5" />
+                            Óptimo
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
+                        {[
+                          { id: "none" as JudgeChoiceKey, label: "Plan de refuerzo", tone: "indigo" },
+                          { id: "sin_pista" as JudgeChoiceKey, label: "Acceso sin pista (trampa)", tone: "red" },
+                          { id: "obra_sin_plan" as JudgeChoiceKey, label: "Obra de día sin plan", tone: "amber" },
+                          { id: "mall25" as JudgeChoiceKey, label: "Mall abierto (+25%)", tone: "green" },
+                        ].map((sc) => {
+                          const active = judgeChoice === sc.id;
+                          return (
+                            <button
+                              key={sc.id}
+                              type="button"
+                              onClick={() => applyJudgeChoice(sc.id)}
+                              className={`pressable flex w-full items-center justify-between rounded-[6px] border px-3 py-2 text-left font-mono text-[10.5px] font-semibold uppercase tracking-[0.03em] transition-all ${
+                                active
+                                  ? sc.tone === "red"
+                                    ? "border-[var(--vermilion)] bg-[var(--vermilion)]/15 text-[var(--ink)]"
+                                    : sc.tone === "amber"
+                                      ? "border-[var(--amber)] bg-[var(--amber)]/15 text-[var(--ink)]"
+                                      : sc.tone === "green"
+                                        ? "border-[var(--green)] bg-[var(--green)]/15 text-[var(--ink)]"
+                                        : "border-[var(--indigo-light)] bg-[var(--indigo)]/20 text-[var(--ink)]"
+                                  : "border-[var(--hairline-mid)] bg-transparent text-[var(--ink-body)] hover:border-[var(--hairline-strong)] hover:text-[var(--ink)]"
+                              }`}
+                            >
+                              <span className="truncate">{sc.label}</span>
+                              <span
+                                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                                  active
+                                    ? sc.tone === "red"
+                                      ? "bg-[var(--vermilion)]"
+                                      : sc.tone === "amber"
+                                        ? "bg-[var(--amber)]"
+                                        : sc.tone === "green"
+                                          ? "bg-[var(--green)]"
+                                          : "bg-[var(--indigo-light)]"
+                                    : "bg-[var(--ink-muted)]"
+                                }`}
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Mistral What-If compact input */}
+                      <form onSubmit={handleWhatIfSubmit} className="mt-3 flex gap-1.5">
+                        <input
+                          type="text"
+                          value={whatIfInput}
+                          onChange={(e) => setWhatIfInput(e.target.value)}
+                          placeholder="Pregunta What-If (Mistral)…"
+                          className="min-w-0 flex-1 rounded-[6px] border border-[var(--hairline-mid)] bg-[var(--map-well)] px-2.5 py-1.5 text-[11.5px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--indigo-light)] focus:outline-none"
+                        />
+                        <button
+                          type="submit"
+                          disabled={isParsingWhatIf}
+                          aria-label="Simular pregunta What-If"
+                          className="pressable inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)] disabled:opacity-50"
+                        >
+                          <Send className="h-3.5 w-3.5" />
+                        </button>
+                      </form>
+                      {whatIfNote && (
+                        <p className="mt-1.5 font-mono text-[10px] text-[var(--green)]">{whatIfNote}</p>
                       )}
                     </div>
-                    <div className={`mt-1 text-sm ${mutedCls}`}>
-                      horas-persona perdidas en obra ({rawLost.toLocaleString("es-CL")} → {reinfLost.toLocaleString("es-CL")})
-                    </div>
                   </div>
 
-                  <ul className="space-y-2.5 text-sm">
-                    <li className="flex items-baseline justify-between gap-3">
-                      <span className={mutedCls}>Recuperación vial</span>
-                      <span className="font-mono font-semibold tabular-nums">
-                        {formatPaybackLabel(sim.payback.paybackMonthsRaw)} →{" "}
-                        <span className="text-emerald-400">
-                          {formatPaybackLabel(sim.payback.paybackMonthsReinforced)}
-                        </span>
-                      </span>
-                    </li>
-                    <li className="flex items-center justify-between gap-3">
-                      <span className={mutedCls}>¿Movió el taco al terminar?</span>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-xs font-bold ${
-                          movedPost
-                            ? "bg-red-500/15 text-red-400"
-                            : "bg-emerald-500/15 text-emerald-400"
-                        }`}
-                      >
-                        {movedPost ? "SÍ" : "NO"}
-                      </span>
-                    </li>
-                  </ul>
-
-                  <p className={`text-sm leading-relaxed ${mutedCls}`}>
-                    No basta con elegir la obra: hay que elegir cómo se construye (faena nocturna, camiones fuera de punta, desvío y semáforos).
-                  </p>
+                  <div className="border-t border-[var(--hairline-mid)] pt-3.5 font-mono text-[10px] leading-[1.55] text-[var(--ink-muted)]">
+                    NUDO: EL CORTIJO / VESPUCIO NORTE
+                    <br />
+                    METRO LOS LIBERTADORES: {metroDistanceM} M
+                    <br />
+                    SEMILLA CTM: #{request.seed} · {sim.reproducibleHash.slice(0, 8)}
+                  </div>
                 </div>
-              )}
 
-              {/* ACT C · LA DECISIÓN */}
-              {act === "C" && (
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className={`text-xs font-medium ${movedPost ? "text-red-400" : "text-emerald-400"}`}>
-                        {movedPost ? "Alerta · La trampa del acceso simple" : "Acto C · La decisión"}
-                      </div>
-                      <h2 className="mt-1 font-display text-xl font-bold leading-snug tracking-tight">
-                        {movedPost
-                          ? "Saca la fila de la caletera… y la tira a la troncal."
-                          : "No elijas una obra, elige una secuencia."}
-                      </h2>
-                    </div>
-                  </div>
-
-                  <div className={`border-y py-4 ${borderCls}`}>
-                    {movedPost ? (
-                      <>
-                        <div className="flex items-center gap-2.5">
-                          <ShieldAlert className="h-7 w-7 text-red-500" />
-                          <span className="font-display text-3xl font-bold tracking-tight text-red-400">
-                            ¿Movió el taco? SÍ
-                          </span>
-                        </div>
-                        <div className={`mt-1.5 text-sm ${mutedCls}`}>
-                          Vespucio Troncal pasa de{" "}
-                          <span className="font-mono font-semibold text-slate-200">
-                            {Math.round(troncalPost?.baseDelaySec ?? 25)} s → {Math.round(troncalPost?.phaseDelaySec ?? 290)} s
-                          </span>{" "}
-                          por vehículo.
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <div className="font-display text-5xl font-bold tracking-tight tabular-nums text-emerald-400">
-                          {Math.round(sim.payback.monthlySavedHoursPost).toLocaleString("es-CL")}
-                        </div>
-                        <div className={`mt-1 text-sm ${mutedCls}`}>
-                          horas-persona ahorradas al mes tras la obra
-                        </div>
-                      </>
-                    )}
-                  </div>
-
-                  <ul className="space-y-2.5 text-sm">
-                    <li className="flex items-baseline justify-between gap-3">
-                      <span className={mutedCls}>Demora media de la red</span>
-                      <span className="font-mono font-semibold tabular-nums">
-                        {Math.round(basePhase.kpis.avgDelaySec)} s → {Math.round(postPhase.kpis.avgDelaySec)} s / veh
-                      </span>
-                    </li>
-                    <li className="flex items-center justify-between gap-3">
-                      <span className={mutedCls}>¿Movió el taco a otra calle?</span>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-xs font-bold ${
-                          movedPost
-                            ? "bg-red-500/15 text-red-400"
-                            : "bg-emerald-500/15 text-emerald-400"
-                        }`}
-                      >
-                        {movedPost ? <ShieldAlert className="h-3.5 w-3.5" /> : <ShieldCheck className="h-3.5 w-3.5" />}
-                        {movedPost ? "SÍ" : "NO"}
-                      </span>
-                    </li>
-                    <li className="flex items-baseline justify-between gap-3">
-                      <span className={mutedCls}>Precedente cofinanciamiento</span>
-                      <span className="font-mono text-xs font-semibold">
-                        DS MOP 133 · Walmart (UF 98.483)
-                      </span>
-                    </li>
-                  </ul>
-
-                  <p className={`text-sm leading-relaxed ${mutedCls}`}>
-                    {movedPost
-                      ? "Sin pista de desaceleración el frenazo rebalsa la autopista y la obra nunca se recupera."
-                      : "Construida con plan, la misma obra se paga en semanas, no mueve el taco y puede financiarse con la mitigación del Mall El Cortijo (US$ 25,2 M)."}
-                  </p>
-                </div>
-              )}
-
-              {/* INTERACTIVE MOMENT: "¿QUÉ CAMBIARÍAS?" (LIVE JUDGE TEST) */}
-              <div className={`space-y-2.5 border-t pt-4 ${borderCls}`}>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold">El juez decide · ¿Qué cambiarías?</span>
-                  {judgeChoice !== "none" && (
-                    <button
-                      type="button"
-                      onClick={() => applyJudgeChoice("none")}
-                      className={`inline-flex items-center gap-1 text-[11px] font-medium ${mutedCls} hover:text-white`}
+                {/* CENTER MAP WELL: LIVE MAPLIBRE SPLIT-SCREEN STAGE */}
+                <div className="relative flex flex-col bg-[var(--map-well)]">
+                  <div className="flex flex-1 flex-col p-3">
+                    <div
+                      className={`grid min-h-[470px] flex-1 gap-2.5 lg:min-h-[560px] ${
+                        act === "A" ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2"
+                      }`}
                     >
-                      <RotateCcw className="h-3 w-3" />
-                      Restaurar óptimo
-                    </button>
-                  )}
-                </div>
+                      {act === "A" && (
+                        <TrafficMapCanvas
+                          title="Hoy · hora punta"
+                          badgeText="Fila frente a El Cortijo"
+                          badgeTone="red"
+                          network={network}
+                          edgeStates={basePhase.frames[frameIdx % basePhase.frames.length]?.edges ?? []}
+                          isPlaying={isPlaying}
+                          playbackSpeed={playbackSpeed}
+                          syncedCamera={camera}
+                          onCameraMove={setCamera}
+                          projectorMode={projectorMode}
+                          showLegend
+                          showControls
+                        />
+                      )}
 
-                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-                  <button
-                    type="button"
-                    onClick={() => applyJudgeChoice("sin_pista")}
-                    className={`pressable rounded-md border px-2.5 py-2 text-left text-xs font-medium leading-tight ${
-                      judgeChoice === "sin_pista"
-                        ? "border-red-500/60 bg-red-500/15 text-red-300"
-                        : `${borderCls} hover:border-[#3F4754]`
-                    }`}
-                  >
-                    Quitar pista desaceleración
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => applyJudgeChoice("obra_sin_plan")}
-                    className={`pressable rounded-md border px-2.5 py-2 text-left text-xs font-medium leading-tight ${
-                      judgeChoice === "obra_sin_plan"
-                        ? "border-amber-500/60 bg-amber-500/15 text-amber-300"
-                        : `${borderCls} hover:border-[#3F4754]`
-                    }`}
-                  >
-                    Obra de día sin plan
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => applyJudgeChoice("mall25")}
-                    className={`pressable rounded-md border px-2.5 py-2 text-left text-xs font-medium leading-tight ${
-                      judgeChoice === "mall25"
-                        ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-300"
-                        : `${borderCls} hover:border-[#3F4754]`
-                    }`}
-                  >
-                    Mall abierto +25%
-                  </button>
-                </div>
+                      {act === "B" && (
+                        <>
+                          <TrafficMapCanvas
+                            title="Durante la obra"
+                            badgeText="Sin plan de refuerzo"
+                            badgeTone="red"
+                            network={network}
+                            edgeStates={rawPhase.frames[frameIdx % rawPhase.frames.length]?.edges ?? []}
+                            isPlaying={isPlaying}
+                            playbackSpeed={playbackSpeed}
+                            syncedCamera={camera}
+                            onCameraMove={setCamera}
+                            projectorMode={projectorMode}
+                            showLegend
+                            showControls={false}
+                            compact
+                          />
+                          <TrafficMapCanvas
+                            title="Durante la obra"
+                            badgeText="Con Plan de Refuerzo"
+                            badgeTone="amber"
+                            network={network}
+                            edgeStates={reinfPhase.frames[frameIdx % reinfPhase.frames.length]?.edges ?? []}
+                            isPlaying={isPlaying}
+                            playbackSpeed={playbackSpeed}
+                            syncedCamera={camera}
+                            onCameraMove={setCamera}
+                            projectorMode={projectorMode}
+                            showLegend={false}
+                            showControls
+                            compact
+                          />
+                        </>
+                      )}
 
-                <form onSubmit={handleWhatIfSubmit} className="flex gap-1.5">
-                  <input
-                    type="text"
-                    value={whatIfInput}
-                    onChange={(e) => setWhatIfInput(e.target.value)}
-                    placeholder="O escribe tu pregunta (Mistral)…"
-                    className={`flex-1 rounded-md border px-2.5 py-1.5 text-xs focus:outline-none ${
-                      projectorMode
-                        ? "border-[#CBD5E1] bg-white text-slate-900"
-                        : "border-[#22262C] bg-[#0B0C0E] text-[#F3F4F6] placeholder:text-[#6B7280] focus:border-[#9CA3AF]"
-                    }`}
-                  />
-                  <button
-                    type="submit"
-                    disabled={isParsingWhatIf}
-                    className={`pressable inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold disabled:opacity-50 ${
-                      projectorMode ? "bg-slate-900 text-white" : "bg-[#F3F4F6] text-[#0B0C0E]"
-                    }`}
-                  >
-                    <Send className="h-3 w-3" />
-                    <span>Probar</span>
-                  </button>
-                </form>
-
-                {whatIfNote && <div className="text-[11px] text-emerald-400">{whatIfNote}</div>}
-              </div>
-            </div>
-
-            {/* FOOTER: HONEST DISCLOSURE + VOICE + "VER DETALLE" */}
-            <div className={`mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3 ${borderCls}`}>
-              <span className={`text-[11px] ${mutedCls}`}>
-                Según el gemelo CTM, con la misma demanda.
-              </span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleVoiceBrief}
-                  className={`pressable inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium ${
-                    isSpeaking
-                      ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-400"
-                      : `${borderCls} ${mutedCls} hover:text-white`
-                  }`}
-                >
-                  {isSpeaking ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-                  <span>{isSpeaking ? "Detener" : "Voz 15s"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowDetails((d) => !d)}
-                  className={`pressable inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium ${
-                    showDetails
-                      ? projectorMode
-                        ? "border-slate-900 bg-slate-900 text-white"
-                        : "border-[#F3F4F6] bg-[#F3F4F6] text-[#0B0C0E]"
-                      : `${borderCls} ${mutedCls} hover:text-white`
-                  }`}
-                >
-                  <span>{showDetails ? "Ocultar detalle" : "Ver detalle"}</span>
-                  {showDetails ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                </button>
-              </div>
-            </div>
-          </aside>
-        </div>
-
-        {/* EXPANDABLE "VER DETALLE" TECHNICAL DEEP-DIVE (HIDDEN BY DEFAULT SO MAIN VIEW BREATHES!) */}
-        {showDetails && (
-          <section className={`animate-surface-enter rounded-lg border ${borderCls} ${surfaceCls}`}>
-            <div className={`flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 ${borderCls}`}>
-              <div className="flex flex-wrap items-center gap-1">
-                {[
-                  { id: "sequence" as DetailTab, label: "Secuencia y payback" },
-                  { id: "kpis" as DetailTab, label: "4 KPIs y corredores" },
-                  { id: "terreno" as DetailTab, label: "Terreno, permisos y Croma" },
-                  { id: "optimizer" as DetailTab, label: "Optimizador 192 comb. y robustez" },
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setDetailTab(t.id)}
-                    className={`pressable rounded-md px-3 py-1 text-xs font-medium ${
-                      detailTab === t.id
-                        ? projectorMode
-                          ? "bg-slate-900 text-white"
-                          : "bg-[#F3F4F6] text-[#0B0C0E]"
-                        : mutedCls
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-              <span className={`font-mono text-[11px] ${mutedCls}`}>
-                Profundidad técnica bajo demanda
-              </span>
-            </div>
-
-            <div className="p-4">
-              {detailTab === "sequence" && (
-                <div className="grid gap-4 lg:grid-cols-2">
-                  {sequenceData && <SequenceChart data={sequenceData} loading={isSimulating} compact />}
-                  <PaybackChart payback={sim.payback} durationMonths={request.construction.durationMonths} />
-                </div>
-              )}
-
-              {detailTab === "kpis" && (
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <div className={`grid grid-cols-2 divide-x divide-y rounded-lg border ${borderCls}`}>
-                    {[
-                      {
-                        label: "Demora promedio",
-                        val: `${Math.round(activePhaseData.kpis.avgDelaySec)} s`,
-                        base: `Base ${Math.round(basePhase.kpis.avgDelaySec)} s`,
-                      },
-                      {
-                        label: "Fila máxima",
-                        val: `${Math.round(activePhaseData.kpis.maxQueueMeters).toLocaleString("es-CL")} m`,
-                        base: `Base ${Math.round(basePhase.kpis.maxQueueMeters).toLocaleString("es-CL")} m`,
-                      },
-                      {
-                        label: "Viajes completados",
-                        val: Math.round(activePhaseData.kpis.completedTrips).toLocaleString("es-CL"),
-                        base: `Base ${Math.round(basePhase.kpis.completedTrips).toLocaleString("es-CL")}`,
-                      },
-                      {
-                        label: "Viajes pendientes",
-                        val: Math.round(activePhaseData.kpis.pendingTrips).toLocaleString("es-CL"),
-                        base: `Base ${Math.round(basePhase.kpis.pendingTrips).toLocaleString("es-CL")}`,
-                      },
-                    ].map((k) => (
-                      <div key={k.label} className="p-3.5">
-                        <div className={`text-xs ${mutedCls}`}>{k.label}</div>
-                        <div className="mt-1 font-mono text-2xl font-bold tabular-nums">{k.val}</div>
-                        <div className={`mt-0.5 font-mono text-xs tabular-nums ${mutedCls}`}>{k.base}</div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className={`divide-y rounded-lg border ${borderCls}`}>
-                    {activePhaseData.spillback.byCorridor.map((c) => (
-                      <div key={c.id} className="flex items-center justify-between px-3.5 py-2.5 text-xs">
-                        <div>
-                          <div className="font-medium">{c.name}</div>
-                          <div className={`font-mono tabular-nums ${mutedCls}`}>
-                            {Math.round(c.baseDelaySec)} s → {Math.round(c.phaseDelaySec)} s · fila{" "}
-                            {Math.round(c.maxQueueM).toLocaleString("es-CL")} m
-                          </div>
-                        </div>
-                        <span
-                          className={`rounded px-2 py-0.5 font-mono font-semibold tabular-nums ${
-                            c.status === "spillback_risk"
-                              ? "bg-red-500/15 text-red-400"
-                              : c.status === "improved"
-                                ? "bg-emerald-500/15 text-emerald-400"
-                                : "bg-[#22262C] text-[#D1D5DB]"
-                          }`}
-                        >
-                          {c.deltaDelayPct > 0 ? `+${Math.round(c.deltaDelayPct)}%` : `${Math.round(c.deltaDelayPct)}%`}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {detailTab === "terreno" && (
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <div className="space-y-3">
-                    <h3 className="text-xs font-semibold">Permisos reales verificados (Croma · BCN)</h3>
-                    <div className={`divide-y rounded-lg border ${borderCls}`}>
-                      {groundTruth.permits.map((p) => (
-                        <div key={p.name} className="p-3 text-xs">
-                          <div className="flex justify-between gap-2">
-                            <span className="font-medium">{p.name}</span>
-                            <span className={`shrink-0 font-mono ${mutedCls}`}>{p.estimatedMonths}</span>
-                          </div>
-                          <div className={`mt-0.5 font-mono text-[11px] ${mutedCls}`}>{p.legalCitation}</div>
-                        </div>
-                      ))}
+                      {act === "C" && (
+                        <>
+                          <TrafficMapCanvas
+                            title="Hoy · línea base"
+                            badgeText="Misma demanda"
+                            badgeTone="neutral"
+                            network={network}
+                            edgeStates={basePhase.frames[frameIdx % basePhase.frames.length]?.edges ?? []}
+                            isPlaying={isPlaying}
+                            playbackSpeed={playbackSpeed}
+                            syncedCamera={camera}
+                            onCameraMove={setCamera}
+                            projectorMode={projectorMode}
+                            showLegend
+                            showControls={false}
+                            compact
+                          />
+                          <TrafficMapCanvas
+                            title="Post-obra · propuesta"
+                            badgeText={movedPost ? "Mueve el taco a troncal" : "Obra terminada"}
+                            badgeTone={movedPost ? "red" : "emerald"}
+                            network={network}
+                            edgeStates={postPhase.frames[frameIdx % postPhase.frames.length]?.edges ?? []}
+                            isPlaying={isPlaying}
+                            playbackSpeed={playbackSpeed}
+                            syncedCamera={camera}
+                            onCameraMove={setCamera}
+                            projectorMode={projectorMode}
+                            showLegend={false}
+                            showControls
+                            compact
+                          />
+                        </>
+                      )}
                     </div>
                   </div>
 
-                  <div className="space-y-3">
-                    <h3 className="text-xs font-semibold">Tarifas TAG 2026 (MOP) y precios sociales (MDSF)</h3>
-                    <div className={`divide-y rounded-lg border ${borderCls}`}>
-                      {groundTruth.tagTariffs.map((t) => (
-                        <div key={t.gantry} className="flex justify-between px-3 py-2 text-xs">
-                          <span>{t.gantry}</span>
-                          <span className={`font-mono tabular-nums ${mutedCls}`}>
-                            ${Math.round(t.offPeakClp)} / ${Math.round(t.peakClp)} / ${Math.round(t.saturationClp)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                    <p className={`text-xs ${mutedCls}`}>
-                      CAPEX y costos de obra son estimaciones por validar con Patagónica; el ahorro anual
-                      corresponde a valor social del tiempo (MDSF 2026: $3.338/h-pasajero), no flujo de caja.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {detailTab === "optimizer" && (
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-semibold">Optimizador de Pareto (192 combinaciones CTM · Velum)</h3>
+                  {/* REPRODUCIBLE PLAYBACK STRIP */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] bg-[var(--diagram-bg)] px-4 py-2.5">
+                    <div className="flex flex-1 items-center gap-2.5">
                       <button
                         type="button"
-                        onClick={handleRunOptimizer}
-                        disabled={isOptimizing}
-                        className={`pressable inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-medium ${borderCls}`}
+                        onClick={() => setIsPlaying((p) => !p)}
+                        className="pressable inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-[var(--hairline-mid)] bg-[var(--side-lane)] text-[var(--ink)] hover:border-[var(--indigo-light)]"
+                        aria-label={isPlaying ? "Pausar simulación" : "Reproducir simulación"}
                       >
-                        <Zap className="h-3.5 w-3.5 text-emerald-400" />
-                        <span>{isOptimizing ? "Evaluando…" : "Ejecutar barrido"}</span>
+                        {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                      </button>
+                      <span className="font-mono text-[12px] font-semibold tabular-nums text-[var(--ink)]">
+                        {formatClock(currentTSec)}
+                      </span>
+                      <input
+                        type="range"
+                        min={0}
+                        max={Math.max(1, totalFrames - 1)}
+                        value={Math.min(frameIdx, Math.max(0, totalFrames - 1))}
+                        onChange={(e) => setFrameIdx(Number(e.target.value))}
+                        aria-label="Minuto de la hora punta"
+                        className="h-1 max-w-[200px] flex-1 cursor-pointer appearance-none rounded-full bg-[var(--hairline-mid)] accent-[#4c5cc8]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setPlaybackSpeed((s) => (s === 1 ? 2 : s === 2 ? 5 : 1))}
+                        className="pressable h-6 rounded border border-[var(--hairline-mid)] bg-[var(--side-lane)] px-2 font-mono text-[10.5px] font-semibold tabular-nums text-[var(--ink-body)] hover:text-[var(--ink)]"
+                      >
+                        {playbackSpeed}x
                       </button>
                     </div>
-                    {optResult ? (
-                      <div className="space-y-2.5">
-                        <p className={`text-xs leading-relaxed ${mutedCls}`}>{optResult.reasoning}</p>
-                        <div className={`divide-y rounded-lg border ${borderCls}`}>
-                          {optResult.paretoCandidates.map((cand) => (
-                            <div key={cand.id} className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
+
+                    <div className="flex flex-wrap items-center gap-3 font-mono text-[10.5px] tabular-nums text-[var(--ink-muted)]">
+                      <span>
+                        {demandCars.toLocaleString("es-CL")} autos/h · {demandTrucks} cam/h
+                      </span>
+                      <span title={`Hash SHA-256 reproducible: ${sim.reproducibleHash}`}>
+                        {isSimulating ? "calculando…" : `${Math.round(sim.computeTimeMs)} ms`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (typeof window === "undefined") return;
+                          const url = buildShareableScenarioUrl(
+                            `${window.location.origin}${window.location.pathname}`,
+                            request,
+                            focusedPhase
+                          );
+                          window.history.replaceState(null, "", url);
+                          try {
+                            await navigator.clipboard.writeText(url);
+                          } catch {
+                            // Ignore clipboard error
+                          }
+                          setCopiedLink(true);
+                          setTimeout(() => setCopiedLink(false), 1800);
+                        }}
+                        className="inline-flex items-center gap-1 text-[var(--ink-body)] transition-colors hover:text-[var(--ink)]"
+                        title="Copiar enlace reproducible"
+                      >
+                        {copiedLink ? (
+                          <Check className="h-3 w-3 text-[var(--green)]" />
+                        ) : (
+                          <Link2 className="h-3 w-3" />
+                        )}
+                        <span>{copiedLink ? "Copiado" : "Enlace"}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* RIGHT LANE: LIVE KPI READOUT + TELEMETRY + ACTIONS */}
+                <div className="flex flex-col justify-between gap-5 border-t border-[var(--hairline)] bg-[var(--side-lane)] p-5 xl:border-l xl:border-t-0">
+                  <div className="space-y-4">
+                    {remoteBanner && (
+                      <div className="animate-surface-enter flex items-center justify-between gap-2 rounded-[6px] border border-[var(--green)]/40 bg-[var(--green)]/10 px-3 py-2 text-[11px] text-[var(--green)]">
+                        <span className="flex items-center gap-1.5 truncate">
+                          <Smartphone className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{remoteBanner}</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setRemoteBanner(null)}
+                          className="font-mono text-[10px] uppercase opacity-80 hover:opacity-100"
+                        >
+                          OK
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                      <span>INDICADOR PRINCIPAL</span>
+                      <span className="text-[var(--indigo-light)]">ACTO {act}</span>
+                    </div>
+
+                    {/* Primary Architectural KPI Well */}
+                    <div
+                      key={kpiKey}
+                      className="animate-kpi-swap rounded-[6px] border border-[var(--hairline-mid)] bg-[var(--map-well)] p-4"
+                    >
+                      <div className="font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+                        {heroKpi.eyebrow}
+                      </div>
+                      <div
+                        className={`mt-2 font-sans text-[38px] font-extrabold leading-[1.04] tracking-[-0.045em] tabular-nums ${heroKpi.tone}`}
+                      >
+                        {heroKpi.value}
+                      </div>
+                      <p className="mt-2.5 text-[12.5px] leading-[1.5] text-[var(--ink-body)]">
+                        {heroKpi.sub}
+                      </p>
+                    </div>
+
+                    {/* 3 Crisp Mini Telemetry Rows */}
+                    <div className="space-y-3 pt-1">
+                      {heroKpi.minis.map((m) => (
+                        <div
+                          key={m.label}
+                          className="flex items-baseline justify-between gap-2 border-t border-[var(--hairline-mid)] pt-3"
+                        >
+                          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.04em] text-[var(--ink-muted)]">
+                            {m.label}
+                          </span>
+                          <span className={`font-sans text-[13.5px] font-bold tabular-nums ${m.tone}`}>
+                            {m.val}
+                          </span>
+                        </div>
+                      ))}
+
+                      <div className="flex items-baseline justify-between gap-2 border-t border-[var(--hairline-mid)] pt-3">
+                        <span className="font-mono text-[10px] font-medium uppercase tracking-[0.04em] text-[var(--ink-muted)]">
+                          PRECEDENTE MOP
+                        </span>
+                        <span className="font-mono text-[11px] font-semibold text-[var(--ink-body)]">
+                          DS 133 · UF {Math.round(walmartUf).toLocaleString("es-CL")}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Operator Action Stack */}
+                  <div className="space-y-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowDetails((d) => !d)}
+                      className="pressable group flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--indigo-hover)] px-4 font-mono text-[11.5px] font-semibold uppercase tracking-[0.05em] text-white hover:bg-[var(--indigo)]"
+                    >
+                      <span>{showDetails ? "Ocultar detalle técnico" : "Ver detalle técnico"}</span>
+                      {showDetails ? (
+                        <ChevronUp className="h-4 w-4 transition-transform duration-150" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4 transition-transform duration-150 group-hover:translate-y-0.5" />
+                      )}
+                    </button>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={handleVoiceBrief}
+                        className={`pressable inline-flex h-9 items-center justify-center gap-1.5 rounded-[7px] border font-mono text-[10.5px] font-semibold uppercase tracking-[0.04em] ${
+                          isSpeaking
+                            ? "border-[var(--green)]/60 bg-[var(--green)]/15 text-[var(--green)]"
+                            : "border-[var(--hairline-mid)] bg-[var(--map-well)] text-[var(--ink-body)] hover:border-[var(--hairline-strong)] hover:text-[var(--ink)]"
+                        }`}
+                      >
+                        {isSpeaking ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                        <span>{isSpeaking ? "Detener" : "Voz 15s"}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleOpenFicha}
+                        className="pressable inline-flex h-9 items-center justify-center gap-1.5 rounded-[7px] border border-[var(--hairline-mid)] bg-[var(--map-well)] font-mono text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[var(--ink-body)] hover:border-[var(--hairline-strong)] hover:text-[var(--ink)]"
+                      >
+                        <FileText className="h-3.5 w-3.5" />
+                        <span>Ficha</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* EXPANDABLE TECHNICAL DEEP-DIVE ATTACHED TO THE TWIN FRAME */}
+              {showDetails && (
+                <section className="animate-surface-enter border-t border-[var(--hairline-mid)] bg-[var(--diagram-bg)]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hairline)] px-5 py-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {[
+                        { id: "sequence" as DetailTab, label: "Secuencia y payback" },
+                        { id: "kpis" as DetailTab, label: "4 KPIs y corredores" },
+                        { id: "terreno" as DetailTab, label: "Terreno, permisos y Croma" },
+                        { id: "optimizer" as DetailTab, label: "Optimizador 192 comb. y robustez" },
+                      ].map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => setDetailTab(t.id)}
+                          className={`pressable rounded-[6px] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] ${
+                            detailTab === t.id
+                              ? "bg-[var(--indigo)] text-white"
+                              : "text-[var(--ink-body)] hover:bg-[var(--side-lane)] hover:text-[var(--ink)]"
+                          }`}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+                      Profundidad técnica bajo demanda
+                    </span>
+                  </div>
+
+                  <div className="p-5">
+                    {detailTab === "sequence" && (
+                      <div className="grid gap-4 lg:grid-cols-2">
+                        {sequenceData && <SequenceChart data={sequenceData} loading={isSimulating} compact />}
+                        <PaybackChart payback={sim.payback} durationMonths={request.construction.durationMonths} />
+                      </div>
+                    )}
+
+                    {detailTab === "kpis" && (
+                      <div className="grid gap-4 lg:grid-cols-2">
+                        <div className="grid grid-cols-2 divide-x divide-y divide-[var(--hairline-mid)] rounded-[8px] border border-[var(--hairline-mid)] bg-[var(--side-lane)]">
+                          {[
+                            {
+                              label: "Demora promedio",
+                              val: `${Math.round(activePhaseData.kpis.avgDelaySec)} s`,
+                              base: `Base ${Math.round(basePhase.kpis.avgDelaySec)} s`,
+                            },
+                            {
+                              label: "Fila máxima",
+                              val: `${Math.round(activePhaseData.kpis.maxQueueMeters).toLocaleString("es-CL")} m`,
+                              base: `Base ${Math.round(basePhase.kpis.maxQueueMeters).toLocaleString("es-CL")} m`,
+                            },
+                            {
+                              label: "Viajes completados",
+                              val: Math.round(activePhaseData.kpis.completedTrips).toLocaleString("es-CL"),
+                              base: `Base ${Math.round(basePhase.kpis.completedTrips).toLocaleString("es-CL")}`,
+                            },
+                            {
+                              label: "Viajes pendientes",
+                              val: Math.round(activePhaseData.kpis.pendingTrips).toLocaleString("es-CL"),
+                              base: `Base ${Math.round(basePhase.kpis.pendingTrips).toLocaleString("es-CL")}`,
+                            },
+                          ].map((k) => (
+                            <div key={k.label} className="p-4">
+                              <div className="font-mono text-[10.5px] uppercase tracking-[0.04em] text-[var(--ink-muted)]">
+                                {k.label}
+                              </div>
+                              <div className="mt-1.5 font-sans text-2xl font-extrabold tabular-nums text-[var(--ink)]">
+                                {k.val}
+                              </div>
+                              <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[var(--ink-body)]">
+                                {k.base}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="divide-y divide-[var(--hairline-mid)] rounded-[8px] border border-[var(--hairline-mid)] bg-[var(--side-lane)]">
+                          {activePhaseData.spillback.byCorridor.map((c) => (
+                            <div key={c.id} className="flex items-center justify-between px-4 py-3 text-xs">
                               <div>
-                                <div className="font-medium">{cand.label}</div>
-                                <div className={`font-mono text-[11px] ${mutedCls}`}>
-                                  Post {cand.delayDeltaPct}% · Payback {formatPaybackLabel(cand.paybackMonths)}
+                                <div className="font-semibold text-[var(--ink)]">{c.name}</div>
+                                <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[var(--ink-body)]">
+                                  {Math.round(c.baseDelaySec)} s → {Math.round(c.phaseDelaySec)} s · fila{" "}
+                                  {Math.round(c.maxQueueM).toLocaleString("es-CL")} m
                                 </div>
                               </div>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setRequest(cand.config);
-                                  setAct("C");
-                                }}
-                                className={`pressable rounded border px-2 py-0.5 text-xs ${borderCls}`}
+                              <span
+                                className={`rounded px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
+                                  c.status === "spillback_risk"
+                                    ? "bg-[var(--vermilion)]/15 text-[#ff8c7a]"
+                                    : c.status === "improved"
+                                      ? "bg-[var(--green)]/15 text-[var(--green)]"
+                                      : "bg-[var(--hairline-mid)] text-[var(--ink-body)]"
+                                }`}
                               >
-                                Aplicar
-                              </button>
+                                {c.deltaDelayPct > 0
+                                  ? `+${Math.round(c.deltaDelayPct)}%`
+                                  : `${Math.round(c.deltaDelayPct)}%`}
+                              </span>
                             </div>
                           ))}
                         </div>
                       </div>
-                    ) : (
-                      <p className={`text-xs ${mutedCls}`}>
-                        Haz clic en “Ejecutar barrido” para evaluar las 192 combinaciones contra el motor CTM y obtener el análisis de Velum Inkling 2 Mini.
-                      </p>
+                    )}
+
+                    {detailTab === "terreno" && (
+                      <div className="grid gap-4 lg:grid-cols-2">
+                        <div className="space-y-3">
+                          <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--indigo-light)]">
+                            Permisos reales verificados (Croma · BCN)
+                          </h3>
+                          <div className="divide-y divide-[var(--hairline-mid)] rounded-[8px] border border-[var(--hairline-mid)] bg-[var(--side-lane)]">
+                            {groundTruth.permits.map((p) => (
+                              <div key={p.name} className="p-3.5 text-xs">
+                                <div className="flex justify-between gap-2">
+                                  <span className="font-semibold text-[var(--ink)]">{p.name}</span>
+                                  <span className="shrink-0 font-mono text-[var(--indigo-light)]">
+                                    {p.estimatedMonths}
+                                  </span>
+                                </div>
+                                <div className="mt-1 font-mono text-[11px] text-[var(--ink-muted)]">
+                                  {p.legalCitation}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--indigo-light)]">
+                            Tarifas TAG 2026 (MOP) y precios sociales (MDSF)
+                          </h3>
+                          <div className="divide-y divide-[var(--hairline-mid)] rounded-[8px] border border-[var(--hairline-mid)] bg-[var(--side-lane)]">
+                            {groundTruth.tagTariffs.map((t) => (
+                              <div key={t.gantry} className="flex justify-between px-3.5 py-2.5 text-xs">
+                                <span className="text-[var(--ink)]">{t.gantry}</span>
+                                <span className="font-mono tabular-nums text-[var(--ink-body)]">
+                                  ${Math.round(t.offPeakClp)} / ${Math.round(t.peakClp)} / ${Math.round(t.saturationClp)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                          <p className="text-xs leading-relaxed text-[var(--ink-body)]">
+                            CAPEX y costos de obra son estimaciones por validar con Patagónica; el ahorro anual
+                            corresponde a valor social del tiempo (MDSF 2026: ${Math.round(vstClp).toLocaleString("es-CL")}/h-persona), no flujo de caja.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {detailTab === "optimizer" && (
+                      <div className="grid gap-4 lg:grid-cols-2">
+                        <div className="space-y-3 rounded-[8px] border border-[var(--hairline-mid)] bg-[var(--side-lane)] p-4">
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="text-sm font-bold text-[var(--ink)]">
+                              Optimizador de Pareto (192 combinaciones · Velum)
+                            </h3>
+                            <button
+                              type="button"
+                              onClick={handleRunOptimizer}
+                              disabled={isOptimizing}
+                              className="pressable inline-flex items-center gap-1.5 rounded-[6px] bg-[var(--indigo)] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-white hover:bg-[var(--indigo-hover)] disabled:opacity-50"
+                            >
+                              <Zap className="h-3.5 w-3.5" />
+                              <span>{isOptimizing ? "Evaluando…" : "Ejecutar barrido"}</span>
+                            </button>
+                          </div>
+                          {optResult ? (
+                            <div className="space-y-2.5">
+                              <p className="text-xs leading-relaxed text-[var(--ink-body)]">{optResult.reasoning}</p>
+                              <div className="divide-y divide-[var(--hairline-mid)] rounded-[6px] border border-[var(--hairline-mid)] bg-[var(--map-well)]">
+                                {optResult.paretoCandidates.map((cand) => (
+                                  <div
+                                    key={cand.id}
+                                    className="flex items-center justify-between gap-2 px-3 py-2.5 text-xs"
+                                  >
+                                    <div>
+                                      <div className="font-semibold text-[var(--ink)]">{cand.label}</div>
+                                      <div className="font-mono text-[11px] text-[var(--ink-muted)]">
+                                        Post {cand.delayDeltaPct}% · Payback {formatPaybackLabel(cand.paybackMonths)}
+                                      </div>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setRequest(cand.config);
+                                        setAct("C");
+                                      }}
+                                      className="pressable rounded border border-[var(--hairline-strong)] px-2.5 py-1 font-mono text-[10.5px] font-semibold uppercase text-[var(--ink)] hover:border-[var(--indigo-light)] hover:bg-[var(--indigo)]/20"
+                                    >
+                                      Aplicar
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          ) : (
+                            <p className="text-xs leading-relaxed text-[var(--ink-body)]">
+                              Ejecuta el barrido para evaluar las 192 combinaciones contra el motor CTM y obtener la síntesis estratégica de Velum.
+                            </p>
+                          )}
+                        </div>
+
+                        {sensitivityData && <RobustnessPanel data={sensitivityData} />}
+                      </div>
                     )}
                   </div>
-
-                  {sensitivityData && <RobustnessPanel data={sensitivityData} />}
-                </div>
+                </section>
               )}
             </div>
-          </section>
-        )}
+          </div>
+        </section>
+
+        {/* ===================================================================
+            3. LOS TRES ACTOS DEL NUDO (STAGGERED ARCHITECTURAL STAIRCASE)
+           =================================================================== */}
+        <section className="border-b border-[var(--hairline)] py-20 lg:py-24" id="actos">
+          <div className="nud0-container">
+            <span className="mb-7 inline-block rounded bg-[var(--indigo)]/15 px-2.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--indigo-light)]">
+              GEMELO A · B · C
+            </span>
+            <h2 className="mb-12 font-sans text-[36px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--ink)] sm:text-[48px] lg:text-[56px]">
+              Los tres actos del nudo
+            </h2>
+
+            <div className="relative grid grid-cols-1 items-start gap-6 pb-8 lg:grid-cols-3">
+              {/* ACT A */}
+              <div className="flex justify-start">
+                <article
+                  onClick={() => goToAct("A", true)}
+                  className="reveal-on-scroll pressable group w-full max-w-[356px] cursor-pointer rounded-[6px] bg-[var(--indigo)] p-7 text-white transition-transform duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_rgba(76,92,200,0.3)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[28px] font-medium leading-none">A</span>
+                    <ArrowUpRight className="h-4 w-4 text-[var(--indigo-bright)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </div>
+                  <div className="mt-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.07em] text-[var(--indigo-bright)]">
+                    HOY · DEMANDA REAL
+                  </div>
+                  <p className="mt-4 text-[14px] leading-[1.55] text-[var(--indigo-bright)]">
+                    {formatKmOrM(basePhase.kpis.maxQueueMeters)} de fila frente a El Cortijo en hora punta. La demanda no cambia: el cuello bloquea la caletera y atrasa al transporte público.
+                  </p>
+                  <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/15 pt-4">
+                    <div>
+                      <span className="block font-mono text-[13.5px] font-semibold tabular-nums text-white">
+                        {formatMinSec(caleteraBase?.baseDelaySec ?? basePhase.kpis.avgDelaySec)}
+                      </span>
+                      <span className="mt-0.5 block font-mono text-[9.5px] uppercase text-[var(--indigo-bright)]/85">
+                        Demora caletera
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block font-mono text-[13.5px] font-semibold tabular-nums text-white">
+                        {busesPerHour} buses/h
+                      </span>
+                      <span className="mt-0.5 block font-mono text-[9.5px] uppercase text-[var(--indigo-bright)]/85">
+                        {busRoutesCount} recorridos Red
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+
+              {/* ACT B (staggered step) */}
+              <div className="flex justify-start pl-4 sm:pl-6 lg:mt-[120px] lg:justify-center lg:pl-0">
+                <article
+                  onClick={() => goToAct("B", true)}
+                  style={{ transitionDelay: "140ms" }}
+                  className="reveal-on-scroll pressable group w-full max-w-[356px] cursor-pointer rounded-[6px] bg-[var(--indigo)] p-7 text-white transition-transform duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_rgba(76,92,200,0.3)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[28px] font-medium leading-none">B</span>
+                    <ArrowUpRight className="h-4 w-4 text-[var(--indigo-bright)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </div>
+                  <div className="mt-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.07em] text-[var(--indigo-bright)]">
+                    LA OBRA · COSTO OCULTO
+                  </div>
+                  <p className="mt-4 text-[14px] leading-[1.55] text-[var(--indigo-bright)]">
+                    El costo que nadie mide: horas-persona perdidas en construcción. El payback cae de{" "}
+                    {formatPaybackLabel(sim.payback.paybackMonthsRaw)} a{" "}
+                    {formatPaybackLabel(sim.payback.paybackMonthsReinforced)} con Plan de Refuerzo.
+                  </p>
+                  <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/15 pt-4">
+                    <div>
+                      <span className="block font-mono text-[13.5px] font-semibold tabular-nums text-white">
+                        −{workSavedPct}% h-p
+                      </span>
+                      <span className="mt-0.5 block font-mono text-[9.5px] uppercase text-[var(--indigo-bright)]/85">
+                        {rawLost.toLocaleString("es-CL")} → {reinfLost.toLocaleString("es-CL")}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block font-mono text-[13.5px] font-semibold tabular-nums text-white">
+                        25 → 290 s
+                      </span>
+                      <span className="mt-0.5 block font-mono text-[9.5px] uppercase text-[var(--indigo-bright)]/85">
+                        Trampa sin pista
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+
+              {/* ACT C (staggered final step + subtle radial indigo glow) */}
+              <div className="relative flex justify-start pl-8 sm:pl-12 lg:mt-[240px] lg:justify-end lg:pl-0">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-20 right-6 hidden h-[280px] w-[280px] rounded-full lg:block"
+                  style={{
+                    background:
+                      "radial-gradient(circle, rgba(223, 224, 251, 0.32) 0%, rgba(223, 224, 251, 0) 70%)",
+                  }}
+                />
+                <article
+                  onClick={() => goToAct("C", true)}
+                  style={{ transitionDelay: "280ms" }}
+                  className="reveal-on-scroll pressable group relative z-10 w-full max-w-[356px] cursor-pointer rounded-[6px] bg-[var(--indigo)] p-7 text-white transition-transform duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_rgba(76,92,200,0.34)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[28px] font-medium leading-none">C</span>
+                    <ArrowUpRight className="h-4 w-4 text-[var(--indigo-bright)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </div>
+                  <div className="mt-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.07em] text-[var(--indigo-bright)]">
+                    LA DECISIÓN · CONTRATO SOCIAL
+                  </div>
+                  <p className="mt-4 text-[14px] leading-[1.55] text-[var(--indigo-bright)]">
+                    {monthlySaved.toLocaleString("es-CL")} horas-persona ahorradas al mes tras la obra, protegiendo el entorno de Metro Los Libertadores a {metroDistanceM} m.
+                  </p>
+                  <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/15 pt-4">
+                    <div>
+                      <span className="block font-mono text-[13.5px] font-semibold tabular-nums text-white">
+                        {Math.round(basePhase.kpis.avgDelaySec)} → {Math.round(postPhase.kpis.avgDelaySec)} s
+                      </span>
+                      <span className="mt-0.5 block font-mono text-[9.5px] uppercase text-[var(--indigo-bright)]/85">
+                        Demora media red
+                      </span>
+                    </div>
+                    <div>
+                      <span className="inline-flex items-center gap-1 font-mono text-[13.5px] font-semibold text-white">
+                        {movedPost ? (
+                          <ShieldAlert className="h-3.5 w-3.5 text-[#ff8c7a]" />
+                        ) : (
+                          <ShieldCheck className="h-3.5 w-3.5 text-[var(--green)]" />
+                        )}
+                        {movedPost ? "SÍ" : "NO"}
+                      </span>
+                      <span className="mt-0.5 block font-mono text-[9.5px] uppercase text-[var(--indigo-bright)]/85">
+                        ¿Movió el taco?
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===================================================================
+            4. SECUENCIA Y OPTIMIZADOR DE 192 COMBINACIONES
+           =================================================================== */}
+        <section className="border-b border-[var(--hairline)] py-20 lg:py-24" id="secuencia">
+          <div className="nud0-container">
+            <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[1.18fr_1fr] lg:gap-16">
+              <div>
+                <span className="mb-7 inline-block rounded bg-[var(--indigo)]/15 px-2.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--indigo-light)]">
+                  SECUENCIA Y OPTIMIZADOR
+                </span>
+                <h2 className="mb-6 font-sans text-[36px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--ink)] sm:text-[48px] lg:text-[56px]">
+                  192 combinaciones.
+                  <br />
+                  Una secuencia óptima.
+                </h2>
+                <p className="max-w-[540px] text-[15.5px] leading-[1.6] text-[var(--ink-body)]">
+                  El motor CTM evalúa cada combinación con la misma demanda y la misma semilla. Habilitar primero la bahía de camiones evita el colapso de obra; el acceso directo sin pista de desaceleración traslada la fila a la troncal y descarta 96 combinaciones por transferencia.
+                </p>
+
+                {/* Animated 3-Route Proportion Bar */}
+                <div className="reveal-on-scroll mt-12">
+                  <div
+                    className="flex h-[46px] w-full overflow-hidden rounded-[6px] bg-[var(--hairline)]"
+                    aria-label="Distribución de las tres rutas evaluadas"
+                  >
+                    <div className="seq-seg h-full w-[44%] bg-[var(--indigo)]" />
+                    <div
+                      className="seq-seg h-full w-[31%] bg-[var(--amber)]"
+                      style={{ transitionDelay: "120ms" }}
+                    />
+                    <div
+                      className="seq-seg h-full w-[25%] bg-[var(--vermilion)]"
+                      style={{ transitionDelay: "240ms" }}
+                    />
+                  </div>
+                  <div className="mt-3.5 flex flex-wrap justify-between gap-2 font-mono text-[10.5px] uppercase tracking-[0.04em] text-[var(--ink-body)]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-[var(--indigo)]" />
+                      Solo bahía de camiones
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-[var(--amber)]" />
+                      Bahía + acceso en secuencia
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-[var(--vermilion)]" />
+                      Todo junto
+                    </span>
+                  </div>
+                </div>
+
+                {/* Live Interactive CTM Sequence Chart */}
+                {sequenceData && (
+                  <div className="reveal-on-scroll mt-8">
+                    <SequenceChart data={sequenceData} loading={isSimulating} compact />
+                  </div>
+                )}
+              </div>
+
+              {/* Right Column: Big 192 Counter + Eligibility Card */}
+              <div className="flex flex-col items-start">
+                <div className="font-sans text-[64px] font-extrabold leading-none tracking-[-0.045em] tabular-nums text-[var(--ink)] sm:text-[86px]">
+                  192
+                </div>
+                <div className="mt-3 text-[14px] text-[var(--ink-body)]">
+                  combinaciones evaluadas · 96 descartadas por spillback
+                </div>
+
+                <div className="reveal-on-scroll mt-10 flex w-full max-w-[380px] flex-col gap-5 rounded-[12px] border border-[var(--hairline-mid)] bg-[var(--diagram-bg)] p-6">
+                  <div>
+                    <span className="mb-1.5 block font-mono text-[10.5px] text-[var(--ink-body)]">
+                      Bahía de camiones primero (sin cierre vial)
+                    </span>
+                    <div className="flex h-11 items-center justify-between rounded-[6px] bg-[var(--indigo)] px-3.5 font-mono text-[10px] font-semibold uppercase tracking-[0.05em] text-white">
+                      <span>VÁLIDO · −69% DEMORA</span>
+                      <span className="h-2 w-2 rounded-full bg-[var(--green)]" aria-hidden="true" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <span className="mb-1.5 block font-mono text-[10.5px] text-[var(--ink-body)]">
+                      Acceso directo + Plan de Refuerzo en secuencia
+                    </span>
+                    <div className="flex h-11 items-center justify-between rounded-[6px] border border-[var(--indigo-light)]/35 bg-[var(--indigo)]/20 px-3.5 font-mono text-[10px] font-semibold uppercase tracking-[0.05em] text-[var(--indigo-bright)]">
+                      <span>SECUENCIA ÓPTIMA · &lt;1 MES PAYBACK</span>
+                      <span className="h-2 w-2 rounded-full bg-[var(--amber)]" aria-hidden="true" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <span className="mb-1.5 block font-mono text-[10.5px] text-[var(--ink-body)]">
+                      Acceso directo sin pista de desaceleración
+                    </span>
+                    <div className="flex h-11 items-center justify-between rounded-[6px] border border-dashed border-[var(--amber)] px-3.5 font-mono text-[10px] font-semibold uppercase tracking-[0.05em] text-[#ff8c7a]">
+                      <span>ELIMINADO POR TRANSFERENCIA</span>
+                      <span className="h-2 w-2 rounded-full bg-[var(--vermilion)]" aria-hidden="true" />
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowDetails(true);
+                      setDetailTab("optimizer");
+                      void handleRunOptimizer();
+                      document.getElementById("gemelo")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                    className="pressable mt-1 inline-flex h-10 w-full items-center justify-center gap-2 rounded-[7px] border border-[var(--hairline-strong)] bg-[var(--side-lane)] font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--ink)] hover:border-[var(--indigo-light)] hover:bg-[var(--indigo)]/15"
+                  >
+                    <Zap className="h-3.5 w-3.5 text-[var(--indigo-light)]" />
+                    <span>Explorar frente de Pareto y robustez</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===================================================================
+            5. EVIDENCIA VERIFICADA EN TERRENO (ARCHITECTURAL LEDGER)
+           =================================================================== */}
+        <section className="dotted-guide-wrap border-b border-[var(--hairline)] py-20 lg:py-24" id="evidencia">
+          <div className="nud0-container">
+            <span className="mb-7 inline-block rounded bg-[var(--indigo)]/15 px-2.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--indigo-light)]">
+              EVIDENCIA VERIFICADA EN TERRENO
+            </span>
+            <h2 className="mb-12 font-sans text-[36px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--ink)] sm:text-[48px] lg:text-[56px]">
+              Cada cifra, con su fuente.
+            </h2>
+
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
+              {evidenceItems.map((item, idx) => (
+                <article
+                  key={item.title}
+                  style={{ transitionDelay: `${(idx % 3) * 80}ms` }}
+                  className="evidence-item reveal-on-scroll group border-l border-[var(--hairline-strong)] py-5 pl-6 transition-colors duration-200 hover:border-l-[var(--indigo-light)]"
+                >
+                  <h3 className="mb-4 text-[16px] font-semibold leading-snug text-[var(--ink)]">
+                    {item.title}
+                  </h3>
+                  <div className="ledger-row flex items-baseline justify-between gap-3 pb-2.5">
+                    <span className="font-mono text-[10px] font-medium uppercase tracking-[0.04em] text-[var(--ink-muted)]">
+                      {item.label}
+                    </span>
+                    <span className="text-right text-[15.5px] font-bold tabular-nums text-[var(--ink)] transition-colors duration-200 group-hover:text-[var(--indigo-light)]">
+                      {item.value}
+                    </span>
+                  </div>
+                  <div className="mt-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.03em] text-[var(--ink-muted)]">
+                    {item.auth}
+                  </div>
+                  <span className="mt-3.5 inline-block rounded bg-[var(--hairline)] px-2.5 py-1 text-[12px] font-medium text-[var(--ink-body)]">
+                    {item.chip}
+                  </span>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ===================================================================
+            6. CONTROL EN VIVO PARA JUECES (/juez VÍA QR + PHONE MOCKUP)
+           =================================================================== */}
+        <section className="dotted-guide-wrap overflow-hidden border-b border-[var(--hairline)] pt-20 lg:pt-24" id="juez">
+          <div className="nud0-container">
+            <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[300px_1fr] lg:gap-16">
+              {/* Left: Sculpted Hardware iPhone Frame */}
+              <div className="flex h-[430px] justify-center overflow-hidden">
+                <div
+                  className="reveal-phone w-[292px] shrink-0 rounded-[38px] border-2 border-[var(--ink-muted)] bg-[var(--map-well)] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
+                  style={{ aspectRatio: "390 / 844" }}
+                  aria-label="Vista móvil /juez de controles en vivo"
+                >
+                  <div className="flex h-full w-full flex-col overflow-hidden rounded-[30px] border-t-2 border-[var(--indigo-light)] bg-[var(--side-lane)] px-4 pb-6 pt-3.5">
+                    <div className="mb-5 flex items-center justify-between font-mono text-[10px] text-[var(--ink)]">
+                      <span>9:41</span>
+                      <span className="rounded bg-[var(--map-well)] px-2 py-0.5 text-[9px] text-[var(--green)]">
+                        ● {remoteSession?.sessionId ?? "EN VIVO"}
+                      </span>
+                    </div>
+
+                    <div className="text-center text-[15px] font-bold text-[var(--ink)]">
+                      Tú decides
+                    </div>
+                    <div className="mb-4 mt-1 text-center text-[11px] leading-snug text-[var(--ink-body)]">
+                      Prioriza lo que más importa para la ciudad
+                    </div>
+
+                    <div className="mb-4 flex items-center justify-between rounded-[8px] bg-[var(--map-well)]/80 px-3 py-2.5">
+                      <span className="font-mono text-[10px] uppercase text-[var(--ink-body)]">
+                        Sincronizar pantalla
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setPhoneSyncOn((s) => !s)}
+                        aria-pressed={phoneSyncOn}
+                        aria-label="Sincronizar pantalla grande"
+                        className={`relative h-6 w-11 rounded-full border transition-colors duration-200 ${
+                          phoneSyncOn
+                            ? "border-[var(--indigo-light)] bg-[var(--indigo)]"
+                            : "border-[var(--hairline-strong)] bg-[var(--hairline)]"
+                        }`}
+                      >
+                        <span
+                          className={`absolute top-0.5 h-[18px] w-[18px] rounded-full bg-white transition-transform duration-200 ${
+                            phoneSyncOn ? "left-[22px]" : "left-0.5"
+                          }`}
+                        />
+                      </button>
+                    </div>
+
+                    <div className="flex flex-col">
+                      {(
+                        [
+                          { id: "Menos taco" as PhonePriority, tag: "Prioridad 1" },
+                          { id: "Menos plata" as PhonePriority, tag: "Prioridad 2" },
+                          { id: "Menos molestia en la obra" as PhonePriority, tag: "Prioridad 3" },
+                        ] as const
+                      ).map((row) => {
+                        const selected = phonePriority === row.id;
+                        return (
+                          <button
+                            key={row.id}
+                            type="button"
+                            onClick={() => handlePhonePreviewSelect(row.id)}
+                            className="flex w-full items-center justify-between border-t border-[var(--hairline)] px-1 py-3.5 text-left text-[12px] text-[var(--ink)] transition-colors hover:bg-white/[0.03]"
+                          >
+                            <span className="font-medium">{row.id}</span>
+                            <span
+                              className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                                selected
+                                  ? "bg-[var(--indigo)] text-white"
+                                  : "bg-[var(--indigo)]/25 text-[var(--indigo-light)]"
+                              }`}
+                            >
+                              {row.tag}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: Copy + Real Operator Actions */}
+              <div className="pb-20 lg:pb-24">
+                <span className="mb-7 inline-block rounded bg-[var(--indigo)]/15 px-2.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--indigo-light)]">
+                  CONTROL EN VIVO PARA JUECES
+                </span>
+                <h2 className="mb-6 font-sans text-[36px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--ink)] sm:text-[48px] lg:text-[56px]">
+                  El juez decide.
+                  <br />
+                  El gemelo responde.
+                </h2>
+                <p className="max-w-[580px] text-[15.5px] leading-[1.6] text-[var(--ink-body)]">
+                  Escanea el QR desde tu celular. Elige qué pesa más — menos taco, menos plata o menos molestia durante la obra — y el optimizador evalúa 192 combinaciones descartando las 96 que mueven el taco, actualizando la pantalla grande frente a ti.
+                </p>
+
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={handleOpenQr}
+                    className="pressable inline-flex h-[46px] items-center gap-2 rounded-[8px] border border-[var(--indigo-light)] bg-[var(--indigo)]/20 px-4 font-mono text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--ink)] hover:bg-[var(--indigo)] hover:text-white"
+                  >
+                    <QrCode className="h-4 w-4" />
+                    <span>Activar Modo Juez</span>
+                  </button>
+
+                  <a
+                    href={remoteSession?.sessionId ? `/juez?s=${encodeURIComponent(remoteSession.sessionId)}` : "/juez"}
+                    className="pressable inline-flex h-[46px] items-center gap-2 rounded-[8px] border border-[var(--hairline-mid)] px-4 font-mono text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--ink)] hover:border-[var(--indigo-light)] hover:bg-white/[0.03]"
+                  >
+                    <Smartphone className="h-4 w-4" />
+                    <span>Abrir /juez</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={handleCopySummary}
+                    className="pressable inline-flex h-[46px] items-center gap-2 rounded-[8px] border border-[var(--hairline-mid)] px-4 font-mono text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--ink)] hover:border-[var(--hairline-strong)] hover:bg-white/[0.03]"
+                  >
+                    {copiedSummary ? (
+                      <Check className="h-4 w-4 text-[var(--green)]" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
+                    <span>{copiedSummary ? "Resumen copiado" : "Copiar resumen"}</span>
+                  </button>
+                </div>
+
+                <div className="mt-4 min-h-[20px] font-mono text-[11px] text-[var(--indigo-light)]" aria-live="polite">
+                  {judgeFeedback}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===================================================================
+            7. FULL-BLEED VERMILION HEAT SOCIAL BAND ("¿Y PARA LA GENTE?")
+           =================================================================== */}
+        <section
+          id="social"
+          className="w-full px-6 py-24 text-center"
+          style={{
+            background: "linear-gradient(135deg, var(--orange-heat) 0%, var(--vermilion) 100%)",
+          }}
+        >
+          <div className="mx-auto flex max-w-[780px] flex-col items-center">
+            <button
+              type="button"
+              onClick={handleOpenQr}
+              className="pressable inline-flex items-center gap-4 rounded-[10px] border border-[#0e0e12]/25 bg-[#0e0e12]/15 py-2.5 pl-2.5 pr-5 text-left transition-colors hover:bg-[#0e0e12]/25"
+            >
+              <span className="flex h-20 w-20 items-center justify-center rounded-[6px] bg-[#0e0e12] text-[#f7f7f9]">
+                <QrCode className="h-12 w-12" />
+              </span>
+              <span className="font-mono text-[11px] font-bold uppercase leading-[1.45] tracking-[0.06em] text-[#0e0e12]">
+                QR JUEZ
+                <br />
+                /JUEZ EN VIVO
+                <br />
+                <span className="opacity-75">CLICK PARA ESCANEAR</span>
+              </span>
+            </button>
+
+            <h2 className="mt-8 font-sans text-[44px] font-extrabold leading-[1.02] tracking-[-0.04em] text-white sm:text-[64px]">
+              ¿Y para la gente?
+            </h2>
+
+            <p className="mt-5 max-w-[600px] text-[16px] font-medium leading-[1.6] text-[#0e0e12]/90">
+              Menos horas perdidas en el taco. {monthlySaved.toLocaleString("es-CL")} horas-persona ahorradas al mes, demora media de{" "}
+              {Math.round(basePhase.kpis.avgDelaySec)} s a {Math.round(postPhase.kpis.avgDelaySec)} s y{" "}
+              {busesPerHour} buses/h de Red Movilidad liberados frente a El Cortijo, con Metro Los Libertadores a {metroDistanceM} m.
+            </p>
+
+            {/* 3 Clean Dark Impact Pills inside the Vermilion Band */}
+            <div className="mt-9 grid w-full max-w-[660px] grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-[8px] bg-[#0e0e12] px-4 py-4 text-left">
+                <div className="font-mono text-[10px] uppercase tracking-[0.05em] text-[#a8a8b2]">
+                  AHORRO MENSUAL
+                </div>
+                <div className="mt-1 font-sans text-[26px] font-extrabold tabular-nums text-[#35c98a]">
+                  {monthlySaved.toLocaleString("es-CL")} h-p
+                </div>
+              </div>
+              <div className="rounded-[8px] bg-[#0e0e12] px-4 py-4 text-left">
+                <div className="font-mono text-[10px] uppercase tracking-[0.05em] text-[#a8a8b2]">
+                  DEMORA MEDIA RED
+                </div>
+                <div className="mt-1 font-sans text-[26px] font-extrabold tabular-nums text-[#f7f7f9]">
+                  {Math.round(basePhase.kpis.avgDelaySec)} → {Math.round(postPhase.kpis.avgDelaySec)} s
+                </div>
+              </div>
+              <div className="rounded-[8px] bg-[#0e0e12] px-4 py-4 text-left">
+                <div className="font-mono text-[10px] uppercase tracking-[0.05em] text-[#a8a8b2]">
+                  PAYBACK VIAL
+                </div>
+                <div className="mt-1 font-sans text-[26px] font-extrabold tabular-nums text-[#8893e8]">
+                  {formatPaybackLabel(sim.payback.paybackMonthsReinforced)}
+                </div>
+              </div>
+            </div>
+
+            <a
+              href="#gemelo"
+              className="pressable group mt-12 inline-flex items-center gap-2 rounded-[8px] bg-[#17171c] px-6 py-3.5 font-mono text-[12px] font-semibold uppercase tracking-[0.05em] text-white hover:bg-[#0e0e12]"
+            >
+              <span>Operar gemelo</span>
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </a>
+          </div>
+        </section>
+
+        {/* ===================================================================
+            8. EDITORIAL CLOSE
+           =================================================================== */}
+        <section className="px-6 py-24 text-center">
+          <p className="mx-auto max-w-[820px] text-[16px] leading-[1.7] text-[var(--ink-body)]">
+            El nudo de Vespucio Norte no se resuelve con una obra aislada. Se resuelve con una secuencia, con evidencia verificable y con un acuerdo claro entre el Estado, la concesionaria y la comunidad.
+          </p>
+          <div className="mt-10 font-mono text-[12px] text-[var(--ink-muted)]">
+            nud0 · Hack Infra Futuro 2026 · Track 02 Digital Twins (Patagónica)
+          </div>
+        </section>
       </main>
 
+      {/* =====================================================================
+          9. ARCHITECTURAL 4-COLUMN FOOTER
+         ===================================================================== */}
+      <footer className="no-print border-t border-[var(--hairline-strong)] py-16">
+        <div className="nud0-container">
+          <div className="grid grid-cols-1 items-start gap-8 sm:grid-cols-2 lg:grid-cols-[2.4fr_1fr_1fr_auto]">
+            <div>
+              <a href="#top" className="inline-flex">
+                <Nud0Logo tone={projectorMode ? "light" : "dark"} size="md" />
+              </a>
+              <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-[var(--ink-muted)]">
+                Gemelo digital determinista para movilidad urbana e infraestructura vial.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3 text-[14px] text-[var(--ink-body)]">
+              <a href="#gemelo" className="transition-colors hover:text-[var(--ink)]">
+                Gemelo A · B · C
+              </a>
+              <a href="#secuencia" className="transition-colors hover:text-[var(--ink)]">
+                Secuencia
+              </a>
+            </div>
+
+            <div className="flex flex-col gap-3 text-[14px] text-[var(--ink-body)]">
+              <a href="#evidencia" className="transition-colors hover:text-[var(--ink)]">
+                Evidencia
+              </a>
+              <a href="#juez" className="transition-colors hover:text-[var(--ink)]">
+                Modo Juez
+              </a>
+            </div>
+
+            <div className="flex flex-col gap-3 text-[14px] text-[var(--ink-body)]">
+              <a href="#social" className="transition-colors hover:text-[var(--ink)]">
+                Social
+              </a>
+              <button
+                type="button"
+                onClick={handleOpenFicha}
+                className="text-left transition-colors hover:text-[var(--ink)]"
+              >
+                Ficha ejecutiva PDF
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[var(--hairline)] pt-6 text-center text-[13px] text-[var(--ink-muted)] lg:flex-row lg:text-left">
+            <span>El Cortijo / Vespucio Norte, Santiago</span>
+            <span>
+              Cifras según gemelo digital CTM determinista con la misma demanda y semilla reproducible
+            </span>
+            <span>© 2026 nud0</span>
+          </div>
+        </div>
+      </footer>
+
+      {/* MODALS & LIVE OVERLAYS */}
       <FichaModal
         open={fichaOpen}
         onClose={() => setFichaOpen(false)}
@@ -1355,9 +2162,9 @@ export function NudoCeroWorkspace() {
         groundTruth={groundTruth}
       />
 
-      {remoteSession && (remoteSession.optimizer || remoteSession.stage === "social") && remoteSession.stage !== "hoy" && (
-        <JudgeMoment state={remoteSession} />
-      )}
+      {remoteSession &&
+        (remoteSession.optimizer || remoteSession.stage === "social") &&
+        remoteSession.stage !== "hoy" && <JudgeMoment state={remoteSession} />}
 
       <QrRemoteModal
         open={qrOpen}

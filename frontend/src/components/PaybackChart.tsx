@@ -37,47 +37,47 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
         : `Retorno acumulado estimado en ${formatPaybackMonths(payback.paybackMonthsReinforced)} tras terminar la obra.`;
 
   return (
-    <div className="rounded-lg border border-[#22262C] bg-[#121417] p-4">
+    <div className="rounded-[8px] border border-[var(--hairline-mid)] bg-[var(--side-lane)] p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold text-slate-100">Balance vial acumulado y payback</h3>
-        <div className="flex items-center gap-3 text-[11px] text-slate-400">
+        <h3 className="text-sm font-bold text-[var(--ink)]">Balance vial acumulado y payback</h3>
+        <div className="flex items-center gap-3 font-mono text-[10.5px] uppercase text-[var(--ink-body)]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <span className="h-2 w-2 rounded-full bg-[#35c98a]" />
             Con refuerzo
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-red-500" />
+            <span className="h-2 w-2 rounded-full bg-[#e8452c]" />
             Sin refuerzo
           </span>
         </div>
       </div>
 
-      <p className="mt-1 text-xs leading-relaxed text-slate-400">{keyFinding}</p>
+      <p className="mt-1 text-xs leading-relaxed text-[var(--ink-body)]">{keyFinding}</p>
 
       <div className="mt-3 h-52 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={payback.monthlyCurve} margin={{ top: 14, right: 16, left: 4, bottom: 4 }}>
             <defs>
               <linearGradient id={reinfGradId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#10b981" stopOpacity={0.14} />
-                <stop offset="95%" stopColor="#10b981" stopOpacity={0.01} />
+                <stop offset="5%" stopColor="#35c98a" stopOpacity={0.18} />
+                <stop offset="95%" stopColor="#35c98a" stopOpacity={0.01} />
               </linearGradient>
               <linearGradient id={rawGradId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#ef4444" stopOpacity={0.1} />
-                <stop offset="95%" stopColor="#ef4444" stopOpacity={0.01} />
+                <stop offset="5%" stopColor="#e8452c" stopOpacity={0.14} />
+                <stop offset="95%" stopColor="#e8452c" stopOpacity={0.01} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} strokeDasharray="2 3" stroke="#1F2329" />
+            <CartesianGrid vertical={false} strokeDasharray="2 3" stroke="#22222c" />
             <XAxis
               dataKey="month"
-              stroke="#3A414B"
-              tick={{ fill: "#9CA3AF", fontSize: 10 }}
+              stroke="#3a3a48"
+              tick={{ fill: "#a8a8b2", fontSize: 10 }}
               tickLine={false}
               tickFormatter={(v) => `M${v}`}
             />
             <YAxis
-              stroke="#3A414B"
-              tick={{ fill: "#9CA3AF", fontSize: 10 }}
+              stroke="#3a3a48"
+              tick={{ fill: "#a8a8b2", fontSize: 10 }}
               tickLine={false}
               axisLine={false}
               tickFormatter={(v) => `${Math.round(Number(v) / 1000)}k h`}
@@ -85,13 +85,13 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#0B0C0E",
-                borderColor: "#22262C",
+                backgroundColor: "#0e0e12",
+                borderColor: "#2a2a34",
                 borderRadius: "6px",
                 fontSize: "11px",
                 fontVariantNumeric: "tabular-nums",
               }}
-              labelStyle={{ color: "#E5E7EB", marginBottom: "2px", fontWeight: 600 }}
+              labelStyle={{ color: "#f7f7f9", marginBottom: "2px", fontWeight: 600 }}
               labelFormatter={(m) =>
                 Number(m) <= durationMonths ? `Mes ${m} (en obra)` : `Mes ${m} (post-obra)`
               }
@@ -100,22 +100,22 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
                 name === "netHoursReinforced" ? "Con refuerzo" : "Sin refuerzo",
               ]}
             />
-            <ReferenceLine y={0} stroke="#3A414B" strokeWidth={1.25} />
+            <ReferenceLine y={0} stroke="#3a3a48" strokeWidth={1.25} />
             <ReferenceLine
               x={durationMonths}
-              stroke="#d97706"
+              stroke="#f5a623"
               strokeDasharray="3 3"
               label={{
                 value: `Fin obra (M${durationMonths})`,
                 position: "insideTopRight",
-                fill: "#f59e0b",
+                fill: "#f5a623",
                 fontSize: 10,
               }}
             />
             <Area
               type="monotone"
               dataKey="netHoursRaw"
-              stroke="#ef4444"
+              stroke="#e8452c"
               strokeWidth={1.8}
               strokeDasharray="4 3"
               fill={`url(#${rawGradId})`}
@@ -123,7 +123,7 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
             <Area
               type="monotone"
               dataKey="netHoursReinforced"
-              stroke="#10b981"
+              stroke="#35c98a"
               strokeWidth={2.2}
               fill={`url(#${reinfGradId})`}
             />
@@ -131,23 +131,23 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
         </ResponsiveContainer>
       </div>
 
-      {/* Max 3 clean summary figures (hairline divider, no nested borders) */}
-      <div className="mt-3 grid grid-cols-3 gap-3 border-t border-[#22262C] pt-3 tabular-nums">
+      {/* Max 3 clean summary figures */}
+      <div className="mt-3 grid grid-cols-3 gap-3 border-t border-[var(--hairline-mid)] pt-3 tabular-nums">
         <div>
-          <div className="text-[11px] text-slate-400">Payback con refuerzo</div>
-          <div className="mt-0.5 font-mono text-sm font-semibold text-emerald-300">
+          <div className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">Payback refuerzo</div>
+          <div className="mt-0.5 font-mono text-sm font-bold text-[#35c98a]">
             {formatPaybackMonths(payback.paybackMonthsReinforced)}
           </div>
         </div>
         <div>
-          <div className="text-[11px] text-slate-400">Payback sin refuerzo</div>
-          <div className="mt-0.5 font-mono text-sm font-semibold text-red-300">
+          <div className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">Payback sin plan</div>
+          <div className="mt-0.5 font-mono text-sm font-bold text-[#ff8c7a]">
             {formatPaybackMonths(payback.paybackMonthsRaw)}
           </div>
         </div>
         <div>
-          <div className="text-[11px] text-slate-400">Ahorro mensual post-obra</div>
-          <div className="mt-0.5 font-mono text-sm font-semibold text-slate-100">
+          <div className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">Ahorro mensual</div>
+          <div className="mt-0.5 font-mono text-sm font-bold text-[var(--ink)]">
             +{Math.round(payback.monthlySavedHoursPost).toLocaleString("es-CL")} h/mes
           </div>
         </div>

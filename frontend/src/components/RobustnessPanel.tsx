@@ -200,7 +200,7 @@ export function RobustnessPanel({
   const p3Mall125 = p3Summary ? getDemandMetric(p3Summary.byDemand, 1.25) : undefined;
 
   return (
-    <div className={`rounded-lg border border-[#22262C] bg-[#121417] p-4 ${loading ? "opacity-60" : ""}`}>
+    <div className={`rounded-[8px] border border-[var(--hairline-mid)] bg-[var(--side-lane)] p-4 ${loading ? "opacity-60" : ""}`}>
       {/* Header */}
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
@@ -304,7 +304,7 @@ export function RobustnessPanel({
       </div>
 
       {/* Demand Sensitivity Heatmap Table */}
-      <div className="overflow-x-auto rounded-md border border-[#22262C] bg-[#0B0C0E]">
+      <div className="overflow-x-auto rounded-[8px] border border-[var(--hairline-mid)] bg-[var(--map-well)]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#22262C] px-3 py-2">
           <div className="text-xs font-medium text-slate-200">
             Sensibilidad por demanda (cambio de demora post-obra y payback)
