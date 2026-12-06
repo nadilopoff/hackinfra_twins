@@ -147,7 +147,7 @@ def _judge_template(opt: dict) -> str:
     txt = (f"De {opt['evaluated']} combinaciones, {opt['discardedMoved']} mueven el taco y se descartan. "
            f"Para «{opt['objectiveLabel'].lower()}» gana {w['label']}: {w['postDelayDeltaPct']:+.0f}% de demora en la red y {obra}.")
     if alt:
-        txt += f" La alternativa ({alt['label']}) logra {alt['postDelayDeltaPct']:+.0f}% por {alt['totalCostMClp']:,.0f} MM CLP.".replace(",", ".")
+        txt += f" La alternativa ({alt['label']}) logra {alt['postDelayDeltaPct']:+.0f}% por {alt['totalCostMClp']:,.0f} MM CLP estimados.".replace(",", ".")
     return txt
 
 
@@ -171,6 +171,8 @@ def judge_narration(opt: dict, timeout: float = 6.0) -> tuple[str, str]:
     try:
         txt = str(velum.chat_json(JUDGE_SYSTEM, src, timeout=timeout)["text"]).strip()
         if txt and len(txt) < 420 and _subset(txt, src) and "mil millones" not in txt.lower():
+            # separador de miles es-CL en enteros de 4 a 6 cifras (2530 → 2.530), después de validar las cifras
+            txt = re.sub(r"(?<![\d.,])(\d{1,3})(\d{3})(?![\d.,])", r"\1.\2", txt)
             return txt, "velum"
     except (LLMError, KeyError, TypeError):
         pass

@@ -107,7 +107,9 @@ def compose(st: dict) -> str:
         L += ["", "*Lo que gana la gente*",
               f"• {_n(s.get('monthlySavedHoursPost', 0))} horas-persona ahorradas al mes",
               f"• Demora media: {round(s.get('baseAvgDelaySec', 0))} s → {round(s.get('avgDelaySec', 0))} s por vehículo",
-              f"• La obra se paga en {_months(s.get('paybackMonthsReinforced', 999))}",
+              ("• Sin obra vial: no hay horas perdidas en obra que recuperar"
+               if (opt and opt.get("winner") and not opt["winner"].get("roadWorks")) or s.get("constructionLostHoursReinforced", 1) <= 0
+               else f"• Recupera las horas perdidas en la obra en {_months(s.get('paybackMonthsReinforced', 999))}"),
               f"• ¿Mueve el taco? {'SÍ' if s.get('movedCongestion') else 'NO'}"]
     L += ["", f"Escenario reproducible: {str(s.get('reproducibleHash', ''))[:12]}", f"Ver el gemelo: {SITE}",
           "", "_Cifras del gemelo digital con la misma demanda y semilla. Costos y plazos: estimaciones por validar._"]
