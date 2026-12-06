@@ -1028,10 +1028,10 @@ export function NudoCeroWorkspace() {
                 </div>
                 <div className="px-4 py-3">
                   <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--green)]">
-                    Con nud0: una primera respuesta en minutos
+                    Con nud0: antes del estudio, una primera respuesta en minutos
                   </span>
                   <p className="mt-1 text-[13px] leading-[1.5] text-[var(--ink-body)]">
-                    192 combinaciones con la misma demanda y un veredicto anti-traslado.{" "}
+                    192 combinaciones con la misma demanda, un veredicto anti-traslado y el costo de la obra. No reemplaza el IMIV: lo enfoca.{" "}
                     <a
                       href="/nud0/presentacion#hoy"
                       className="font-medium text-[var(--indigo-light)] underline decoration-[var(--hairline-strong)] underline-offset-2 hover:text-[var(--ink)]"

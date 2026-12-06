@@ -127,11 +127,11 @@ export function HoyVsNud0() {
     <Slide id="hoy">
       <Eyebrow>Cómo se decide hoy</Eyebrow>
       <Title>
-        Hoy, meses o años. <span className="text-indigoBrand-light">Con nud0, una primera respuesta en minutos.</span>
+        Hoy, meses o años para decidir. <span className="text-indigoBrand-light">Con nud0, antes del estudio, una primera respuesta en minutos.</span>
       </Title>
       <Body>
         Una mitigación vial pasa por estudio, revisión y, si toca una autopista concesionada, un decreto. Nadie mide lo que cuesta la obra mientras
-        se construye.
+        se construye. nud0 no acorta el trámite: llega antes, para que el estudio y la decisión partan por la alternativa correcta.
       </Body>
 
       <div className="mt-10 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
