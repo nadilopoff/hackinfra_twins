@@ -55,7 +55,7 @@ Frase del pitch: **"No elijas una obra, elige una secuencia."**
 23:00 minijuegos y charla "Cómo hacer un buen pitch". Domingo: 08:00 desayuno, luego entrega y evaluación.
 
 **Evaluación (según un deck preliminar, CONFIRMAR con la organización):**
-- Cierre de entregas el domingo cerca de las 10:30.
+- Cierre de entregas: **domingo 13:00** (confirmado en hackinfrafuturo.cl/programa). Requisito: publicar evidencia online (red social) y entregar en platform.hackinfrafuturo.cl. Mesas 13:45–15:45; final 16:15. Rúbrica: Impacto 35 %, Creatividad 25 %, Funcionalidad 25 %, Complejidad técnica 15 %.
 - Los jueces evalúan en la mesa de cada equipo, de 13:00 a 15:30, **con el software corriendo**.
   Una demo en vivo pesa más que las slides.
 - 16:00 a 17:00: premiación; los finalistas hacen demo en el escenario.
