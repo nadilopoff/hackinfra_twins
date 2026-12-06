@@ -43,8 +43,9 @@ const nf0 = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 
 function signed(v: number, fmt: Intl.NumberFormat): string {
-  if (Math.abs(v) < 0.05) return "±0";
-  return `${v > 0 ? "+" : "−"}${fmt.format(Math.abs(v))}`;
+  const abs = fmt.format(Math.abs(v));
+  if (Math.abs(v) < 0.05 || /^0([,.]0+)?$/.test(abs)) return "±0";
+  return `${v > 0 ? "+" : "−"}${abs}`;
 }
 
 function buildStyle(): maplibregl.StyleSpecification {
@@ -202,7 +203,7 @@ function TwinPanel({ twin, phase }: { twin: ExploratoryCase; phase: CasePhaseId 
     { label: "Fila máxima", value: `≈ ${nf0.format(k.maxQueueMeters)} m`, delta: isBase ? null : `${signed(k.maxQueueMeters - b.maxQueueMeters, nf0)} m vs hoy` },
     {
       label: "Viajes completados / pendientes",
-      value: `${nf0.format(k.completedTrips)} / ${nf0.format(k.pendingTrips)}`,
+      value: `≈ ${nf0.format(k.completedTrips)} / ${nf0.format(k.pendingTrips)}`,
       delta: "en la hora punta modelada",
     },
     {
@@ -213,6 +214,16 @@ function TwinPanel({ twin, phase }: { twin: ExploratoryCase; phase: CasePhaseId 
   ];
   const review = twin.review;
   const reviewText = review?.summary ?? review?.findings?.[0];
+  const reviewLimits = (review?.limits ?? review?.caveats ?? []).slice(0, 3);
+  const rein = twin.construction?.reinforcement;
+  const phaseNote =
+    phase === "construction_reinforced" && rein
+      ? rein.nightWorkOnly
+        ? `Obra con plan (supuesto): faenas solo de noche, sin cierre de pistas en la punta${
+            rein.truckOffPeakShiftPct ? ` y ${nf0.format(rein.truckOffPeakShiftPct)}% de los camiones del polo fuera de la punta` : ""
+          }. Por eso la punta queda casi igual que hoy.`
+        : "Obra con plan (supuesto): pistas cerradas con desvío reforzado."
+      : null;
   return (
     <div data-testid="twin-panel" className="space-y-4">
       <div className="rounded-[8px] border border-dashed border-[var(--amber)]/70 bg-[var(--map-well)] p-3">
@@ -233,6 +244,7 @@ function TwinPanel({ twin, phase }: { twin: ExploratoryCase; phase: CasePhaseId 
             </div>
           ))}
         </div>
+        {phaseNote && <p className="mt-3 text-[12px] leading-snug text-[var(--ink-body)]">{phaseNote}</p>}
         <p className="mt-3 text-[12.5px] leading-[1.55] text-[var(--ink-body)]">
           <span className="font-semibold text-[var(--ink)]">¿Movió el taco? </span>
           {ph.spillback.verdict}
@@ -265,13 +277,29 @@ function TwinPanel({ twin, phase }: { twin: ExploratoryCase; phase: CasePhaseId 
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[11px] text-[var(--ink-muted)]">No son proyectos anunciados. La obra propia de cada alternativa no se modeló.</p>
+          <p className="mt-2 text-[11px] text-[var(--ink-muted)]">
+            No son proyectos anunciados. La obra propia de cada alternativa no se modeló. El motor representa cada semáforo
+            como capacidad reducida, sin la espera propia del rojo: una mejora cercana al 100% es optimista.
+          </p>
         </FichaSection>
       )}
 
       {reviewText && (
         <FichaSection title="Revisión de plausibilidad del equipo">
           <p>{reviewText}</p>
+          {reviewLimits.length > 0 && (
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-[12px] leading-snug">
+              {reviewLimits.map((l) => (
+                <li key={l}>{l}</li>
+              ))}
+            </ul>
+          )}
+          {twin.plausibility && twin.plausibility.allPass === false && (
+            <p className="mt-2 text-[11.5px] text-[var(--amber)]">
+              No pasa todos los chequeos automáticos de plausibilidad
+              {twin.plausibility.checks?.queuesWithinBbox === false ? " (la fila máxima supera el área modelada)" : ""}.
+            </p>
+          )}
         </FichaSection>
       )}
     </div>

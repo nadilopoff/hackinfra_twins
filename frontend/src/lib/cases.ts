@@ -109,9 +109,13 @@ export interface ExploratoryCase {
   assumptions: { key: string; verified: boolean }[];
   phases: Record<CasePhaseId, CasePhase>;
   intervention?: { name?: string | null; note?: string | null };
-  construction?: { durationMonths?: number | null };
+  construction?: {
+    durationMonths?: number | null;
+    reinforcement?: { nightWorkOnly?: boolean; truckOffPeakShiftPct?: number; tempSignalsActive?: boolean };
+  };
   variants?: CaseVariant[];
-  review?: { confidence?: string; summary?: string; findings?: string[] };
+  plausibility?: { allPass?: boolean; checks?: Record<string, boolean> };
+  review?: { confidence?: string; summary?: string; findings?: string[]; limits?: string[]; caveats?: string[] };
 }
 
 export type DataSource = "api" | "respaldo";
