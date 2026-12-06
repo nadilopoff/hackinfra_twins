@@ -1,0 +1,21 @@
+{
+ "cachedAt": "2026-12-06T07:25:38.470220+00:00",
+ "payload": {
+  "path": "/global/extract/markdown/v1",
+  "payload": {
+   "url": "https://www.24horas.cl/actualidad/nacional/calles-tacos-santiago-hora",
+   "effort": "standard",
+   "include_metadata": true
+  }
+ },
+ "value": {
+  "url": "https://www.24horas.cl/actualidad/nacional/calles-tacos-santiago-hora",
+  "markdown": "Las calles de Santiago con más tacos y horas críticas | 24horas\n\n# Las \"zonas rojas\" de Santiago con más tacos: horas y calles más críticas\n\nUn estudio de Cabify reveló que los \"peaks\" en la mañana serán más intensos pero más cortos en duración, mientras que los tacos de la tarde \"se proyectan más prolongados\".\n\nSebastián Mora Arriagada\n\nMiércoles 4 de marzo de 2026\n\nEste miércoles 4 de marzo, todo Chile vive el inicio oficial a clases de miles de estudiantes de acuerdo al calendario escolar determinado por el Ministerio de Educación, generando un notorio aumento del tránsito vehicular y cantidad de personas que circulan por las calles.\n\nAl respecto, Santiago prepara su primer gran desafío vial en la primera semana del tercer mes del año, instancia por la cual el Ministerio de Transportes lanzó el Plan Marzo 2026.\n\nJorge Daza, subsecretario de Transportes, sostuvo que \"en las semanas siguientes se incorporan los estudiantes universitarios y el resto de los trabajadores. Hacia fines de mes tendremos la ciudad completamente activada\".\n\nDicho plan incluyó la suma de más buses del sistema RED, llegando a una flota de 5.800 maquinarias, mientras que Metro de Santiago aumentó frecuencia en un 14%.\n\n###### Regreso a clases aumentará considerablemente el flujo vial\n\nPero la capital ya había tenido un creciente aumento en los movimientos y circulación. Así lo informó un estudio hecho por Cabify, cuyos datos fueron recopilados por 24horas.cl, advirtiendo que en la última semana de febrero este creció un 30%.\n\nAsimismo, la aplicación de transporte analizó la situación de la región Metropolitana en cuanto a los atochamientos y congestiones vehiculares, dando cuenta de dos aspectos claves.\n\nEn primera instancia, la empresa prevé que el tránsito de la mañana, entre las 06:00 y 09:00 horas, tenga \"peaks más intensos pero más cortos en duración\".\n\nContrariamente, \"los tacos de la tarde se proyectan más prolongados, especialmente en los ejes estructurales de la capital\", complementó la firma.\n\n## Las \"zonas rojas\" de Santiago: calles con más tacos\n\nEl sondeo de Cabify complementó el detalle de las calles que más congestión presenta dependiendo de la hora:\n\nBloque mañana AM:\n\n- Costanera Norte al oriente desde Autopista Central hasta Presidente Riesco\n- Entorno del Costanera Center y El Golf (marcado además por las obras del teleférico)\n- Vicuña Mackenna al norte entre Matta y Andrés Bello\n- Sector de Catedral y Agustinas en Santiago Centro\n\nBloque tarde PM:\n\n- Autopista Central al sur entre Av. Dorsal y Av. Matta\n- Vespucio Sur desde Presidente Riesco hasta Tobalaba\n- Desde Ruta 68 hasta Pajaritos\n\nSergio Saldías, gerente de Asuntos Corporativos de Cabify, sostuvo que \" marzo dejó de ser un evento puntual y hoy vemos una semana completa de alta intensidad\".\n\n\" La planificación es clave: salir con tiempo y combinar alternativas de transporte puede marcar una diferencia importante en la experiencia de viaje\", complementó.\n\nCabe informar que, para facilitar los traslados, la firma dispondrá del código SUPERSEMANA con 50% de descuento en dos viajes de hasta $2.000 cada uno.",
+  "metadata": {
+   "title": "Las calles de Santiago con más tacos y horas críticas | 24horas",
+   "author": "Sebastián Mora Arriagada",
+   "published_at": "2026-03-04T09:46:00.000Z",
+   "image": "https://www.24horas.cl/24horas/site/artic/20260304/imag/foto_0000000720260304062441/TACOS-SANTIAGOS-CALLES.webp"
+  }
+ }
+}

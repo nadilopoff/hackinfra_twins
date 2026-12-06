@@ -1,0 +1,21 @@
+{
+ "cachedAt": "2026-12-06T07:26:48.763988+00:00",
+ "payload": {
+  "path": "/global/extract/markdown/v1",
+  "payload": {
+   "url": "https://www.t13.cl/videos/nacional/nueva-plaza-baquedano-mas-tacos-mas-lento-7-8-2026",
+   "effort": "standard",
+   "include_metadata": true
+  }
+ },
+ "value": {
+  "url": "https://www.t13.cl/videos/nacional/nueva-plaza-baquedano-mas-tacos-mas-lento-7-8-2026",
+  "markdown": "Nueva Plaza Baquedano: más tacos... más lento | T13\n\n# Nueva Plaza Baquedano: más tacos... más lento\n\n T13 \n\n7 de Agosto de 2026 - 22:55 hrs. Seguir a T13 en \n\nLa nueva Plaza Baquedano cambió el paisaje... pero también generó un impacto profundo en el viaje de automovilistas... ¿qué pasó realmente con el tránsito? Un estudio indica que circular por ese punto de la capital es 67% más lento.",
+  "metadata": {
+   "title": "Nueva Plaza Baquedano: más tacos... más lento | T13",
+   "author": null,
+   "published_at": "2026-08-08T02:55:40.000Z",
+   "image": "https://s.t13.cl/sites/default/files/styles/manualcrop_850x475/public/t13/field-imagen/2026-08/1786157675.jpg.jpeg?h=5c0fe1a1&itok=FFaNHeeR"
+  }
+ }
+}

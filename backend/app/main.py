@@ -287,3 +287,22 @@ def ficha(req: C.SimulationRequest):
 
     res = _compare(req)
     return ai.ficha(build_template_ficha(res))
+
+
+@app.get("/api/cases")
+def cases():
+    """Nudos de Santiago: El Cortijo (piloto modelado), gemelos exploratorios y candidatos con fuentes (no es parte del contrato 6.2)."""
+    from .cases.catalog import list_cases
+
+    return list_cases()
+
+
+@app.get("/api/cases/{case_id}")
+def case_detail(case_id: str):
+    """Gemelo EXPLORATORIO precalculado: red OSM real, demanda supuesta (sin aforos). No es parte del contrato 6.2."""
+    from .cases.catalog import get_case
+
+    d = get_case(case_id)
+    if d is None:
+        raise HTTPException(status_code=404, detail=f"No hay gemelo exploratorio para '{case_id}'")
+    return d

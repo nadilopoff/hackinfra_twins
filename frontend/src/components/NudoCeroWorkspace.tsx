@@ -879,6 +879,7 @@ export function NudoCeroWorkspace() {
                 { href: "#evidencia", label: "Evidencia" },
                 { href: "#juez", label: "Modo Juez" },
                 { href: "#social", label: "Social" },
+                { href: "/santiago", label: "Santiago" },
               ].map((item) => (
                 <a
                   key={item.href}
@@ -2302,6 +2303,9 @@ export function NudoCeroWorkspace() {
             <div className="flex flex-col gap-3 text-[14px] text-[var(--ink-body)]">
               <a href="#social" className="transition-colors hover:text-[var(--ink)]">
                 Social
+              </a>
+              <a href="/santiago" className="transition-colors hover:text-[var(--ink)]">
+                Santiago
               </a>
               <button
                 type="button"
