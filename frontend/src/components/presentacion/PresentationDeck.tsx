@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "motion/react";
 import { useHydratedReducedMotion } from "./useHydratedReducedMotion";
 import { ArrowDown, Check, Moon, Truck, TrafficCone, Waypoints } from "lucide-react";
@@ -41,10 +42,47 @@ const SLIDES: SlideMeta[] = [
   { id: "gracias", label: "Gracias" },
 ];
 
+/** Modo escenario: 7 secciones en orden de pitch, ~3 minutos en total. */
+const SLIDES_ESCENARIO: SlideMeta[] = [
+  { id: "portada", label: "Portada", seconds: 15 },
+  { id: "problema", label: "El problema", seconds: 20 },
+  { id: "hoy", label: "Hoy vs con nud0", seconds: 25 },
+  { id: "hallazgo", label: "La trampa y la obra", seconds: 40 },
+  { id: "gemelo", label: "El gemelo", seconds: 40 },
+  { id: "nudos", label: "Cualquier nudo", seconds: 25 },
+  { id: "gracias", label: "Gracias", seconds: 15 },
+];
+
 const EASE = [0.22, 1, 0.36, 1] as const;
 const SERIF = { fontFamily: "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif" };
 
-export function PresentationDeck() {
+export function PresentationDeck({ escenario = false }: { escenario?: boolean }) {
+  if (escenario) {
+    return (
+      <div className="modo-escenario relative min-h-screen overflow-x-clip bg-canvas text-ink">
+        <SmoothScroll />
+        <AmbientBackground />
+        <PresentationChrome slides={SLIDES_ESCENARIO} escenario />
+        <main className="relative z-10">
+          <Portada escenario />
+          <Problema />
+          <HoyVsNud0 />
+          {/* El hallazgo: la trampa (25 → 290 s) y la obra (Plan de Refuerzo), sin reescribir cifras. */}
+          <section id="hallazgo" data-slide className="relative">
+            <Trampa />
+            <Obra />
+          </section>
+          {/* El gemelo: 192 combinaciones + el juez decide en su celular. */}
+          <section id="gemelo" data-slide className="relative">
+            <GemeloIntro />
+            <Mesa />
+          </section>
+          <Nudos />
+          <Gracias />
+        </main>
+      </div>
+    );
+  }
   return (
     <div className="relative min-h-screen overflow-x-clip bg-canvas text-ink">
       <SmoothScroll />
@@ -74,7 +112,7 @@ export function PresentationDeck() {
 }
 
 /* 01 · PORTADA */
-function Portada() {
+function Portada({ escenario = false }: { escenario?: boolean }) {
   const reduce = useHydratedReducedMotion();
   return (
     <section id="portada" data-slide className="relative flex min-h-screen items-center overflow-hidden pb-20 pt-24">
@@ -112,6 +150,16 @@ function Portada() {
               {TEAM}
             </p>
           </BlurFade>
+          {escenario ? null : (
+            <BlurFade delay={0.9} yOffset={6}>
+              <Link
+                href="/nud0/presentacion?escenario"
+                className="mt-5 inline-flex items-center gap-1.5 rounded-full font-mono text-[10px] uppercase tracking-[0.24em] text-ink-muted underline decoration-hairline-strong underline-offset-4 outline-none transition-colors hover:text-indigoBrand-light focus-visible:ring-2 focus-visible:ring-[var(--indigo-light)] sm:text-[11px]"
+              >
+                Modo escenario (3 min)
+              </Link>
+            </BlurFade>
+          )}
         </div>
         <div className="order-1 mx-auto w-[min(78vw,42vh,560px)] lg:order-2 lg:w-[min(44vw,72vh,640px)]">
           <motion.div
@@ -400,6 +448,14 @@ function Terminado() {
 function Gemelo() {
   return (
     <section id="gemelo" data-slide className="relative">
+      <GemeloIntro />
+      <GemeloFases />
+    </section>
+  );
+}
+
+function GemeloIntro() {
+  return (
       <Slide id="gemelo-intro" className="min-h-[90vh]">
         <Eyebrow>Cómo funciona</Eyebrow>
         <Title>Un modelo de tránsito, no una opinión.</Title>
@@ -420,6 +476,11 @@ function Gemelo() {
         </div>
         <Source>Fuente: optimizador nud0 (192 combinaciones) · análisis de sensibilidad (5 semillas, 5 niveles de demanda)</Source>
       </Slide>
+  );
+}
+
+function GemeloFases() {
+  return (
       <ScrollSteps
         header={
           <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.3em] text-ink-muted">Cuatro fases · la misma demanda</p>
@@ -447,7 +508,6 @@ function Gemelo() {
           },
         ]}
       />
-    </section>
   );
 }
 

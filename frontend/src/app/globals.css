@@ -384,3 +384,15 @@ html[data-projector="true"] .hero-line-l3 {
     box-shadow: none !important;
   }
 }
+
+/* Presentación · modo escenario (?escenario): tipografía algo mayor para proyector.
+   Escala todo lo que usa rem; las etiquetas mono de 10-11 px suben un punto. */
+html:has(.modo-escenario) {
+  font-size: 112.5%;
+}
+.modo-escenario .text-\[10px\]:not([class*="sm:text-"]) {
+  font-size: 11.5px;
+}
+.modo-escenario .text-\[11px\]:not([class*="sm:text-"]) {
+  font-size: 12.5px;
+}

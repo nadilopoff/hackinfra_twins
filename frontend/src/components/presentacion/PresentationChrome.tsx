@@ -11,6 +11,8 @@ import { cn } from "./cn";
 export interface SlideMeta {
   id: string;
   label: string;
+  /** Tiempo sugerido en segundos (modo escenario). */
+  seconds?: number;
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -24,8 +26,17 @@ function isTypingTarget(el: EventTarget | null): boolean {
 const INTERACTIVE = 'button,a[href],summary,[role=button],[role=link],[role=tab],[tabindex]:not([tabindex="-1"])';
 const OWN_KEYS = "[role=slider],[role=listbox],[role=menu],[role=menubar],[role=tablist],[role=radiogroup]";
 
+function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    else void document.documentElement.requestFullscreen?.().catch(() => {});
+  } catch {
+    /* sin soporte de pantalla completa */
+  }
+}
+
 /** Barra superior, barra de progreso, índice de puntos y navegación por teclado. */
-export function PresentationChrome({ slides }: { slides: SlideMeta[] }) {
+export function PresentationChrome({ slides, escenario = false }: { slides: SlideMeta[]; escenario?: boolean }) {
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
 
@@ -82,8 +93,16 @@ export function PresentationChrome({ slides }: { slides: SlideMeta[] }) {
       // Espacio activa botones y links enfocados; widgets con teclado propio se respetan.
       if (el?.closest(OWN_KEYS)) return;
       if (e.key === " " && el?.closest(INTERACTIVE)) return;
-      const forward = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey);
-      const backward = e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey);
+      // Modo escenario: F alterna pantalla completa; → / ← también avanzan (control remoto).
+      if (escenario && (e.key === "f" || e.key === "F")) {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
+      }
+      const side = escenario && (e.key === "ArrowRight" || e.key === "ArrowLeft");
+      if (side && el?.closest(INTERACTIVE)) return;
+      const forward = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey) || (side && e.key === "ArrowRight");
+      const backward = e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey) || (side && e.key === "ArrowLeft");
       if (e.key === "Home" || e.key === "End") {
         e.preventDefault();
         goTo(e.key === "Home" ? 0 : slides.length - 1);
@@ -121,7 +140,9 @@ export function PresentationChrome({ slides }: { slides: SlideMeta[] }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [getTops, goTo, slides.length]);
+  }, [getTops, goTo, slides.length, escenario]);
+
+  const totalSeconds = slides.reduce((acc, s) => acc + (s.seconds ?? 0), 0);
 
   return (
     <>
@@ -139,6 +160,11 @@ export function PresentationChrome({ slides }: { slides: SlideMeta[] }) {
               Abrir el gemelo
               <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
+            {escenario && totalSeconds > 0 ? (
+              <span className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted sm:inline" title="Pantalla completa: tecla F">
+                Escenario · ≈ {Math.round(totalSeconds / 60)} min · F pantalla completa
+              </span>
+            ) : null}
             <span className="font-mono text-xs tabular-nums tracking-[0.12em] text-ink-muted">
               <span className="text-ink">{pad(active + 1)}</span> / {pad(slides.length)}
             </span>
@@ -156,7 +182,7 @@ export function PresentationChrome({ slides }: { slides: SlideMeta[] }) {
                   e.preventDefault();
                   goTo(i);
                 }}
-                aria-label={`${pad(i + 1)} · ${s.label}`}
+                aria-label={`${pad(i + 1)} · ${s.label}${s.seconds ? ` · ≈ ${s.seconds} s` : ""}`}
                 aria-current={i === active ? "true" : undefined}
                 className="group flex items-center gap-3 rounded-full py-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo-light)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--canvas)]"
               >
@@ -168,6 +194,16 @@ export function PresentationChrome({ slides }: { slides: SlideMeta[] }) {
                 >
                   {s.label}
                 </span>
+                {escenario && s.seconds ? (
+                  <span
+                    className={cn(
+                      "pointer-events-none font-mono text-[10px] tabular-nums tracking-[0.08em] text-ink-muted opacity-50",
+                      i === active && "text-indigoBrand-light opacity-90",
+                    )}
+                  >
+                    ≈ {s.seconds} s
+                  </span>
+                ) : null}
                 <span
                   className={cn(
                     "block h-1.5 rounded-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
