@@ -37,14 +37,42 @@ en el texto original, tal cual. Mantén los títulos y la marca de supuestos no 
 misma forma: {"title","subtitle","sections":[{"title","body"}]}."""
 
 OPT_SYSTEM = """Eres el agente ingeniero de NudoCero. Recibes el resultado de un barrido determinista de alternativas
-evaluadas contra el gemelo digital. Explica en 4-6 frases en español de Chile qué secuencia conviene y por qué, citando
-solo las cifras entregadas. Responde JSON {"reasoning": "..."}."""
+evaluadas contra el gemelo digital. Explica en 3-5 frases en español de Chile, para un jurado no técnico, qué conviene y
+por qué, citando solo las cifras entregadas (puedes redondearlas a enteros). paybackMonths = 999 significa "no se recupera
+nunca": dilo así, nunca escribas 999. paybackMonths = 0 significa "beneficio inmediato". No uses nombres de campos
+técnicos (como movedCongestion); di "mueve el taco a otra calle". Responde JSON {"reasoning": "..."}."""
 
 _NUM = re.compile(r"\d[\d\.,]*")
 
 
-def _nums(text: str) -> set[str]:
-    return {n.strip(".,") for n in _NUM.findall(text)}
+def _nums(text: str) -> set[float]:
+    """Cifras del texto como valores (1850 == 1850.0 == 1.850; acepta formato chileno y anglo)."""
+    out = set()
+    for raw in _NUM.findall(text):
+        t = raw.strip(".,")
+        cands = {t.replace(",", ""), t.replace(".", "").replace(",", ".")}  # anglo y chileno
+        for c in cands:
+            try:
+                out.add(round(abs(float(c)), 1))
+            except ValueError:
+                pass
+    return out
+
+
+def _subset(text: str, source: str) -> bool:
+    src = _nums(source)
+    for raw in _NUM.findall(text):
+        t = raw.strip(".,")
+        vals = set()
+        for c in (t.replace(",", ""), t.replace(".", "").replace(",", ".")):
+            try:
+                vals.add(round(abs(float(c)), 1))
+            except ValueError:
+                pass
+        # se acepta redondeo (p. ej. 70,3 → 70); cualquier otra cifra es inventada
+        if vals and not any(abs(v - x) <= max(0.5, 0.005 * abs(x)) for v in vals for x in src):
+            return False
+    return True
 
 
 def _deterministic_overrides(text: str, req: C.SimulationRequest) -> C.SimulationRequest:
@@ -75,8 +103,7 @@ def ficha(tpl: C.FichaResponse) -> C.FichaResponse:
     try:
         out = mistral.chat_json(FICHA_SYSTEM, json.dumps(C.dump(tpl), ensure_ascii=False), timeout=20)
         cand = C.FichaResponse.model_validate({**out, "unverifiedAssumptions": tpl.unverifiedAssumptions, "source": "live"})
-        allowed = _nums(json.dumps(C.dump(tpl), ensure_ascii=False))
-        if not _nums(" ".join(s.body for s in cand.sections)) <= allowed:  # cifras inventadas → plantilla
+        if not _subset(" ".join(s.body for s in cand.sections), json.dumps(C.dump(tpl), ensure_ascii=False)):  # cifras inventadas → plantilla
             return tpl
         return cand
     except (LLMError, ValidationError, TypeError):
@@ -88,9 +115,9 @@ def optimize_reasoning(res: C.OptimizeResponse) -> C.OptimizeResponse:
         payload = {"evaluatedCount": res.evaluatedCount, "candidatos": [
             {"label": c.label, "paybackMonths": c.paybackMonths, "delayDeltaPct": c.delayDeltaPct, "capexMClp": c.capexMClp,
              "movedCongestion": c.movedCongestion} for c in res.paretoCandidates], "resumenDeterminista": res.reasoning}
-        out = velum.chat_json(OPT_SYSTEM, json.dumps(payload, ensure_ascii=False))
+        out = velum.chat_json(OPT_SYSTEM, json.dumps(payload, ensure_ascii=False), timeout=12)
         txt = str(out["reasoning"])
-        if not _nums(txt) <= _nums(json.dumps(payload, ensure_ascii=False)):
+        if not _subset(txt, json.dumps(payload, ensure_ascii=False)):
             return res
         return res.model_copy(update={"reasoning": txt + " (Redactado por Velum sobre el barrido determinista.)"})
     except (LLMError, KeyError, TypeError):
