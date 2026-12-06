@@ -1,0 +1,78 @@
+{
+ "objective": "taco",
+ "objectiveLabel": "Menos taco",
+ "needAccess": false,
+ "mall": false,
+ "agentVersion": "agent-v1",
+ "model": "inkling-2-mini",
+ "generatedAt": "2026-12-06T09:55:41+00:00",
+ "gridEvaluated": 192,
+ "space": {
+  "nightWorkOnly": "true o false (faena solo de noche)",
+  "truckOffPeakShiftPct": "entero de 0 a 60 (% de camiones de la obra que se mueven fuera de la punta)",
+  "tempDetourActive": "true o false (desvío temporal)",
+  "tempSignalsActive": "true o false (semáforos de contingencia)",
+  "closedLanes": "1 o 2 (pistas cerradas por la obra)",
+  "durationMonths": "entero de 4 a 12 (meses de obra)"
+ },
+ "rounds": [],
+ "fromCache": false,
+ "design": {
+  "label": "Sin acceso directo + bahía de camiones",
+  "intervention": {
+   "directAccessRamp": false,
+   "decelerationLane": false,
+   "adaptiveSignals": false,
+   "dedicatedTruckBay": true
+  }
+ },
+ "grid": {
+  "construction": {
+   "durationMonths": 8.0,
+   "closedLanes": 1,
+   "nightWorkOnly": false,
+   "truckOffPeakShiftPct": 0.0,
+   "tempDetourActive": false,
+   "tempSignalsActive": false
+  },
+  "label": "faena diurna · 1 pista cerrada · 8 meses",
+  "metrics": {
+   "postDelayDeltaPct": -69.0,
+   "worksDelayDeltaPct": 0.0,
+   "moved": false,
+   "paybackMonths": 0.0,
+   "totalCostMClp": 260.0
+  },
+  "fullLabel": "Sin acceso directo + bahía de camiones · Sin refuerzo",
+  "reason": "Mejor de las 192 combinaciones"
+ },
+ "status": "no_works",
+ "improved": false,
+ "improvement": null,
+ "best": {
+  "construction": {
+   "durationMonths": 8.0,
+   "closedLanes": 1,
+   "nightWorkOnly": false,
+   "truckOffPeakShiftPct": 0.0,
+   "tempDetourActive": false,
+   "tempSignalsActive": false
+  },
+  "label": "faena diurna · 1 pista cerrada · 8 meses",
+  "metrics": {
+   "postDelayDeltaPct": -69.0,
+   "worksDelayDeltaPct": 0.0,
+   "moved": false,
+   "paybackMonths": 0.0,
+   "totalCostMClp": 260.0
+  },
+  "fullLabel": "Sin acceso directo + bahía de camiones · Sin refuerzo",
+  "reason": "Mejor de las 192 combinaciones",
+  "round": 0,
+  "source": "grilla"
+ },
+ "evaluatedByTwin": 0,
+ "note": "La ganadora no tiene obra vial: el plan de obra no cambia nada, no hay qué optimizar.",
+ "conclusion": "La mejor solución para esta prioridad no tiene obra vial, así que no hay plan de obra que optimizar: según el gemelo, la grilla de 192 combinaciones ya tiene la respuesta.",
+ "conclusionSource": "plantilla"
+}

@@ -983,6 +983,13 @@ export function NudoCeroWorkspace() {
                 <QrCode className="h-3.5 w-3.5" />
                 <span>{remoteSession ? `QR ${remoteSession.sessionId}` : "QR Juez"}</span>
               </button>
+              <a
+                href="/agente"
+                className="pressable inline-flex h-8 items-center rounded-[7px] border border-[var(--hairline-mid)] px-3 font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--ink-body)] hover:border-[var(--hairline-strong)] hover:text-[var(--ink)]"
+                title="Velum propone planes de obra y el gemelo los evalúa"
+              >
+                Agente Velum
+              </a>
             </div>
           </nav>
         </div>

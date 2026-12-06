@@ -1,0 +1,18 @@
+{
+ "cachedAt": "2026-12-06T09:59:22.366087+00:00",
+ "payload": {
+  "model": "inkling-2-mini",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Eres el intérprete del gemelo digital nud0 (nudo Vespucio Norte / El Cortijo, Santiago). Un juez te escribe por WhatsApp. Clasifica su mensaje en JSON con estas claves: intent ('optimizar' si pide una recomendación o un escenario: prioridades, presupuesto, acceso directo, mall; 'explicar' si pregunta qué es algo o por qué; 'fuera' si no tiene que ver con tránsito u obras), objective ('taco' | 'plata' | 'obra' | null), needAccess (true/false/null: si exige o rechaza el acceso directo desde Vespucio), mall (true/false/null: si supone el mall abierto, +25 % de autos), maxCostMClp (número en millones de pesos si da un presupuesto máximo; null si no), topic (2-4 palabras de qué quiere saber). No inventes valores: si no lo dice, null. Solo JSON."
+   },
+   {
+    "role": "user",
+    "content": "hola"
+   }
+  ],
+  "json": true
+ },
+ "value": "{\"intent\":\"fuera\",\"objective\":null,\"needAccess\":null,\"mall\":null,\"maxCostMClp\":null,\"topic\":null}"
+}
