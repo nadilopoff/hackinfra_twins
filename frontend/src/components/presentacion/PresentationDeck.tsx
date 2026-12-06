@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import { useHydratedReducedMotion } from "./useHydratedReducedMotion";
-import { ArrowDown, Bot, Building2, Bus, Landmark, Check, HardHat, Home, TrainFront, Cpu, MessageSquare, Moon, QrCode, Scale, Sparkles, TrafficCone, Truck, Volume2, Waypoints, type LucideIcon } from "lucide-react";
+import { ArrowDown, Bot, Building2, Bus, Landmark, Check, HardHat, Home, TrainFront, Cpu, MessageSquare, Moon, QrCode, Scale, Sparkles, TrafficCone, Truck, Volume2, Waypoints, Zap, type LucideIcon } from "lucide-react";
 import { AmbientBackground } from "@/components/presentacion/AmbientBackground";
 import { LogoSwarm } from "@/components/presentacion/LogoSwarm";
 import { GraciasMosaic } from "@/components/presentacion/GraciasMosaic";
@@ -53,10 +53,11 @@ const SLIDES_ESCENARIO: SlideMeta[] = [
   { id: "atrapados", label: "Quién queda atrapado", seconds: 14 },
   { id: "hoy", label: "Hoy vs con nud0", seconds: 14 },
   { id: "hallazgo", label: "La trampa y la obra", seconds: 22 },
-  { id: "gemelo", label: "Demo en vivo (QR)", seconds: 38 },
+  { id: "gemelo", label: "Demo en vivo (video)", seconds: 36 },
   { id: "por-dentro", label: "Por qué es complejo", seconds: 22 },
-  { id: "impacto", label: "Para la gente · cualquier nudo", seconds: 24 },
-  { id: "gracias", label: "Gracias", seconds: 8 },
+  { id: "impacto", label: "Para la gente · cualquier nudo", seconds: 16 },
+  { id: "negocio", label: "Negocio · Patagónica", seconds: 12 },
+  { id: "gracias", label: "Gracias", seconds: 6 },
 ];
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -88,6 +89,7 @@ export function PresentationDeck({ escenario = false }: { escenario?: boolean })
           {/* 03 · Por qué es técnicamente complejo (arquitectura, motor propio, calibración, controles del LLM). */}
           <PorDentro />
           <ImpactoEscenario />
+          <NegocioPatagonica />
           <Gracias />
         </main>
       </div>
@@ -1179,6 +1181,63 @@ function Mesa() {
           </BlurFade>
         </div>
       </div>
+    </Slide>
+  );
+}
+
+/* ESCENARIO · NEGOCIO: hipótesis de modelo + guiño al Holding Patagónica (líneas tomadas de su pendón en el evento). */
+const HOLDING: { name: string; area: string; icon: LucideIcon; ours?: boolean }[] = [
+  { name: "Eigenify", area: "Inteligencia artificial", icon: Sparkles },
+  { name: "DKo Home", area: "Muebles y decoración", icon: Home },
+  { name: "iEnergía", area: "Energía", icon: Zap },
+  { name: "nud0", area: "Movilidad", icon: Waypoints, ours: true },
+];
+
+function NegocioPatagonica() {
+  return (
+    <Slide id="negocio">
+      <Eyebrow>Modelo de negocio · hipótesis</Eyebrow>
+      <Title>
+        Holding Patagónica: IA, hogar y energía. <span className="text-indigoBrand-light">Les falta la movilidad.</span>
+      </Title>
+      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {HOLDING.map((h, i) => {
+          const Icon = h.icon;
+          return (
+            <BlurFade key={h.name} delay={0.06 * i} className="h-full">
+              <div
+                className={cn(
+                  "flex h-full items-center gap-3 rounded-2xl border p-4",
+                  h.ours
+                    ? "border-dashed border-[var(--indigo-light)] bg-[color-mix(in_srgb,var(--indigo)_16%,var(--side-lane))]"
+                    : "border-hairline-mid bg-[color-mix(in_srgb,var(--side-lane)_70%,transparent)]",
+                )}
+              >
+                <Icon className={cn("h-6 w-6 shrink-0", h.ours ? "text-indigoBrand-light" : "text-ink-muted")} />
+                <div>
+                  <p className={cn("text-lg font-semibold leading-tight", h.ours ? "text-indigoBrand-light" : "text-ink")}>{h.name}</p>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">{h.area}</p>
+                </div>
+              </div>
+            </BlurFade>
+          );
+        })}
+      </div>
+      <div className="mt-4 grid gap-3 md:grid-cols-3">
+        {[
+          { k: "Quién paga", v: "El desarrollador que debe mitigar (IMIV, Ley 20.958) y la concesionaria que cuida su TAG: ≈ 870 MM CLP al año en juego." },
+          { k: "Cómo cobra", v: "Por nudo evaluado o por suscripción. El precio lo validamos con Patagónica, nuestro primer cliente natural." },
+          { k: "Dónde crece", v: "12 nudos en Santiago ya mapeados. El mismo motor sirve en cualquier región: compromiso regional." },
+        ].map((b, i) => (
+          <BlurFade key={b.k} delay={0.25 + 0.06 * i} className="h-full">
+            <SpotlightCard className="h-full p-4">
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--amber)]">{b.k}</p>
+              <p className="mt-2 text-sm leading-snug text-ink-body">{b.v}</p>
+            </SpotlightCard>
+          </BlurFade>
+        ))}
+      </div>
+      <Source>Líneas del Holding Patagónica según su pendón en Hack Infra Futuro 2026 · modelo de negocio: hipótesis, precio por validar · TAG: gemelo, preset 1</Source>
     </Slide>
   );
 }
