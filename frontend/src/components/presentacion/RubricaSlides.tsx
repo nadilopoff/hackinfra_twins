@@ -664,8 +664,8 @@ export function PorDentro() {
       </div>
       <BlurFade delay={0.3}>
         <p className="mt-6 rounded-2xl border border-dashed border-hairline-strong p-4 text-sm leading-snug text-ink-body">
-          <span className="text-ink">Calibración:</span> la demanda es supuesta (supuestos con fuente en assumptions.yaml), lista para reemplazar por
-          aforos reales sin tocar el motor.
+          <span className="text-ink">Calibración:</span> la demanda es nuestro único supuesto y calza con el MOP: 13,7 % de camiones en el escenario
+          (380 de 2.780 veh/h) contra 12,4 % de pesados medido en Vespucio Norte (ago 2026). Se reemplaza por aforos reales sin tocar el motor.
         </p>
       </BlurFade>
       <Source>

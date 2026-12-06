@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { createPortal } from "react-dom";
 import {
   ChevronDown,
-  Flame,
   Layers,
   Loader2,
   Plug,
@@ -68,14 +67,6 @@ const PERK_DEFINITIONS: PerkMeta[] = [
     endpoint: "/api/ground-truth",
     fallbackLabel: "Caché",
     icon: Scale,
-  },
-  {
-    id: "firecrawl",
-    label: "Firecrawl",
-    role: "Obras y tarifas TAG",
-    endpoint: "/api/ground-truth",
-    fallbackLabel: "Caché",
-    icon: Flame,
   },
   {
     id: "mistral",
@@ -437,7 +428,7 @@ export function PerksStatusBar({
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <span className="tabular-nums rounded-full border border-[var(--hairline-mid)] bg-[var(--map-well)] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[var(--ink-body)]">
-                      {livePerksCount}/5
+                      {livePerksCount}/{PERK_DEFINITIONS.length}
                     </span>
                     <button
                       type="button"

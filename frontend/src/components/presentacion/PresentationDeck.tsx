@@ -46,14 +46,14 @@ const SLIDES: SlideMeta[] = [
 /** Modo escenario = formato oficial de la Fase 1 (3 min): 01 pitch con presentación · 02 flujo principal en vivo ·
  *  03 por qué es técnicamente complejo. Los tiempos suman ~180 s. */
 const SLIDES_ESCENARIO: SlideMeta[] = [
-  { id: "portada", label: "Portada", seconds: 10 },
-  { id: "problema", label: "El problema", seconds: 15 },
-  { id: "hoy", label: "Hoy vs con nud0", seconds: 15 },
-  { id: "hallazgo", label: "La trampa y la obra", seconds: 25 },
-  { id: "gemelo", label: "Demo en vivo (QR)", seconds: 70 },
-  { id: "por-dentro", label: "Por qué es complejo", seconds: 30 },
-  { id: "nudos", label: "Cualquier nudo", seconds: 10 },
-  { id: "gracias", label: "Gracias", seconds: 5 },
+  { id: "portada", label: "Portada", seconds: 22 },
+  { id: "problema", label: "El problema", seconds: 18 },
+  { id: "hoy", label: "Hoy vs con nud0", seconds: 18 },
+  { id: "hallazgo", label: "La trampa y la obra", seconds: 22 },
+  { id: "gemelo", label: "Demo en vivo (QR)", seconds: 38 },
+  { id: "por-dentro", label: "Por qué es complejo", seconds: 22 },
+  { id: "impacto", label: "Para la gente · cualquier nudo", seconds: 32 },
+  { id: "gracias", label: "Gracias", seconds: 8 },
 ];
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -82,7 +82,7 @@ export function PresentationDeck({ escenario = false }: { escenario?: boolean })
           </section>
           {/* 03 · Por qué es técnicamente complejo (arquitectura, motor propio, calibración, controles del LLM). */}
           <PorDentro />
-          <Nudos />
+          <ImpactoEscenario />
           <Gracias />
         </main>
       </div>
@@ -134,9 +134,9 @@ function Portada({ escenario = false }: { escenario?: boolean }) {
           </BlurFade>
           <BlurFade delay={0.2}>
             <p className="mt-6 text-balance text-[clamp(1.45rem,2.9vw,2.6rem)] leading-[1.15] tracking-[-0.02em] text-ink">
-              No elijas una obra,{" "}
+              No improvises ante el nudo.{" "}
               <em className="italic text-indigoBrand-light" style={SERIF}>
-                elige una secuencia.
+                Proyecta el desenlace.
               </em>
             </p>
           </BlurFade>
@@ -846,6 +846,71 @@ function Nudos() {
   );
 }
 
+
+/* ESCENARIO · 07 · PARA LA GENTE (y cualquier nudo). Cifras del gemelo, preset 3 (y preset 1 para el TAG). */
+function ImpactoEscenario() {
+  return (
+    <Slide id="impacto" className="border-y border-hairline">
+      <Eyebrow>Impacto social</Eyebrow>
+      <Title>¿Qué cambia para la gente?</Title>
+      <Body>Durante los 8 meses de obra, en cada cruce del nudo, según el gemelo y con la misma demanda.</Body>
+      <div className="mt-8 grid gap-4 md:grid-cols-3">
+        <StatCard
+          value={
+            <>
+              133 <span className="text-ink-muted">→</span> 9 s
+            </>
+          }
+          unit="extra por vehículo y por viaje"
+          label="2 min 13 s sin plan vs 9 s con Plan de Refuerzo (demora 182,3 s y 57,8 s, contra 49,1 s hoy)"
+          tone="green"
+        />
+        <StatCard
+          value={
+            <>
+              ≈ <N v={470} /> mil
+            </>
+          }
+          unit="horas-persona ahorradas"
+          label="481.796 − 12.096 durante la obra: casi 59 mil jornadas de trabajo de 8 horas"
+          tone="indigo"
+          delay={0.1}
+        />
+        <StatCard
+          value={
+            <>
+              $<N v={12954} />
+            </>
+          }
+          unit="por hora de camión detenido"
+          label="precio social del tiempo de un camión (MDSF, Precios Sociales 2026). La logística también gana"
+          delay={0.2}
+        />
+      </div>
+      <BlurFade delay={0.25} className="mt-6">
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-2xl border border-hairline-mid bg-[color-mix(in_srgb,var(--side-lane)_70%,transparent)] p-5">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-indigoBrand-light">Concesionaria</p>
+            <p className="mt-2 text-base leading-relaxed text-ink-body">
+              Evita perder <span className="text-ink">≈ 870 MM CLP al año</span> en peaje TAG que le costaría el acceso sin pista de desaceleración.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[var(--indigo)] bg-[color-mix(in_srgb,var(--indigo)_12%,var(--side-lane))] p-5">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-indigoBrand-light">Cualquier nudo</p>
+            <p className="mt-2 text-base leading-relaxed text-ink-body">
+              El Cortijo es solo el piloto. El motor, las 4 fases, el optimizador y la auditoría no dependen del lugar:{" "}
+              <span className="text-ink">12 nudos de Santiago ya mapeados.</span>
+            </p>
+          </div>
+        </div>
+      </BlurFade>
+      <Source>
+        Fuentes: gemelo nud0 (preset 3, semilla 42; TAG: preset 1) · horas-persona = horas de vehículo × ocupación · MDSF Precios Sociales 2026 vía Croma · docs/OTROS_NUDOS.md
+      </Source>
+    </Slide>
+  );
+}
+
 /* 12 · EN LA MESA */
 const PIECES: { name: string; text: string; icon: LucideIcon }[] = [
   { name: "Motor CTM propio", text: "Python/NumPy sobre OpenStreetMap", icon: Cpu },
@@ -919,9 +984,9 @@ function Gracias() {
         <GraciasMosaic credits="nud0 · Hack Infra Futuro 2026 · Track 02 · Patagónica" />
         <BlurFade delay={0.6}>
           <p className="mt-10 text-center text-[clamp(1.2rem,2.4vw,2rem)] tracking-[-0.02em] text-ink">
-            No elijas una obra,{" "}
+            No improvises ante el nudo.{" "}
             <em className="italic text-indigoBrand-light" style={SERIF}>
-              elige una secuencia.
+              Proyecta el desenlace.
             </em>
           </p>
         </BlurFade>
