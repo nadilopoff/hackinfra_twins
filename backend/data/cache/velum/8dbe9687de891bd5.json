@@ -1,0 +1,14 @@
+{
+ "cachedAt": "2026-12-06T00:51:59.359192+00:00",
+ "payload": {
+  "model": "inkling-2-mini",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Responde exactamente: OK"
+   }
+  ],
+  "json": false
+ },
+ "value": "OK"
+}

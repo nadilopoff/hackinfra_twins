@@ -2,7 +2,7 @@
 // Ambos lados hablan con la MISMA API pública (Redis en Vercel guarda la sesión). La pantalla luego corre el compare
 // del escenario elegido contra su propio backend (determinista: mismo request → mismo resultado).
 import type { SimulationPhase, SimulationRequest } from "@/types/contract";
-import { DEPLOYED_API_BASE_URL } from "@/lib/api";
+import { remoteApiBase } from "@/lib/api";
 
 export type RemoteObjective = "taco" | "plata" | "obra";
 export type RemoteStage = "hoy" | "ingenieria" | "social";
@@ -69,14 +69,6 @@ export type RemoteAction =
   | { type: "optimize"; objective: RemoteObjective; needAccess?: boolean; mall?: boolean }
   | { type: "stage"; stage: RemoteStage }
   | { type: "ask"; text: string };
-
-/** Base de la API para el control remoto: en el sitio desplegado, el proxy same-origin; en local, la API pública. */
-export function remoteApiBase(): string {
-  const env = (process.env.NEXT_PUBLIC_REMOTE_API_URL || "").replace(/\/+$/, "");
-  if (env) return env;
-  if (typeof window !== "undefined" && /vercel\.app$/i.test(window.location.hostname)) return "/backend";
-  return DEPLOYED_API_BASE_URL;
-}
 
 /** URL pública que abre el celular del juez (el notebook de la mesa no es alcanzable desde el celular). */
 export function judgeUrl(sessionId: string): string {

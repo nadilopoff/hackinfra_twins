@@ -1,0 +1,18 @@
+{
+ "cachedAt": "2026-12-06T00:52:00.014964+00:00",
+ "payload": {
+  "model": "inkling-2-mini",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Responde SOLO JSON {\"ok\": true, \"n\": 3}"
+   },
+   {
+    "role": "user",
+    "content": "dame el json"
+   }
+  ],
+  "json": true
+ },
+ "value": "{\"ok\": true, \"n\": 3}"
+}

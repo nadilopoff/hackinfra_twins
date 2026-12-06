@@ -75,8 +75,27 @@ export default function JudgePage() {
 
   if (!sid) {
     return (
-      <main className="flex min-h-screen items-center justify-center p-6 text-center text-slate-300">
-        Escanea el QR que aparece en la pantalla de la mesa de NudoCero.
+      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 p-6 text-slate-200">
+        <div className="text-xs uppercase tracking-widest text-amber-300">NudoCero · El Cortijo</div>
+        <h1 className="text-2xl font-bold">Tú decides</h1>
+        <p className="text-sm text-slate-400">Escanea el QR de la pantalla o escribe el código de 6 letras que aparece junto a él.</p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const code = (new FormData(e.currentTarget).get("code") as string || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+            if (code.length === 6) window.location.search = `?s=${code}`;
+          }}
+          className="flex gap-2"
+        >
+          <input
+            name="code"
+            maxLength={6}
+            autoCapitalize="characters"
+            placeholder="ABC123"
+            className="w-full rounded-xl border border-white/15 bg-white/5 p-3 text-center font-mono text-xl uppercase tracking-[0.3em]"
+          />
+          <button className="rounded-xl bg-amber-400 px-4 font-bold text-slate-900">Entrar</button>
+        </form>
       </main>
     );
   }

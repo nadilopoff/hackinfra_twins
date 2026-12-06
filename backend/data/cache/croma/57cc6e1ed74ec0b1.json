@@ -1,0 +1,23 @@
+{
+ "cachedAt": "2026-12-06T01:11:45.179665+00:00",
+ "payload": {
+  "path": "/cl/leychile/articles-search/v1",
+  "payload": {
+   "query": "requisitos inscripción consultor título profesional experiencia",
+   "per_page": 4,
+   "norm_id": "1162948"
+  }
+ },
+ "value": {
+  "as_of": "2026-11-04T11:01:50.650Z",
+  "query": "requisitos inscripción consultor título profesional experiencia",
+  "norm_id": "1162948",
+  "total": 0,
+  "total_is_exact": true,
+  "page": 1,
+  "per_page": 4,
+  "total_pages": 0,
+  "count": 0,
+  "results": []
+ }
+}

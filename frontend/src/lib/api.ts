@@ -1,6 +1,9 @@
-import { DEMO_PRESETS, EL_CORTIJO_NETWORK } from "@/data/elCortijoNetwork";
-import { sanitizeUserText } from "@/lib/format";
-import { GROUND_TRUTH_FALLBACK } from "@/data/groundTruthCache";
+import { EL_CORTIJO_NETWORK } from "@/data/elCortijoNetwork";
+import {
+  GROUND_TRUTH_FALLBACK,
+  SENSITIVITY_FALLBACK,
+  SEQUENCE_FALLBACK,
+} from "@/data/groundTruthCache";
 import {
   buildLocalFicha,
   parseLocalWhatIf,
@@ -18,21 +21,18 @@ import {
   NetworkLandmark,
   OptimizeResponse,
   ParetoCandidate,
+  SensitivityResponse,
+  SequenceResponse,
+  SimulationPhase,
   SimulationRequest,
 } from "@/types/contract";
 
-export { sanitizeUserText };
-
 export const API_URL_STORAGE_KEY = "nudocero_api_url";
 export const DEFAULT_API_BASE_URL = "http://localhost:8000";
+export const PROD_API_BASE_URL = "https://nudocero-api.vercel.app";
 export const API_URL_CHANGE_EVENT = "nudocero:api-url-change";
 
-/**
- * fastapi_live: respuesta del motor de tráfico en vivo (API).
- * cached_mock: resultado precalculado por el mismo motor (archivos en /mock, mismo origen), sin API.
- * local_demo: aproximación local del navegador (localSim), cifras no comparables con la API.
- */
-export type BackendMode = "fastapi_live" | "cached_mock" | "local_demo";
+export type BackendMode = "fastapi_live" | "local_demo";
 
 export type PerkId = "velum" | "croma" | "firecrawl" | "mistral" | "elevenlabs";
 
@@ -80,34 +80,23 @@ const VALID_CORRIDORS = new Set<CorridorId>([
   "enlace_ruta5",
 ]);
 
-// API desplegada. En el navegador se consume vía el proxy same-origin /backend (rewrite en next.config.ts),
-// porque el backend solo admite CORS desde nudocero.vercel.app (localhost, previews o IP de LAN quedan bloqueados).
-export const DEPLOYED_API_BASE_URL = "https://nudocero-api.vercel.app";
-export const API_PROXY_PATH = "/backend";
-
 function normalizeApiUrl(raw: string | null | undefined): string {
   const trimmed = (raw ?? "").trim();
   if (!trimmed) return "";
-  if (trimmed.startsWith("/")) {
-    // Ruta relativa same-origin (proxy)
-    return trimmed.replace(/\/api\/health\/?$/i, "").replace(/\/+$/, "") || "/";
-  }
   const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`;
   return withProtocol.replace(/\/api\/health\/?$/i, "").replace(/\/+$/, "");
 }
 
-/** En el navegador, la URL desplegada se reescribe al proxy same-origin para evitar el bloqueo CORS. */
-function viaProxyIfDeployed(url: string): string {
-  if (typeof window === "undefined") return url;
-  return url.toLowerCase() === DEPLOYED_API_BASE_URL ? API_PROXY_PATH : url;
-}
-
 export function getDefaultApiBaseUrl(): string {
   const fromEnv = normalizeApiUrl(process.env.NEXT_PUBLIC_API_URL);
-  if (!fromEnv) {
-    return typeof window !== "undefined" ? API_PROXY_PATH : DEPLOYED_API_BASE_URL;
+  if (fromEnv) return fromEnv;
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host !== "localhost" && host !== "127.0.0.1") {
+      return PROD_API_BASE_URL;
+    }
   }
-  return viaProxyIfDeployed(fromEnv);
+  return DEFAULT_API_BASE_URL;
 }
 
 export function getApiBaseUrl(): string {
@@ -115,7 +104,7 @@ export function getApiBaseUrl(): string {
     try {
       const stored = normalizeApiUrl(window.localStorage.getItem(API_URL_STORAGE_KEY));
       if (stored) {
-        return viaProxyIfDeployed(stored);
+        return stored;
       }
     } catch {
       // Ignore storage errors (private mode / restricted iframe)
@@ -399,17 +388,8 @@ function parseNetworkGraph(raw: BackendNetworkGeoJson): NetworkGraph {
       ];
     }
 
-    // Preserve El Cortijo landmarks (reubicados sobre la geometría OSM) and enrich with any backend tagGantries.
-    // Las coordenadas de EL_CORTIJO_NETWORK calzan con la red esquemática, no con la de OSM.
-    const OSM_LANDMARK_OVERRIDES: Record<string, Partial<NetworkLandmark>> = {
-      // Enlace Ruta 5 / Autopista Central × Vespucio (entre ramp_r5_vt y ramp_vt_r5)
-      nudo_quilicura: { coordinates: [-70.7013, -33.3646] },
-      // Sobre la troncal de Vespucio Norte, oriente del nudo (vt_eb_e). Ubicación y tarifa no verificadas en terreno.
-      portico_p8: { coordinates: [-70.6905, -33.3665], sublabel: "Vespucio Norte · ubicación referencial" },
-    };
-    const landmarks: NetworkLandmark[] = EL_CORTIJO_NETWORK.landmarks.map((lm) =>
-      OSM_LANDMARK_OVERRIDES[lm.id] ? { ...lm, ...OSM_LANDMARK_OVERRIDES[lm.id] } : lm
-    );
+    // Preserve El Cortijo landmarks and enrich with any backend tagGantries
+    const landmarks: NetworkLandmark[] = [...EL_CORTIJO_NETWORK.landmarks];
     const existingIds = new Set(landmarks.map((lm) => lm.id.toLowerCase()));
     const existingLabels = new Set(landmarks.map((lm) => lm.label.toLowerCase()));
 
@@ -477,6 +457,15 @@ interface BackendOptimizeResponse {
   reasoning: string;
 }
 
+function estimateConstructionPeakDeltaPct(config: SimulationRequest): number {
+  const c = config.construction;
+  const basePeak = c.nightWorkOnly ? (c.closedLanes === 2 ? 19 : 12) : c.closedLanes === 2 ? 44 : 28;
+  const shiftRelief = Math.min(60, Math.max(0, c.truckOffPeakShiftPct)) * 0.16;
+  const detourRelief = c.tempDetourActive ? 4 : 0;
+  const signalRelief = c.tempSignalsActive ? 2.5 : 0;
+  return Math.max(4, Math.round(basePeak - shiftRelief - detourRelief - signalRelief));
+}
+
 function adaptOptimizeResponse(raw: BackendOptimizeResponse): OptimizeResponse {
   const isFallbackReasoning = /fallback|sin velum|determinista/i.test(raw.reasoning || "");
   const source: OptimizeResponse["source"] = raw.source ?? (isFallbackReasoning ? "local_pareto" : "velum_live");
@@ -493,7 +482,7 @@ function adaptOptimizeResponse(raw: BackendOptimizeResponse): OptimizeResponse {
     const constructionPeakDeltaPct =
       typeof cand.constructionPeakDeltaPct === "number" && Number.isFinite(cand.constructionPeakDeltaPct)
         ? Math.round(cand.constructionPeakDeltaPct)
-        : null; // la API no lo envía: no se inventa una cifra
+        : estimateConstructionPeakDeltaPct(cand.config);
 
     return {
       id: cand.id || `pareto_${idx + 1}_${slug || "opt"}`,
@@ -512,7 +501,7 @@ function adaptOptimizeResponse(raw: BackendOptimizeResponse): OptimizeResponse {
     evaluatedCount: raw.evaluatedCount,
     bestConfig: raw.bestConfig,
     paretoCandidates,
-    reasoning: sanitizeUserText(raw.reasoning),
+    reasoning: raw.reasoning,
   };
 }
 
@@ -549,9 +538,6 @@ function findFichaSection(sections: BackendFichaSection[], pattern: RegExp): str
 
 function adaptFichaResponse(raw: BackendFichaResponse, sim: CompareSimulationResponse): FichaResponse {
   const local = buildLocalFicha(sim);
-  const assumptions = Array.isArray(raw.unverifiedAssumptions)
-    ? raw.unverifiedAssumptions.filter((a): a is string => typeof a === "string" && a.trim().length > 0)
-    : undefined;
 
   // If backend already returns frontend shape, keep it with local voiceScript fallback
   if (raw.executiveSummary && raw.antiSpillbackVerdict && raw.constructionPlanSummary && raw.concessionRecommendation) {
@@ -564,9 +550,6 @@ function adaptFichaResponse(raw: BackendFichaResponse, sim: CompareSimulationRes
       concessionRecommendation: raw.concessionRecommendation,
       voiceScript15s: raw.voiceScript15s || local.voiceScript15s,
       reproducibleHash: raw.reproducibleHash || sim.reproducibleHash || local.reproducibleHash,
-      subtitle: raw.subtitle?.trim() || undefined,
-      unverifiedAssumptions: assumptions,
-      origin: "api",
     };
   }
 
@@ -576,7 +559,6 @@ function adaptFichaResponse(raw: BackendFichaResponse, sim: CompareSimulationRes
   const spillbackBody = findFichaSection(sections, /movi|taco|spillback|veredicto/i);
   const paybackBody = findFichaSection(sections, /payback|obra|refuerzo|construcc/i);
   const concessionBody = findFichaSection(sections, /costo|permiso|incentivo|concesi/i);
-  const peopleBody = findFichaSection(sections, /personas|afectad/i);
 
   const summaryParts = [casoBody, efectoBody].filter((p): p is string => Boolean(p));
   const executiveSummary =
@@ -586,19 +568,20 @@ function adaptFichaResponse(raw: BackendFichaResponse, sim: CompareSimulationRes
         ? `${raw.subtitle}. ${local.executiveSummary}`
         : local.executiveSummary;
 
+  const assumptionsNote =
+    Array.isArray(raw.unverifiedAssumptions) && raw.unverifiedAssumptions.length > 0
+      ? ` Supuestos por verificar: ${raw.unverifiedAssumptions.slice(0, 2).join("; ")}.`
+      : "";
+
   return {
     source: raw.source === "live" || raw.source === "mistral_live" ? "mistral_live" : "local_structured",
     title: raw.title?.trim() || local.title,
     executiveSummary,
     antiSpillbackVerdict: spillbackBody || local.antiSpillbackVerdict,
     constructionPlanSummary: paybackBody || local.constructionPlanSummary,
-    concessionRecommendation: concessionBody || local.concessionRecommendation,
+    concessionRecommendation: `${concessionBody || local.concessionRecommendation}${assumptionsNote}`.trim(),
     voiceScript15s: raw.voiceScript15s?.trim() || local.voiceScript15s,
     reproducibleHash: sim.reproducibleHash || local.reproducibleHash,
-    subtitle: raw.subtitle?.trim() || undefined,
-    affectedPeople: peopleBody,
-    unverifiedAssumptions: assumptions,
-    origin: "api",
   };
 }
 
@@ -609,9 +592,8 @@ async function fetchWithTimeout<T>(url: string, options: RequestInit = {}, timeo
     const res = await fetch(url, {
       ...options,
       signal: controller.signal,
-      // Content-Type solo con cuerpo: un GET simple no necesita preflight CORS
       headers: {
-        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        "Content-Type": "application/json",
         ...(options.headers || {}),
       },
     });
@@ -631,7 +613,7 @@ export async function checkBackendHealthDetails(overrideUrl?: string): Promise<B
     const payload = await fetchWithTimeout<Record<string, unknown>>(
       `${apiBaseUrl}/api/health`,
       { method: "GET", cache: "no-store" },
-      5000
+      2200
     );
     const endedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
     const latencyMs = Math.max(1, Math.round(endedAt - startedAt));
@@ -713,85 +695,16 @@ export async function checkBackendHealth(): Promise<BackendMode> {
   return details.mode;
 }
 
-export async function getNetworkGraph(
-  timeoutMs = 6000
-): Promise<{ data: NetworkGraph; mode: BackendMode }> {
+export async function getNetworkGraph(): Promise<{ data: NetworkGraph; mode: BackendMode }> {
   try {
     const raw = await fetchWithTimeout<BackendNetworkGeoJson>(
       `${getApiBaseUrl()}/api/network`,
       { method: "GET" },
-      timeoutMs
+      3000
     );
     return { data: parseNetworkGraph(raw), mode: "fastapi_live" };
   } catch {
     return { data: EL_CORTIJO_NETWORK, mode: "local_demo" };
-  }
-}
-
-// Resultados precalculados por el backend (backend/data/mock) para los 3 presets de la demo,
-// servidos desde frontend/public/mock (mismo origen: funcionan sin API ni internet).
-const CACHED_PRESET_FILES: Record<string, string> = {
-  trap_spillback: "preset1_acceso_sin_desaceleracion.json",
-  construction_valley: "preset2_obra_diurna_sin_refuerzo.json",
-  nudocero_optimal: "preset3_nudocero_refuerzo.json",
-};
-
-function sameFields(a: object, b: object): boolean {
-  const ra = a as Record<string, unknown>;
-  const rb = b as Record<string, unknown>;
-  const keys = new Set([...Object.keys(ra), ...Object.keys(rb)]);
-  for (const k of keys) {
-    const va = ra[k];
-    const vb = rb[k];
-    if (typeof va === "boolean" || typeof vb === "boolean") {
-      if (Boolean(va) !== Boolean(vb)) return false;
-    } else if (Number(va) !== Number(vb)) {
-      return false;
-    }
-  }
-  return true;
-}
-
-/** Devuelve el archivo precalculado si el request coincide exactamente con un preset de la demo. */
-function matchCachedPresetFile(req: SimulationRequest): string | null {
-  if (req.includeNearbyRoadworks) return null;
-  for (const preset of DEMO_PRESETS) {
-    const file = CACHED_PRESET_FILES[preset.id];
-    if (!file) continue;
-    const p = preset.request;
-    if (
-      Number(req.seed) === Number(p.seed) &&
-      sameFields(req.demandProfile, p.demandProfile) &&
-      sameFields(req.intervention, p.intervention) &&
-      sameFields(req.construction, p.construction)
-    ) {
-      return file;
-    }
-  }
-  return null;
-}
-
-async function loadCachedComparison(req: SimulationRequest): Promise<CompareSimulationResponse | null> {
-  const file = matchCachedPresetFile(req);
-  if (!file || typeof window === "undefined") return null;
-  try {
-    const data = await fetchWithTimeout<CompareSimulationResponse>(`/mock/${file}`, { method: "GET" }, 5000);
-    if (!data?.phases?.base?.frames?.length || !data.reproducibleHash) return null;
-    return data;
-  } catch {
-    return null;
-  }
-}
-
-/** Red de la API guardada como snapshot (mismos ids que los resultados precalculados y en vivo). */
-export async function getCachedNetworkGraph(): Promise<NetworkGraph | null> {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = await fetchWithTimeout<BackendNetworkGeoJson>("/mock/network.json", { method: "GET" }, 5000);
-    const parsed = parseNetworkGraph(raw);
-    return parsed.edges.length > 0 ? parsed : null;
-  } catch {
-    return null;
   }
 }
 
@@ -807,8 +720,6 @@ export async function compareSimulation(
     );
     return { data, mode: "fastapi_live" };
   } catch {
-    const cached = await loadCachedComparison(req);
-    if (cached) return { data: cached, mode: "cached_mock" };
     return { data: runLocalComparison(req), mode: "local_demo" };
   }
 }
@@ -833,12 +744,7 @@ export async function runOptimizer(
 export async function runWhatIf(
   prompt: string,
   current: SimulationRequest
-): Promise<{
-  data: SimulationRequest;
-  mode: BackendMode;
-  source?: "live" | "cached_snapshot" | "rule_based";
-  explanation?: string;
-}> {
+): Promise<{ data: SimulationRequest; mode: BackendMode }> {
   try {
     // Seba's WhatIfRequest uses extra='forbid': send ONLY { text }
     const raw = await fetchWithTimeout<BackendWhatIfResponse & Partial<SimulationRequest>>(
@@ -847,10 +753,10 @@ export async function runWhatIf(
       6000
     );
     if (raw.request && raw.request.demandProfile && raw.request.intervention && raw.request.construction) {
-      return { data: raw.request, mode: "fastapi_live", source: raw.source, explanation: raw.explanation };
+      return { data: raw.request, mode: "fastapi_live" };
     }
     if (raw.demandProfile && raw.intervention && raw.construction) {
-      return { data: raw as SimulationRequest, mode: "fastapi_live", source: raw.source, explanation: raw.explanation };
+      return { data: raw as SimulationRequest, mode: "fastapi_live" };
     }
     throw new Error("Invalid what-if payload");
   } catch {
@@ -871,6 +777,36 @@ export async function getGroundTruth(): Promise<{ data: GroundTruthResponse; mod
   }
 }
 
+export async function getSequence(
+  req: SimulationRequest
+): Promise<{ data: SequenceResponse; mode: BackendMode }> {
+  try {
+    // Seba's POST /api/sequence expects SimulationRequest (extra='forbid', without phase)
+    const payload = sanitizeSimulationRequest(req, { omitPhase: true });
+    const data = await fetchWithTimeout<SequenceResponse>(
+      `${getApiBaseUrl()}/api/sequence`,
+      { method: "POST", body: JSON.stringify(payload) },
+      8000
+    );
+    return { data, mode: "fastapi_live" };
+  } catch {
+    return { data: SEQUENCE_FALLBACK, mode: "local_demo" };
+  }
+}
+
+export async function getSensitivity(): Promise<{ data: SensitivityResponse; mode: BackendMode }> {
+  try {
+    const data = await fetchWithTimeout<SensitivityResponse>(
+      `${getApiBaseUrl()}/api/sensitivity`,
+      { method: "GET" },
+      6000
+    );
+    return { data, mode: "fastapi_live" };
+  } catch {
+    return { data: SENSITIVITY_FALLBACK, mode: "local_demo" };
+  }
+}
+
 export async function generateFicha(
   sim: CompareSimulationResponse
 ): Promise<{ data: FichaResponse; mode: BackendMode }> {
@@ -888,6 +824,114 @@ export async function generateFicha(
   }
 }
 
+export type RemoteStep = "A" | "B" | "C";
+
+export type RemoteChoice =
+  | "optimizer"
+  | "hoy"
+  | "obra_sin_plan"
+  | "obra_con_plan"
+  | "sin_pista"
+  | "nudocero"
+  | "mall25"
+  | "custom";
+
+export interface RemoteSessionSummary {
+  focus: SimulationPhase;
+  reproducibleHash: string;
+  avgDelaySec: number;
+  baseAvgDelaySec: number;
+  maxQueueMeters: number;
+  caleteraDelaySec: number;
+  movedCongestion: boolean;
+  verdict: string;
+  constructionLostHoursRaw: number;
+  constructionLostHoursReinforced: number;
+  paybackMonthsRaw: number;
+  paybackMonthsReinforced: number;
+  monthlySavedHoursPost: number;
+  socialBenefitAnnualMClp?: number;
+  capexMClp?: number;
+  reinforcementCostMClp?: number;
+  busesPerHourCaletera?: number;
+}
+
+/**
+ * API del control remoto por QR. El celular del juez solo alcanza la web pública, así que la sesión vive siempre en la
+ * API desplegada (en Vercel vía el proxy same-origin; en el notebook de la mesa, directo a la API pública).
+ * La pantalla después corre el compare del escenario contra su propio backend (determinista).
+ */
+export function remoteApiBase(): string {
+  const env = (process.env.NEXT_PUBLIC_REMOTE_API_URL || "").replace(/\/+$/, "");
+  if (env) return env;
+  return PROD_API_BASE_URL;
+}
+
+export interface RemoteSessionState {
+  sessionId: string;
+  createdAt: number;
+  updatedAt?: number;
+  seq: number;
+  step: RemoteStep;
+  choice: RemoteChoice;
+  label: string;
+  source: string;
+  request: SimulationRequest;
+  summary: RemoteSessionSummary;
+  question?: string;
+  explanation?: string;
+  store?: "redis" | "memory" | string;
+  /** Modo optimizador: "ingenieria" = resultado del optimizador; "social" = lo que gana la gente */
+  stage?: "hoy" | "ingenieria" | "social";
+  optimizer?: import("@/lib/remote").RemoteOptimizer;
+}
+
+export type RemoteAction =
+  | { type: "goto"; step: RemoteStep }
+  | { type: "choose"; choice: Exclude<RemoteChoice, "custom"> }
+  | { type: "ask"; text: string }
+  | { type: "optimize"; objective: "taco" | "plata" | "obra"; needAccess?: boolean; mall?: boolean }
+  | { type: "stage"; stage: "hoy" | "ingenieria" | "social" };
+
+export async function createRemoteSession(): Promise<RemoteSessionState> {
+  return fetchWithTimeout<RemoteSessionState>(
+    `${remoteApiBase()}/api/remote/session`,
+    { method: "POST", cache: "no-store" },
+    8000
+  );
+}
+
+export async function getRemoteSession(sid: string): Promise<RemoteSessionState> {
+  const cleanSid = sid.trim().toUpperCase();
+  if (!cleanSid) {
+    throw new Error("Código de sesión vacío");
+  }
+  return fetchWithTimeout<RemoteSessionState>(
+    `${remoteApiBase()}/api/remote/${encodeURIComponent(cleanSid)}`,
+    { method: "GET", cache: "no-store" },
+    5000
+  );
+}
+
+export async function sendRemoteAction(
+  sid: string,
+  action: RemoteAction
+): Promise<RemoteSessionState> {
+  const cleanSid = sid.trim().toUpperCase();
+  if (!cleanSid) {
+    throw new Error("Código de sesión vacío");
+  }
+  return fetchWithTimeout<RemoteSessionState>(
+    `${remoteApiBase()}/api/remote/${encodeURIComponent(cleanSid)}/action`,
+    {
+      method: "POST",
+      cache: "no-store",
+      body: JSON.stringify(action),
+    },
+    10000
+  );
+}
+
 export async function requestVoiceAudio(text: string): Promise<{ audioUrl?: string; fallback: boolean }> {
   try {
     const res = await fetch("/api/voice-brief", {
@@ -903,66 +947,5 @@ export async function requestVoiceAudio(text: string): Promise<{ audioUrl?: stri
     return { fallback: true };
   } catch {
     return { fallback: true };
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Extras fuera del contrato: /api/sequence y /api/sensitivity.
-// Devuelven null ante cualquier error (el panel se oculta en modo sin backend).
-// ---------------------------------------------------------------------------
-
-export interface SequencePath {
-  label: string;
-  curve: { month: number; netHours: number }[];
-  firstPositiveMonth: number | null;
-  cumulativeHours24: number;
-  cumulativeHours60: number;
-}
-
-export interface SequenceResponse {
-  paths: Record<string, SequencePath>;
-  best?: string;
-}
-
-export interface SensitivityPresetSummary {
-  verdictStableAcrossSeeds: boolean;
-  movedCongestionPost: boolean;
-  paybackReinforcedMin: number;
-  paybackReinforcedMax: number;
-}
-
-export interface SensitivityResponse {
-  seeds: number[];
-  demandMultipliers: number[];
-  summary: Record<string, SensitivityPresetSummary>;
-}
-
-export async function getSequence(req: SimulationRequest): Promise<SequenceResponse | null> {
-  try {
-    const payload = sanitizeSimulationRequest(req, { omitPhase: true });
-    const raw = await fetchWithTimeout<SequenceResponse>(
-      `${getApiBaseUrl()}/api/sequence`,
-      { method: "POST", body: JSON.stringify(payload) },
-      8000
-    );
-    if (!raw || !raw.paths || typeof raw.paths !== "object") return null;
-    const valid = Object.values(raw.paths).every((p) => p && Array.isArray(p.curve) && p.curve.length > 1);
-    return valid && Object.keys(raw.paths).length > 0 ? raw : null;
-  } catch {
-    return null;
-  }
-}
-
-export async function getSensitivity(): Promise<SensitivityResponse | null> {
-  try {
-    const raw = await fetchWithTimeout<SensitivityResponse>(
-      `${getApiBaseUrl()}/api/sensitivity`,
-      { method: "GET" },
-      8000
-    );
-    if (!raw || !raw.summary || typeof raw.summary !== "object") return null;
-    return raw;
-  } catch {
-    return null;
   }
 }

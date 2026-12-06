@@ -171,6 +171,117 @@ export interface OptimizeResponse {
   reasoning: string;
 }
 
+export interface GroundTruthConcession {
+  source: string;
+  contract: string;
+  concessionaire: string;
+  startDate: string;
+  termYears: number;
+  lengthKm: number;
+  investmentUf: number;
+  monthlyTransactionsAug2026: number;
+  heavyVehicleSharePct: number;
+  billableSharePct: number;
+  monthlyTollRevenueUfAug2026: number;
+  topGantries: string;
+  complementaryAgreements: string[];
+  assistanceRoadworksSharePct: number;
+}
+
+export interface GroundTruthTransitStop {
+  stopId: string;
+  name: string;
+  distanceM: number;
+  routes: string[];
+  lat: number;
+  lon: number;
+}
+
+export interface GroundTruthTransitMetro {
+  name: string;
+  distanceM: number;
+  lat: number;
+  lon: number;
+  stopId: string;
+}
+
+export interface GroundTruthTransit {
+  source: string;
+  radiusM: number;
+  stopsCount: number;
+  frontStops: GroundTruthTransitStop[];
+  routesAtFrontStops: string[];
+  routesWithin700m: string[];
+  metro: GroundTruthTransitMetro;
+  busesPerHourCaleteraEb: number;
+  busesPerHourCaleteraWb: number;
+  busesSource: string;
+}
+
+export interface GroundTruthSocialPrices {
+  source: string;
+  vstUrbanInVehicleClpPerPaxHour: number;
+  vstUrbanWaitWalkClpPerPaxHour: number;
+  vstFreightClpPerTruckHour: number;
+  fuelCarClpPerLiter: number;
+  socialDiscountRatePct: number;
+}
+
+export interface GroundTruthMallProject {
+  summary: string;
+  investmentMUsd: number;
+  sources: string[];
+  implication: string;
+}
+
+export interface GroundTruthOfficialDiagnosis {
+  source: string;
+  document: string;
+  quotes: string[];
+}
+
+export interface GroundTruthSponsor {
+  verified: boolean;
+  summary: string;
+  sources: string[];
+  mallProject?: GroundTruthMallProject;
+  officialDiagnosis?: GroundTruthOfficialDiagnosis;
+}
+
+export interface GroundTruthLegalNorm {
+  normId: string;
+  name: string;
+  title: string;
+  publicationDate: string;
+  url: string;
+}
+
+export interface GroundTruthLegalArticle {
+  article: string;
+  text: string;
+}
+
+export interface GroundTruthConcessionPrecedent extends GroundTruthLegalNorm {
+  what: string;
+  timeline: string;
+}
+
+export interface GroundTruthPrivateMitigationPrecedent extends GroundTruthLegalNorm {
+  what: string;
+  privatePaymentToConcessionaireUf: number;
+  timeline: string;
+  evidence: string;
+}
+
+export interface GroundTruthLegal {
+  imivLaw?: GroundTruthLegalNorm;
+  imivRegulation?: GroundTruthLegalNorm;
+  imivDeadlineArticle?: GroundTruthLegalArticle;
+  imivCorrectedDeadlineArticle?: GroundTruthLegalArticle;
+  concessionModificationPrecedents?: GroundTruthConcessionPrecedent[];
+  privateMitigationPrecedent?: GroundTruthPrivateMitigationPrecedent;
+}
+
 export interface GroundTruthResponse {
   source: "live" | "cached_snapshot";
   fetchedAt: string;
@@ -195,6 +306,80 @@ export interface GroundTruthResponse {
     estimatedMonths: string;
     riskLevel: "low" | "medium" | "high";
   }>;
+  // Extras verificados vía Croma (aditivos, 100% opcionales)
+  concession?: GroundTruthConcession;
+  transit?: GroundTruthTransit;
+  socialPrices?: GroundTruthSocialPrices;
+  sponsor?: GroundTruthSponsor;
+  legal?: GroundTruthLegal;
+}
+
+export type SequencePathKey = "allAtOnce" | "nudoceroSequence" | "truckBayOnly";
+
+export interface SequenceCurvePoint {
+  month: number;
+  netHours: number;
+}
+
+export interface SequencePathResult {
+  label: string;
+  curve: SequenceCurvePoint[];
+  firstPositiveMonth: number | null;
+  cumulativeHours24: number;
+  cumulativeHours60: number;
+}
+
+export interface SequenceResponse {
+  delaysSec: {
+    base: number;
+    worksAllAtOnce: number;
+    truckBayOnly: number;
+    worksWithBay: number;
+    fullPost: number;
+  };
+  assumptions: {
+    truckBayImplementationMonths: number;
+    rampStartMonth: number;
+    rampWorksMonths: number;
+  };
+  paths: Record<SequencePathKey, SequencePathResult>;
+  best: SequencePathKey;
+  verdict: string;
+}
+
+export interface SensitivityDemandPoint {
+  moved: boolean;
+  paybackReinforced: number;
+  postVsBasePct: number;
+}
+
+export interface SensitivityPresetSummary {
+  verdictStableAcrossSeeds: boolean;
+  movedCongestionPost: boolean;
+  paybackReinforcedMin: number;
+  paybackReinforcedMax: number;
+  byDemand: Record<string, SensitivityDemandPoint>;
+}
+
+export interface SensitivityRow {
+  preset: string;
+  seed: number;
+  peakMultiplier: number;
+  movedCongestionPost: boolean;
+  spillbackScorePost: number;
+  delayBaseSec: number;
+  delayPostSec: number;
+  delayRawSec: number;
+  delayReinforcedSec: number;
+  paybackRaw: number;
+  paybackReinforced: number;
+}
+
+export interface SensitivityResponse {
+  seeds: number[];
+  demandMultipliers: number[];
+  summary: Record<string, SensitivityPresetSummary>;
+  rows: SensitivityRow[];
 }
 
 export interface FichaResponse {

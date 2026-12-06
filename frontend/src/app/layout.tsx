@@ -1,33 +1,27 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 
-// Fuentes autohospedadas por next/font (se descargan en el build): sin petición externa en runtime,
-// así una red colgada (wifi sin salida o portal cautivo) no bloquea el primer render.
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-inter",
-});
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  display: "swap",
-  variable: "--font-jetbrains",
-});
-const display = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  display: "swap",
-  variable: "--font-space",
-});
-
 export const metadata: Metadata = {
-  title: "NudoCero · Digital Twin Anti-Spillback | El Cortijo – Vespucio Norte",
+  metadataBase: new URL("https://nudocero.vercel.app"),
+  title: "NudoCero — No elijas una obra, elige una secuencia · El Cortijo / Vespucio Norte",
   description:
-    "Gemelo digital determinista para movilidad urbana: mide congestión, spillback, efecto durante construcción, Plan de Refuerzo, Payback Vial, permisos e incentivos de concesión.",
+    "Gemelo digital determinista para movilidad urbana: mide congestión, traslado de fila (spillback), efecto durante la construcción, secuencia de obras, permisos reales e incentivos de concesión.",
+  openGraph: {
+    title: "NudoCero — Gemelo digital anti-spillback · El Cortijo / Vespucio Norte",
+    description:
+      "No elijas una obra, elige una secuencia. Simulación CTM multiclase sobre 23 arcos reales de OSM: baja demora de 51,1s a 15,2s y payback de 35,9m a 0,7m.",
+    url: "https://nudocero.vercel.app",
+    siteName: "NudoCero",
+    locale: "es_CL",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "NudoCero — No elijas una obra, elige una secuencia",
+    description:
+      "Gemelo digital determinista para El Cortijo / Vespucio Norte (Hack Infra 2026 · Track 02 Patagónica).",
+  },
 };
 
 export default function RootLayout({
@@ -36,8 +30,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`dark ${inter.variable} ${mono.variable} ${display.variable}`}>
-      <body className="bg-[#080B11] text-slate-100 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
+    <html lang="es" className="dark">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="bg-[#0B0C0E] text-[#F3F4F6] font-sans antialiased selection:bg-white/20 selection:text-white">
         {children}
       </body>
     </html>
