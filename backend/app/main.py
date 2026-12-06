@@ -64,6 +64,7 @@ def health():
         "engineVersion": ENGINE_VERSION,
         "engine": {"simulatePhasesCtm": sorted(CTM_PHASES), "compare": "ctm" if CTM_COMPARE else "mock"},
         "keys": {i.name: i.key_status() for i in INTEGRATIONS},
+        "remoteStore": __import__("backend.app.remote", fromlist=["backend_name"]).backend_name(),
         "cache": {"files": caches, "mocks": sorted(p.stem for p in MOCK.glob("*.json"))},
     }
 

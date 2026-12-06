@@ -57,6 +57,13 @@ _WISH = r"menos|m[aá]s barat|lo m[aá]s|prefier|importa|priori|quiero|optimi|me
 def _redis() -> tuple[str, str] | None:
     url = os.getenv("UPSTASH_REDIS_REST_URL") or os.getenv("KV_REST_API_URL")
     tok = os.getenv("UPSTASH_REDIS_REST_TOKEN") or os.getenv("KV_REST_API_TOKEN")
+    if not (url and tok):  # integración de Vercel con prefijo propio (p. ej. STORAGE_KV_REST_API_URL)
+        for k, v in os.environ.items():
+            if k.endswith(("_KV_REST_API_URL", "_REDIS_REST_URL")) and v.startswith("https://"):
+                t = os.getenv(k.replace("_URL", "_TOKEN"))
+                if t:
+                    url, tok = v, t
+                    break
     return (url.rstrip("/"), tok) if url and tok else None
 
 
