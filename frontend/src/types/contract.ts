@@ -156,7 +156,8 @@ export interface ParetoCandidate {
   label: string;
   config: SimulationRequest;
   delayDeltaPct: number;
-  constructionPeakDeltaPct: number;
+  /** null cuando la API no lo entrega (no se estima en el front). */
+  constructionPeakDeltaPct: number | null;
   movedCongestion: boolean;
   paybackMonths: number;
   capexMClp: number;

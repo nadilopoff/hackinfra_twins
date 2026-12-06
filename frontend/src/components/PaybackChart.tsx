@@ -12,6 +12,18 @@ import {
   YAxis,
 } from "recharts";
 import { PaybackAnalysis } from "@/types/contract";
+import { isPaybackUnrecovered } from "@/lib/format";
+
+function legendPayback(m: number): string {
+  if (isPaybackUnrecovered(m)) return "no se recupera en el horizonte";
+  if (m <= 0) return "inmediato";
+  return `${(Math.round(m * 10) / 10).toLocaleString("es-CL", { maximumFractionDigits: 1 })} meses tras obra`;
+}
+
+function formatAxisHours(v: number): string {
+  if (Math.abs(v) >= 1e6) return `${(v / 1e6).toLocaleString("es-CL", { maximumFractionDigits: 1 })}M h`;
+  return `${Math.round(v / 1000).toLocaleString("es-CL")}k h`;
+}
 
 interface PaybackChartProps {
   payback: PaybackAnalysis;
@@ -24,27 +36,30 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="font-display text-sm font-semibold text-slate-100">
-            Curva del “Valle de la Muerte” y Payback Vial ({Math.max(24, payback.monthlyCurve.length - 1)} meses)
+            Curva del “Valle de la Muerte” · horizonte {Math.max(24, payback.monthlyCurve.length - 1)} meses desde inicio de obra
           </h3>
           <p className="text-xs text-slate-400">
             Balance acumulado de horas-persona perdidas en obra vs. recuperadas post-obra
+          </p>
+          <p className="text-[10px] text-slate-500">
+            Payback contado desde el fin de obra (mes {durationMonths})
           </p>
         </div>
         <div className="flex items-center gap-3 font-mono text-[11px]">
           <span className="inline-flex items-center gap-1.5 text-red-300">
             <span className="h-2 w-2 rounded-full bg-red-500" />
-            Sin refuerzo ({payback.paybackMonthsRaw >= 999 ? ">60m" : `${payback.paybackMonthsRaw}m`})
+            Sin refuerzo ({legendPayback(payback.paybackMonthsRaw)})
           </span>
           <span className="inline-flex items-center gap-1.5 text-emerald-300">
             <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            Con Plan Refuerzo ({payback.paybackMonthsReinforced >= 999 ? ">60m" : `${payback.paybackMonthsReinforced}m`})
+            Con Plan Refuerzo ({legendPayback(payback.paybackMonthsReinforced)})
           </span>
         </div>
       </div>
 
       <div className="h-52 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={payback.monthlyCurve} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+          <AreaChart data={payback.monthlyCurve} margin={{ top: 20, right: 12, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="reinfGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
@@ -65,8 +80,8 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
             <YAxis
               stroke="#64748b"
               tick={{ fill: "#94a3b8", fontSize: 10 }}
-              tickFormatter={(v) => `${Math.round(v / 1000)}k h`}
-              width={48}
+              tickFormatter={formatAxisHours}
+              width={64}
             />
             <Tooltip
               contentStyle={{
@@ -90,7 +105,7 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
               strokeDasharray="4 4"
               label={{
                 value: "Fin Obra",
-                position: "insideTopRight",
+                position: "top",
                 fill: "#fbbf24",
                 fontSize: 10,
               }}

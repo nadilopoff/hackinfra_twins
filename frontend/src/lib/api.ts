@@ -1,4 +1,5 @@
 import { EL_CORTIJO_NETWORK } from "@/data/elCortijoNetwork";
+import { sanitizeUserText } from "@/lib/format";
 import { GROUND_TRUTH_FALLBACK } from "@/data/groundTruthCache";
 import {
   buildLocalFicha,
@@ -19,6 +20,8 @@ import {
   ParetoCandidate,
   SimulationRequest,
 } from "@/types/contract";
+
+export { sanitizeUserText };
 
 export const API_URL_STORAGE_KEY = "nudocero_api_url";
 export const DEFAULT_API_BASE_URL = "http://localhost:8000";
@@ -469,15 +472,6 @@ interface BackendOptimizeResponse {
   reasoning: string;
 }
 
-function estimateConstructionPeakDeltaPct(config: SimulationRequest): number {
-  const c = config.construction;
-  const basePeak = c.nightWorkOnly ? (c.closedLanes === 2 ? 19 : 12) : c.closedLanes === 2 ? 44 : 28;
-  const shiftRelief = Math.min(60, Math.max(0, c.truckOffPeakShiftPct)) * 0.16;
-  const detourRelief = c.tempDetourActive ? 4 : 0;
-  const signalRelief = c.tempSignalsActive ? 2.5 : 0;
-  return Math.max(4, Math.round(basePeak - shiftRelief - detourRelief - signalRelief));
-}
-
 function adaptOptimizeResponse(raw: BackendOptimizeResponse): OptimizeResponse {
   const isFallbackReasoning = /fallback|sin velum|determinista/i.test(raw.reasoning || "");
   const source: OptimizeResponse["source"] = raw.source ?? (isFallbackReasoning ? "local_pareto" : "velum_live");
@@ -494,7 +488,7 @@ function adaptOptimizeResponse(raw: BackendOptimizeResponse): OptimizeResponse {
     const constructionPeakDeltaPct =
       typeof cand.constructionPeakDeltaPct === "number" && Number.isFinite(cand.constructionPeakDeltaPct)
         ? Math.round(cand.constructionPeakDeltaPct)
-        : estimateConstructionPeakDeltaPct(cand.config);
+        : null; // la API no lo envía: no se inventa una cifra
 
     return {
       id: cand.id || `pareto_${idx + 1}_${slug || "opt"}`,
@@ -513,7 +507,7 @@ function adaptOptimizeResponse(raw: BackendOptimizeResponse): OptimizeResponse {
     evaluatedCount: raw.evaluatedCount,
     bestConfig: raw.bestConfig,
     paretoCandidates,
-    reasoning: raw.reasoning,
+    reasoning: sanitizeUserText(raw.reasoning),
   };
 }
 
@@ -824,5 +818,66 @@ export async function requestVoiceAudio(text: string): Promise<{ audioUrl?: stri
     return { fallback: true };
   } catch {
     return { fallback: true };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Extras fuera del contrato: /api/sequence y /api/sensitivity.
+// Devuelven null ante cualquier error (el panel se oculta en modo sin backend).
+// ---------------------------------------------------------------------------
+
+export interface SequencePath {
+  label: string;
+  curve: { month: number; netHours: number }[];
+  firstPositiveMonth: number | null;
+  cumulativeHours24: number;
+  cumulativeHours60: number;
+}
+
+export interface SequenceResponse {
+  paths: Record<string, SequencePath>;
+  best?: string;
+}
+
+export interface SensitivityPresetSummary {
+  verdictStableAcrossSeeds: boolean;
+  movedCongestionPost: boolean;
+  paybackReinforcedMin: number;
+  paybackReinforcedMax: number;
+}
+
+export interface SensitivityResponse {
+  seeds: number[];
+  demandMultipliers: number[];
+  summary: Record<string, SensitivityPresetSummary>;
+}
+
+export async function getSequence(req: SimulationRequest): Promise<SequenceResponse | null> {
+  try {
+    const payload = sanitizeSimulationRequest(req, { omitPhase: true });
+    const raw = await fetchWithTimeout<SequenceResponse>(
+      `${getApiBaseUrl()}/api/sequence`,
+      { method: "POST", body: JSON.stringify(payload) },
+      8000
+    );
+    if (!raw || !raw.paths || typeof raw.paths !== "object") return null;
+    const valid = Object.values(raw.paths).every((p) => p && Array.isArray(p.curve) && p.curve.length > 1);
+    return valid && Object.keys(raw.paths).length > 0 ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getSensitivity(): Promise<SensitivityResponse | null> {
+  try {
+    const raw = await fetchWithTimeout<SensitivityResponse>(
+      `${getApiBaseUrl()}/api/sensitivity`,
+      { method: "GET" },
+      8000
+    );
+    if (!raw || !raw.summary || typeof raw.summary !== "object") return null;
+    return raw;
+  } catch {
+    return null;
   }
 }

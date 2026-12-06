@@ -1,4 +1,5 @@
 import { EL_CORTIJO_NETWORK } from "@/data/elCortijoNetwork";
+import { formatPaybackMonths, isPaybackUnrecovered } from "@/lib/format";
 import {
   BriefKPIs,
   CompareSimulationResponse,
@@ -451,10 +452,10 @@ function computePayback(
   const constructionLostHoursRaw = Math.round(monthlyLossRaw * cn.durationMonths);
   const constructionLostHoursReinforced = Math.round(monthlyLossReinf * cn.durationMonths);
 
-  const paybackMonthsRaw = Number((constructionLostHoursRaw / monthlySavedPost).toFixed(1));
-  const paybackMonthsReinforced = Number(
-    (constructionLostHoursReinforced / monthlySavedPost).toFixed(1)
-  );
+  // Igual que el contrato: >60 meses (o no finito) se emite como 999 = "no se recupera"
+  const capPayback = (m: number) => (Number.isFinite(m) && m <= 60 ? Number(m.toFixed(1)) : 999);
+  const paybackMonthsRaw = capPayback(constructionLostHoursRaw / monthlySavedPost);
+  const paybackMonthsReinforced = capPayback(constructionLostHoursReinforced / monthlySavedPost);
 
   // Social value of time Chile (~$7.200 CLP/hr-person MDS reference)
   const socialBenefitAnnualMClp = Math.round((monthlySavedPost * 12 * 7200) / 1_000_000);
@@ -658,9 +659,9 @@ export function runLocalOptimizer(baseReq: SimulationRequest): OptimizeResponse 
     reasoning:
       "Tras evaluar 18 combinaciones con idéntica demanda (seed #" +
       baseReq.seed +
-      "), el óptimo de Pareto combina Acceso Directo + Pista de Desaceleración + Bahía de Camiones con Plan de Refuerzo Nocturno y 40% de camiones fuera de punta: elimina 100% el spillback hacia Vespucio Norte y reduce el Payback Vial a " +
-      best.paybackMonths +
-      " meses.",
+      "), el óptimo de Pareto combina Acceso Directo + Pista de Desaceleración + Bahía de Camiones con Plan de Refuerzo Nocturno y 40% de camiones fuera de punta: elimina 100% el spillback hacia Vespucio Norte y deja el Payback Vial en " +
+      formatPaybackMonths(best.paybackMonths, "más de 60 meses (no se recupera en el horizonte)") +
+      ".",
   };
 }
 
@@ -728,11 +729,11 @@ export function buildLocalFicha(sim: CompareSimulationResponse): FichaResponse {
     title: "Ficha Técnica Ejecutiva · Nudo El Cortijo / Autopista Vespucio Norte",
     executiveSummary: `Evaluación determinista (semilla #${sim.request.seed}, demanda fija de ${sim.request.demandProfile.carsPerHour} autos/h y ${sim.request.demandProfile.trucksPerHour} camiones/h). La solución propuesta cambia la demora promedio de ${base.avgDelaySec}s a ${post.avgDelaySec}s (${delayPct}%), llevando los viajes completados de ${base.completedTrips} a ${post.completedTrips}.`,
     antiSpillbackVerdict: sim.phases.post_construction.spillback.verdict,
-    constructionPlanSummary: `Durante los ${sim.request.construction.durationMonths} meses de construcción, una faena sin mitigación eleva la demora en +${rawPct}% (${sim.payback.constructionLostHoursRaw.toLocaleString("es-CL")} h-persona perdidas, payback ${sim.payback.paybackMonthsRaw} meses). Activando el Plan de Refuerzo (faena ${sim.request.construction.nightWorkOnly ? "nocturna" : "diurna"}, ${sim.request.construction.truckOffPeakShiftPct}% camiones fuera de punta y desvíos), el impacto baja a ${reinfPct >= 0 ? `+${reinfPct}` : reinfPct}% y el Payback Vial cae a ${sim.payback.paybackMonthsReinforced} meses.`,
+    constructionPlanSummary: `Durante los ${sim.request.construction.durationMonths} meses de construcción, una faena sin mitigación eleva la demora en +${rawPct}% (${sim.payback.constructionLostHoursRaw.toLocaleString("es-CL")} h-persona perdidas, payback ${formatPaybackMonths(sim.payback.paybackMonthsRaw, "sobre 60 meses")}). Activando el Plan de Refuerzo (faena ${sim.request.construction.nightWorkOnly ? "nocturna" : "diurna"}, ${sim.request.construction.truckOffPeakShiftPct}% camiones fuera de punta y desvíos), el impacto baja a ${reinfPct >= 0 ? `+${reinfPct}` : reinfPct}% y el Payback Vial queda en ${formatPaybackMonths(sim.payback.paybackMonthsReinforced, "más de 60 meses")}.`,
     concessionRecommendation: sim.payback.concessionImpact.incentiveSummary,
     voiceScript15s: moved
       ? `Atención. Aunque esta propuesta mejora el acceso a El Cortijo, el gemelo digital detecta traslado de congestión hacia Vespucio Norte. Recomendamos incorporar pista de desaceleración y bahía de camiones antes de construir.`
-      : `Veredicto NudoCero aprobado. La solución reduce la demora en ${Math.abs(delayPct)} por ciento sin mover el taco a otra calle. Con nuestro plan de refuerzo en obra, la ciudad recupera el tiempo de construcción en solo ${sim.payback.paybackMonthsReinforced} meses y genera ${sim.payback.socialBenefitAnnualMClp} millones de pesos anuales en beneficio social.`,
+      : `Veredicto NudoCero aprobado. La solución reduce la demora en ${Math.abs(delayPct)} por ciento sin mover el taco a otra calle. Con nuestro plan de refuerzo en obra, ${isPaybackUnrecovered(sim.payback.paybackMonthsReinforced) ? "el tiempo perdido en obra no se recupera dentro de 60 meses, aunque la solución" : `la ciudad recupera el tiempo de construcción en ${formatPaybackMonths(sim.payback.paybackMonthsReinforced)} y`} genera ${sim.payback.socialBenefitAnnualMClp} millones de pesos anuales en beneficio social.`,
     reproducibleHash: sim.reproducibleHash,
   };
 }

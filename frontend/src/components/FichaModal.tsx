@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Printer, X, CheckCircle2, AlertTriangle, ShieldCheck } from "lucide-react";
+import { formatPaybackMonths as formatPaybackMonthsShared } from "@/lib/format";
 import { CompareSimulationResponse, FichaResponse, GroundTruthResponse } from "@/types/contract";
 
 interface FichaModalProps {
@@ -17,11 +18,7 @@ function formatInt(value: number): string {
 }
 
 function formatPaybackMonths(months: number): string {
-  if (!Number.isFinite(months) || months >= 999) {
-    return ">60 meses (No recupera)";
-  }
-  const rounded = Math.round(months * 10) / 10;
-  return `${rounded.toLocaleString("es-CL", { maximumFractionDigits: 1 })} meses`;
+  return formatPaybackMonthsShared(months, ">60 meses (No recupera)");
 }
 
 export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModalProps) {

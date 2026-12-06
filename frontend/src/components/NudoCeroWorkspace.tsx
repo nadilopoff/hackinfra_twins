@@ -56,6 +56,8 @@ import {
 import { DemoGuideOverlay } from "@/components/DemoGuideOverlay";
 import { FichaModal } from "@/components/FichaModal";
 import { PaybackChart } from "@/components/PaybackChart";
+import { SequencePanel } from "@/components/SequencePanel";
+import { formatClp, formatLostHours, formatPaybackMonths, formatPaybackShort, sanitizeUserText } from "@/lib/format";
 import { PerksStatusBar } from "@/components/PerksStatusBar";
 import { TrafficMapCanvas } from "@/components/TrafficMapCanvas";
 
@@ -971,21 +973,21 @@ export function NudoCeroWorkspace() {
 
                   <div className="grid grid-cols-3 gap-2 font-mono">
                     <div className="rounded-xl border border-red-500/30 bg-red-950/20 p-2.5">
-                      <div className="text-[10px] text-red-300/80">PAYBACK SIN PLAN</div>
+                      <div className="text-[10px] text-red-300/80">PAYBACK SIN PLAN (TRAS OBRA)</div>
                       <div className="mt-1 text-lg font-bold text-red-300">
-                        {sim.payback.paybackMonthsRaw >= 999 ? ">60 meses" : `${sim.payback.paybackMonthsRaw} meses`}
+                        {formatPaybackMonths(sim.payback.paybackMonthsRaw)}
                       </div>
                       <div className="text-[10px] text-slate-400">
-                        -{Math.round(sim.payback.constructionLostHoursRaw).toLocaleString("es-CL")} h obra
+                        {formatLostHours(sim.payback.constructionLostHoursRaw)}
                       </div>
                     </div>
                     <div className="rounded-xl border border-emerald-500/35 bg-emerald-950/20 p-2.5">
-                      <div className="text-[10px] text-emerald-300/80">PAYBACK C/ REFUERZO</div>
+                      <div className="text-[10px] text-emerald-300/80">PAYBACK C/ REFUERZO (TRAS OBRA)</div>
                       <div className="mt-1 text-lg font-bold text-emerald-300">
-                        {sim.payback.paybackMonthsReinforced >= 999 ? ">60 meses" : `${sim.payback.paybackMonthsReinforced} meses`}
+                        {formatPaybackMonths(sim.payback.paybackMonthsReinforced)}
                       </div>
                       <div className="text-[10px] text-slate-400">
-                        -{Math.round(sim.payback.constructionLostHoursReinforced).toLocaleString("es-CL")} h obra
+                        {formatLostHours(sim.payback.constructionLostHoursReinforced)}
                       </div>
                     </div>
                     <div className="rounded-xl border border-slate-800 bg-[#0f1522] p-2.5">
@@ -998,6 +1000,9 @@ export function NudoCeroWorkspace() {
                       </div>
                     </div>
                   </div>
+
+                  {/* Secuencia de obra + robustez (extras API, ocultos sin backend) */}
+                  <SequencePanel request={request} enabled={backendMode === "fastapi_live"} />
 
                   {/* Construction & Reinforcement Sliders */}
                   <div className="rounded-xl border border-slate-800 bg-[#0f1522] p-3.5 space-y-3">
@@ -1122,10 +1127,21 @@ export function NudoCeroWorkspace() {
                       <h3 className="font-display text-xs font-bold uppercase tracking-wider text-cyan-300">
                         Incentivos Concesión Vespucio Norte & Cofinanciamiento
                       </h3>
-                      <span className="font-mono text-[11px] font-bold text-emerald-300">
-                        {sim.payback.concessionImpact.tagRevenueDeltaAnnualMClp >= 0 ? "+" : ""}$
-                        {sim.payback.concessionImpact.tagRevenueDeltaAnnualMClp}M TAG/año
-                      </span>
+                      {(() => {
+                        const v = sim.payback.concessionImpact.tagRevenueDeltaAnnualMClp;
+                        const ok = Number.isFinite(v);
+                        return (
+                          <span
+                            className={`whitespace-nowrap font-mono text-[11px] font-bold ${
+                              !ok ? "text-slate-400" : v >= 0 ? "text-emerald-300" : "text-red-300"
+                            }`}
+                          >
+                            {ok
+                              ? `${v >= 0 ? "+" : "−"}$${Math.abs(v).toLocaleString("es-CL", { maximumFractionDigits: 0 })} MM CLP/año flujo TAG`
+                              : "—"}
+                          </span>
+                        );
+                      })()}
                     </div>
                     <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
                       {sim.payback.concessionImpact.incentiveSummary}
@@ -1160,19 +1176,33 @@ export function NudoCeroWorkspace() {
                       </div>
                     </div>
 
-                    {/* Real TAG Tariffs (Firecrawl) */}
+                    {/* Real TAG Tariffs (MOP 2026) */}
                     <div className="mt-3 grid gap-1.5 border-t border-slate-800 pt-2.5">
-                      <div className="font-mono text-[10px] uppercase text-slate-400">
-                        Tarifas Reales Pórticos TAG (Firecrawl · vespucionorte.cl)
+                      <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase text-slate-400">
+                        <span>Tarifas TAG 2026 · Vespucio Norte (fuente: MOP)</span>
+                        {groundTruth.tagTariffs[0]?.url && (
+                          <a
+                            href={groundTruth.tagTariffs[0].url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="shrink-0 normal-case text-cyan-300 underline hover:text-cyan-200"
+                          >
+                            PDF MOP
+                          </a>
+                        )}
+                      </div>
+                      <div className="flex items-center justify-between px-2.5 font-mono text-[9px] text-slate-500">
+                        <span>Pórtico</span>
+                        <span>Fuera punta · Punta · Saturación (CLP/pasada)</span>
                       </div>
                       {groundTruth.tagTariffs.map((t) => (
                         <div
                           key={t.gantry}
                           className="flex items-center justify-between rounded-md bg-[#080c14] px-2.5 py-1.5 text-[11px]"
                         >
-                          <span className="truncate text-slate-200">{t.gantry}</span>
+                          <span className="truncate text-slate-200" title={t.gantry}>{t.gantry}</span>
                           <span className="ml-2 shrink-0 font-mono text-[10px] text-amber-300">
-                            ${t.offPeakClp} / ${t.peakClp} / ${t.saturationClp}
+                            {formatClp(t.offPeakClp)} · {formatClp(t.peakClp)} · {formatClp(t.saturationClp)}
                           </span>
                         </div>
                       ))}
@@ -1325,7 +1355,7 @@ export function NudoCeroWorkspace() {
                     {optResult && (
                       <div className="mt-3 space-y-2.5">
                         <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/20 p-2.5 text-[11px] leading-relaxed text-emerald-100">
-                          {optResult.reasoning}
+                          {sanitizeUserText(optResult.reasoning)}
                         </div>
 
                         <div className="space-y-1.5">
@@ -1339,12 +1369,17 @@ export function NudoCeroWorkspace() {
                                   {cand.label}
                                 </div>
                                 <div className="mt-0.5 flex flex-wrap gap-2 font-mono text-[10px]">
-                                  <span className="text-emerald-300">Post: {cand.delayDeltaPct}%</span>
-                                  <span className="text-amber-300">Obra: +{Math.max(0, cand.constructionPeakDeltaPct)}%</span>
+                                  <span className="text-emerald-300">Post: {cand.delayDeltaPct > 0 ? "+" : ""}{cand.delayDeltaPct.toLocaleString("es-CL", { maximumFractionDigits: 1 })}%</span>
+                                  {typeof cand.constructionPeakDeltaPct === "number" && (
+                                    <span className="text-amber-300">
+                                      Obra: {cand.constructionPeakDeltaPct >= 0 ? "+" : ""}
+                                      {cand.constructionPeakDeltaPct}%{optResult.source === "local_pareto" ? " (estimado)" : ""}
+                                    </span>
+                                  )}
                                   <span className={cand.movedCongestion ? "text-red-400" : "text-cyan-300"}>
                                     {cand.movedCongestion ? "Spillback SÍ" : "Spillback NO"}
                                   </span>
-                                  <span className="text-slate-400">Payback: {cand.paybackMonths}m</span>
+                                  <span className="text-slate-400">Payback: {formatPaybackShort(cand.paybackMonths)}</span>
                                 </div>
                               </div>
                               <button
