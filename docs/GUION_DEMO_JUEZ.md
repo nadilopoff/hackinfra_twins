@@ -137,7 +137,7 @@ Desde ahí puede reenviarla al encargado de la obra.
 
 ---
 
-## 3. Las 5 preguntas difíciles (respuesta corta y honesta)
+## 3. Las 6 preguntas difíciles (respuesta corta y honesta)
 
 **1. ¿Está calibrado?**
 > «La autopista sí está contrastada con datos públicos. El acceso de El Cortijo todavía no, porque no hay datos públicos.
@@ -177,6 +177,15 @@ Desde ahí puede reenviarla al encargado de la obra.
 > «El proyecto existe: la prensa (Diario Financiero, ADN, enero de 2026) informa US$ 25,2 millones para un mall abierto en el
 > frontis, ingresado a la Municipalidad de Conchalí y a la espera del permiso de obras. El 25% de autos extra es nuestro
 > supuesto, porque no hay un IMIV público. Lo mostramos como escenario de estrés, no como pronóstico.»
+
+**6. ¿Cuál es el modelo de negocio?** (15 s; es hipótesis, no validada)
+> «Lo paga quien hoy arriesga el error: el desarrollador que debe mitigar y la concesionaria que protege su nivel de
+> servicio. Por nudo o por suscripción: el desarrollador compra la ficha antes de encargar el IMIV, la concesionaria se
+> suscribe para evaluar obras y desvíos. El precio lo validaríamos con Patagónica, nuestro primer cliente natural.»
+>
+> Si preguntan más: las consultoras podrían licenciarla como primera respuesta antes de la microsimulación, y los
+> municipios y el MOP la tendrían gratis o a bajo costo para revisar IMIV. No damos precios ni tamaño de mercado:
+> no los tenemos validados. Detalle en la sección «Cómo se sostiene» de `/nud0/presentacion`.
 
 ---
 
