@@ -16,7 +16,7 @@ import { Timeline } from "./ui/Timeline";
 import { LogoMarquee } from "./ui/LogoMarquee";
 import { SpotlightCard } from "./ui/SpotlightCard";
 import { KnotDiagram } from "./KnotDiagram";
-import { HoyVsNud0, PorDentro, PorQueNoBasta, QuienLoUsa } from "./RubricaSlides";
+import { ComoSeSostiene, HoyVsNud0, PorDentro, PorQueNoBasta, QuienLoUsa } from "./RubricaSlides";
 import { Body, CarQueue, Chip, CompareBars, Eyebrow, N, Slide, Source, StatCard, Title } from "./primitives";
 import { cn } from "./cn";
 
@@ -35,6 +35,7 @@ const SLIDES: SlideMeta[] = [
   { id: "secuencia", label: "La secuencia" },
   { id: "gente", label: "Para la gente" },
   { id: "usuarios", label: "Quién lo usa" },
+  { id: "negocio", label: "Cómo se sostiene" },
   { id: "existe", label: "Lo que existe" },
   { id: "costos", label: "Costos" },
   { id: "nudos", label: "Cualquier nudo" },
@@ -42,15 +43,17 @@ const SLIDES: SlideMeta[] = [
   { id: "gracias", label: "Gracias" },
 ];
 
-/** Modo escenario: 7 secciones en orden de pitch, ~3 minutos en total. */
+/** Modo escenario = formato oficial de la Fase 1 (3 min): 01 pitch con presentación · 02 flujo principal en vivo ·
+ *  03 por qué es técnicamente complejo. Los tiempos suman ~180 s. */
 const SLIDES_ESCENARIO: SlideMeta[] = [
-  { id: "portada", label: "Portada", seconds: 15 },
-  { id: "problema", label: "El problema", seconds: 20 },
-  { id: "hoy", label: "Hoy vs con nud0", seconds: 25 },
-  { id: "hallazgo", label: "La trampa y la obra", seconds: 40 },
-  { id: "gemelo", label: "El gemelo", seconds: 40 },
-  { id: "nudos", label: "Cualquier nudo", seconds: 25 },
-  { id: "gracias", label: "Gracias", seconds: 15 },
+  { id: "portada", label: "Portada", seconds: 10 },
+  { id: "problema", label: "El problema", seconds: 15 },
+  { id: "hoy", label: "Hoy vs con nud0", seconds: 15 },
+  { id: "hallazgo", label: "La trampa y la obra", seconds: 25 },
+  { id: "gemelo", label: "Demo en vivo (QR)", seconds: 70 },
+  { id: "por-dentro", label: "Por qué es complejo", seconds: 30 },
+  { id: "nudos", label: "Cualquier nudo", seconds: 10 },
+  { id: "gracias", label: "Gracias", seconds: 5 },
 ];
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -72,11 +75,13 @@ export function PresentationDeck({ escenario = false }: { escenario?: boolean })
             <Trampa />
             <Obra />
           </section>
-          {/* El gemelo: 192 combinaciones + el juez decide en su celular. */}
+          {/* 02 · El flujo principal en vivo: 192 combinaciones + el juez decide en su celular (se cambia a la app). */}
           <section id="gemelo" data-slide className="relative">
             <GemeloIntro />
             <Mesa />
           </section>
+          {/* 03 · Por qué es técnicamente complejo (arquitectura, motor propio, calibración, controles del LLM). */}
+          <PorDentro />
           <Nudos />
           <Gracias />
         </main>
@@ -101,6 +106,7 @@ export function PresentationDeck({ escenario = false }: { escenario?: boolean })
         <Secuencia />
         <Gente />
         <QuienLoUsa />
+        <ComoSeSostiene />
         <PorQueNoBasta />
         <Costos />
         <Nudos />
