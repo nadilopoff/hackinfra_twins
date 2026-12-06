@@ -45,7 +45,7 @@ Teclas del gemelo: `A`/`B`/`C` o `1`/`2`/`3` cambian de acto, `Espacio` pausa, `
 
 1. **Local:** backend con `.venv/bin/uvicorn backend.app.main:app --port 8000` y front con `cd frontend && npm run build && npm start`, en `localhost:3000`. **El build se hace antes, con internet.** Si no encuentra la API, cae solo a `MOTOR LOCAL DEMO`. Sin QR, el juez decide en el notebook o en `localhost:3000/juez`, en otra ventana.
 2. **Front de respaldo `demo/`:** `cd demo && npm run build && npx next start -p 3100` y abrir `localhost:3100/?tour=1&proyector=1`. Funciona sin backend ni internet; ← → mueve el tour.
-3. **Último recurso:** el video `demo/screenshots/tour.mp4` (1:44, sin audio), narrado en vivo con el guion.
+3. **Último recurso:** el video `demo/screenshots/tour.mp4` (1:47, sin audio), narrado en vivo con el guion.
 
 ## Si preguntan «¿está calibrado?»
 

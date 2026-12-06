@@ -208,6 +208,6 @@ Desde ahí puede reenviarla al encargado de la obra.
   abriendo `localhost:3000/juez` en una segunda ventana.
 - Último recurso: el front de respaldo `demo/` (rama `feat/demo-fallback`) funciona sin backend ni internet, con
   `?tour=1&proyector=1` (tour de 6 pasos con ← →).
-- Si tampoco funciona, mostrar el video `demo/screenshots/tour.mp4` (1:44).
+- Si tampoco funciona, mostrar el video `demo/screenshots/tour.mp4` (1:47).
 - Los mocks de `demo/public/mock/` ya están actualizados a las cifras de este guion (demora base 49 s). Si el motor cambia,
   volver a copiarlos desde `public/mock/` y `backend/data/cache/`.
