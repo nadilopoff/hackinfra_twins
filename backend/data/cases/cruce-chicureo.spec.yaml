@@ -1,0 +1,180 @@
+# Gemelo EXPLORATORIO: Cruce Chicureo (Autopista Los Libertadores × Av. Chicureo, Colina)
+# Exploratorio: red OSM real, demanda supuesta (sin aforos). Sus cifras NO se presentan igual que El Cortijo.
+#
+# Qué es real:   la red vial (OpenStreetMap, ODbL; .osm cacheado en backend/data/cache/osm_case_87648d898035.osm),
+#                los semáforos que OSM marca en el cruce de la caletera oriente y la ubicación del
+#                Centro Comercial Parque Chicureo (landuse=retail, al oriente de la autopista y al norte de Av. Chicureo).
+# Qué es supuesto: toda la demanda (no hay aforos públicos), los giros, la demanda del mall, la duración de la obra,
+#                la ubicación exacta de la pista nueva y el reparto de verdes.
+#
+# Decisión real (fuente: Chicureo Hoy, 19-dic-2025, citando a Vialidad Chacabuco): mitigación del mall Parque Chicureo con
+#   (1) un cruce semaforizado nuevo "aproximadamente a 200 metros al oriente del cruce actual", principal acceso al mall;
+#   (2) renovación de semáforos del sector oriente y "nueva semaforización en el sector poniente";
+#   (3) "una nueva pista en la caletera poniente".
+# La fuente NO publica la geometría ni la programación. Interpretación del equipo (documentada abajo, acción por acción):
+#   - el cruce nuevo es el nodo de Av. Chicureo ~200 m al oriente de la caletera oriente (lon −70,6995), que es donde
+#     OSM ya dibuja el acceso de servicio al centro comercial;
+#   - el semáforo nuevo se modela como pérdida de capacidad del acceso que llega a ese nodo (verde 50%, el mismo
+#     supuesto de verde de assumptions.yaml), porque el constructor no crea semáforos nuevos;
+#   - la semaforización poniente se modela igual en los accesos al nudo de la caletera poniente con Av. Chicureo;
+#   - la pista nueva se pone en la caletera poniente sentido sur, entre el cruce y la entrada a la autopista
+#     (la caletera que lleva al peaje en la punta mañana). Su tramo real no está publicado.
+id: cruce-chicureo
+name: "Cruce Chicureo: acceso al mall Parque Chicureo"
+description: >-
+  Exploratorio. Autopista Los Libertadores, caleteras de General San Martín y Av. Chicureo, en la punta mañana.
+  Compara la red antes de la mitigación del mall Parque Chicureo con la mitigación construida (acceso semaforizado
+  ~200 m al oriente, semaforización poniente y pista nueva en la caletera poniente), con la misma demanda supuesta.
+sources:
+  - https://www.chicureohoy.cl/actualidad/alta-congestion-en-cruce-chicureo-a-una-semana-de-activacion-del-nuevo-semaforo/
+  - https://www.chicureohoy.cl/actualidad/nuevo-cruce-semaforizado-sera-el-principal-acceso-a-mall-de-chicureo/
+  - https://www.chicureohoy.cl/actualidad/concejo-municipal-prioriza-proyectos-para-mejorar-la-conectividad-en-chicureo/
+bbox: [-70.7060, -33.2891, -70.6974, -33.2819]   # W, S, E, N (bboxSuggestion del punto)
+osmPath: backend/data/cache/osm_case_87648d898035.osm
+# Los ids de arco (e00xx) son estables para ese .osm cacheado (versionado). Si se vuelve a bajar el .osm, revisarlos.
+seed: 42
+horizonSec: 3600
+horizonMonths: 24
+
+network:
+  continueBonus: 2.0
+  borderLengthM: 200
+  # Giros supuestos puntuales (factor sobre la regla general; 0 = prohibido). Av. Chicureo al oriente del nodo
+  # lon −70,6995 es de doble calzada y la regla "sin vueltas en U" no reconoce sus retornos: sin esto, la mitad del
+  # flujo hacia el poniente volvía al oriente por la otra calzada (visto en la primera corrida).
+  turnWeights:
+    e0015: {e0014: 0.0}     # Av. Chicureo poniente → calzada oriente en el nodo −70,6995 (vuelta en U)
+    e0013: {e0026: 0.1}     # retorno (secondary_link) en lon −70,6984: uso marginal
+    e0018: {e0025: 0.1}     # retorno en lon −70,6977: uso marginal
+    e0017: {e0029: 0.5}     # punta mañana: desde Av. Chicureo se va más al sur (a Santiago) que al norte por la caletera poniente
+  turnWeightsSource: "Supuesto del equipo (sin conteos de giro): retornos de doble calzada de uso marginal y punta mañana hacia el sur"
+
+# Demanda SUPUESTA (sin aforos). Punta mañana: la fuente (4-nov-2026) describe filas en Av. Chicureo hacia el cruce
+# ("hasta las cercanías de Algarrobal", al oriente) y la caletera oriente cargada hacia el sur. Por eso Av. Chicureo
+# poniente (desde el oriente) y la autopista sur entran fuertes; los sentidos de regreso (hacia el norte/oriente) más bajos.
+# Con la regla por defecto (todas las fuentes al 0,9 de su capacidad y escala uniforme, sourceScale 0,56) la base quedó
+# sin fila (6 s/veh, 78 m): no reproduce el taco documentado. Se reemplaza por volúmenes de punta mañana por entrada,
+# TODOS SUPUESTOS del equipo (órdenes de magnitud por pistas y por el sentido de la punta, no conteos):
+demand:
+  sourceVc: 0.9
+  truckShare: 0.08
+  maxInternalVc: null          # sin escala uniforme: los volúmenes de abajo ya son de punta
+  sourceOverrides:
+    - {edgeId: src0000, vehPerHour: 2800}   # Autopista Los Libertadores hacia el sur (a Santiago), 2 pistas
+    - {edgeId: src0001, vehPerHour: 1400}   # Autopista hacia el norte (contraflujo de la punta)
+    - {edgeId: src0002, vehPerHour: 1900}   # Av. Chicureo hacia el poniente (desde Chicureo / Algarrobal): el flujo de la punta
+    - {edgeId: src0003, vehPerHour: 350}    # salida de la autopista (sentido sur) a la caletera poniente
+    - {edgeId: src0004, vehPerHour: 350}    # salida de la autopista (sentido norte) a la caletera oriente
+    - {edgeId: src0005, vehPerHour: 250}    # caletera poniente desde el sur
+    - {edgeId: src0006, vehPerHour: 250}    # caletera oriente desde el sur
+    - {edgeId: src0007, vehPerHour: 500}    # caletera oriente desde el norte, hacia el sur
+    - {edgeId: src0008, vehPerHour: 450}    # caletera poniente desde el norte, hacia el sur
+
+audit:
+  corridors:
+    - Avenida Chicureo
+    - General San Martín
+    - Autopista Los Libertadores
+    - {id: enlaces, queueThresholdM: 200}
+    - {id: acceso_mall_oriente, queueThresholdM: 150}
+    - polo
+  targets: [Avenida Chicureo, General San Martín]
+  defaultQueueThresholdM: 300
+
+# Mall Parque Chicureo. Sin IMIV público: demanda de punta mañana supuesta (el mall abre después de la punta;
+# entran trabajadores y proveedores). Acceso original supuesto: por la caletera oriente junto al cruce.
+pole:
+  name: Mall Parque Chicureo
+  location: [-70.6996, -33.2841]
+  accessPoint: [-70.7013, -33.2855]
+  exitPoint: [-70.7013, -33.2855]
+  inVehPerHour: 250
+  outVehPerHour: 100
+  truckShare: 0.05
+  gateCapacityPceS: 0.15
+  maxShare: 0.5
+  demandSource: "Supuesto del equipo: IMIV del mall Parque Chicureo no disponible"
+
+# Obra de la mitigación. Duración supuesta (la fuente solo da entrega máxima junio de 2026).
+construction:
+  durationMonths: 6
+  # Obra sin plan = faena diurna en punta. Supuesto del equipo: la pista nueva se construye al costado, así que en el
+  # tramo de 2 pistas se usa una como zona de faena y en el de 1 pista se mantiene abierta con fricción; el cruce nuevo
+  # (semáforo y empalme del acceso) trabaja en la vereda y el bandejón sin cerrar pistas de Av. Chicureo.
+  # capFactor 0,7 (en vez del 0,5 de El Cortijo, que cierra pistas de la caletera del acceso): faena lateral.
+  works:
+    # pista nueva en la caletera poniente, sentido sur (interpretación del equipo)
+    - edges: {ids: [e0047]}          # caletera poniente sur, tramo de 2 pistas junto al cruce
+      closedLanes: 1
+      capFactor: 0.7
+    - edges: {ids: [e0028]}          # caletera poniente sur, tramo de 1 pista hasta la entrada a la autopista
+      closedLanes: 0
+      capFactor: 0.7
+    # cruce nuevo ~200 m al oriente, en Av. Chicureo (ambos lados del nodo lon −70,6995)
+    - edges: {ids: [e0015, e0014]}
+      closedLanes: 0
+      capFactor: 0.7
+  reinforcement:
+    nightWorkOnly: true
+    truckOffPeakShiftPct: 30
+    # Sin ajuste semafórico de contingencia: el cuello de botella de este nudo ES un semáforo, y el +10% de verde
+    # (tempSignalsGreenBoost) a todos los semáforos dejaba la obra reforzada mejor que hoy. La reprogramación se evalúa
+    # aparte, como variante (verde_av_chicureo), para no confundir "obra bien hecha" con "semáforo reprogramado".
+    tempSignalsActive: false
+
+intervention:
+  actions:
+    # (1) cruce semaforizado nuevo ~200 m al oriente como acceso principal al mall (Chicureo Hoy, 19-dic-2025).
+    #     "Principal": 70% de la demanda del mall lo usa (supuesto del equipo).
+    - {type: new_edge, id: acceso_mall_oriente, name: "Acceso al mall por el cruce nuevo (oriente)", corridor: acceso_mall_oriente,
+       from: [-70.6995, -33.2855], to: pole, via: [[-70.6997, -33.2848]], lanes: 1, freeFlowKmh: 30, poleShare: 0.7}
+    #     su semáforo: el acceso de Av. Chicureo hacia el poniente queda con verde 50% (interpretación del equipo)
+    - {type: capacity, edges: {ids: [e0015]}, capFactor: 0.5}
+    # (2) semaforización nueva del sector poniente: accesos al nudo caletera poniente × Av. Chicureo con verde 50%
+    #     (interpretación del equipo; Av. Chicureo hacia el poniente, e0017, ya trae semáforo en OSM y no se toca)
+    - {type: capacity, edges: {ids: [e0030, e0048]}, capFactor: 0.5}
+    # (3) pista nueva en la caletera poniente, sentido sur hacia la entrada a la autopista (interpretación del equipo)
+    - {type: capacity, edges: {ids: [e0047, e0028]}, addLanes: 1}
+
+# Alternativas a la pregunta abierta ("¿qué reparto de verdes o qué pista adicional corrige el taco?"). Todas parten de la
+# mitigación construida (las 3 acciones de arriba) y usan la misma demanda. NO son proyectos anunciados: son
+# variantes del equipo para comparar. Ojo: el CTM no modela las fases en conflicto, así que dar más verde a Av. Chicureo
+# no le quita verde a las caleteras en el modelo; el resultado de las variantes de verde es optimista.
+variants:
+  - id: verde_av_chicureo
+    name: "Mitigación + 10 puntos más de verde a Av. Chicureo hacia el poniente"
+    description: "Reprogramación supuesta: verde 60% (en vez de 50%) en el cruce nuevo y en el cruce de la caletera oriente, sentido poniente."
+    extraActions:
+      - {type: capacity, edges: {ids: [e0015]}, capFactor: 1.2}          # cruce nuevo: verde 0,5 → 0,6
+      - {type: signal_green, edges: {ids: [e0012]}, greenBoost: 0.1}      # cruce Chicureo (caletera oriente), sentido poniente
+  - id: pista_av_chicureo
+    name: "Mitigación + una pista más en Av. Chicureo hacia el poniente"
+    description: "Pista adicional supuesta en Av. Chicureo hacia el poniente entre el cruce nuevo y el cruce Chicureo (y en el acceso al cruce nuevo)."
+    extraActions:
+      - {type: capacity, edges: {ids: [e0015, e0012]}, addLanes: 1}
+  # Semáforos adaptativos: NO se incluye. El semáforo del cruce nuevo se modela como pérdida de capacidad (capFactor),
+  # no como arco semaforizado, así que el control adaptativo del CTM no lo vería y el resultado sería engañoso.
+
+# Revisión de plausibilidad (criterio de ingeniería de tránsito). Texto del equipo, se copia al resultado en `review`.
+review:
+  confidence: bajo
+  plausible: true
+  conclusive: false
+  summary: >-
+    La base reproduce el síntoma de la fuente (fila en Av. Chicureo hacia el poniente que sale del bbox hacia Algarrobal;
+    caleteras y autopista fluidas), pero con demanda y giros supuestos. La obra sin plan empeora poco porque el cuello
+    de botella es el semáforo del cruce Chicureo, aguas abajo de la faena. Con la mitigación, la fila no baja: el
+    semáforo nuevo del cruce oriente pasa a ser el cuello y la fila se corre unos 140 m más hacia el oriente
+    (no se traslada a otro corredor). Las variantes sugieren que el problema es de capacidad de Av. Chicureo hacia el
+    poniente (verde o pista), no de la caletera poniente.
+  checks:
+    - "Base con fila en el punto conocido: sí (Av. Chicureo hacia el poniente, ~1 km, sobre el umbral de 300 m)."
+    - "Obra sin plan empeora: sí, poco (+4 s/veh, +12 h-veh en la hora punta)."
+    - "Demoras absurdas: no (máx. ~4 min/veh en Av. Chicureo; 66 s/veh promedio de red)."
+    - "Fila que cruza todo el bbox sin razón: no; la fila se acumula en la entrada de Av. Chicureo (fuera del bbox, hacia Algarrobal), como dice la fuente."
+  limits:
+    - "Sin aforos: la magnitud de la fila depende casi entera del volumen supuesto de Av. Chicureo (1.900 veh/h) y del verde supuesto (50%)."
+    - "El CTM no modela fases en conflicto: más verde a Av. Chicureo no le quita verde a las caleteras (variante de verde optimista)."
+    - "El semáforo nuevo se modela como capacidad × 0,5 (el constructor no crea semáforos)."
+    - "Ubicación de la pista nueva de la caletera poniente: interpretación del equipo; la fuente no la detalla."
+    - "No hay viajes del mall en punta mañana publicados (IMIV no disponible): 250 entran y 100 salen, supuesto."

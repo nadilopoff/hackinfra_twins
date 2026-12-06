@@ -73,6 +73,9 @@ horizonMonths: 24                    # curva de horas-persona
 network:                             # opcional
   continueBonus: 2.0
   borderLengthM: 200
+  turnWeights: {e0015: {e0014: 0.0}} # factor sobre giros puntuales (0 = prohibido; p. ej. retornos de doble calzada
+                                     # que la regla "sin vueltas en U" no detecta). Sale en `assumptions`.
+  turnWeightsSource: "por qué"       # opcional: fuente o justificación del supuesto
 
 demand:                              # todo opcional
   sourceVc: 0.9
