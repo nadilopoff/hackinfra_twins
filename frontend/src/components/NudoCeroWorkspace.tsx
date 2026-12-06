@@ -358,6 +358,7 @@ export function NudoCeroWorkspace() {
         if (next.seq !== lastSeqRef.current) {
           lastSeqRef.current = next.seq;
           setRemoteSession(next);
+          setQrOpen(false); // la primera elección del juez cierra el modal del QR
           setRequest(next.request);
           if (next.choice === "optimizer" || next.stage === "social") {
             // Momento juez: congela el reloj en la fila máxima de "hoy" para que se vea el antes / después
