@@ -1,0 +1,169 @@
+[
+ {
+  "key": "007da0519e9f10f8",
+  "objective": "obra",
+  "objectiveLabel": "Menos molestia durante la obra",
+  "needAccess": true,
+  "mall": false,
+  "status": "ok",
+  "improved": true,
+  "improvement": {
+   "metric": "worksDelayDeltaPct",
+   "label": "demora durante la obra",
+   "unit": "puntos %",
+   "grid": 17.7,
+   "agent": -60.5,
+   "delta": 78.2
+  },
+  "generatedAt": "2026-12-06T09:55:54+00:00"
+ },
+ {
+  "key": "031cc15b145c5d0a",
+  "objective": "taco",
+  "objectiveLabel": "Menos taco",
+  "needAccess": false,
+  "mall": true,
+  "status": "no_works",
+  "improved": false,
+  "improvement": null,
+  "generatedAt": "2026-12-06T09:55:58+00:00"
+ },
+ {
+  "key": "1109d2df046deb89",
+  "objective": "plata",
+  "objectiveLabel": "Menos plata",
+  "needAccess": false,
+  "mall": true,
+  "status": "no_works",
+  "improved": false,
+  "improvement": null,
+  "generatedAt": "2026-12-06T09:56:05+00:00"
+ },
+ {
+  "key": "14a727a94bd00564",
+  "objective": "obra",
+  "objectiveLabel": "Menos molestia durante la obra",
+  "needAccess": false,
+  "mall": true,
+  "status": "ok",
+  "improved": true,
+  "improvement": {
+   "metric": "worksDelayDeltaPct",
+   "label": "demora durante la obra",
+   "unit": "puntos %",
+   "grid": -10.2,
+   "agent": -44.7,
+   "delta": 34.5
+  },
+  "generatedAt": "2026-12-06T09:57:02+00:00"
+ },
+ {
+  "key": "46841055d8e3d114",
+  "objective": "plata",
+  "objectiveLabel": "Menos plata",
+  "needAccess": true,
+  "mall": false,
+  "status": "ok",
+  "improved": false,
+  "improvement": null,
+  "generatedAt": "2026-12-06T09:55:50+00:00"
+ },
+ {
+  "key": "58b503f4545e7c57",
+  "objective": "obra",
+  "objectiveLabel": "Menos molestia durante la obra",
+  "needAccess": false,
+  "mall": false,
+  "status": "no_works",
+  "improved": false,
+  "improvement": null,
+  "generatedAt": "2026-12-06T09:55:54+00:00"
+ },
+ {
+  "key": "58cfac0202c87d40",
+  "objective": "plata",
+  "objectiveLabel": "Menos plata",
+  "needAccess": false,
+  "mall": false,
+  "status": "no_works",
+  "improved": false,
+  "improvement": null,
+  "generatedAt": "2026-12-06T09:55:50+00:00"
+ },
+ {
+  "key": "704027531993f105",
+  "objective": "taco",
+  "objectiveLabel": "Menos taco",
+  "needAccess": false,
+  "mall": false,
+  "status": "no_works",
+  "improved": false,
+  "improvement": null,
+  "generatedAt": "2026-12-06T09:55:41+00:00"
+ },
+ {
+  "key": "915305a5636f79ee",
+  "objective": "plata",
+  "objectiveLabel": "Menos plata",
+  "needAccess": true,
+  "mall": true,
+  "status": "ok",
+  "improved": false,
+  "improvement": null,
+  "generatedAt": "2026-12-06T09:57:12+00:00"
+ },
+ {
+  "key": "a733e890fde34824",
+  "objective": "taco",
+  "objectiveLabel": "Menos taco",
+  "needAccess": true,
+  "mall": true,
+  "status": "ok",
+  "improved": true,
+  "improvement": {
+   "metric": "worksDelayDeltaPct",
+   "label": "demora durante la obra",
+   "unit": "puntos %",
+   "grid": -10.2,
+   "agent": -44.7,
+   "delta": 34.5
+  },
+  "generatedAt": "2026-12-06T09:58:10+00:00"
+ },
+ {
+  "key": "b58422979661fa8e",
+  "objective": "obra",
+  "objectiveLabel": "Menos molestia durante la obra",
+  "needAccess": true,
+  "mall": true,
+  "status": "ok",
+  "improved": true,
+  "improvement": {
+   "metric": "worksDelayDeltaPct",
+   "label": "demora durante la obra",
+   "unit": "puntos %",
+   "grid": -10.2,
+   "agent": -44.7,
+   "delta": 34.5
+  },
+  "generatedAt": "2026-12-06T09:57:06+00:00"
+ },
+ {
+  "key": "b69c5d254c12cf54",
+  "objective": "taco",
+  "objectiveLabel": "Menos taco",
+  "needAccess": true,
+  "mall": false,
+  "status": "ok",
+  "improved": true,
+  "improvement": {
+   "metric": "worksDelayDeltaPct",
+   "label": "demora durante la obra",
+   "unit": "puntos %",
+   "grid": 17.7,
+   "agent": -60.5,
+   "delta": 78.2
+  },
+  "generatedAt": "2026-12-06T09:55:41+00:00"
+ }
+]

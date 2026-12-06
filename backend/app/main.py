@@ -228,6 +228,29 @@ def remote_choices():
     return {"steps": remote.STEPS, "choices": {k: v["label"] for k, v in remote.CHOICES.items()}}
 
 
+@app.get("/api/agent/engineer/cached")
+def agent_engineer_cached():
+    """Corridas pre-generadas de Velum, el agente ingeniero (instantáneas y offline en la mesa)."""
+    from . import agent
+
+    return {"items": agent.list_cached()}
+
+
+@app.post("/api/agent/engineer")
+def agent_engineer(body: dict):
+    """Velum propone planes de obra, el gemelo los evalúa (CLAUDE.md 7.2). Ninguna cifra la inventa el LLM.
+
+    Body: {objective: taco|plata|obra, needAccess: bool, mall: bool}. Si está en caché, sale al instante.
+    """
+    from . import agent
+
+    objective = body.get("objective") if body.get("objective") in ("taco", "plata", "obra") else "taco"
+    try:
+        return agent.run_engineer(objective, bool(body.get("needAccess")), bool(body.get("mall")), deadline_sec=50.0)
+    except Exception as e:  # noqa: BLE001 — la mesa nunca ve un 500 crudo
+        raise HTTPException(status_code=503, detail=f"El agente no pudo correr: {type(e).__name__}") from e
+
+
 @app.post("/api/sequence")
 def sequence(req: C.SimulationRequest):
     """'No elijas una obra, elige una secuencia': curvas acumuladas de 3 caminos (no es parte del contrato 6.2)."""

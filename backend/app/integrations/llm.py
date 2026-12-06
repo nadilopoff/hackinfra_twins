@@ -36,7 +36,7 @@ class LLMClient(Integration):
         model = model or os.getenv(f"{self.name.upper()}_MODEL") or self.default_model
         key = {"model": model, "messages": messages, "json": json_mode}
         cached = self.cache_get(key)
-        if cached is not None:
+        if cached is not None and cached.get("value"):
             return cached["value"]
         if not self.configured:
             raise LLMError(f"{self.name}: keys ausentes")
@@ -51,6 +51,8 @@ class LLMClient(Integration):
             content = r.json()["choices"][0]["message"]["content"]
         except (KeyError, IndexError, ValueError) as e:
             raise LLMError(f"{self.name}: respuesta inesperada") from e
+        if not isinstance(content, str) or not content.strip():  # vacío: no se cachea (si no, el reintento repite la falla)
+            raise LLMError(f"{self.name}: respuesta vacía")
         self.cache_put(key, content)
         return content
 

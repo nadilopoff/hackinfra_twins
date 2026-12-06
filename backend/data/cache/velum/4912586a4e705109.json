@@ -1,0 +1,18 @@
+{
+ "cachedAt": "2026-12-06T09:56:05.140888+00:00",
+ "payload": {
+  "model": "inkling-2-mini",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Eres Velum, el agente ingeniero de nud0. Te paso el resultado de tu búsqueda: lo evaluó el gemelo digital,\nno tú. Escribe una conclusión en español de Chile para un jurado no técnico, máximo 60 palabras y 3 frases: qué plan de obra\nrecomiendas y si superó o no a la mejor de las 192 combinaciones de la grilla. Si no la superó, dilo con honestidad.\nUsa SOLO cifras del JSON (puedes redondear a enteros) y di \"según el gemelo\". Un porcentaje negativo es una BAJA\nrespecto de hoy: escribe \"baja 45 %\" (nunca \"45 %\" a secas ni \"-45 %\"); uno positivo es un aumento: \"sube 18 %\". Los costos son estimaciones por validar.\nNunca digas que algo \"se paga\". No uses nombres de campos del JSON ni palabras en inglés. Responde JSON {\"text\": \"...\"}."
+   },
+   {
+    "role": "user",
+    "content": "{\"prioridad\": \"Menos taco\", \"mejorDeLaGrilla192\": {\"plan\": \"faena nocturna · 35% camiones fuera de punta · desvío temporal · 1 pista cerrada · 8 meses\", \"demoraRedVsHoyPct\": -22, \"demoraDuranteObraPct\": -10, \"costoEstimadoMMCLP\": 2687, \"mueveElTaco\": false}, \"mejorDeVelum\": {\"plan\": \"faena nocturna · 60% camiones fuera de punta · desvío temporal · 1 pista cerrada · 6 meses\", \"demoraRedVsHoyPct\": -22, \"demoraDuranteObraPct\": -45, \"costoEstimadoMMCLP\": 2717, \"mueveElTaco\": false}, \"velumSuperoALaGrilla\": true, \"planesEvaluadosPorElGemelo\": 8, \"mejora\": {\"en\": \"demora durante la obra\", \"diferencia\": 34, \"unidad\": \"puntos %\"}}"
+   }
+  ],
+  "json": true
+ },
+ "value": "{\"text\": \"Según el gemelo, recomiendo la faena nocturna con 60 % de camiones fuera de punta, desvío temporal, una pista cerrada y 6 meses, sin mover el taco. Supera a la mejor de las 192 combinaciones: baja la demora durante la obra 45 % (34 puntos más que la grilla) y baja la demora de la red 22 %. Costo estimado: 2.717 millones de CLP, por validar.\"}"
+}

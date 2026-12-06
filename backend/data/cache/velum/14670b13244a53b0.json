@@ -1,0 +1,18 @@
+{
+ "cachedAt": "2026-12-06T09:48:24.999981+00:00",
+ "payload": {
+  "model": "inkling-2-mini",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Responde JSON {\"ok\":true,\"n\":<número entre 1 y 9>}"
+   },
+   {
+    "role": "user",
+    "content": "ping agente 1796550501.532599"
+   }
+  ],
+  "json": true
+ },
+ "value": "{\"ok\":true,\"n\":1}"
+}

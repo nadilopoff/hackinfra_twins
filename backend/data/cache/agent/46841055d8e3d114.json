@@ -1,0 +1,383 @@
+{
+ "objective": "plata",
+ "objectiveLabel": "Menos plata",
+ "needAccess": true,
+ "mall": false,
+ "agentVersion": "agent-v1",
+ "model": "inkling-2-mini",
+ "generatedAt": "2026-12-06T09:55:50+00:00",
+ "gridEvaluated": 192,
+ "space": {
+  "nightWorkOnly": "true o false (faena solo de noche)",
+  "truckOffPeakShiftPct": "entero de 0 a 60 (% de camiones de la obra que se mueven fuera de la punta)",
+  "tempDetourActive": "true o false (desvío temporal)",
+  "tempSignalsActive": "true o false (semáforos de contingencia)",
+  "closedLanes": "1 o 2 (pistas cerradas por la obra)",
+  "durationMonths": "entero de 4 a 12 (meses de obra)"
+ },
+ "rounds": [
+  {
+   "round": 1,
+   "plans": [
+    {
+     "construction": {
+      "durationMonths": 4.0,
+      "closedLanes": 1,
+      "nightWorkOnly": false,
+      "truckOffPeakShiftPct": 0.0,
+      "tempDetourActive": false,
+      "tempSignalsActive": false
+     },
+     "label": "faena diurna · 1 pista cerrada · 4 meses",
+     "metrics": {
+      "postDelayDeltaPct": -60.1,
+      "worksDelayDeltaPct": 271.3,
+      "moved": false,
+      "paybackMonths": 16.5,
+      "totalCostMClp": 2530.0
+     },
+     "reason": "Duración mínima con una pista para minimizar costo de obra.",
+     "improvesBest": false,
+     "beatsGrid": false
+    },
+    {
+     "construction": {
+      "durationMonths": 5.0,
+      "closedLanes": 2,
+      "nightWorkOnly": false,
+      "truckOffPeakShiftPct": 0.0,
+      "tempDetourActive": false,
+      "tempSignalsActive": false
+     },
+     "label": "faena diurna · 2 pistas cerradas · 5 meses",
+     "metrics": {
+      "postDelayDeltaPct": -60.1,
+      "worksDelayDeltaPct": 312.4,
+      "moved": false,
+      "paybackMonths": 24.5,
+      "totalCostMClp": 2530.0
+     },
+     "reason": "Dos pistas con duración corta para acelerar la obra.",
+     "improvesBest": false,
+     "beatsGrid": false
+    },
+    {
+     "construction": {
+      "durationMonths": 6.0,
+      "closedLanes": 1,
+      "nightWorkOnly": false,
+      "truckOffPeakShiftPct": 0.0,
+      "tempDetourActive": false,
+      "tempSignalsActive": false
+     },
+     "label": "faena diurna · 1 pista cerrada · 6 meses",
+     "metrics": {
+      "postDelayDeltaPct": -60.1,
+      "worksDelayDeltaPct": 271.3,
+      "moved": false,
+      "paybackMonths": 24.8,
+      "totalCostMClp": 2530.0
+     },
+     "reason": "Duración corta con una pista para reducir costo de obra.",
+     "improvesBest": false,
+     "beatsGrid": false
+    },
+    {
+     "construction": {
+      "durationMonths": 10.0,
+      "closedLanes": 1,
+      "nightWorkOnly": false,
+      "truckOffPeakShiftPct": 0.0,
+      "tempDetourActive": false,
+      "tempSignalsActive": false
+     },
+     "label": "faena diurna · 1 pista cerrada · 10 meses",
+     "metrics": {
+      "postDelayDeltaPct": -60.1,
+      "worksDelayDeltaPct": 271.3,
+      "moved": false,
+      "paybackMonths": 41.3,
+      "totalCostMClp": 2530.0
+     },
+     "reason": "Extender la obra para bajar el costo diario y mantener una pista.",
+     "improvesBest": false,
+     "beatsGrid": false
+    }
+   ],
+   "discarded": [],
+   "bestAfterRound": {
+    "label": "faena diurna · 1 pista cerrada · 8 meses",
+    "metrics": {
+     "postDelayDeltaPct": -60.1,
+     "worksDelayDeltaPct": 271.3,
+     "moved": false,
+     "paybackMonths": 33.0,
+     "totalCostMClp": 2530.0
+    },
+    "source": "grilla"
+   }
+  },
+  {
+   "round": 2,
+   "plans": [
+    {
+     "construction": {
+      "durationMonths": 8.0,
+      "closedLanes": 1,
+      "nightWorkOnly": true,
+      "truckOffPeakShiftPct": 0.0,
+      "tempDetourActive": false,
+      "tempSignalsActive": false
+     },
+     "label": "faena nocturna · 1 pista cerrada · 8 meses",
+     "metrics": {
+      "postDelayDeltaPct": -60.1,
+      "worksDelayDeltaPct": 151.9,
+      "moved": false,
+      "paybackMonths": 15.6,
+      "totalCostMClp": 2600.0
+     },
+     "reason": "Faena nocturna para reducir demora en obra sin mover el taco.",
+     "improvesBest": false,
+     "beatsGrid": false
+    },
+    {
+     "construction": {
+      "durationMonths": 8.0,
+      "closedLanes": 1,
+      "nightWorkOnly": false,
+      "truckOffPeakShiftPct": 60.0,
+      "tempDetourActive": false,
+      "tempSignalsActive": false
+     },
+     "label": "faena diurna · 60% camiones fuera de punta · 1 pista cerrada · 8 meses",
+     "metrics": {
+      "postDelayDeltaPct": -60.1,
+      "worksDelayDeltaPct": 85.3,
+      "moved": false,
+      "paybackMonths": 13.1,
+      "totalCostMClp": 2602.0
+     },
+     "reason": "Camiones fuera de punta al máximo para bajar demora de la obra.",
+     "improvesBest": false,
+     "beatsGrid": false
+    },
+    {
+     "construction": {
+      "durationMonths": 6.0,
+      "closedLanes": 1,
+      "nightWorkOnly": false,
+      "truckOffPeakShiftPct": 30.0,
+      "tempDetourActive": false,
+      "tempSignalsActive": false
+     },
+     "label": "faena diurna · 30% camiones fuera de punta · 1 pista cerrada · 6 meses",
+     "metrics": {
+      "postDelayDeltaPct": -60.1,
+      "worksDelayDeltaPct": 169.5,
+      "moved": false,
+      "paybackMonths": 16.6,
+      "totalCostMClp": 2566.0
+     },
+     "reason": "Desplazamiento parcial de camiones fuera de punta, equilibrio costo-demora.",
+     "improvesBest": false,
+     "beatsGrid": false
+    },
+    {
+     "construction": {
+      "durationMonths": 8.0,
+      "closedLanes": 1,
+      "nightWorkOnly": false,
+      "truckOffPeakShiftPct": 0.0,
+      "tempDetourActive": false,
+      "tempSignalsActive": true
+     },
+     "label": "faena diurna · semáforos de contingencia · 1 pista cerrada · 8 meses",
+     "metrics": {
+      "postDelayDeltaPct": -60.1,
+      "worksDelayDeltaPct": 251.1,
+      "moved": false,
+      "paybackMonths": 30.1,
+      "totalCostMClp": 2555.0
+     },
+     "reason": "Semáforos de contingencia para ordenar tráfico y bajar demora en obra.",
+     "improvesBest": false,
+     "beatsGrid": false
+    }
+   ],
+   "discarded": [],
+   "bestAfterRound": {
+    "label": "faena diurna · 1 pista cerrada · 8 meses",
+    "metrics": {
+     "postDelayDeltaPct": -60.1,
+     "worksDelayDeltaPct": 271.3,
+     "moved": false,
+     "paybackMonths": 33.0,
+     "totalCostMClp": 2530.0
+    },
+    "source": "grilla"
+   }
+  },
+  {
+   "round": 3,
+   "plans": [
+    {
+     "construction": {
+      "durationMonths": 5.0,
+      "closedLanes": 1,
+      "nightWorkOnly": false,
+      "truckOffPeakShiftPct": 0.0,
+      "tempDetourActive": false,
+      "tempSignalsActive": false
+     },
+     "label": "faena diurna · 1 pista cerrada · 5 meses",
+     "metrics": {
+      "postDelayDeltaPct": -60.1,
+      "worksDelayDeltaPct": 271.3,
+      "moved": false,
+      "paybackMonths": 20.6,
+      "totalCostMClp": 2530.0
+     },
+     "reason": "Duración 5 meses para acortar payback manteniendo el costo mínimo",
+     "improvesBest": false,
+     "beatsGrid": false
+    },
+    {
+     "construction": {
+      "durationMonths": 7.0,
+      "closedLanes": 1,
+      "nightWorkOnly": false,
+      "truckOffPeakShiftPct": 0.0,
+      "tempDetourActive": false,
+      "tempSignalsActive": false
+     },
+     "label": "faena diurna · 1 pista cerrada · 7 meses",
+     "metrics": {
+      "postDelayDeltaPct": -60.1,
+      "worksDelayDeltaPct": 271.3,
+      "moved": false,
+      "paybackMonths": 28.9,
+      "totalCostMClp": 2530.0
+     },
+     "reason": "Duración 7 meses, punto intermedio, mismo costo y demora que la base",
+     "improvesBest": false,
+     "beatsGrid": false
+    },
+    {
+     "construction": {
+      "durationMonths": 9.0,
+      "closedLanes": 1,
+      "nightWorkOnly": false,
+      "truckOffPeakShiftPct": 0.0,
+      "tempDetourActive": false,
+      "tempSignalsActive": false
+     },
+     "label": "faena diurna · 1 pista cerrada · 9 meses",
+     "metrics": {
+      "postDelayDeltaPct": -60.1,
+      "worksDelayDeltaPct": 271.3,
+      "moved": false,
+      "paybackMonths": 37.1,
+      "totalCostMClp": 2530.0
+     },
+     "reason": "Duración 9 meses para explorar punto intermedio sin elevar el costo",
+     "improvesBest": false,
+     "beatsGrid": false
+    },
+    {
+     "construction": {
+      "durationMonths": 12.0,
+      "closedLanes": 1,
+      "nightWorkOnly": false,
+      "truckOffPeakShiftPct": 0.0,
+      "tempDetourActive": false,
+      "tempSignalsActive": false
+     },
+     "label": "faena diurna · 1 pista cerrada · 12 meses",
+     "metrics": {
+      "postDelayDeltaPct": -60.1,
+      "worksDelayDeltaPct": 271.3,
+      "moved": false,
+      "paybackMonths": 999.0,
+      "totalCostMClp": 2530.0
+     },
+     "reason": "Duración 12 meses para verificar el límite superior sin costo extra",
+     "improvesBest": false,
+     "beatsGrid": false
+    }
+   ],
+   "discarded": [],
+   "bestAfterRound": {
+    "label": "faena diurna · 1 pista cerrada · 8 meses",
+    "metrics": {
+     "postDelayDeltaPct": -60.1,
+     "worksDelayDeltaPct": 271.3,
+     "moved": false,
+     "paybackMonths": 33.0,
+     "totalCostMClp": 2530.0
+    },
+    "source": "grilla"
+   }
+  }
+ ],
+ "fromCache": false,
+ "design": {
+  "label": "Acceso directo + pista de desaceleración + bahía de camiones",
+  "intervention": {
+   "directAccessRamp": true,
+   "decelerationLane": true,
+   "adaptiveSignals": false,
+   "dedicatedTruckBay": true
+  }
+ },
+ "grid": {
+  "construction": {
+   "durationMonths": 8.0,
+   "closedLanes": 1,
+   "nightWorkOnly": false,
+   "truckOffPeakShiftPct": 0.0,
+   "tempDetourActive": false,
+   "tempSignalsActive": false
+  },
+  "label": "faena diurna · 1 pista cerrada · 8 meses",
+  "metrics": {
+   "postDelayDeltaPct": -60.1,
+   "worksDelayDeltaPct": 271.3,
+   "moved": false,
+   "paybackMonths": 33.0,
+   "totalCostMClp": 2530.0
+  },
+  "fullLabel": "Acceso directo + pista de desaceleración + bahía de camiones · Sin refuerzo",
+  "reason": "Mejor de las 192 combinaciones"
+ },
+ "status": "ok",
+ "note": null,
+ "best": {
+  "construction": {
+   "durationMonths": 8.0,
+   "closedLanes": 1,
+   "nightWorkOnly": false,
+   "truckOffPeakShiftPct": 0.0,
+   "tempDetourActive": false,
+   "tempSignalsActive": false
+  },
+  "label": "faena diurna · 1 pista cerrada · 8 meses",
+  "metrics": {
+   "postDelayDeltaPct": -60.1,
+   "worksDelayDeltaPct": 271.3,
+   "moved": false,
+   "paybackMonths": 33.0,
+   "totalCostMClp": 2530.0
+  },
+  "fullLabel": "Acceso directo + pista de desaceleración + bahía de camiones · Sin refuerzo",
+  "reason": "Mejor de las 192 combinaciones",
+  "round": 0,
+  "source": "grilla"
+ },
+ "improved": false,
+ "evaluatedByTwin": 12,
+ "improvement": null,
+ "conclusion": "Según el gemelo, recomiendo faena diurna con una pista cerrada por 8 meses: la demora en la red baja 60 % respecto de hoy, aunque durante la obra sube 271 %, con costo estimado de 2.530 millones de pesos, por validar. No superó a la mejor de las 192 combinaciones de la grilla: quedó igual a ella.",
+ "conclusionSource": "velum",
+ "elapsedSec": 3.7
+}

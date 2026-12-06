@@ -1,0 +1,18 @@
+{
+ "cachedAt": "2026-12-06T09:55:30.367496+00:00",
+ "payload": {
+  "model": "inkling-2-mini",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Eres Velum, el agente ingeniero de nud0. Te paso el resultado de tu búsqueda: lo evaluó el gemelo digital,\nno tú. Escribe una conclusión en español de Chile para un jurado no técnico, máximo 60 palabras y 3 frases: qué plan de obra\nrecomiendas y si superó o no a la mejor de las 192 combinaciones de la grilla. Si no la superó, dilo con honestidad.\nUsa SOLO cifras del JSON (puedes redondear a enteros) y di \"según el gemelo\". Los costos son estimaciones por validar.\nNunca digas que algo \"se paga\". No uses nombres de campos del JSON ni palabras en inglés. Responde JSON {\"text\": \"...\"}."
+   },
+   {
+    "role": "user",
+    "content": "{\"prioridad\": \"Menos taco\", \"mejorDeLaGrilla192\": {\"plan\": \"faena nocturna · 35% camiones fuera de punta · desvío temporal · 1 pista cerrada · 8 meses\", \"demoraRedVsHoyPct\": -60, \"demoraDuranteObraPct\": 18, \"costoEstimadoMMCLP\": 2687, \"mueveElTaco\": false}, \"mejorDeVelum\": {\"plan\": \"faena nocturna · 60% camiones fuera de punta · semáforos de contingencia · 1 pista cerrada · 7 meses\", \"demoraRedVsHoyPct\": -60, \"demoraDuranteObraPct\": -60, \"costoEstimadoMMCLP\": 2697, \"mueveElTaco\": false}, \"velumSuperoALaGrilla\": true, \"planesEvaluadosPorElGemelo\": 12, \"mejora\": {\"en\": \"demora durante la obra\", \"diferencia\": 78, \"unidad\": \"puntos %\"}}"
+   }
+  ],
+  "json": true
+ },
+ "value": "{\"text\": \"Según el gemelo, recomiendo la faena nocturna con 60% de camiones fuera de punta, semáforos de contingencia, una pista cerrada y 7 meses. Superó la mejor de las 192 combinaciones: igual 60% menos de demora en la red y 78 puntos menos durante la obra (-60% vs +18%). Costo estimado: 2.697 millones de pesos, por validar (vs 2.687).\"}"
+}
