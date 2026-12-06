@@ -152,3 +152,11 @@ concession:
 sequence:
   truckBayImplementationMonths: {value: 2, unit: meses, source: "Bahía de pre-acumulación interna de El Cortijo (obra dentro del predio, sin cerrar pistas). Supuesto", verified: false}
   rampStartMonthAfterBay: {value: 6, unit: mes, source: "La obra del acceso parte en el mes 6 (tramitación de la modificación del contrato ≈ 8 meses según el precedente DS 270, en paralelo a la bahía). Supuesto", verified: false}
+costRanges:
+  # Rangos con fuente (docs/COSTOS_REFERENCIA.md, backend/data/cost_benchmarks.json; UF 06-12-2026 = $41.481,24). El optimizador
+  # sigue usando los valores puntuales de economics (quedan dentro de estos rangos); las fichas muestran el rango.
+  accessMClp: {value: [738, 1850], unit: MM CLP, source: "Piso: rampa a nivel de 506 m × UF 33.034/pista-km (terceras pistas MOP Gral. Velásquez 2024) + 6,6% ingeniería (DS MOP 270). Techo: valor del equipo sin fuente. Si requiere estructura pasa a 'enlace' (UF 322 mil–1,22 M)", verified: false}
+  decelLaneMClp: {value: [200, 420], unit: MM CLP, source: "Piso: pista de desaceleración adjudicada en Pirque 2026 (Mercado Público 2719-47-B226, $199 M). 420 ≈ 307 m de pista de autopista a UF 33.034/pista-km", verified: false}
+  adaptiveSignalsMClp: {value: [124, 255], unit: MM CLP, source: "2 intersecciones × 4 semaforizaciones adjudicadas 2024-2026 en Mercado Público (UF 1.495–3.069 c/u). Semáforos convencionales: el extra del control adaptativo no tiene fuente", verified: true}
+  truckBayNote: {value: "260 MM CLP ≈ 2.645 m² de patio de hormigón (98.300 CLP/m², SERVIU Valparaíso 2025) o ≈ 4,4 camiones a 58,7 MM/camión (estacionamiento de camiones Cuya, MOP 2026)", source: "docs/COSTOS_REFERENCIA.md", verified: false}
+  nightWorkPct: {value: [10, 25], unit: "% de la obra nocturna", source: "Illinois DOT (+10% a +25%); en Chile no hay recargo legal nocturno (Andersen, Costo Laboral 2026)", verified: false}

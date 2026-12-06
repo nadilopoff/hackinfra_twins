@@ -28,12 +28,38 @@ def _row(rows, ramp, decel, bay, adaptive=False, reinforced=None):
     return None
 
 
+def _cost_range(row) -> tuple[list[float] | None, list[str]]:
+    """Rango con fuente (assumptions.costRanges) sumando componentes; lo que no tiene rango entra con su valor puntual."""
+    from .config import assumptions_raw
+    cr = assumptions_raw().get("costRanges", {})
+    e, i = A().economics, row["request"]["intervention"]
+    lo = hi = 0.0
+    notes = []
+    for flag, key, point in (("directAccessRamp", "accessMClp", e.capexAccessMClp), ("decelerationLane", "decelLaneMClp", e.capexDecelLaneMClp),
+                             ("adaptiveSignals", "adaptiveSignalsMClp", e.capexAdaptiveSignalsMClp), ("dedicatedTruckBay", None, e.capexTruckBayMClp)):
+        if not i.get(flag):
+            continue
+        rng = (cr.get(key) or {}).get("value") if key else None
+        if rng:
+            lo, hi = lo + rng[0], hi + rng[1]
+            notes.append((cr[key] or {}).get("source", ""))
+        else:
+            lo, hi = lo + point, hi + point
+    extra = row["totalCostMClp"] - row["capexMClp"]  # plan de refuerzo (supuesto puntual)
+    lo, hi = lo + extra, hi + extra
+    if i.get("dedicatedTruckBay") and cr.get("truckBayNote"):
+        notes.append("Bahía: " + cr["truckBayNote"]["value"])
+    return ([round(lo), round(hi)] if hi > lo else None), notes
+
+
 def _card(rid, name, edges, what, row, months, months_note):
     e = A().economics
+    rng, notes = _cost_range(row)
     return {
+        "costRangeMClp": rng, "costSources": notes,
         "id": rid, "name": name, "edges": edges, "what": what,
         "costMClp": row["totalCostMClp"], "costVerified": False,
-        "costNote": "Estimación del equipo, por validar con Patagónica / referencias MOP",
+        "costNote": "Rango con fuentes públicas (Mercado Público, MOP, SERVIU); por validar con Patagónica" if rng else "Estimación del equipo, por validar con Patagónica / referencias MOP",
         "months": months, "monthsNote": months_note,
         "postDelayDeltaPct": row["postDelayDeltaPct"],
         "worksDelayDeltaPct": row["worksDelayDeltaPct"] if row["roadWorks"] else None,
