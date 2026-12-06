@@ -1,5 +1,9 @@
 import { EL_CORTIJO_NETWORK } from "@/data/elCortijoNetwork";
-import { GROUND_TRUTH_FALLBACK } from "@/data/groundTruthCache";
+import {
+  GROUND_TRUTH_FALLBACK,
+  SENSITIVITY_FALLBACK,
+  SEQUENCE_FALLBACK,
+} from "@/data/groundTruthCache";
 import {
   buildLocalFicha,
   parseLocalWhatIf,
@@ -17,6 +21,8 @@ import {
   NetworkLandmark,
   OptimizeResponse,
   ParetoCandidate,
+  SensitivityResponse,
+  SequenceResponse,
   SimulationRequest,
 } from "@/types/contract";
 
@@ -758,6 +764,36 @@ export async function getGroundTruth(): Promise<{ data: GroundTruthResponse; mod
     return { data, mode: "fastapi_live" };
   } catch {
     return { data: GROUND_TRUTH_FALLBACK, mode: "local_demo" };
+  }
+}
+
+export async function getSequence(
+  req: SimulationRequest
+): Promise<{ data: SequenceResponse; mode: BackendMode }> {
+  try {
+    // Seba's POST /api/sequence expects SimulationRequest (extra='forbid', without phase)
+    const payload = sanitizeSimulationRequest(req, { omitPhase: true });
+    const data = await fetchWithTimeout<SequenceResponse>(
+      `${getApiBaseUrl()}/api/sequence`,
+      { method: "POST", body: JSON.stringify(payload) },
+      8000
+    );
+    return { data, mode: "fastapi_live" };
+  } catch {
+    return { data: SEQUENCE_FALLBACK, mode: "local_demo" };
+  }
+}
+
+export async function getSensitivity(): Promise<{ data: SensitivityResponse; mode: BackendMode }> {
+  try {
+    const data = await fetchWithTimeout<SensitivityResponse>(
+      `${getApiBaseUrl()}/api/sensitivity`,
+      { method: "GET" },
+      6000
+    );
+    return { data, mode: "fastapi_live" };
+  } catch {
+    return { data: SENSITIVITY_FALLBACK, mode: "local_demo" };
   }
 }
 

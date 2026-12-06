@@ -33,36 +33,36 @@ const GUIDE_STEPS: readonly GuidePresetStep[] = [
     presetId: "trap_spillback",
     stepLabel: "1. TRAMPA SPILLBACK",
     title: "Acceso Directo sin Desaceleración",
-    timing: "0:15 – 0:40",
+    timing: "0:15 – 0:38",
     tone: "red",
     bullets: [
-      "El Cortijo y Caletera bajan -99%, pero Vespucio Troncal salta a 275s (2.912m de cola).",
-      "Red empeora 4× (45s → 193s), caen -1.234 viajes/h y Payback marca >60 meses (No recupera).",
-      "Vespucio Norte pierde -$1.020M/año en TAG: moviste el taco y la concesionaria lo frena.",
+      "El Cortijo/Caletera bajan -99%, pero Vespucio Troncal salta a 290s (3.173m de cola · score 0,91).",
+      "Red empeora +290% (51,1s → 199,4s), caen -1.209 viajes/h y Payback marca >60 meses (No recupera).",
+      "Vespucio Norte pierde -$867M/año en TAG: moviste el taco y la concesionaria lo bloquea.",
     ],
   },
   {
     presetId: "construction_valley",
-    stepLabel: "2. VALLE DE LA MUERTE · 33,1m",
-    title: "Buen Diseño pero 8m de Obra sin Plan",
-    timing: "0:40 – 1:05",
+    stepLabel: "2. VALLE DE LA MUERTE · 35,9m",
+    title: "Buen Diseño pero 8m Obra Diurna (2 pistas)",
+    timing: "0:38 – 1:00",
     tone: "amber",
     bullets: [
-      "Post-obra queda bien (14s, cero spillback), pero cerrar 2 pistas de día colapsa la faena.",
-      "Demora en obra sube a 174s (+286%), fila 2.758m y destruye 401.393 horas-persona.",
-      "Payback Vial = 33,1 meses: casi 3 años solo para devolver el tiempo perdido construyendo.",
+      "Post-obra funciona (19,6s, -61,6%, cero spillback), pero 8m de faena diurna colapsan la caletera.",
+      "Demora en obra sube a 202,5s (+296%), fila 3.181m (golpea 20 buses Red/h) y destruye 563.569 h.",
+      "Payback Vial = 35,9 meses: 3 años completos solo para devolver el tiempo perdido en obra.",
     ],
   },
   {
     presetId: "nudocero_optimal",
-    stepLabel: "3. ÓPTIMO NUDOCERO · 4,6m",
-    title: "Plan de Refuerzo + Concesión + Voz",
-    timing: "1:05 – 1:50",
+    stepLabel: "3. ÓPTIMO 0,7m + SECUENCIA",
+    title: "Plan Refuerzo + 192 Comb. + Croma + Voz",
+    timing: "1:00 – 1:50",
     tone: "emerald",
     bullets: [
-      "Refuerzo ($182M, 6,8% CAPEX): noche + 1 pista + 35% camiones valle → fila -82% (495m) y Payback 4,6m (7,2×).",
-      "En Terreno (Croma + Concesión): TAG +$48M/año (P8), $1.088M/año social, 50/30/20 (IMIV · DS 900 MOP).",
-      "Remate: clic en Veredicto Voz (15s) + abrir Ficha Breve PDF (hash auditable en papel blanco).",
+      "Refuerzo ($182M, 6,8% CAPEX): fila obra -83% (480m), Payback cae de 30,1m → 0,7m (estables en 5 semillas).",
+      "Secuencia (192 comb.): Solo Bahía ($260M) baja 51,1s → 15,2s sin obra vial (791.540h a 60m) vs 5 años DS 133 Walmart (UF 98.483).",
+      "Terreno Croma (MDSF 2026 $856M/año, Metro 333m, Mall US$ 25,2M, 50/30/20) + Veredicto Voz (15s) + Ficha Breve PDF.",
     ],
   },
 ];
@@ -123,7 +123,7 @@ export function DemoGuideOverlay({
   return (
     <aside
       aria-label="Guía rápida Torneo por Mesas"
-      className={`no-print fixed bottom-3 right-3 z-40 w-[370px] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-700/90 bg-[#0b1019]/95 text-slate-100 shadow-2xl backdrop-blur-md ${className}`}
+      className={`no-print fixed bottom-3 right-3 z-40 w-[390px] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-700/90 bg-[#0b1019]/95 text-slate-100 shadow-2xl backdrop-blur-md ${className}`}
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-2 border-b border-slate-800 px-3.5 py-2.5">
@@ -139,7 +139,7 @@ export function DemoGuideOverlay({
               </span>
             </div>
             <p className="font-mono text-[9px] text-slate-400">
-              Base CTM: 45s · 1.196m · 2.400 autos/h + 380 cam/h (#42)
+              &ldquo;No elijas una obra, elige una secuencia&rdquo; · Base 51,1s · 1.196m (#42)
             </p>
           </div>
         </div>
@@ -223,13 +223,15 @@ export function DemoGuideOverlay({
               <ul className="mt-1.5 space-y-1 text-[11px] leading-snug text-slate-300">
                 {step.bullets.map((b) => (
                   <li key={b} className="flex items-start gap-1.5">
-                    <span className={`mt-1 h-1 w-1 shrink-0 rounded-full ${
-                      step.tone === "red"
-                        ? "bg-red-400"
-                        : step.tone === "amber"
-                          ? "bg-amber-400"
-                          : "bg-emerald-400"
-                    }`} />
+                    <span
+                      className={`mt-1 h-1 w-1 shrink-0 rounded-full ${
+                        step.tone === "red"
+                          ? "bg-red-400"
+                          : step.tone === "amber"
+                            ? "bg-amber-400"
+                            : "bg-emerald-400"
+                      }`}
+                    />
                     <span>{b}</span>
                   </li>
                 ))}

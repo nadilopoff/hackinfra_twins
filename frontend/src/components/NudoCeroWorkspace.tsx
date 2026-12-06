@@ -37,6 +37,8 @@ import {
   generateFicha,
   getGroundTruth,
   getNetworkGraph,
+  getSensitivity,
+  getSequence,
   requestVoiceAudio,
   runOptimizer,
   runWhatIf,
@@ -49,6 +51,8 @@ import {
   GroundTruthResponse,
   NetworkGraph,
   OptimizeResponse,
+  SensitivityResponse,
+  SequenceResponse,
   SimulationPhase,
   SimulationRequest,
 } from "@/types/contract";
@@ -56,6 +60,8 @@ import { DemoGuideOverlay } from "@/components/DemoGuideOverlay";
 import { FichaModal } from "@/components/FichaModal";
 import { PaybackChart } from "@/components/PaybackChart";
 import { PerksStatusBar } from "@/components/PerksStatusBar";
+import { RobustnessPanel } from "@/components/RobustnessPanel";
+import { SequenceChart } from "@/components/SequenceChart";
 import { TrafficMapCanvas } from "@/components/TrafficMapCanvas";
 
 type RightTab = "spillback" | "construction" | "terreno" | "ai";
@@ -128,6 +134,8 @@ export function NudoCeroWorkspace() {
 
   // Perks data states
   const [groundTruth, setGroundTruth] = useState<GroundTruthResponse>(GROUND_TRUTH_FALLBACK);
+  const [sequenceData, setSequenceData] = useState<SequenceResponse | null>(null);
+  const [sensitivityData, setSensitivityData] = useState<SensitivityResponse | null>(null);
   const [optResult, setOptResult] = useState<OptimizeResponse | null>(null);
   const [isOptimizing, setIsOptimizing] = useState(false);
   const [whatIfInput, setWhatIfInput] = useState("");
@@ -167,10 +175,15 @@ export function NudoCeroWorkspace() {
       if (!mounted) return;
       setBackendMode(mode);
 
-      const [netRes, gtRes] = await Promise.all([getNetworkGraph(), getGroundTruth()]);
+      const [netRes, gtRes, sensRes] = await Promise.all([
+        getNetworkGraph(),
+        getGroundTruth(),
+        getSensitivity(),
+      ]);
       if (!mounted) return;
       setNetwork(netRes.data);
       setGroundTruth(gtRes.data);
+      setSensitivityData(sensRes.data);
     })();
     return () => {
       mounted = false;
@@ -182,9 +195,10 @@ export function NudoCeroWorkspace() {
     let cancelled = false;
     setIsSimulating(true);
     const timer = setTimeout(async () => {
-      const res = await compareSimulation(request);
+      const [res, seqRes] = await Promise.all([compareSimulation(request), getSequence(request)]);
       if (cancelled) return;
       setSim(res.data);
+      setSequenceData(seqRes.data);
       setBackendMode(res.mode);
       setIsSimulating(false);
     }, 60);
@@ -812,6 +826,22 @@ export function NudoCeroWorkspace() {
                       </label>
                     </div>
                   </div>
+
+                  {/* Sensitivity & Seed Robustness Panel (GET /api/sensitivity) */}
+                  {sensitivityData && (
+                    <RobustnessPanel
+                      data={sensitivityData}
+                      activePresetKey={
+                        activePresetId === "trap_spillback"
+                          ? "preset1_acceso_sin_desaceleracion"
+                          : activePresetId === "construction_valley"
+                            ? "preset2_obra_diurna_sin_refuerzo"
+                            : activePresetId === "nudocero_optimal"
+                              ? "preset3_nudocero_refuerzo"
+                              : undefined
+                      }
+                    />
+                  )}
                 </>
               )}
 
@@ -819,6 +849,9 @@ export function NudoCeroWorkspace() {
               {activeTab === "construction" && (
                 <>
                   <PaybackChart payback={sim.payback} durationMonths={request.construction.durationMonths} />
+
+                  {/* Sequence Comparison: "No elijas una obra, elige una secuencia" (POST /api/sequence) */}
+                  {sequenceData && <SequenceChart data={sequenceData} loading={isSimulating} compact />}
 
                   <div className="grid grid-cols-3 gap-2 font-mono">
                     <div className="rounded-xl border border-red-500/30 bg-red-950/20 p-2.5">
@@ -1071,6 +1104,55 @@ export function NudoCeroWorkspace() {
                       ))}
                     </div>
                   </div>
+
+                  {/* Verified Croma Evidence Card (Walmart DS 133, Red Movilidad, MDSF 2026) */}
+                  {(groundTruth.legal?.privateMitigationPrecedent || groundTruth.transit || groundTruth.socialPrices) && (
+                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/15 p-3.5 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-display text-xs font-bold uppercase tracking-wider text-emerald-300">
+                          Evidencia Oficial Verificada (Cosecha Croma)
+                        </h3>
+                        <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-200">
+                          CON FUENTE BCN / MOP
+                        </span>
+                      </div>
+                      {groundTruth.legal?.privateMitigationPrecedent && (
+                        <div className="rounded-lg border border-emerald-500/25 bg-[#080c14] p-2.5">
+                          <div className="font-mono text-[10px] font-bold text-emerald-300">
+                            PRECEDENTE REAL COFINANCIAMIENTO PRIVADO · {groundTruth.legal.privateMitigationPrecedent.name}
+                          </div>
+                          <div className="mt-0.5 text-xs font-semibold text-slate-100">
+                            {groundTruth.legal.privateMitigationPrecedent.what} · Pago privado:{" "}
+                            <span className="font-mono text-emerald-300">
+                              UF {groundTruth.legal.privateMitigationPrecedent.privatePaymentToConcessionaireUf.toLocaleString("es-CL")}
+                            </span>
+                          </div>
+                          <div className="mt-1 font-mono text-[10px] text-slate-400">
+                            {groundTruth.legal.privateMitigationPrecedent.timeline}
+                          </div>
+                        </div>
+                      )}
+                      <div className="grid grid-cols-2 gap-2 font-mono text-[10px]">
+                        {groundTruth.transit && (
+                          <div className="rounded-lg border border-slate-800 bg-[#080c14] p-2">
+                            <div className="text-slate-400">RED MOVILIDAD / METRO</div>
+                            <div className="mt-0.5 text-xs font-bold text-cyan-300">
+                              {groundTruth.transit.busesPerHourCaleteraEb} buses/h obra · {groundTruth.transit.metro.distanceM}m L3
+                            </div>
+                          </div>
+                        )}
+                        {groundTruth.socialPrices && (
+                          <div className="rounded-lg border border-slate-800 bg-[#080c14] p-2">
+                            <div className="text-slate-400">MDSF PRECIOS SOCIALES 2026</div>
+                            <div className="mt-0.5 text-xs font-bold text-amber-300">
+                              ${groundTruth.socialPrices.vstUrbanInVehicleClpPerPaxHour.toLocaleString("es-CL")}/h pax · $
+                              {groundTruth.socialPrices.vstFreightClpPerTruckHour.toLocaleString("es-CL")}/h cam
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Active Nearby Roadworks (Firecrawl) */}
                   <div className="rounded-xl border border-slate-800 bg-[#0f1522] p-3.5">
