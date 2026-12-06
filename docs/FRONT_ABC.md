@@ -52,7 +52,7 @@ y en la Ficha Breve. La Ficha es donde va la profundidad, no la pantalla.
 
 | Cifra | Cómo decirla | Por qué |
 |---|---|---|
-| 1,1 km de fila, 51→20 s, horas-persona | "según el gemelo, con la misma demanda" | Es resultado del modelo, calibrado con supuestos |
+| 1,1 km de fila, 49→20 s, horas-persona | "según el gemelo, con la misma demanda" | Es resultado del modelo, calibrado con supuestos |
 | 20 buses/h, 11 recorridos | dato duro (Red Movilidad) | Verificado |
 | Tarifas TAG, valor del tiempo 3.338 CLP/h | dato duro (MOP / MDSF 2026) | Verificado |
 | DS MOP 133 (Walmart), DS 270, IMIV 60 días | dato duro, con link a bcn.cl | Verificado |
