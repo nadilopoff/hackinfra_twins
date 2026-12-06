@@ -1051,7 +1051,7 @@ function DemoEnVivo() {
           </a>
         </BlurFade>
       </div>
-      <Source>Grabación real de nudocero.vercel.app en producción (celular del juez + pantalla), misma demanda en las 4 fases · sin cortes, 38 s</Source>
+      <Source>Grabación real de nudocero.vercel.app en producción (celular del juez + pantalla), misma demanda en las 4 fases · sin cortes, 35 s</Source>
     </Slide>
   );
 }
