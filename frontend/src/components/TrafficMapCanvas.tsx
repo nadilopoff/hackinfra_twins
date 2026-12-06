@@ -1407,11 +1407,11 @@ export function TrafficMapCanvas({
 
   const hudSurface = projectorMode
     ? "border-slate-300 bg-white/95 text-slate-900 shadow-sm"
-    : "border-[#22262C] bg-[#121417]/92 text-slate-100";
+    : "border-[#22262C] bg-[#121417]/[0.92] text-slate-100";
 
   const hudButtonBase = projectorMode
     ? "border-slate-300 bg-white/95 text-slate-700 hover:border-slate-500 hover:bg-slate-50 hover:text-slate-950"
-    : "border-[#22262C] bg-[#121417]/92 text-slate-300 hover:border-[#3A414B] hover:bg-[#191C21] hover:text-slate-100";
+    : "border-[#22262C] bg-[#121417]/[0.92] text-slate-300 hover:border-[#3A414B] hover:bg-[#191C21] hover:text-slate-100";
 
   const motionClass =
     "transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98]";
@@ -1518,10 +1518,10 @@ export function TrafficMapCanvas({
           className={`absolute z-20 w-[252px] rounded-md border p-2.5 shadow-lg backdrop-blur-sm ${
             projectorMode
               ? isRoadPinned
-                ? "pointer-events-auto border-sky-500 bg-white/98 text-slate-900"
-                : "pointer-events-none border-slate-300 bg-white/96 text-slate-900"
+                ? "pointer-events-auto border-sky-500 bg-white/[0.98] text-slate-900"
+                : "pointer-events-none border-slate-300 bg-white/[0.96] text-slate-900"
               : isRoadPinned
-                ? "pointer-events-auto border-sky-400/70 bg-[#121417]/96 text-slate-100"
+                ? "pointer-events-auto border-sky-400/70 bg-[#121417]/[0.96] text-slate-100"
                 : "pointer-events-none border-[#2B3038] bg-[#121417]/95 text-slate-100"
           }`}
           style={{ left: tooltipPosition.left, top: tooltipPosition.top }}

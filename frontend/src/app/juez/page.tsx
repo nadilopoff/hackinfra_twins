@@ -367,7 +367,7 @@ export default function JudgePage() {
     <div className="min-h-[100dvh] bg-[#0a0a0e] text-[#f7f7f9]">
       <main className="mx-auto flex min-h-[100dvh] w-full max-w-[440px] flex-col border-x border-[#1b1b22] bg-[#0e0e12]">
         {/* 1. Sticky Architectural Header */}
-        <header className="sticky top-0 z-40 border-b border-[#1b1b22] bg-[#0e0e12]/92 px-5 py-3.5 backdrop-blur-md">
+        <header className="sticky top-0 z-40 border-b border-[#1b1b22] bg-[#0e0e12]/[0.92] px-5 py-3.5 backdrop-blur-md">
           <div className="flex items-center justify-between gap-3">
             <div>
               <Nud0Logo tone="dark" size="sm" />
@@ -762,7 +762,7 @@ export default function JudgePage() {
               ¿Y para la gente?
             </h2>
 
-            <div className="mt-5 rounded-[10px] border border-[#0e0e12]/20 bg-[#0e0e12]/16 p-5">
+            <div className="mt-5 rounded-[10px] border border-[#0e0e12]/20 bg-[#0e0e12]/[0.16] p-5">
               <span className="block text-[52px] font-extrabold leading-none tracking-[-0.05em] tabular-nums text-white">
                 {fmtInt(s.monthlySavedHoursPost)}
               </span>
@@ -820,7 +820,7 @@ export default function JudgePage() {
               )}
             </div>
 
-            <p className="mt-4 rounded-[8px] bg-[#0e0e12]/14 p-3.5 font-mono text-[10.5px] leading-[1.55] text-[#0e0e12]/90">
+            <p className="mt-4 rounded-[8px] bg-[#0e0e12]/[0.14] p-3.5 font-mono text-[10.5px] leading-[1.55] text-[#0e0e12]/90">
               <strong className="font-bold text-[#0e0e12]">Nota transparente:</strong> Según el gemelo, con la misma demanda. Valor social del tiempo $3.338 CLP/h-persona (MDSF 2026): es tiempo de la gente, no plata que alguien recibe. Costos por validar con Patagónica.
             </p>
 

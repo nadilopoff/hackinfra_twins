@@ -192,7 +192,7 @@ export function JudgeMoment({ state }: { state: RemoteSessionState }) {
   return (
     <>
       <div className="pointer-events-none fixed left-4 right-[calc(33vw+1.5rem)] top-[80px] z-[70]">
-        <div className="pointer-events-auto animate-surface-enter inline-flex max-w-full items-center gap-3 rounded-[8px] border border-[#8893e8]/45 bg-[#0e0e12]/94 px-4 py-2.5 shadow-2xl backdrop-blur-md">
+        <div className="pointer-events-auto animate-surface-enter inline-flex max-w-full items-center gap-3 rounded-[8px] border border-[#8893e8]/45 bg-[#0e0e12]/[0.94] px-4 py-2.5 shadow-2xl backdrop-blur-md">
           <Sparkles size={17} className="shrink-0 text-[#8893e8]" />
           <span className="truncate text-[14px] text-[#a8a8b2]">
             {social ? (
