@@ -15,6 +15,7 @@ import { Timeline } from "./ui/Timeline";
 import { LogoMarquee } from "./ui/LogoMarquee";
 import { SpotlightCard } from "./ui/SpotlightCard";
 import { KnotDiagram } from "./KnotDiagram";
+import { HoyVsNud0, PorDentro, PorQueNoBasta, QuienLoUsa } from "./RubricaSlides";
 import { Body, CarQueue, Chip, CompareBars, Eyebrow, N, Slide, Source, StatCard, Title } from "./primitives";
 import { cn } from "./cn";
 
@@ -24,12 +25,16 @@ const SLIDES: SlideMeta[] = [
   { id: "portada", label: "Portada" },
   { id: "problema", label: "El problema" },
   { id: "piloto", label: "Caso piloto" },
+  { id: "hoy", label: "Hoy vs con nud0" },
   { id: "trampa", label: "La trampa" },
   { id: "obra", label: "La obra" },
   { id: "terminado", label: "Obra terminada" },
   { id: "gemelo", label: "El gemelo" },
+  { id: "por-dentro", label: "Por dentro" },
   { id: "secuencia", label: "La secuencia" },
   { id: "gente", label: "Para la gente" },
+  { id: "usuarios", label: "Quién lo usa" },
+  { id: "existe", label: "Lo que existe" },
   { id: "costos", label: "Costos" },
   { id: "nudos", label: "Cualquier nudo" },
   { id: "mesa", label: "En la mesa" },
@@ -49,12 +54,16 @@ export function PresentationDeck() {
         <Portada />
         <Problema />
         <Piloto />
+        <HoyVsNud0 />
         <Trampa />
         <Obra />
         <Terminado />
         <Gemelo />
+        <PorDentro />
         <Secuencia />
         <Gente />
+        <QuienLoUsa />
+        <PorQueNoBasta />
         <Costos />
         <Nudos />
         <Mesa />
