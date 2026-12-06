@@ -10,3 +10,5 @@ backend/data/cache/osm_raw.json
 .env
 frontend
 .agents
+.claude
+backend/data/cache/*.osm
