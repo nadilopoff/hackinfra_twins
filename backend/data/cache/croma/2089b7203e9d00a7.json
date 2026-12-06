@@ -1,0 +1,21 @@
+{
+ "cachedAt": "2026-12-06T07:27:08.648010+00:00",
+ "payload": {
+  "path": "/global/extract/markdown/v1",
+  "payload": {
+   "url": "https://cdloaguirre.walmartchile.cl/2025/05/20/walmart-chile-invierte-us200-millones-en-la-ampliacion-de-lo-aguirre-la-operacion-automatizada-mas-ambiciosa-de-la-region/",
+   "effort": "standard",
+   "include_metadata": true
+  }
+ },
+ "value": {
+  "url": "https://cdloaguirre.walmartchile.cl/2025/05/20/walmart-chile-invierte-us200-millones-en-la-ampliacion-de-lo-aguirre-la-operacion-automatizada-mas-ambiciosa-de-la-region/",
+  "markdown": "Ampliaciòn del Centro de Distribuciòn Lo Aguirre obtuvo RCA favorable | Centro Distribución Lo Aguirre \n\n# Ampliaciòn del Centro de Distribuciòn Lo Aguirre obtuvo RCA favorable\n\n 20 de Mayo de 2025\n\nComo parte del plan de inversión de US$1.300 millones anunciado el año pasado, la ampliación del centro de distribución permitirá un nodo estratégico de más de 130.000 m², con 1.400 robots con tecnología GTP (Good-to-Person) que optimizarán los procesos, junto con soluciones a hidrógeno para la operación, y cerca de 1.000 personas en plena actividad, aumentando la capacidad y la disponibilidad de productos para sus clientes.\n\nWalmart Chile ampliará su Centro de Distribución de Lo Aguirre. Como compañía, se escogió esta locación porque es un punto estratégico dentro de la red logística: su ubicación permite conectar de manera eficiente con tiendas y clientes, tanto en la Región Metropolitana como en el resto del país. Además, su desarrollo responde al fuerte crecimiento de los productos de supermercado —alimentos y artículos de consumo masivo— y del comercio electrónico de gran tamaño —como electrodomésticos, televisores o muebles.\n\nEste proyecto –que formar parte del 20% del presupuesto del plan de inversión de US$1.300 millones destinados a fortalecer las capacidades logísticas de la compañía–, no solo amplía Lo Aguirre, sino que también permitirá expandir tanto la tecnología de automatización como la de hidrógeno en el resto de la red, consolidando nuestra operación omnicanal y eficiente. Además, desarrollaremos un nuevo Centro de Distribución automatizado de 3 temperaturas en el sur de Chile, con 50.000 m².\n\nWalmart 2025.",
+  "metadata": {
+   "title": "Ampliaciòn del Centro de Distribuciòn Lo Aguirre obtuvo RCA favorable | Centro Distribución Lo Aguirre",
+   "author": null,
+   "published_at": "2025-05-20T00:00:00.000Z",
+   "image": null
+  }
+ }
+}

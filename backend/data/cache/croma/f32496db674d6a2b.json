@@ -1,0 +1,21 @@
+{
+ "cachedAt": "2026-12-06T07:26:17.880109+00:00",
+ "payload": {
+  "path": "/global/extract/markdown/v1",
+  "payload": {
+   "url": "https://comunidadciudad.cl/informa-ce-trabajos-en-av-del-parque/",
+   "effort": "standard",
+   "include_metadata": true
+  }
+ },
+ "value": {
+  "url": "https://comunidadciudad.cl/informa-ce-trabajos-en-av-del-parque/",
+  "markdown": "INFORMA CE | Trabajos en Av. del Parque - Comunidad Ciudad Empresarial\n\n \n\n## INFORMA CE | Trabajos en Av. del Parque \n\n- agosto 14, 2026 \n- Comunicaciones Ciudad Empresarial \n\nA contar del domingo 16 de agosto, se realizará el cierre temporal de 1 pista de ingreso a Ciudad Empresarial, correspondiente a la pista central de Av. del Parque.\n\nEsta intervención se realiza en el marco de la continuidad de los trabajos de conexión al alcantarillado público que realiza Aguas Andinas, por el Proyecto Inmobiliario Tempus.\n\n📅 Domingo 16 de agosto: comienza cierre con la preparación y habilitación del área de trabajo.\n\n📅 Desde el lunes 17 de agosto: continuidad de los trabajos, con una duración estimada de 5 a 7 días.\n\n👉 El ingreso a Ciudad Empresarial continuará habilitado por las pistas restantes.\n\nEn el mapa podrás revisar el tramo y la pista que se verá afectada. 👆\n\nRecomendamos planificar sus desplazamientos con anticipación y considerar posibles demoras durante los horarios de mayor flujo.\n\nAdministración Comunidad Ciudad Empresarial\n\n## Contáctenos\n\n- Avenida Del Cóndor 590 Oficina 201. Ciudad Empresarial, Huechuraba. Santiago – Chile.\n- Yasna Muñoz ymunoz@comunidadciudad.cl",
+  "metadata": {
+   "title": "INFORMA CE | Trabajos en Av. del Parque - Comunidad Ciudad Empresarial",
+   "author": "Comunicaciones Ciudad Empresarial",
+   "published_at": "2026-08-14T15:46:07.000Z",
+   "image": "https://comunidadciudad.cl/archivos/2026/08/Trabajos-Tempus_mapa-web-y-correo.png"
+  }
+ }
+}
