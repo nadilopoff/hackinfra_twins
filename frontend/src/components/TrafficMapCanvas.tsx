@@ -29,6 +29,7 @@ interface TrafficMapCanvasProps {
   syncedCamera?: CameraState | null;
   onCameraMove?: (cam: CameraState) => void;
   compact?: boolean;
+  projectorMode?: boolean;
 }
 
 interface HoveredRoadState {
@@ -49,7 +50,7 @@ const DEFAULT_BEARING = -8;
 const PITCH_2D = 0;
 const PITCH_3D = 42;
 
-function createFlowChevronImageData(fillColor: string): ImageData | null {
+function createFlowChevronImageData(fillColor: string, haloColor: string): ImageData | null {
   if (typeof document === "undefined") return null;
   const size = 24;
   const canvas = document.createElement("canvas");
@@ -62,7 +63,6 @@ function createFlowChevronImageData(fillColor: string): ImageData | null {
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
 
-  // Crisp directional chevron pointing east (+x) to match MapLibre line direction
   const drawChevron = () => {
     ctx.beginPath();
     ctx.moveTo(7, 5);
@@ -70,13 +70,11 @@ function createFlowChevronImageData(fillColor: string): ImageData | null {
     ctx.lineTo(7, 19);
   };
 
-  // Dark contrast halo for legibility over green/amber/red lines
   drawChevron();
-  ctx.strokeStyle = "rgba(8, 11, 17, 0.92)";
+  ctx.strokeStyle = haloColor;
   ctx.lineWidth = 5.2;
   ctx.stroke();
 
-  // Sharp inner chevron
   drawChevron();
   ctx.strokeStyle = fillColor;
   ctx.lineWidth = 2.6;
@@ -101,46 +99,45 @@ const LANDMARK_COMPACT_LABELS: Record<string, string> = {
 
 const LANDMARK_ACCENTS: Record<
   NetworkLandmark["kind"],
-  { dot: string; border: string; glow: string; anchor: maplibregl.PositionAnchor; offset: [number, number] }
+  { dotDark: string; dotLight: string; anchor: maplibregl.PositionAnchor; offset: [number, number] }
 > = {
   hub: {
-    dot: "#22d3ee",
-    border: "rgba(6, 182, 212, 0.55)",
-    glow: "0 0 8px rgba(34, 211, 238, 0.75)",
+    dotDark: "#38bdf8",
+    dotLight: "#0284c7",
     anchor: "top",
     offset: [0, 10],
   },
   junction: {
-    dot: "#38bdf8",
-    border: "rgba(56, 189, 248, 0.5)",
-    glow: "0 0 8px rgba(56, 189, 248, 0.65)",
+    dotDark: "#94a3b8",
+    dotLight: "#334155",
     anchor: "bottom",
     offset: [0, -10],
   },
   gantry: {
-    dot: "#fbbf24",
-    border: "rgba(245, 158, 11, 0.55)",
-    glow: "0 0 8px rgba(251, 191, 36, 0.7)",
+    dotDark: "#f59e0b",
+    dotLight: "#b45309",
     anchor: "bottom",
     offset: [0, -10],
   },
   metro: {
-    dot: "#c084fc",
-    border: "rgba(168, 85, 247, 0.55)",
-    glow: "0 0 8px rgba(192, 132, 252, 0.7)",
+    dotDark: "#a78bfa",
+    dotLight: "#6d28d9",
     anchor: "top",
     offset: [0, 10],
   },
   workzone: {
-    dot: "#f59e0b",
-    border: "rgba(245, 158, 11, 0.55)",
-    glow: "0 0 8px rgba(245, 158, 11, 0.7)",
+    dotDark: "#f59e0b",
+    dotLight: "#b45309",
     anchor: "bottom",
     offset: [0, -10],
   },
 };
 
-function createLandmarkMarkerElement(landmark: NetworkLandmark, compact: boolean): HTMLDivElement {
+function createLandmarkMarkerElement(
+  landmark: NetworkLandmark,
+  compact: boolean,
+  projectorMode: boolean
+): HTMLDivElement {
   const accent = LANDMARK_ACCENTS[landmark.kind] ?? LANDMARK_ACCENTS.junction;
 
   const wrapper = document.createElement("div");
@@ -150,15 +147,17 @@ function createLandmarkMarkerElement(landmark: NetworkLandmark, compact: boolean
   wrapper.style.flexDirection = "column";
   wrapper.style.gap = "1px";
   wrapper.style.padding = compact ? "2px 6px" : "4px 8px";
-  wrapper.style.borderRadius = "6px";
-  wrapper.style.background = "rgba(8, 11, 17, 0.88)";
-  wrapper.style.border = `1px solid ${accent.border}`;
-  wrapper.style.boxShadow = "0 4px 14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05)";
-  wrapper.style.backdropFilter = "blur(6px)";
+  wrapper.style.borderRadius = "5px";
+  wrapper.style.background = projectorMode ? "rgba(255, 255, 255, 0.96)" : "rgba(18, 20, 23, 0.92)";
+  wrapper.style.border = projectorMode ? "1px solid #cbd5e1" : "1px solid #22262c";
+  wrapper.style.boxShadow = projectorMode
+    ? "0 2px 8px rgba(15, 23, 42, 0.14)"
+    : "0 2px 10px rgba(0, 0, 0, 0.45)";
+  wrapper.style.backdropFilter = "blur(4px)";
   wrapper.style.fontFamily =
-    'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace';
+    'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   wrapper.style.whiteSpace = "nowrap";
-  wrapper.style.lineHeight = "1.2";
+  wrapper.style.lineHeight = "1.22";
 
   const titleRow = document.createElement("div");
   titleRow.style.display = "flex";
@@ -169,18 +168,16 @@ function createLandmarkMarkerElement(landmark: NetworkLandmark, compact: boolean
   dot.style.width = compact ? "5px" : "6px";
   dot.style.height = compact ? "5px" : "6px";
   dot.style.borderRadius = "9999px";
-  dot.style.backgroundColor = accent.dot;
-  dot.style.boxShadow = accent.glow;
+  dot.style.backgroundColor = projectorMode ? accent.dotLight : accent.dotDark;
   dot.style.flexShrink = "0";
 
   const label = document.createElement("span");
   label.textContent = compact
     ? (LANDMARK_COMPACT_LABELS[landmark.id] ?? landmark.label)
     : landmark.label;
-  label.style.fontSize = compact ? "9.5px" : "10.5px";
-  label.style.fontWeight = "700";
-  label.style.letterSpacing = "0.02em";
-  label.style.color = "#f1f5f9";
+  label.style.fontSize = compact ? "10px" : "11px";
+  label.style.fontWeight = "600";
+  label.style.color = projectorMode ? "#0f172a" : "#f3f4f6";
 
   titleRow.appendChild(dot);
   titleRow.appendChild(label);
@@ -189,8 +186,8 @@ function createLandmarkMarkerElement(landmark: NetworkLandmark, compact: boolean
   if (!compact && landmark.sublabel) {
     const sub = document.createElement("div");
     sub.textContent = landmark.sublabel;
-    sub.style.fontSize = "9px";
-    sub.style.color = "#94a3b8";
+    sub.style.fontSize = "9.5px";
+    sub.style.color = projectorMode ? "#475569" : "#9ca3af";
     sub.style.paddingLeft = "11px";
     wrapper.appendChild(sub);
   }
@@ -198,34 +195,159 @@ function createLandmarkMarkerElement(landmark: NetworkLandmark, compact: boolean
   return wrapper;
 }
 
-const DARK_RASTER_STYLE: maplibregl.StyleSpecification = {
-  version: 8,
-  sources: {
-    cartoDark: {
-      type: "raster",
-      tiles: [
-        "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-      ],
-      tileSize: 256,
-      minzoom: 0,
-      maxzoom: 19,
-      attribution: "© OpenStreetMap · © CARTO",
-    },
-  },
-  layers: [
-    {
-      id: "carto-dark-base",
-      type: "raster",
-      source: "cartoDark",
-      paint: {
-        "raster-opacity": 0.92,
-        "raster-contrast": 0.08,
+function buildDualBasemapStyle(initialProjectorMode: boolean): maplibregl.StyleSpecification {
+  return {
+    version: 8,
+    sources: {
+      cartoDark: {
+        type: "raster",
+        tiles: [
+          "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+          "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+          "https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+        ],
+        tileSize: 256,
+        minzoom: 0,
+        maxzoom: 19,
+        attribution: "© OpenStreetMap · © CARTO",
+      },
+      cartoLight: {
+        type: "raster",
+        tiles: [
+          "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png",
+          "https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png",
+          "https://c.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png",
+        ],
+        tileSize: 256,
+        minzoom: 0,
+        maxzoom: 19,
+        attribution: "© OpenStreetMap · © CARTO",
       },
     },
-  ],
-};
+    layers: [
+      {
+        id: "carto-dark-base",
+        type: "raster",
+        source: "cartoDark",
+        layout: {
+          visibility: initialProjectorMode ? "none" : "visible",
+        },
+        paint: {
+          "raster-opacity": 0.9,
+          "raster-contrast": 0.06,
+        },
+      },
+      {
+        id: "carto-light-base",
+        type: "raster",
+        source: "cartoLight",
+        layout: {
+          visibility: initialProjectorMode ? "visible" : "none",
+        },
+        paint: {
+          "raster-opacity": 0.96,
+          "raster-contrast": 0.1,
+        },
+      },
+    ],
+  };
+}
+
+function applyMapTheme(map: maplibregl.Map, projectorMode: boolean) {
+  if (map.getLayer("carto-dark-base")) {
+    map.setLayoutProperty("carto-dark-base", "visibility", projectorMode ? "none" : "visible");
+  }
+  if (map.getLayer("carto-light-base")) {
+    map.setLayoutProperty("carto-light-base", "visibility", projectorMode ? "visible" : "none");
+  }
+
+  const roadColorExpr: maplibregl.ExpressionSpecification = projectorMode
+    ? ["interpolate", ["linear"], ["get", "occupancy"], 0.15, "#059669", 0.52, "#d97706", 0.8, "#dc2626"]
+    : ["interpolate", ["linear"], ["get", "occupancy"], 0.15, "#10b981", 0.52, "#f59e0b", 0.8, "#ef4444"];
+
+  if (map.getLayer("roads-glow")) {
+    map.setPaintProperty("roads-glow", "line-opacity", projectorMode ? 0.08 : 0.14);
+    map.setPaintProperty("roads-glow", "line-color", roadColorExpr);
+  }
+  if (map.getLayer("roads-hover")) {
+    map.setPaintProperty("roads-hover", "line-color", projectorMode ? "#0f172a" : "#e5e7eb");
+    map.setPaintProperty("roads-hover", "line-opacity", projectorMode ? 0.3 : 0.35);
+    map.setPaintProperty("roads-hover", "line-width", projectorMode ? 13 : 11);
+  }
+  if (map.getLayer("roads-pinned")) {
+    map.setPaintProperty("roads-pinned", "line-color", projectorMode ? "#0284c7" : "#38bdf8");
+    map.setPaintProperty("roads-pinned", "line-opacity", projectorMode ? 0.45 : 0.5);
+    map.setPaintProperty("roads-pinned", "line-width", projectorMode ? 15 : 13);
+  }
+  if (map.getLayer("roads-casing")) {
+    map.setPaintProperty("roads-casing", "line-color", projectorMode ? "#ffffff" : "#0b0c0e");
+    map.setPaintProperty("roads-casing", "line-opacity", projectorMode ? 0.96 : 0.92);
+    map.setPaintProperty(
+      "roads-casing",
+      "line-width",
+      projectorMode
+        ? ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 6.4, 0.95, 10.2]
+        : ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 4.8, 0.95, 7.8]
+    );
+  }
+  if (map.getLayer("roads-core")) {
+    map.setPaintProperty("roads-core", "line-color", roadColorExpr);
+    map.setPaintProperty(
+      "roads-core",
+      "line-width",
+      projectorMode
+        ? ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 3.8, 0.95, 7.2]
+        : ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 2.8, 0.95, 5.8]
+    );
+  }
+  if (map.getLayer("roads-proposed-outline")) {
+    map.setPaintProperty("roads-proposed-outline", "line-color", projectorMode ? "#0284c7" : "#38bdf8");
+    map.setPaintProperty("roads-proposed-outline", "line-opacity", projectorMode ? 0.32 : 0.24);
+    map.setPaintProperty("roads-proposed-outline", "line-width", projectorMode ? 12 : 10);
+  }
+  if (map.getLayer("roads-workzone")) {
+    map.setPaintProperty("roads-workzone", "line-color", projectorMode ? "#b45309" : "#f59e0b");
+    map.setPaintProperty("roads-workzone", "line-width", projectorMode ? 4.5 : 3.5);
+  }
+  if (map.getLayer("roads-detour")) {
+    map.setPaintProperty("roads-detour", "line-color", projectorMode ? "#0284c7" : "#38bdf8");
+    map.setPaintProperty("roads-detour", "line-width", projectorMode ? 3.8 : 3);
+  }
+  if (map.getLayer("roads-flow-arrows")) {
+    const img = projectorMode ? "flow-chevron-light" : "flow-chevron-dark";
+    if (map.hasImage(img)) {
+      map.setLayoutProperty("roads-flow-arrows", "icon-image", img);
+    }
+    map.setPaintProperty("roads-flow-arrows", "icon-opacity", projectorMode ? 0.62 : 0.42);
+  }
+  if (map.getLayer("roads-flow-arrows-active")) {
+    const img = projectorMode ? "flow-chevron-active-light" : "flow-chevron-active-dark";
+    if (map.hasImage(img)) {
+      map.setLayoutProperty("roads-flow-arrows-active", "icon-image", img);
+    }
+  }
+  if (map.getLayer("vehicles-cars")) {
+    map.setPaintProperty("vehicles-cars", "circle-radius", projectorMode ? 3.2 : 2.6);
+    map.setPaintProperty("vehicles-cars", "circle-color", projectorMode ? "#0f172a" : "#e5e7eb");
+    map.setPaintProperty("vehicles-cars", "circle-stroke-color", projectorMode ? "#ffffff" : "#0b0c0e");
+  }
+  if (map.getLayer("vehicles-trucks")) {
+    map.setPaintProperty("vehicles-trucks", "circle-radius", projectorMode ? 4.8 : 4.2);
+    map.setPaintProperty("vehicles-trucks", "circle-color", projectorMode ? "#b45309" : "#f59e0b");
+    map.setPaintProperty("vehicles-trucks", "circle-stroke-color", projectorMode ? "#ffffff" : "#0b0c0e");
+  }
+  if (map.getLayer("landmarks-dots")) {
+    map.setPaintProperty("landmarks-dots", "circle-radius", projectorMode ? 6.5 : 5.5);
+    map.setPaintProperty("landmarks-dots", "circle-stroke-color", projectorMode ? "#ffffff" : "#0b0c0e");
+    map.setPaintProperty(
+      "landmarks-dots",
+      "circle-color",
+      projectorMode
+        ? ["match", ["get", "kind"], "hub", "#0284c7", "junction", "#334155", "gantry", "#b45309", "metro", "#6d28d9", "#475569"]
+        : ["match", ["get", "kind"], "hub", "#38bdf8", "junction", "#94a3b8", "gantry", "#f59e0b", "metro", "#a78bfa", "#64748b"]
+    );
+  }
+}
 
 function interpolatePolyline(coords: [number, number][], t: number): [number, number] {
   if (coords.length === 0) return [-70.6959, -33.3666];
@@ -376,6 +498,7 @@ export function TrafficMapCanvas({
   syncedCamera,
   onCameraMove,
   compact = false,
+  projectorMode = false,
 }: TrafficMapCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -389,12 +512,14 @@ export function TrafficMapCanvas({
   const playingRef = useRef(isPlaying);
   const speedRef = useRef(playbackSpeed);
   const networkRef = useRef(network);
+  const projectorModeRef = useRef(projectorMode);
   const [hoveredRoad, setHoveredRoad] = useState<HoveredRoadState | null>(null);
   const [pinnedRoad, setPinnedRoad] = useState<PinnedRoadState | null>(null);
   const [is3DView, setIs3DView] = useState<boolean>(true);
   const pinnedRoadRef = useRef<PinnedRoadState | null>(null);
 
   pinnedRoadRef.current = pinnedRoad;
+  projectorModeRef.current = projectorMode;
 
   const networkSignature = useMemo(() => {
     const firstId = network.edges[0]?.id ?? "";
@@ -424,7 +549,7 @@ export function TrafficMapCanvas({
 
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: DARK_RASTER_STYLE,
+      style: buildDualBasemapStyle(projectorModeRef.current),
       center: network.center,
       zoom: compact ? network.zoom - 0.35 : network.zoom,
       pitch: DEFAULT_PITCH,
@@ -456,16 +581,16 @@ export function TrafficMapCanvas({
         data: buildLandmarksGeoJSON(networkRef.current),
       });
 
-      // Soft congestion halo
+      // Subtle corridor halo (restrained, zero neon bloom)
       map.addLayer({
         id: "roads-glow",
         type: "line",
         source: "roads",
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
-          "line-width": ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 7, 0.95, 14],
-          "line-blur": 7,
-          "line-opacity": 0.36,
+          "line-width": ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 6.5, 0.95, 11.5],
+          "line-blur": 4,
+          "line-opacity": 0.14,
           "line-color": [
             "interpolate",
             ["linear"],
@@ -602,17 +727,26 @@ export function TrafficMapCanvas({
         },
       });
 
-      // Runtime directional flow chevrons (no external sprite/glyphs required)
-      const baseChevron = createFlowChevronImageData("rgba(248, 250, 252, 0.92)");
-      const activeChevron = createFlowChevronImageData("#22d3ee");
-      if (baseChevron && !map.hasImage("flow-chevron")) {
-        map.addImage("flow-chevron", baseChevron, { pixelRatio: 2 });
+      // Runtime directional flow chevrons for dark asphalt and light projector basemaps
+      const darkChevron = createFlowChevronImageData("rgba(243, 244, 246, 0.92)", "rgba(11, 12, 14, 0.94)");
+      const lightChevron = createFlowChevronImageData("#0f172a", "rgba(255, 255, 255, 0.96)");
+      const activeDarkChevron = createFlowChevronImageData("#38bdf8", "rgba(11, 12, 14, 0.96)");
+      const activeLightChevron = createFlowChevronImageData("#0284c7", "rgba(255, 255, 255, 0.98)");
+
+      if (darkChevron && !map.hasImage("flow-chevron-dark")) {
+        map.addImage("flow-chevron-dark", darkChevron, { pixelRatio: 2 });
       }
-      if (activeChevron && !map.hasImage("flow-chevron-active")) {
-        map.addImage("flow-chevron-active", activeChevron, { pixelRatio: 2 });
+      if (lightChevron && !map.hasImage("flow-chevron-light")) {
+        map.addImage("flow-chevron-light", lightChevron, { pixelRatio: 2 });
+      }
+      if (activeDarkChevron && !map.hasImage("flow-chevron-active-dark")) {
+        map.addImage("flow-chevron-active-dark", activeDarkChevron, { pixelRatio: 2 });
+      }
+      if (activeLightChevron && !map.hasImage("flow-chevron-active-light")) {
+        map.addImage("flow-chevron-active-light", activeLightChevron, { pixelRatio: 2 });
       }
 
-      if (map.hasImage("flow-chevron")) {
+      if (map.hasImage("flow-chevron-dark")) {
         map.addLayer({
           id: "roads-flow-arrows",
           type: "symbol",
@@ -620,7 +754,7 @@ export function TrafficMapCanvas({
           layout: {
             "symbol-placement": "line",
             "symbol-spacing": 96,
-            "icon-image": "flow-chevron",
+            "icon-image": projectorModeRef.current ? "flow-chevron-light" : "flow-chevron-dark",
             "icon-size": 0.72,
             "icon-rotation-alignment": "map",
             "icon-pitch-alignment": "map",
@@ -629,12 +763,12 @@ export function TrafficMapCanvas({
             "icon-ignore-placement": true,
           },
           paint: {
-            "icon-opacity": 0.44,
+            "icon-opacity": 0.42,
           },
         });
       }
 
-      if (map.hasImage("flow-chevron-active")) {
+      if (map.hasImage("flow-chevron-active-dark")) {
         map.addLayer({
           id: "roads-flow-arrows-active",
           type: "symbol",
@@ -643,8 +777,8 @@ export function TrafficMapCanvas({
           layout: {
             "symbol-placement": "line",
             "symbol-spacing": 52,
-            "icon-image": "flow-chevron-active",
-            "icon-size": 0.95,
+            "icon-image": projectorModeRef.current ? "flow-chevron-active-light" : "flow-chevron-active-dark",
+            "icon-size": 0.94,
             "icon-rotation-alignment": "map",
             "icon-pitch-alignment": "map",
             "icon-keep-upright": false,
@@ -652,7 +786,7 @@ export function TrafficMapCanvas({
             "icon-ignore-placement": true,
           },
           paint: {
-            "icon-opacity": 0.96,
+            "icon-opacity": 0.95,
           },
         });
       }
@@ -708,9 +842,11 @@ export function TrafficMapCanvas({
             "#64748b",
           ],
           "circle-stroke-width": 2,
-          "circle-stroke-color": "#080b11",
+          "circle-stroke-color": "#0b0c0e",
         },
       });
+
+      applyMapTheme(map, projectorModeRef.current);
 
       map.on("mousemove", "roads-hit", (e) => {
         const feat = e.features?.[0];
@@ -792,7 +928,14 @@ export function TrafficMapCanvas({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Render dark tactical HUD HTML markers for network landmarks
+  // Switch Carto Dark / Carto Positron projector styling live without reloading sources
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !readyRef.current) return;
+    applyMapTheme(map, projectorMode);
+  }, [projectorMode]);
+
+  // Render engineering HUD HTML markers for network landmarks
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -800,7 +943,7 @@ export function TrafficMapCanvas({
     for (const m of markersRef.current) m.remove();
     markersRef.current = network.landmarks.map((lm) => {
       const accent = LANDMARK_ACCENTS[lm.kind] ?? LANDMARK_ACCENTS.junction;
-      const el = createLandmarkMarkerElement(lm, compact);
+      const el = createLandmarkMarkerElement(lm, compact, projectorMode);
       return new maplibregl.Marker({
         element: el,
         anchor: accent.anchor,
@@ -814,7 +957,7 @@ export function TrafficMapCanvas({
       for (const m of markersRef.current) m.remove();
       markersRef.current = [];
     };
-  }, [network, compact]);
+  }, [network, compact, projectorMode]);
 
   // Update hovered, pinned, and active flow-chevron highlight layers
   useEffect(() => {
@@ -1046,48 +1189,77 @@ export function TrafficMapCanvas({
         )
       : 0;
 
-  const badgeStyles: Record<TrafficMapCanvasProps["badgeTone"], string> = {
-    neutral: "border-slate-700 bg-slate-900/90 text-slate-200",
-    red: "border-red-500/50 bg-red-950/90 text-red-200",
-    amber: "border-amber-500/50 bg-amber-950/90 text-amber-200",
-    emerald: "border-emerald-500/50 bg-emerald-950/90 text-emerald-200",
-    cyan: "border-cyan-500/50 bg-cyan-950/90 text-cyan-200",
-  };
+  const badgeStyles: Record<TrafficMapCanvasProps["badgeTone"], string> = projectorMode
+    ? {
+        neutral: "border-slate-300 bg-slate-100 text-slate-800",
+        red: "border-red-300 bg-red-50 text-red-800",
+        amber: "border-amber-300 bg-amber-50 text-amber-900",
+        emerald: "border-emerald-300 bg-emerald-50 text-emerald-800",
+        cyan: "border-sky-300 bg-sky-50 text-sky-900",
+      }
+    : {
+        neutral: "border-[#2B3038] bg-[#181B20] text-slate-200",
+        red: "border-red-500/40 bg-red-950/60 text-red-200",
+        amber: "border-amber-500/40 bg-amber-950/60 text-amber-200",
+        emerald: "border-emerald-500/40 bg-emerald-950/60 text-emerald-200",
+        cyan: "border-sky-500/40 bg-sky-950/60 text-sky-200",
+      };
+
+  const hudSurface = projectorMode
+    ? "border-slate-300 bg-white/95 text-slate-900 shadow-sm"
+    : "border-[#22262C] bg-[#121417]/92 text-slate-100";
+
+  const hudButtonBase = projectorMode
+    ? "border-slate-300 bg-white/95 text-slate-700 hover:border-slate-500 hover:bg-slate-50 hover:text-slate-950"
+    : "border-[#22262C] bg-[#121417]/92 text-slate-300 hover:border-[#3A414B] hover:bg-[#191C21] hover:text-slate-100";
+
+  const motionClass =
+    "transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98]";
 
   return (
     <div
-      className="relative h-full w-full overflow-hidden rounded-xl border border-slate-800/90 bg-[#0a0f18]"
+      className={`relative h-full w-full overflow-hidden rounded-lg border ${
+        projectorMode ? "border-slate-300 bg-[#F8F9FA]" : "border-[#22262C] bg-[#0B0C0E]"
+      }`}
       onMouseLeave={() => setHoveredRoad(null)}
     >
       <div ref={containerRef} className="h-full w-full" />
 
       {/* Top HUD overlay */}
       <div className="pointer-events-none absolute top-3 left-3 right-3 z-10 flex items-start justify-between gap-2">
-        <div className="rounded-lg border border-slate-800/90 bg-[#080b11]/88 px-3 py-2 backdrop-blur-md">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-slate-400 uppercase">
-              {title}
-            </span>
+        <div className={`rounded-md border px-2.5 py-2 backdrop-blur-sm ${hudSurface}`}>
+          <div className={`text-[11px] font-medium ${projectorMode ? "text-slate-600" : "text-slate-400"}`}>
+            {title}
           </div>
-          <div className="mt-1 flex items-center gap-2">
+          <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <span
-              className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold ${badgeStyles[badgeTone]}`}
+              className={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-medium ${badgeStyles[badgeTone]}`}
             >
               {badgeText}
             </span>
             {hasWorkzone && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
-                FAENA ACTIVA
+              <span
+                className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] font-medium ${
+                  projectorMode
+                    ? "border-amber-300 bg-amber-50 text-amber-900"
+                    : "border-amber-500/35 bg-amber-950/50 text-amber-200"
+                }`}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                Faena activa
               </span>
             )}
           </div>
         </div>
 
         <div className="flex flex-col items-end gap-1.5">
-          <div className="rounded-lg border border-slate-800/90 bg-[#080b11]/88 px-2.5 py-1.5 text-right font-mono backdrop-blur-md">
-            <div className="text-[10px] text-slate-400">VEL. RED</div>
-            <div className="text-sm font-bold text-slate-100">{avgSpeed} km/h</div>
+          <div className={`rounded-md border px-2.5 py-1.5 text-right backdrop-blur-sm ${hudSurface}`}>
+            <div className={`text-[10px] ${projectorMode ? "text-slate-500" : "text-slate-400"}`}>
+              Velocidad red
+            </div>
+            <div className="font-mono text-sm font-semibold tabular-nums">
+              {avgSpeed} km/h
+            </div>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -1101,11 +1273,35 @@ export function TrafficMapCanvas({
               }
               aria-label="Alternar vista 2D y 3D"
               aria-pressed={is3DView}
-              className="pointer-events-auto inline-flex items-center gap-1 rounded-md border border-slate-800/90 bg-[#080b11]/85 px-2 py-1 font-mono text-[10px] font-medium text-slate-400 backdrop-blur-md transition-colors hover:border-cyan-500/60 hover:bg-slate-900/95 hover:text-cyan-200 active:scale-[0.98]"
+              className={`pointer-events-auto inline-flex items-center gap-1 rounded-md border px-2 py-1 font-mono text-[11px] backdrop-blur-sm ${hudButtonBase} ${motionClass}`}
             >
-              <span className={!is3DView ? "font-bold text-cyan-300" : "text-slate-500"}>2D</span>
-              <span className="text-slate-600">/</span>
-              <span className={is3DView ? "font-bold text-cyan-300" : "text-slate-500"}>3D</span>
+              <span
+                className={
+                  !is3DView
+                    ? projectorMode
+                      ? "font-semibold text-sky-700"
+                      : "font-semibold text-sky-300"
+                    : projectorMode
+                      ? "text-slate-400"
+                      : "text-slate-500"
+                }
+              >
+                2D
+              </span>
+              <span className={projectorMode ? "text-slate-300" : "text-slate-600"}>/</span>
+              <span
+                className={
+                  is3DView
+                    ? projectorMode
+                      ? "font-semibold text-sky-700"
+                      : "font-semibold text-sky-300"
+                    : projectorMode
+                      ? "text-slate-400"
+                      : "text-slate-500"
+                }
+              >
+                3D
+              </span>
             </button>
 
             <button
@@ -1113,9 +1309,9 @@ export function TrafficMapCanvas({
               onClick={handleRecenter}
               title="Centrar vista en el nudo El Cortijo"
               aria-label="Centrar mapa"
-              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-slate-800/90 bg-[#080b11]/85 px-2 py-1 font-mono text-[10px] font-medium text-slate-300 backdrop-blur-md transition-colors hover:border-cyan-500/60 hover:bg-slate-900/95 hover:text-cyan-200 active:scale-[0.98]"
+              className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium backdrop-blur-sm ${hudButtonBase} ${motionClass}`}
             >
-              <Crosshair className="h-3 w-3 text-cyan-400" />
+              <Crosshair className={`h-3 w-3 ${projectorMode ? "text-sky-700" : "text-sky-400"}`} />
               Centrar
             </button>
           </div>
@@ -1125,33 +1321,53 @@ export function TrafficMapCanvas({
       {/* Interactive Road Segment Hover / Pinned Tooltip */}
       {inspectedRoadDetail && tooltipPosition && (
         <div
-          className={`absolute z-20 w-[248px] rounded-lg border bg-[#080b11]/95 p-2.5 font-mono shadow-2xl backdrop-blur-md ${
-            isRoadPinned
-              ? "pointer-events-auto border-cyan-500/70 shadow-cyan-950/50"
-              : "pointer-events-none border-slate-700/90"
+          className={`absolute z-20 w-[252px] rounded-md border p-2.5 shadow-lg backdrop-blur-sm ${
+            projectorMode
+              ? isRoadPinned
+                ? "pointer-events-auto border-sky-500 bg-white/98 text-slate-900"
+                : "pointer-events-none border-slate-300 bg-white/96 text-slate-900"
+              : isRoadPinned
+                ? "pointer-events-auto border-sky-400/70 bg-[#121417]/96 text-slate-100"
+                : "pointer-events-none border-[#2B3038] bg-[#121417]/95 text-slate-100"
           }`}
           style={{ left: tooltipPosition.left, top: tooltipPosition.top }}
         >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-slate-400">
+              <div
+                className={`flex items-center gap-1.5 text-[10px] font-medium ${
+                  projectorMode ? "text-slate-500" : "text-slate-400"
+                }`}
+              >
                 <span className="truncate">{CORRIDOR_LABELS[inspectedRoadDetail.edge.corridor]}</span>
                 {isRoadPinned && (
-                  <span className="inline-flex shrink-0 items-center gap-0.5 rounded border border-cyan-500/50 bg-cyan-500/15 px-1 py-[1px] text-[8.5px] font-bold tracking-wider text-cyan-300">
+                  <span
+                    className={`inline-flex shrink-0 items-center gap-0.5 rounded border px-1 py-[1px] text-[9.5px] font-medium ${
+                      projectorMode
+                        ? "border-sky-300 bg-sky-50 text-sky-800"
+                        : "border-sky-500/40 bg-sky-950/60 text-sky-300"
+                    }`}
+                  >
                     <Pin className="h-2.5 w-2.5" />
-                    FIJADO
+                    Fijado
                   </span>
                 )}
               </div>
-              <div className="mt-0.5 text-[11px] font-semibold leading-snug text-slate-100">
+              <div className="mt-0.5 text-xs font-semibold leading-snug">
                 {inspectedRoadDetail.edge.name}
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-1">
               {inspectedRoadDetail.underConstruction && (
-                <span className="inline-flex items-center gap-1 rounded border border-amber-500/50 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-amber-300">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
-                  EN OBRA
+                <span
+                  className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-medium ${
+                    projectorMode
+                      ? "border-amber-300 bg-amber-50 text-amber-900"
+                      : "border-amber-500/40 bg-amber-950/50 text-amber-200"
+                  }`}
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                  En obra
                 </span>
               )}
               {isRoadPinned && (
@@ -1160,7 +1376,11 @@ export function TrafficMapCanvas({
                   onClick={() => setPinnedRoad(null)}
                   title="Soltar tramo fijado"
                   aria-label="Cerrar inspección de tramo"
-                  className="inline-flex h-5 w-5 items-center justify-center rounded border border-slate-700/80 bg-slate-900/90 text-slate-400 transition-colors hover:border-cyan-500/60 hover:text-cyan-200"
+                  className={`inline-flex h-5 w-5 items-center justify-center rounded border ${
+                    projectorMode
+                      ? "border-slate-300 bg-slate-50 text-slate-600 hover:border-slate-500 hover:text-slate-900"
+                      : "border-[#2B3038] bg-[#181B20] text-slate-400 hover:border-slate-500 hover:text-slate-100"
+                  } ${motionClass}`}
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -1170,28 +1390,44 @@ export function TrafficMapCanvas({
 
           {/* Occupancy bar */}
           <div className="mt-2">
-            <div className="flex items-center justify-between text-[10px]">
-              <span className="text-slate-400">OCUPACIÓN</span>
+            <div className="flex items-center justify-between text-[11px]">
+              <span className={projectorMode ? "text-slate-500" : "text-slate-400"}>Ocupación</span>
               <span
-                className={
+                className={`font-mono font-semibold tabular-nums ${
                   inspectedRoadDetail.occupancyPct >= 80
-                    ? "font-bold text-red-400"
+                    ? projectorMode
+                      ? "text-red-700"
+                      : "text-red-400"
                     : inspectedRoadDetail.occupancyPct >= 52
-                      ? "font-bold text-amber-400"
-                      : "font-bold text-emerald-400"
-                }
+                      ? projectorMode
+                        ? "text-amber-700"
+                        : "text-amber-400"
+                      : projectorMode
+                        ? "text-emerald-700"
+                        : "text-emerald-400"
+                }`}
               >
                 {inspectedRoadDetail.occupancyPct}%
               </span>
             </div>
-            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div
+              className={`mt-1 h-1.5 w-full overflow-hidden rounded-full ${
+                projectorMode ? "bg-slate-200" : "bg-[#22262C]"
+              }`}
+            >
               <div
                 className={
                   inspectedRoadDetail.occupancyPct >= 80
-                    ? "h-full rounded-full bg-red-500"
+                    ? projectorMode
+                      ? "h-full rounded-full bg-red-600"
+                      : "h-full rounded-full bg-red-500"
                     : inspectedRoadDetail.occupancyPct >= 52
-                      ? "h-full rounded-full bg-amber-500"
-                      : "h-full rounded-full bg-emerald-500"
+                      ? projectorMode
+                        ? "h-full rounded-full bg-amber-600"
+                        : "h-full rounded-full bg-amber-500"
+                      : projectorMode
+                        ? "h-full rounded-full bg-emerald-600"
+                        : "h-full rounded-full bg-emerald-500"
                 }
                 style={{ width: `${Math.min(100, Math.max(4, inspectedRoadDetail.occupancyPct))}%` }}
               />
@@ -1199,54 +1435,109 @@ export function TrafficMapCanvas({
           </div>
 
           {/* Telemetry metrics grid */}
-          <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-slate-800/90 pt-2 text-[10px]">
-            <div className="rounded bg-slate-900/75 px-2 py-1">
-              <div className="text-[9px] text-slate-400">VELOCIDAD</div>
-              <div className="font-bold text-slate-100">{inspectedRoadDetail.speedKmh} km/h</div>
+          <div
+            className={`mt-2 grid grid-cols-2 gap-1.5 border-t pt-2 text-[11px] ${
+              projectorMode ? "border-slate-200" : "border-[#22262C]"
+            }`}
+          >
+            <div className={`rounded px-2 py-1 ${projectorMode ? "bg-slate-100" : "bg-[#0B0C0E]"}`}>
+              <div className={`text-[10px] ${projectorMode ? "text-slate-500" : "text-slate-400"}`}>
+                Velocidad
+              </div>
+              <div className="font-mono font-semibold tabular-nums">
+                {inspectedRoadDetail.speedKmh} km/h
+              </div>
             </div>
-            <div className="rounded bg-slate-900/75 px-2 py-1">
-              <div className="text-[9px] text-slate-400">COLA</div>
-              <div className="font-bold text-slate-100">{inspectedRoadDetail.queueMeters} m</div>
+            <div className={`rounded px-2 py-1 ${projectorMode ? "bg-slate-100" : "bg-[#0B0C0E]"}`}>
+              <div className={`text-[10px] ${projectorMode ? "text-slate-500" : "text-slate-400"}`}>
+                Cola
+              </div>
+              <div className="font-mono font-semibold tabular-nums">
+                {inspectedRoadDetail.queueMeters} m
+              </div>
             </div>
-            <div className="flex items-center justify-between rounded bg-slate-900/75 px-2 py-1">
-              <span className="inline-flex items-center gap-1 text-[9px] text-slate-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-slate-200" />
-                AUTOS
+            <div
+              className={`flex items-center justify-between rounded px-2 py-1 ${
+                projectorMode ? "bg-slate-100" : "bg-[#0B0C0E]"
+              }`}
+            >
+              <span
+                className={`inline-flex items-center gap-1.5 text-[10px] ${
+                  projectorMode ? "text-slate-600" : "text-slate-400"
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    projectorMode ? "bg-slate-900" : "bg-slate-200"
+                  }`}
+                />
+                Autos
               </span>
-              <span className="font-bold text-slate-100">{inspectedRoadDetail.carsCount}</span>
-            </div>
-            <div className="flex items-center justify-between rounded bg-slate-900/75 px-2 py-1">
-              <span className="inline-flex items-center gap-1 text-[9px] text-slate-400">
-                <span className="h-2 w-2 rounded-full bg-amber-400" />
-                CAMIONES
+              <span className="font-mono font-semibold tabular-nums">
+                {inspectedRoadDetail.carsCount}
               </span>
-              <span className="font-bold text-amber-300">{inspectedRoadDetail.trucksCount}</span>
+            </div>
+            <div
+              className={`flex items-center justify-between rounded px-2 py-1 ${
+                projectorMode ? "bg-slate-100" : "bg-[#0B0C0E]"
+              }`}
+            >
+              <span
+                className={`inline-flex items-center gap-1.5 text-[10px] ${
+                  projectorMode ? "text-slate-600" : "text-slate-400"
+                }`}
+              >
+                <span className="h-2 w-2 rounded-full bg-amber-500" />
+                Camiones
+              </span>
+              <span
+                className={`font-mono font-semibold tabular-nums ${
+                  projectorMode ? "text-amber-800" : "text-amber-300"
+                }`}
+              >
+                {inspectedRoadDetail.trucksCount}
+              </span>
             </div>
           </div>
 
-          <div className="mt-1.5 flex items-center justify-between border-t border-slate-800/70 pt-1 text-[9px] text-slate-500">
+          <div
+            className={`mt-1.5 flex items-center justify-between border-t pt-1 text-[10px] ${
+              projectorMode ? "border-slate-200 text-slate-500" : "border-[#22262C] text-slate-500"
+            }`}
+          >
             <span>{isRoadPinned ? "Clic fuera o Esc para soltar" : "Clic en tramo para fijar"}</span>
-            <span className="text-cyan-400/80">→ sentido flujo</span>
+            <span className={projectorMode ? "text-sky-700" : "text-sky-400"}>Sentido flujo →</span>
           </div>
         </div>
       )}
 
-      {/* Bottom Legend HUD */}
-      <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-slate-800/80 bg-[#080b11]/85 px-2.5 py-1.5 font-mono text-[10px] text-slate-300 backdrop-blur-md">
+      {/* Sober Minimalist Bottom Legend */}
+      <div
+        className={`pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-3 rounded-md border px-2.5 py-1.5 text-[11px] backdrop-blur-sm ${hudSurface}`}
+      >
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-emerald-500" /> Fluido
+          <span className={`h-2 w-2 rounded-full ${projectorMode ? "bg-emerald-600" : "bg-emerald-500"}`} />
+          Fluido
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-amber-500" /> Denso
+          <span className={`h-2 w-2 rounded-full ${projectorMode ? "bg-amber-600" : "bg-amber-500"}`} />
+          Denso
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-red-500" /> Cola / Spillback
+          <span className={`h-2 w-2 rounded-full ${projectorMode ? "bg-red-600" : "bg-red-500"}`} />
+          Cola
         </span>
-        <span className="inline-flex items-center gap-1.5 border-l border-slate-700 pl-2">
-          <span className="h-2 w-2 rounded-full bg-slate-200" /> Autos
+        <span
+          className={`inline-flex items-center gap-1.5 border-l pl-2.5 ${
+            projectorMode ? "border-slate-300" : "border-[#22262C]"
+          }`}
+        >
+          <span className={`h-2 w-2 rounded-full ${projectorMode ? "bg-slate-900" : "bg-slate-200"}`} />
+          Autos
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Camiones
+          <span className={`h-2.5 w-2.5 rounded-full ${projectorMode ? "bg-amber-700" : "bg-amber-500"}`} />
+          Camiones
         </span>
       </div>
     </div>

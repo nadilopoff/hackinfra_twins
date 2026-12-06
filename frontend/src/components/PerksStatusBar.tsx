@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Cpu,
+  ChevronDown,
   Flame,
   Layers,
   Loader2,
@@ -11,8 +11,6 @@ import {
   Scale,
   Sparkles,
   Volume2,
-  Wifi,
-  WifiOff,
 } from "lucide-react";
 import {
   API_URL_CHANGE_EVENT,
@@ -29,6 +27,8 @@ import {
 } from "@/lib/api";
 
 export interface PerksStatusBarProps {
+  /** Compact 32px header trigger + anchored popover (default true) */
+  compact?: boolean;
   /** Optional externally tracked backend mode from parent workspace */
   backendMode?: BackendMode;
   /** Fired whenever a connection test or URL update completes */
@@ -45,6 +45,7 @@ interface PerkMeta {
   id: PerkId;
   label: string;
   role: string;
+  endpoint: string;
   fallbackLabel: string;
   icon: React.ComponentType<{ className?: string }>;
 }
@@ -53,36 +54,41 @@ const PERK_DEFINITIONS: PerkMeta[] = [
   {
     id: "velum",
     label: "Velum Labs",
-    role: "Auto-Optimizador Pareto (/api/optimize)",
-    fallbackLabel: "LOCAL",
+    role: "Optimizador Pareto",
+    endpoint: "/api/optimize",
+    fallbackLabel: "Local",
     icon: Layers,
   },
   {
     id: "croma",
     label: "Croma",
-    role: "Normativa y Permisos Chile (/api/ground-truth)",
-    fallbackLabel: "CACHÉ",
+    role: "Normativa y permisos",
+    endpoint: "/api/ground-truth",
+    fallbackLabel: "Caché",
     icon: Scale,
   },
   {
     id: "firecrawl",
     label: "Firecrawl",
-    role: "Obras y Tarifas TAG live (/api/ground-truth)",
-    fallbackLabel: "CACHÉ",
+    role: "Obras y tarifas TAG",
+    endpoint: "/api/ground-truth",
+    fallbackLabel: "Caché",
     icon: Flame,
   },
   {
     id: "mistral",
     label: "Mistral AI",
-    role: "What-If NL y Ficha Breve (/api/what-if, /api/ficha)",
-    fallbackLabel: "LOCAL",
+    role: "What-If y ficha breve",
+    endpoint: "/api/what-if · /api/ficha",
+    fallbackLabel: "Local",
     icon: Sparkles,
   },
   {
     id: "elevenlabs",
     label: "ElevenLabs",
-    role: "Voz Ejecutiva 15s (/api/voice-brief)",
-    fallbackLabel: "WEB TTS",
+    role: "Voz ejecutiva 15 s",
+    endpoint: "/api/voice-brief",
+    fallbackLabel: "Voz web",
     icon: Volume2,
   },
 ];
@@ -95,35 +101,34 @@ const INITIAL_PERK_STATES: Record<PerkId, PerkStatus> = {
   elevenlabs: "fallback",
 };
 
-function getPerkBadgeStyle(status: PerkStatus): {
-  pill: string;
-  dot: string;
-  text: string;
-} {
+function getPerkIndicator(
+  status: PerkStatus,
+  fallbackLabel: string
+): { dot: string; textClass: string; label: string } {
   switch (status) {
     case "live":
       return {
-        pill: "border-emerald-500/35 bg-emerald-500/10 text-emerald-200",
-        dot: "bg-emerald-400",
-        text: "LIVE",
+        dot: "bg-[#22C55E]",
+        textClass: "text-[#86EFAC]",
+        label: "En vivo",
       };
     case "standby":
       return {
-        pill: "border-cyan-500/35 bg-cyan-500/10 text-cyan-200",
-        dot: "bg-cyan-400",
-        text: "API OK",
+        dot: "bg-[#38BDF8]",
+        textClass: "text-[#7DD3FC]",
+        label: "Listo",
       };
     case "cached":
       return {
-        pill: "border-amber-500/30 bg-amber-500/10 text-amber-200",
-        dot: "bg-amber-400",
-        text: "CACHÉ",
+        dot: "bg-[#F59E0B]",
+        textClass: "text-[#9CA3AF]",
+        label: "Caché",
       };
     default:
       return {
-        pill: "border-slate-800 bg-[#080c14] text-slate-300",
-        dot: "bg-amber-400/80",
-        text: "LOCAL",
+        dot: "bg-[#6B7280]",
+        textClass: "text-[#9CA3AF]",
+        label: fallbackLabel,
       };
   }
 }
@@ -131,10 +136,11 @@ function getPerkBadgeStyle(status: PerkStatus): {
 function formatKeyDetailsTooltip(details?: Record<string, string>): string {
   if (!details) return "";
   const pairs = Object.entries(details).map(([k, v]) => `${k}: ${v}`);
-  return pairs.length > 0 ? ` · Keys: ${pairs.join(", ")}` : "";
+  return pairs.length > 0 ? ` · ${pairs.join(", ")}` : "";
 }
 
 export function PerksStatusBar({
+  compact = true,
   backendMode,
   onConnectionChange,
   className = "",
@@ -147,8 +153,12 @@ export function PerksStatusBar({
   const [engineInfo, setEngineInfo] = useState<BackendEngineInfo | null>(null);
   const [perkKeyDetails, setPerkKeyDetails] = useState<Partial<Record<PerkId, Record<string, string>>>>({});
   const [isChecking, setIsChecking] = useState<boolean>(false);
-  const [feedback, setFeedback] = useState<{ tone: "emerald" | "amber"; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
   const [perkStates, setPerkStates] = useState<Record<PerkId, PerkStatus>>(INITIAL_PERK_STATES);
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const onConnectionChangeRef = useRef(onConnectionChange);
 
   useEffect(() => {
@@ -193,17 +203,20 @@ export function PerksStatusBar({
 
       if (announce) {
         if (backendHealth.mode === "fastapi_live") {
-          const engineTag = backendHealth.engine?.compare
-            ? ` · ${backendHealth.engine.compare.toUpperCase()}`
-            : "";
+          const engineTag =
+            backendHealth.engine?.compare === "mock"
+              ? "Mock"
+              : backendHealth.engine?.compare
+                ? backendHealth.engine.compare.toUpperCase()
+                : "FastAPI";
           setFeedback({
-            tone: "emerald",
-            text: `FastAPI OK${engineTag} (${backendHealth.latencyMs ?? 1}ms)`,
+            tone: "ok",
+            text: `Conectado · ${engineTag} · ${backendHealth.latencyMs ?? 1} ms`,
           });
         } else {
           setFeedback({
-            tone: "amber",
-            text: "Sin respuesta · Motor local activo",
+            tone: "warn",
+            text: "Sin respuesta · respaldo local activo",
           });
         }
       }
@@ -241,6 +254,31 @@ export function PerksStatusBar({
     };
   }, []);
 
+  // Close compact popover on click-outside or Escape
+  useEffect(() => {
+    if (!compact || !isOpen) return;
+
+    const handlePointerDown = (event: MouseEvent | PointerEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [compact, isOpen]);
+
   const handleTestSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     await runProbe(urlInput, true);
@@ -252,76 +290,237 @@ export function PerksStatusBar({
 
   const isCustomUrl = activeUrl !== defaultUrl;
   const isDirty = urlInput.trim().replace(/\/+$/, "") !== activeUrl;
+  const livePerksCount = PERK_DEFINITIONS.filter((p) => perkStates[p.id] === "live").length;
   const ctmCount = engineInfo?.simulatePhasesCtm?.length ?? 0;
-  const engineLabel =
-    mode === "fastapi_live" && engineInfo?.compare
-      ? `${engineInfo.compare.toUpperCase()}${ctmCount > 0 ? ` ${ctmCount}/4` : ""}`
-      : null;
-  const engineTooltip = engineInfo
-    ? `Motor ${engineInfo.compare?.toUpperCase() ?? "CTM"}${engineInfo.version ? ` v${engineInfo.version}` : ""}${
-        ctmCount > 0 ? ` · Fases CTM: ${engineInfo.simulatePhasesCtm.join(", ")}` : ""
-      }`
-    : undefined;
 
+  const engineShortName =
+    mode === "fastapi_live"
+      ? engineInfo?.compare === "mock"
+        ? "Mock Live"
+        : "CTM Live"
+      : "Demo local";
+
+  const triggerStatusText = isChecking
+    ? "Probando conexión…"
+    : mode === "fastapi_live"
+      ? `${engineShortName} · ${livePerksCount}/5 perks`
+      : livePerksCount > 0
+        ? `Demo local · ${livePerksCount}/5 perks`
+        : "Demo local";
+
+  const statusDotClass = isChecking
+    ? "bg-[#38BDF8]"
+    : mode === "fastapi_live"
+      ? "bg-[#22C55E]"
+      : "bg-[#F59E0B]";
+
+  // COMPACT MODE (DEFAULT): single discrete 32px header trigger + anchored popover
+  if (compact) {
+    return (
+      <div ref={containerRef} className={`no-print relative inline-flex ${className}`.trim()}>
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-expanded={isOpen}
+          aria-haspopup="dialog"
+          aria-controls="nudocero-perks-popover"
+          title={`Estado de conexión (${activeUrl}) y 5 perks`}
+          className={`pressable projector-surface inline-flex h-8 items-center gap-2 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
+            isOpen
+              ? "border-[#303640] bg-[#171A1F] text-[#F3F4F6]"
+              : "border-[#22262C] bg-[#121417] text-[#E5E7EB] hover:border-[#303640] hover:bg-[#171A1F]"
+          }`}
+        >
+          {isChecking ? (
+            <Loader2 className="h-3 w-3 shrink-0 animate-spin text-[#38BDF8]" />
+          ) : (
+            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusDotClass}`} />
+          )}
+          <span className="tabular-nums whitespace-nowrap">{triggerStatusText}</span>
+          <ChevronDown
+            className={`h-3.5 w-3.5 shrink-0 text-[#6B7280] transition-transform duration-150 ${
+              isOpen ? "rotate-180 text-[#9CA3AF]" : ""
+            }`}
+          />
+        </button>
+
+        {isOpen && (
+          <div
+            id="nudocero-perks-popover"
+            role="dialog"
+            aria-label="Conexión FastAPI y estado de integraciones"
+            className="animate-surface-enter projector-surface absolute right-0 top-[calc(100%+6px)] z-50 w-[348px] max-w-[calc(100vw-24px)] origin-top-right rounded-xl border border-[#22262C] bg-[#121417] shadow-[0_18px_48px_rgba(0,0,0,0.58)]"
+          >
+            {/* Section 1: Engine & connection telemetry */}
+            <div className="flex items-center justify-between gap-2 border-b border-[#22262C] px-3.5 py-2.5">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className={`h-2 w-2 shrink-0 rounded-full ${statusDotClass}`} />
+                <div className="min-w-0">
+                  <div className="truncate text-xs font-medium text-[#F3F4F6]">
+                    {mode === "fastapi_live" ? "FastAPI conectado" : "Motor local de respaldo"}
+                  </div>
+                  <div className="tabular-nums truncate font-mono text-[11px] text-[#9CA3AF]">
+                    {mode === "fastapi_live"
+                      ? `${engineInfo?.compare?.toUpperCase() ?? "CTM"}${ctmCount > 0 ? ` ${ctmCount}/4` : ""}${
+                          latencyMs !== null ? ` · ${latencyMs} ms` : ""
+                        }${engineInfo?.version ? ` · v${engineInfo.version}` : ""}`
+                      : "Simulación determinista local activa"}
+                  </div>
+                </div>
+              </div>
+              <span className="tabular-nums shrink-0 font-mono text-[11px] text-[#6B7280]">
+                {livePerksCount}/5 en vivo
+              </span>
+            </div>
+
+            {/* Section 2: Seba LAN URL input + 1-click Probar */}
+            <div className="border-b border-[#22262C] px-3.5 py-3">
+              <label
+                htmlFor="nudocero-api-url-input"
+                className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]"
+              >
+                Servidor FastAPI (LAN de Seba o local)
+              </label>
+              <form onSubmit={handleTestSubmit} className="flex items-center gap-1.5">
+                <div className="flex h-8 min-w-0 flex-1 items-center rounded-lg border border-[#22262C] bg-[#0B0C0E] pl-2.5 pr-1 transition-colors focus-within:border-[#38BDF8]/60">
+                  <Plug className="mr-1.5 h-3.5 w-3.5 shrink-0 text-[#6B7280]" />
+                  <input
+                    id="nudocero-api-url-input"
+                    type="text"
+                    value={urlInput}
+                    onChange={(e) => setUrlInput(e.target.value)}
+                    placeholder="http://192.168.x.x:8000"
+                    spellCheck={false}
+                    autoComplete="off"
+                    className="w-full min-w-0 bg-transparent font-mono text-[11px] text-[#F3F4F6] placeholder:text-[#6B7280] focus:outline-none"
+                  />
+                  {isCustomUrl && (
+                    <button
+                      type="button"
+                      onClick={handleResetDefault}
+                      disabled={isChecking}
+                      title={`Restaurar por defecto (${defaultUrl})`}
+                      aria-label="Restaurar URL por defecto"
+                      className="rounded p-1 text-[#6B7280] transition-colors hover:bg-[#171A1F] hover:text-[#E5E7EB] disabled:opacity-50"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isChecking}
+                  className={`pressable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors disabled:opacity-50 ${
+                    isDirty
+                      ? "border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#E0F2FE] hover:bg-[#38BDF8]/25"
+                      : "border-[#303640] bg-[#171A1F] text-[#F3F4F6] hover:border-[#4B5563]"
+                  }`}
+                >
+                  {isChecking && <Loader2 className="h-3 w-3 animate-spin" />}
+                  Probar
+                </button>
+              </form>
+
+              {feedback && (
+                <p
+                  aria-live="polite"
+                  className={`tabular-nums mt-1.5 text-[11px] ${
+                    feedback.tone === "ok" ? "text-[#86EFAC]" : "text-[#FCD34D]"
+                  }`}
+                >
+                  {feedback.text}
+                </p>
+              )}
+            </div>
+
+            {/* Section 3: 5 Perks instrument rows */}
+            <div className="px-2 py-2" role="list" aria-label="Estado de las 5 integraciones">
+              <div className="px-1.5 pb-1 text-[11px] font-medium text-[#6B7280]">
+                Integraciones
+              </div>
+              <div className="space-y-0.5">
+                {PERK_DEFINITIONS.map((perk) => {
+                  const Icon = perk.icon;
+                  const status = perkStates[perk.id];
+                  const indicator = getPerkIndicator(status, perk.fallbackLabel);
+                  const keyDetailStr = formatKeyDetailsTooltip(perkKeyDetails[perk.id]);
+                  const tooltip = `${perk.label} (${perk.endpoint}) · ${indicator.label}${keyDetailStr}`;
+
+                  return (
+                    <div
+                      key={perk.id}
+                      role="listitem"
+                      title={tooltip}
+                      className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[#171A1F]"
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <Icon className="h-3.5 w-3.5 shrink-0 text-[#6B7280]" />
+                        <div className="min-w-0">
+                          <div className="truncate text-xs font-medium text-[#F3F4F6]">
+                            {perk.label}
+                          </div>
+                          <div className="truncate text-[11px] text-[#6B7280]">{perk.role}</div>
+                        </div>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-1.5 text-[11px]">
+                        <span className={`h-1.5 w-1.5 rounded-full ${indicator.dot}`} />
+                        <span className={indicator.textClass}>{indicator.label}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // INLINE MODE (compact={false}): clean Linear hairline strip without neon pills
   return (
     <section
-      aria-label="Estado de FastAPI e integraciones Perks"
-      className={`no-print rounded-xl border border-slate-800/90 bg-[#0d121c] px-3 py-2 ${className}`.trim()}
+      aria-label="Estado de FastAPI e integraciones"
+      className={`no-print projector-surface rounded-xl border border-[#22262C] bg-[#121417] px-3 py-2 ${className}`.trim()}
     >
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        {/* LEFT: FASTAPI LIVE STATUS + ENGINE BADGE + 1-CLICK SEBA LAN URL SWITCHER */}
         <div className="flex flex-wrap items-center gap-2">
           <div
             aria-live="polite"
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-semibold ${
-              isChecking
-                ? "border-cyan-500/40 bg-cyan-500/10 text-cyan-300"
-                : mode === "fastapi_live"
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                  : "border-amber-500/40 bg-amber-500/10 text-amber-300"
-            }`}
+            className="inline-flex h-8 items-center gap-2 rounded-lg border border-[#22262C] bg-[#0B0C0E] px-2.5 text-xs font-medium text-[#F3F4F6]"
           >
             {isChecking ? (
-              <Loader2 className="h-3 w-3 animate-spin" />
-            ) : mode === "fastapi_live" ? (
-              <Wifi className="h-3 w-3" />
+              <Loader2 className="h-3 w-3 animate-spin text-[#38BDF8]" />
             ) : (
-              <WifiOff className="h-3 w-3" />
+              <span className={`h-1.5 w-1.5 rounded-full ${statusDotClass}`} />
             )}
-            <span>
+            <span className="tabular-nums">
               {isChecking
-                ? "PROBANDO…"
+                ? "Probando conexión…"
                 : mode === "fastapi_live"
-                  ? `FASTAPI LIVE${latencyMs !== null ? ` · ${latencyMs}ms` : ""}`
-                  : "FASTAPI OFFLINE · LOCAL"}
+                  ? `${engineShortName}${latencyMs !== null ? ` · ${latencyMs} ms` : ""}`
+                  : "Demo local"}
             </span>
           </div>
 
-          {engineLabel && (
-            <div
-              title={engineTooltip}
-              className="inline-flex items-center gap-1 rounded-md border border-cyan-500/35 bg-cyan-500/10 px-2 py-1 font-mono text-[10px] font-semibold text-cyan-200"
-            >
-              <Cpu className="h-3 w-3 shrink-0" />
-              <span>{engineLabel}</span>
-            </div>
-          )}
-
           <form onSubmit={handleTestSubmit} className="flex items-center gap-1.5">
-            <label htmlFor="nudocero-api-url-input" className="sr-only">
-              URL del backend FastAPI (LAN o localhost)
+            <label htmlFor="nudocero-api-url-input-inline" className="sr-only">
+              URL del backend FastAPI (LAN o local)
             </label>
-            <div className="flex items-center rounded-lg border border-slate-700/90 bg-[#080c14] pl-2 pr-1 focus-within:border-cyan-500/70">
-              <Plug className="mr-1.5 h-3 w-3 shrink-0 text-slate-500" />
+            <div className="flex h-8 items-center rounded-lg border border-[#22262C] bg-[#0B0C0E] pl-2.5 pr-1 focus-within:border-[#38BDF8]/60">
+              <Plug className="mr-1.5 h-3.5 w-3.5 shrink-0 text-[#6B7280]" />
               <input
-                id="nudocero-api-url-input"
+                id="nudocero-api-url-input-inline"
                 type="text"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="http://192.168.x.x:8000"
                 spellCheck={false}
                 autoComplete="off"
-                className="w-44 bg-transparent py-1 font-mono text-[11px] text-slate-200 placeholder:text-slate-500 focus:outline-none sm:w-52"
+                className="w-44 bg-transparent font-mono text-[11px] text-[#F3F4F6] placeholder:text-[#6B7280] focus:outline-none sm:w-52"
               />
               {isCustomUrl && (
                 <button
@@ -330,7 +529,7 @@ export function PerksStatusBar({
                   disabled={isChecking}
                   title={`Restaurar por defecto (${defaultUrl})`}
                   aria-label="Restaurar URL por defecto"
-                  className="rounded p-1 text-slate-400 transition hover:bg-slate-800 hover:text-slate-200 disabled:opacity-50"
+                  className="rounded p-1 text-[#6B7280] transition-colors hover:bg-[#171A1F] hover:text-[#E5E7EB] disabled:opacity-50"
                 >
                   <RotateCcw className="h-3 w-3" />
                 </button>
@@ -340,21 +539,21 @@ export function PerksStatusBar({
             <button
               type="submit"
               disabled={isChecking}
-              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-mono text-[10px] font-semibold transition disabled:opacity-50 ${
+              className={`pressable inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors disabled:opacity-50 ${
                 isDirty
-                  ? "border-cyan-400/70 bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30"
-                  : "border-slate-700 bg-slate-900 text-slate-200 hover:border-cyan-500/50 hover:text-cyan-200"
+                  ? "border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#E0F2FE] hover:bg-[#38BDF8]/25"
+                  : "border-[#303640] bg-[#171A1F] text-[#F3F4F6] hover:border-[#4B5563]"
               }`}
             >
-              {isChecking ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
+              {isChecking && <Loader2 className="h-3 w-3 animate-spin" />}
               Probar
             </button>
           </form>
 
           {feedback && (
             <span
-              className={`hidden font-mono text-[10px] xl:inline ${
-                feedback.tone === "emerald" ? "text-emerald-300" : "text-amber-300"
+              className={`tabular-nums hidden text-[11px] xl:inline ${
+                feedback.tone === "ok" ? "text-[#86EFAC]" : "text-[#FCD34D]"
               }`}
             >
               {feedback.text}
@@ -362,30 +561,23 @@ export function PerksStatusBar({
           )}
         </div>
 
-        {/* RIGHT: 5 PERKS TELEMETRY PILLS */}
-        <div className="flex flex-wrap items-center gap-1.5" role="list" aria-label="Estado de las 5 perks">
-          <span className="mr-0.5 hidden font-mono text-[9px] font-semibold uppercase tracking-wider text-slate-500 sm:inline">
-            PERKS
-          </span>
+        <div className="flex flex-wrap items-center gap-3" role="list" aria-label="Estado de las 5 integraciones">
           {PERK_DEFINITIONS.map((perk) => {
-            const Icon = perk.icon;
             const status = perkStates[perk.id];
-            const style = getPerkBadgeStyle(status);
-            const shortState = status === "fallback" ? perk.fallbackLabel : style.text;
+            const indicator = getPerkIndicator(status, perk.fallbackLabel);
             const keyDetailStr = formatKeyDetailsTooltip(perkKeyDetails[perk.id]);
-            const tooltip = `${perk.label} — ${perk.role} · Estado: ${shortState}${keyDetailStr}`;
+            const tooltip = `${perk.label} — ${perk.role} (${perk.endpoint}) · ${indicator.label}${keyDetailStr}`;
 
             return (
               <div
                 key={perk.id}
                 role="listitem"
                 title={tooltip}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[10px] transition ${style.pill}`}
+                className="inline-flex items-center gap-1.5 text-[11px] text-[#9CA3AF]"
               >
-                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${style.dot}`} />
-                <Icon className="h-3 w-3 shrink-0 opacity-80" />
-                <span className="font-medium">{perk.label}</span>
-                <span className="text-[9px] opacity-75">{shortState}</span>
+                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${indicator.dot}`} />
+                <span className="font-medium text-[#E5E7EB]">{perk.label}</span>
+                <span className={indicator.textClass}>{indicator.label}</span>
               </div>
             );
           })}
