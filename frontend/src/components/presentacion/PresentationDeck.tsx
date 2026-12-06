@@ -899,22 +899,22 @@ const ATRAPADOS: { who: string; text: string; data: string; icon: LucideIcon }[]
 /* ESCENARIO · ROLES: el jurado no evalúa desde afuera; cada uno se sienta en una silla real del nudo. */
 const ROLES: { who: string; pain: string; pick: string; icon: LucideIcon }[] = [
   {
+    who: "Jefe de proyectos · nodo Vespucio–El Cortijo",
+    pain: "Responde por presupuesto y plazo. Paga la mitigación del IMIV (Ley 20.958): quiere la obra que cumpla al menor costo.",
+    pick: "En el QR elige «Menos plata»",
+    icon: Building2,
+  },
+  {
     who: "Gerencia de la concesionaria",
     pain: "Si la troncal se tranca, pierde nivel de servicio y TAG: ≈ 870 MM CLP al año en juego.",
     pick: "En el QR elige «Menos taco»",
     icon: Waypoints,
   },
   {
-    who: "Desarrollador de El Cortijo",
-    pain: "Paga la mitigación del IMIV (Ley 20.958). Quiere la obra que cumpla al menor costo.",
-    pick: "En el QR elige «Menos plata»",
-    icon: Building2,
-  },
-  {
-    who: "Municipio y vecinos de Conchalí",
-    pain: "Ocho meses de faena en la puerta: micros atrasadas, camiones y obreros en la calzada.",
+    who: "Administración de la obra",
+    pain: "Ocho meses de faena con tránsito vivo: micros, camiones y obreros en la calzada.",
     pick: "En el QR elige «Menos molestia en la obra»",
-    icon: Home,
+    icon: HardHat,
   },
   {
     who: "MOP · Seremi de Transportes",
@@ -1051,7 +1051,7 @@ function DemoEnVivo() {
           </a>
         </BlurFade>
       </div>
-      <Source>Grabación real de nudocero.vercel.app en producción (celular del juez + pantalla), misma demanda en las 4 fases · sin cortes, 36 s</Source>
+      <Source>Grabación real de nudocero.vercel.app en producción (celular del juez + pantalla), misma demanda en las 4 fases · sin cortes, 38 s</Source>
     </Slide>
   );
 }
