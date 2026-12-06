@@ -1,0 +1,282 @@
+{
+ "generatedBy": "backend/scripts/harvest_calibration.py",
+ "scenario": "preset1 (misma demanda en todos los presets), fase base, seed 42",
+ "realData": {
+  "diptico": {
+   "url": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/10/Diptico_VNE_2026_08.pdf",
+   "monthlyTransactionsAug2026": 26831290.0,
+   "byCategory": {
+    "C1": 23047269.0,
+    "C2": 2246911.0,
+    "C3": 1068212.0,
+    "C4": 468898.0
+   },
+   "gantryPctAug2026": {
+    "P15": 5.46,
+    "P13": 5.85,
+    "P11": 6.44,
+    "P8": 4.85,
+    "P6": 4.45,
+    "P4": 4.98,
+    "P2": 6.22,
+    "P1": 7.29,
+    "P3": 6.22,
+    "P5": 4.55,
+    "P7": 4.94,
+    "P9": 5.89,
+    "P10": 7.14,
+    "P12": 6.63,
+    "P14": 5.76,
+    "P17": 6.65,
+    "P16": 6.68
+   },
+   "gantryPctSource": "Gráfico 3, pág. 2 (etiquetas transcritas de la imagen)",
+   "imdVehPerDay": {
+    "P10": 61799,
+    "P11": 55740
+   },
+   "gantries": {
+    "P10": "Ruta 5 Norte – Pedro Fontova, sentido poniente→oriente (3 km)",
+    "P11": "Pedro Fontova – Ruta 5 Norte, sentido oriente→poniente (3 km)"
+   }
+  },
+  "heavySharePct": {
+   "2022": 13.1,
+   "2025": 12.29,
+   "2024": 12.0,
+   "2023": 12.2,
+   "2026-08": 12.36
+  },
+  "estraus2017AmVeqPerHour": "> 4500"
+ },
+ "model": {
+  "entryFlows": {
+   "vt_eb_w": {
+    "carsPerHour": 3746.0,
+    "trucksPerHour": 516.4,
+    "heavyPct": 12.12,
+    "pcePerHour": 5191.9
+   },
+   "vt_wb_e": {
+    "carsPerHour": 3600.0,
+    "trucksPerHour": 468.4,
+    "heavyPct": 11.51,
+    "pcePerHour": 4911.5
+   },
+   "r5_sb_in": {
+    "carsPerHour": 2840.0,
+    "trucksPerHour": 373.2,
+    "heavyPct": 11.61,
+    "pcePerHour": 3885.0
+   },
+   "ac_nb_in": {
+    "carsPerHour": 2544.0,
+    "trucksPerHour": 270.4,
+    "heavyPct": 9.61,
+    "pcePerHour": 3301.1
+   }
+  },
+  "servedVehPerHour": {
+   "vt_eb_w": 4216.0,
+   "vt_eb_nudo": 4211.7,
+   "vt_eb_e": 4138.5,
+   "vt_wb_e": 4021.5,
+   "vt_wb_nudo": 3989.6,
+   "vt_wb_w": 3946.7,
+   "cal_eb_w": 684.4,
+   "cal_eb_nudo": 763.3,
+   "cal_eb_e": 595.5,
+   "cal_wb_e": 604.8,
+   "cal_wb_nudo": 593.2,
+   "cal_wb_w": 584.0,
+   "r5_sb_in": 3154.3,
+   "r5_nb_out": 3558.2,
+   "ac_nb_in": 2790.4,
+   "ac_sb_out": 2276.5,
+   "ramp_vt_r5": 807.9,
+   "ramp_r5_vt": 834.8,
+   "ramp_ac_cal": 130.6,
+   "acc_in": 237.3,
+   "acc_out": 101.4,
+   "acc_yard": 216.9
+  },
+  "queuesMaxM": {
+   "vt_eb_w": 328,
+   "cal_eb_w": 1121,
+   "cal_eb_nudo": 218,
+   "acc_in": 161,
+   "acc_yard": 196
+  },
+  "capacity3LanesPcePerHour": 5400.0,
+  "pceTruck": 2.8
+ },
+ "rows": [
+  {
+   "id": "heavy_share_troncal_eb",
+   "variable": "% pesados en troncal Vespucio → oriente (entrada vt_eb_w)",
+   "model": 12.12,
+   "real": "12.0–13.1",
+   "realDetail": {
+    "2022": 13.1,
+    "2025": 12.29,
+    "2024": 12.0,
+    "2023": 12.2,
+    "2026-08": 12.36
+   },
+   "unit": "%",
+   "sources": [
+    "https://concesiones.mop.gob.cl/uploads/sites/4/2026/10/Diptico_VNE_2026_08.pdf",
+    "https://www.avn.cl/Content/AVN/pdfs/memorias/AVN_memoria_2022.pdf",
+    "https://www.avn.cl/Content/AVN/pdfs/memorias/AVN_memoria_2025.pdf"
+   ],
+   "diffPct": null,
+   "verdict": "dentro de rango",
+   "note": "Dato real = toda la concesión (17 pórticos), no por pórtico. Incluye buses en 'camiones y buses'."
+  },
+  {
+   "id": "heavy_share_troncal_wb",
+   "variable": "% pesados en troncal Vespucio → poniente (entrada vt_wb_e)",
+   "model": 11.51,
+   "real": "12.0–13.1",
+   "unit": "%",
+   "sources": [
+    "https://concesiones.mop.gob.cl/uploads/sites/4/2026/10/Diptico_VNE_2026_08.pdf"
+   ],
+   "diffPct": null,
+   "verdict": "levemente bajo (−0,5 a −1,6 pp)",
+   "note": "Mismo dato de concesión que la fila anterior."
+  },
+  {
+   "id": "troncal_eb_vs_p10",
+   "variable": "Flujo troncal → oriente, tramo Ruta 5 – Pedro Fontova (vt_eb_e)",
+   "model": 4138.5,
+   "modelUnit": "veh/h servidos en la hora punta AM",
+   "real": 61799,
+   "unit": "veh/día (IMD ago 2026, pórtico P10)",
+   "sources": [
+    "https://concesiones.mop.gob.cl/uploads/sites/4/2026/10/Diptico_VNE_2026_08.pdf"
+   ],
+   "diffPct": null,
+   "impliedPeakSharePct": 6.7,
+   "verdict": "consistente (conservador)",
+   "note": "No se pueden comparar directo (hora vs día). El modelo equivale a 6.7% del IMD de P10 en su hora punta. La capacidad de 3 pistas del modelo (5400 PCE/h ≈ 4433 veh/h con 12.1% pesados) queda bajo cualquier hora punta ≥ 7.2% del IMD: el tramo opera saturado, como dice la tarifa TS."
+  },
+  {
+   "id": "troncal_wb_vs_p11",
+   "variable": "Flujo troncal → poniente, tramo Pedro Fontova – Ruta 5 (vt_wb_e)",
+   "model": 4021.5,
+   "modelUnit": "veh/h servidos en la hora punta AM",
+   "real": 55740,
+   "unit": "veh/día (IMD ago 2026, pórtico P11)",
+   "sources": [
+    "https://concesiones.mop.gob.cl/uploads/sites/4/2026/10/Diptico_VNE_2026_08.pdf"
+   ],
+   "diffPct": null,
+   "impliedPeakSharePct": 7.21,
+   "verdict": "consistente",
+   "note": "El modelo equivale a 7.2% del IMD de P11."
+  },
+  {
+   "id": "direction_ratio",
+   "variable": "Razón de flujos oriente/poniente en el tramo de El Cortijo",
+   "model": 1.029,
+   "real": 1.109,
+   "unit": "x",
+   "sources": [
+    "https://concesiones.mop.gob.cl/uploads/sites/4/2026/10/Diptico_VNE_2026_08.pdf"
+   ],
+   "diffPct": -7.2,
+   "verdict": "dentro de rango (±10%)",
+   "note": "Real = día completo (ambas puntas); modelo = punta AM. Mismo sentido dominante (→ oriente)."
+  },
+  {
+   "id": "saturation_pattern",
+   "variable": "Dónde está la saturación en punta AM",
+   "model": {
+    "queuesM": {
+     "vt_eb_w": 328,
+     "cal_eb_w": 1121,
+     "cal_eb_nudo": 218,
+     "acc_in": 161,
+     "acc_yard": 196
+    },
+    "troncalWbQueue": "ninguna"
+   },
+   "real": {
+    "P10 (→ oriente)": "Tarifa de Saturación (TS) laboral 08:00–09:00; TBP 07:30–08:00, 09:00–09:30, 17:30–20:00",
+    "P11 (→ poniente)": "sin TS; TBP laboral 07:30–09:00 y 17:30–19:00"
+   },
+   "unit": "cualitativo",
+   "sources": [
+    "https://concesiones.mop.gob.cl/uploads/sites/4/2026/10/Diptico_VNE_2026_08.pdf",
+    "https://www.avn.cl/Content/AVN/pdfs/memorias/AVN_memoria_2025.pdf"
+   ],
+   "diffPct": null,
+   "verdict": "coincide",
+   "note": "Definición contractual (BALI art. 1.14.1, citada en memoria AVN 2025): 'TS : Tarifa máxima en periodo punta, aplicable en condiciones de congestión de la vía'. El único sentido del tramo de El Cortijo con TS es justo el que el modelo muestra con cola (→ oriente)."
+  },
+  {
+   "id": "troncal_vs_estraus",
+   "variable": "Carga troncal Vespucio (demanda de entrada, PCE/h)",
+   "model": {
+    "eb": 5191.9,
+    "wb": 4911.5
+   },
+   "real": "> 4500",
+   "unit": "veq/h (ESTRAUS SECTRA BASE_AM_17, punta mañana 2017)",
+   "sources": [
+    "https://conchali.cl/wp-content/uploads/2026/04/PRCC_Estudio-Capacidad-Vial-Mar26-3.pdf"
+   ],
+   "diffPct": null,
+   "verdict": "dentro de rango",
+   "note": "ESTRAUS es un modelo, no un conteo; da cota inferior, sin sentido explícito."
+  },
+  {
+   "id": "ruta5_vs_estraus",
+   "variable": "Carga Autopista Central / Ruta 5 (demanda de entrada, PCE/h)",
+   "model": {
+    "r5_sb_in": 3885.0,
+    "ac_nb_in": 3301.1,
+    "ac_sb_out_servedVehH": 2276.5
+   },
+   "real": "> 4500",
+   "unit": "veq/h (ESTRAUS 2017) + diagnóstico EAE 2024",
+   "sources": [
+    "https://conchali.cl/wp-content/uploads/2026/04/PRCC_Estudio-Capacidad-Vial-Mar26-3.pdf",
+    "https://eae.mma.gob.cl/storage/documents/02_IAC%20PS_El%20Cortijo_Conchal%C3%AD.pdf.pdf"
+   ],
+   "diffPct": {
+    "r5_sb_in": -13.7,
+    "ac_nb_in": -26.6
+   },
+   "verdict": "fuera de rango (bajo)",
+   "note": "EAE MINVU 2024: 'el nivel de flujo es tal que supera su capacidad, aumentando los tiempos en desplazamiento considerablemente.'. En el modelo la Ruta 5 opera a 54% (→ sur) y 46% (→ norte) de su capacidad de 4 pistas."
+  }
+ ],
+ "noPublicData": [
+  {
+   "variable": "demand.carsPerHour / trucksPerHour (2.400 / 380) del nudo y sourceShare*",
+   "why": "Ningún conteo público del acceso a El Cortijo ni de la caletera. Pedir a Patagónica registro de portería por hora."
+  },
+  {
+   "variable": "backgroundCarsPerHour.cal_eb_w / cal_wb_e (caletera)",
+   "why": "Los pórticos de AVN están sobre la troncal; la caletera no se cobra ni se publica."
+  },
+  {
+   "variable": "physics.yardCapacityPcePerSec (portería 0,085 PCE/s)",
+   "why": "Sin dato público; es el supuesto del que más depende la bahía."
+  },
+  {
+   "variable": "Velocidades / tiempos de viaje del corredor (UOCT, TomTom)",
+   "why": "TomTom publica solo agregado de ciudad; UOCT no publica Vespucio Norte por tramo. Lo más cercano es la tarifa TS (proxy de congestión)."
+  },
+  {
+   "variable": "Plan Nacional de Censos (PNCV, Vialidad)",
+   "why": "Sin estaciones en la red urbana concesionada: la más cercana (13-141 Lampa, 13-143 Lampa) está a >10 km en caminos rurales. Consulta: https://rest-sit.mop.gob.cl/arcgis/rest/services/VIALIDAD/Plan_Nacional_de_Censos/MapServer/0/query (envolvente -70,85/-33,45/-70,55/-33,20)."
+  },
+  {
+   "variable": "Aforos IMIV/EIA del sector",
+   "why": "El EAE del Plan Seccional El Cortijo (2024) solo trae diagnóstico cualitativo; no hay IMIV/EIA público con aforos del acceso."
+  }
+ ]
+}

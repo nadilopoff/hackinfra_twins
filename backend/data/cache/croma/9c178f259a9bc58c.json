@@ -1,0 +1,94 @@
+{
+ "cachedAt": "2026-12-06T09:13:05.501410+00:00",
+ "payload": {
+  "path": "/global/web-search/v1",
+  "payload": {
+   "query": "TomTom velocidad Vespucio Norte Santiago hora punta",
+   "limit": 8
+  }
+ },
+ "value": {
+  "results": [
+   {
+    "url": "https://www.tomtom.com/traffic-index/city/santiago/",
+    "title": "Santiago traffic report | TomTom Traffic Index",
+    "published_at": null,
+    "author": null,
+    "highlights": [
+     "Santiago traffic report | TomTom Traffic Index\n\nSantiago, Chile\n\n### Traffic conditions\n\nAll days\n\n24/7\n\nMorning rush hour\n\nEvening rush hour\n\n## Santiago traffic in 2025\n\nCongestion levels, travel times and speeds are based on worldwide trip data spanning more than 3.65 trillion km. Across the year, it was anonymously collected from drivers within the larger metropolitan area (\"metro\") and central city area (\"city\") throughout the complete road network — including fast roads and highways crossing this area.\n\nCity Metro\n\nAverage congestion level\n\n52.4% 2.7 pp higher than in 2024\n\nAverage distance driven in 15 min\n\n6.3 km 0.2 km less than in 2024\n\nHighway trip ratio\n\n35.1% 0.1 pp lower than in 2024\n\nAverage speed on highways\n\n65.3 km/h 1.3 km/h slower than in 2024\n\nWorst day to travel in 2025 May 8, Thursday\n\n86%\n\nAverage congestion level\n\n167%\n\nCongestion level at 6pm\n\n3.3 km\n\nDistance driven in 15 min at 6pm\n\nAverage travel time for a 10 km drive\n\n23 min 54 s 39 s more than in 2024\n\nAverage speed during rush hour\n\n18.5 km/h 1 km/h slower than in 2024\n\nMonthly congestion levels\n\n2025\n\n## How busy did Santiago get during rush hour?\n\nLet's take a look at the details, such as average speed and the extra time spent idling in traffic.\n\nDistance 10 km\n\n1 km 50 km\n\nCity Metro\n\nMorning rush hour\n\nTime taken to travel 10 km 30 min 9 s\n\n91.5% Average congestion level\n\n19.9 km/h Average speed\n\nEvening rush hour\n\nTime taken to travel 10 km 34 min 53 s\n\n110.6% Average congestion level\n\n17.2 km/h Average speed\n\nTime lost due to traffic in rush hour in 2025\n\n125 hours = 5 days, 5 hours\n\n8 hours 56 min more than in 2024.\n\nDriving patterns in Santiago\n\nWhat was it like to travel at different times throughout the week?\n\nDistance 10 km\n\n1 km 50 km\n\nCity Metro\n\nTravel time Congestion level Speed\n\nTue\n\nFri\n\n...\n\n08:00am\n\n31 min 20 s 31 min\n\n30 min 40 s 31 min\n\n30 min 40 s 31 min\n\n26 min 40 s 27 min\n\n26 min 30 s 27 min\n\n28 min 30 s 29 min\n\n27 min 50 s 28 min\n\n24 min 40 s 25 min\n\n25 min 50 s 26 min\n\n25 min 50 s 26 min\n\n24 min 30 s 25 min\n\n17 min 50 s 18 min\n\n23 min 50 s 24 min\n\n25 min 30 s 26 min\n\n25 min 10 s 25 min\n\n25 min 40 s 26 min\n\n25 min 10 s 25 min\n\n22 min 20 s 22 min\n\n18 min 10 s 18 min\n\n24 min 10 s 24 min\n\n25 min 40 s 26 min\n\n25 min 40 s 26 min\n\n25 min 40 s 26 min\n\n26 min 10 s 26 min\n\n23 min 40 s 24 min\n\n18 min 50 s 19 min\n\n24 min 10 s 24 min\n\n25 min 30 s 26 min\n\n26 min 26 min\n\n26 min 26 min\n\n27 min 30 s 28 min\n\n24 min 50 s 25 min\n\n19 min 30 s 20 min\n\n02:00pm\n\n23 min 20 s 23 min\n\n24 min 10 s 24 min\n\n24 min 40 s 25 min\n\n24 min 50 s 25 min\n\n27 min 50 s 28 min\n\n23 min 40 s 24 min\n\n19 min 19 min\n\n23 min 20 s 23 min\n\n24 min 10 s 24 min\n\n24 min 10 s 24 min\n\n24 min 30 s 25 min\n\n28 min 20 s 28 min\n\n21 min 30 s 22 min\n\n18 min 40 s 19 min\n\n04:00pm\n\n24 min 10 s 24 min\n\n25 min 20 s 25 min\n\n25 min 25 min\n\n26 min 10 s 26 min\n\n32 min 30 s 33 min\n\n20 min 40 s 21 min\n\n18 min 30 s 19 min\n\n28 min 40 s 29 min\n\n30 min 20 s 30 min\n\n29 min 50 s 30 min\n\n31 min 20 s 31 min\n\n34 min 50 s 35 min\n\n20 min 40 s 21 min\n\n18 min 40 s 19 min\n\n06:00pm\n\n33 min 50 s 34 min\n\n36 min 10 s 36 min\n\n36 min 36 min\n\n36 min 50 s 37 min\n\n31 min 31 min\n\n20 min 40 s 21 min\n\n18 min 50 s 19 min\n\n26 min 50 s 27 min\n\n29 min 20 s 29 min\n\n29 min 30 s 30 min\n\n30 min 10 s 30 min\n\n25 min 10 s 25 min\n\n21 min 21 min\n\n19 min 20 s 19 min\n\n08:00pm\n\n21 min 20 s 21 min\n\n22 min 20 s 22 min\n\n22 min 40 s 23 min\n\n23 min 20 s 23 min\n\n23 min 23 min\n\n21 min 10 s 21 min\n\n19 min 30 s 20 min\n\n20 min 20 min\n\n20 min 30 s 21 min\n\n20 min 50 s 21 min\n\n21 min 21 min\n\n21 min 50 s 22 min\n\n20 min 20 s 20 min\n\n19 min 19 min\n\n10:00pm\n\n19 min 19 min\n\n19 min 30 s 20 min\n\n19 min 40 s 20 min\n\n19 min 50 s 20 min\n\n20 min 50 s 21 min\n\n19 min 50 s 20 min\n\n18 min 10 s 18 min\n\n18 min 30 s 19 min\n\n18 min 50 s 19 min\n\n19 min 30 s 20 min\n\n19 min 30 s 20 min\n\n20 min 20 s 20 min\n\n19 min 50 s 20 min\n\n17 min 50 s 18 min\n\n...\n\nLive traffic\n\nSantiago, Chile\n\nTravel times and speeds are based on trip data anonymously collected from drivers within the larger metropolitan area (“metro”) throughout the complete road network — including fast roads and highways crossing this area.\n\nDistance driven in 15 min NaN km\n\nSpeed NaN km/h NaN km/h below what's usual at this time\n\nCongestion level NaN% NaN pp below what's usual at this time\n\nTraffic jams\n\nTotal count\n\nNaN km\n\nTotal length\n\nLast update Local time 11:14pm"
+    ],
+    "score": null
+   },
+   {
+    "url": "https://revistaemprende.cl/congestion-vehicular-santiago-2025/",
+    "title": "Congestión vehicular: santiaguinos perdieron 5 días y 5 horas en 2025",
+    "published_at": "2026-02-11T09:00:00.000Z",
+    "author": "Equipo Editorial",
+    "highlights": [
+     "Por Equipo Editorial 11 de febrero de 2026 · 3 min de lectura\n\n...\n\nDe acuerdo con el índice internacional de tráfico TomTom Traffic Index, la congestión vehicular en la capital chilena provoca que los conductores demoren un promedio de casi 24 minutos en recorrer una distancia de 10 kilómetros, 39 segundos más que en 2024. Este tiempo alcanza los casi 35 minutos en hora punta durante las tardes.\n\n...\n\nTom ... Traffic ... los estudios ... que ... ón ... y\n\n...\n\nSi bien, estas cifras ... posicionan a la ... chilena ... las ciudades con mayor congest ... ub ... el ... 69 ... 500 analizadas alrededor del mundo ... sí representan un desafío creciente para la movilidad urbana, la logística de última milla y el desarrollo del comercio electrónico en la región. La medición arrojó que los conductores demoran un promedio de 23 minutos y 54 segundos en recorrer una distancia de 10 kilómetros, 39 segundos más que en 2024. Sin embargo, este tiempo aumenta a 30 minutos y 9 segundos en hora punta durante la mañana y 34 minutos y 53 segundos en hora punta durante las tardes, con velocidades promedio de 19.9 km/h y 17.2 km/h respectivamente."
+    ],
+    "score": null
+   },
+   {
+    "url": "https://www.tomtom.com/products/traffic-stats/",
+    "title": "Traffic Data & Traffic Stats | TomTom",
+    "published_at": null,
+    "author": null,
+    "highlights": [
+     "# Traffic Stats\n\nWhere are roads congested? How did a new road or road layout impact travel times? Get the insights you need to understand, predict and reduce traffic with TomTom Traffic Stats: our road network analysis tool that’s available online via the TomTom MOVE or API.\n\n## Instant access to travel times and speed insights\n\nTomTom Traffic Stats gives you direct access to the industry’s largest historical road traffic database. With deep insight into road speeds, travel times and traffic density, you can identify mobility pain points, assess the impact of road network changes, improve traffic management and much more.\n\n...\n\n### Data-rich reports, ready in minutes\n\nCreate customized queries for specific routes or entire areas and explore the results through interactive maps and charts. Most reports are available to view or download in minutes, with even the most complicated queries taking less than 4 hours to complete.\n\n### Multiple formats available on demand\n\nAvailable 24/7, Traffic Stats lets you access powerful traffic insights whenever you need them. With data formats including Shape, Json and Excel, choose the format that works best for you.\n\n### Analyze traffic accross every road segment\n\nTraffic Stats provides key insights like average and median speeds, speed limits, road types, travel times and sample sizes that inform data-driven decisions across entire road networks in over 70 countries.\n\n...\n\n### Ready to get started? \n\nAccess TomTom Traffic Stats with the method that best suits your needs: via our MOVE portal, through batch delivery or with APIs.\n\nTomTom MOVE Create custom reports\n\nNo development resources? No problem. Our web portal provides reports with ready-to-use data visualizations, which you can download for your own custom analysis.\n\nBatch delivery Analyze at scale\n\nThis method delivers the MOVE portal’s hourly traffic metrics packaged as files for large areas, extended time periods and seamless integration into analytics workflows. \n\nAPI Build it yourself\n\nWant to integrate traffic intelligence directly into your applications and analytics platforms? Introduce your dev team to our APIs."
+    ],
+    "score": null
+   },
+   {
+    "url": "https://www.autofact.cl/blog/mi-auto/conduccion/congestionamiento-vehicular",
+    "title": "Congestionamiento vehicular en Chile: Causas, efectos y cómo enfrentarlo al manejar - Autofact",
+    "published_at": "2025-04-15T18:25:45.000Z",
+    "author": "Carla Vargas",
+    "highlights": [
+     "Escrito por Carla Vargas y actualizado por Julia Muñoz . \n\n16 de abril 2025\n\n...\n\n## ¿Cuáles son las horas pico de tráfico en Santiago y otras ciudades chilenas? \n\n*Imagen obtenida desde el sitio web de TomTom.\n\nOtro dato clave que revela TomTom Traffic Index es que las horas punta en Santiago, o las horas del taco, son de lunes a viernes de 7:00 a 9:00 y de 17:00 a 20:00. Lo que coincide con las horas punta del Metro de Santiago: de 07:00 a 08:59 y de 18:00 a 19:59, momento en que el pasaje sube de precio.\n\nEn otras ciudades de Chile, la hora punta es, más o menos, durante los mismos horarios, ya que casi todos los establecimientos educativos y jornadas laborales comienzan y terminan en el mismo horario.\n\n \n\n## ¿Cuáles son las zonas con más congestión vehicular en Santiago?\n\nLa Unidad Operativa de Control de Tránsito (UOCT) del Ministerio de Transportes compartió una radiografía de los puntos más críticos de congestión vehicular en la Región Metropolitana:\n\n- Tramo del Puente Lo Saldes en Vitacura.\n- Cruce de Alameda-Providencia.\n- Alameda.\n- Zona del Mall Costanera Center.\n- Perímetro de Paul Harris con San Franciso de Asís en Las Condes.\n- Vespucio con sentido Ruta 68.\n- Ruta 78 tramo Rinconada de Maipú."
+    ],
+    "score": null
+   },
+   {
+    "url": "https://www.concierto.cl/2017/03/mapa-muestra-tiempo-real-estado-del-trafico-santiago/",
+    "title": "Mapa muestra en tiempo real el estado del tráfico en Santiago — Radio Concierto Chile",
+    "published_at": "2017-03-06T19:57:25.000Z",
+    "author": "Equipo Concierto.cl",
+    "highlights": [
+     "- 06 Mar, 2017. 16:57 hrs\n\n...\n\nUn mapa interactivo, creado por el la plataforma TomTomCity, muestra en tiempo real el estado del tráfico en varias ciudades del mundo, entre ellas Santiago. Mediante información enviada por los dispositivos GPS de los vehículos, la aplicación muestra en colores el estado vial de las calles capitalinas:\n\nAsí, el verde muestra que el nivel de atochamiento es nulo, mientras que rojo es señal inequívoca de taco. El servicio funciona con distintas tonalidades, por lo que hay puntos medios como el amarillo y el naranjo."
+    ],
+    "score": null
+   },
+   {
+    "url": "https://concesiones.mop.gob.cl/uploads/sites/4/2026/01/VESPUCIO-NORTE.pdf",
+    "title": "Categoría 1 y 4=motos, autos y camionetas Categoría 2= buses y camiones Categoría 3= camiones con remolque",
+    "published_at": null,
+    "author": null,
+    "highlights": [
+     "El Salto - Recoleta Recoleta - Pedro Fontova Pedro Fontova - Ruta 5 Norte Ruta 5 Norte - Condell Condell - Costanera Norte Costanera Norte - Ruta 68 Ruta 68 - Los Mares Los Mares - Ruta 78\n\nSENTIDO ORIENTE - PONIENTE\n\n...\n\nPEAJE CATEGORÍA 1 Y 4 PEAJE CATEGORÍA 2 PEAJE CATEGORÍA 3 HORARIO TARIFA BASE PUNTA (TBP)\n\nTRAMO CALLES DE REFERENCIA LONGITUD ASOC. KM. LABORAL LABORAL TBP TBP TBP TS TS\n\nPÓRTICO SÁBADOS Y FESTIVOS\n\n...\n\n#### Tarifas entre el 1 de enero y el 31 de diciembre de 2026, ambos días inclusive.\n\n## AUTOPISTA VESPUCIO NORTE\n\nTBFP : Tarifa Base Fuera de Punta TBP : Tarifa Base Punta TS : Tarifa Saturación\n\n...\n\n07:30 - 09:00 \n07:30 - 09:30 \n07:30 - 09:30 \n- \n- \n- \n17:30 - 18:30 \n17:30 - 18:30\n\n...\n\n-\n\n...\n\n15:30 - 16:30 \n15:30 - 17:30 \n15:30 - 17:30 \n19:00 - 22:00 \n19:00 - 22:00 \n17:30 a 19:00\n\n...\n\n17:30 - 18:30 \n19:30 - 20:00"
+    ],
+    "score": null
+   },
+   {
+    "url": "https://www.encancha.cl/enlahora/movilidad/2024/3/3/la-hora-del-taco-estas-son-las-calles-donde-se-produce-mayor-trafico-en-santiago-229805.html",
+    "title": "La hora del taco: Estas son las calles donde se produce mayor tráfico en Santiago | En Cancha",
+    "published_at": "2024-03-03T17:20:28.000Z",
+    "author": "Carolina Araya",
+    "highlights": [
+     "# La hora del taco: Estas son las calles donde se produce mayor tráfico en Santiago\n\nSegún un estudio realizado por el Ministerio de Transportes, la mayor hora del taco se produce entre las 07:00 y 11:00 horas.\n\nCarolina Araya 03-03-2024 · 14:20 hs\n\nAnterior Siguiente\n\n1 / 2\n\nConoce las calles en la que más se produce taco en la Región Metropolitana.(JAVIER SALVO /ATONCHILE)\n\nEste lunes 4 de marzo es el denominado “ Súper Lunes” en el que salen miles de personas a sus trabajos o establecimientos educaciones usando el transporte público o su propio vehículo, lo que produce gran congestión en todo el país.\n\nPor eso, una investigación del Ministerio de Transportes (a través de la UOCT) y Waze, analizó el tráfico de los principales ejes troncales de Santiago, lo que reveló que zonas centro y nororiente de la capital concentran el 84% de la congestión crítica en horario punta de 7:30 hrs a 11:00 hrs y 17:00 a 21:00 hrs.\n\nA continuación, te presentamos las calles y comunas en las cuáles se genera más congestión vehicular en la Región Metropolitana.\n\nConoce si tu comuna tendrá mucho taco vehicular. — JUAN EDUARDO LOPEZ/ATON CHILE\n\n## ¿Cuáles son las calles que tienen mayor congestión vehicular en Santiago?\n\nConoce acá cuáles serán las calles y las comunas más transcurridas este lunes:\n\nSector Oriente\n\n- En Vitacura, Las Condes, La Reina y Ñuñoa, Eje Américo Vespucio Oriente entre Puente Centenario y Eduardo Castillo Velasco.\n- En Las Condes, Manquehue entre Colón y Presidente Riesco.\n\n...\n\nSector Norte\n\n- En Huechuraba, Pedro Fontova al sur entre Guanaco Norte y Américo Vespucio.\n- En Quilicura, San Martín al sur entre Manuel Antonio Matta y Américo Vespucio.\n- En Quilicura, Caletera Américo Vespucio al oriente entre Lo Echevers y San Martín.\n- En Recoleta, Avenida El Salto entre Américo Vespucio y Arzobispo Valdivieso.\n- En Huechuraba, Avenida Américo Vespucio al poniente entre Puente Centenario y Avenida El Salto.\n- En Quilicura y Conchalí, Avenida Américo Vespucio con Avenida Independencia."
+    ],
+    "score": null
+   },
+   {
+    "url": "https://concesiones.mop.gob.cl/automovilistas-adelantan-viajes-en-hora-punta-manana-y-reducen-congestiones/",
+    "title": "Automovilistas adelantan viajes en hora punta mañana y reducen congestiones | Dirección General de Concesiones",
+    "published_at": null,
+    "author": null,
+    "highlights": [
+     "El ministro De Solminihac destacó que los conductores de autopistas urbanas adelantaron sus horarios de salida, lo que contribuyó a mejorar los tiempos de desplazamiento vehicular. En un 18% promedio aumentaron los flujos de las autopistas urbanas este “súper lunes”.\n\nFecha: lunes, Mar 07\n\nEn la sala de control de Costanera Norte, el ministro de Obras Públicas, Hernán de Solminihac, verificó desde las 7 horas de hoy el funcionamiento de las autopistas urbanas ante el aumento de flujo estimado a para este primer lunes de marzo. De Solminihac informó que desde las 7.15 horas las autopistas comenzaron a registrar un mayor tráfico, a diferencia de lo acontecido el año pasado, cuando la mayoría salió desde las 7.30 horas en adelante. Esto contribuyó a que las velocidades promedio, hasta las 8 horas, fueran entre 60 y 80 kilómetros por hora. Sin embargo, precisó la autoridad, entre 8 y 9 horas comenzaron a identificarse puntos críticos de congestión con velocidades promedio de 35 a 40 kilómetros por hora. En la Autopista Central los puntos fueron en Departamental, Santa Isabel y Santo Domingo, en dirección al centro. En la concesión Costanera Norte, en tanto, los lugares afectados correspondieron a Kennedy con Vespucio, Kennedy con la rotonda Pérez Zujovic, Lo Saldes y en la conexión con la Ruta 5 hacia el centro. “En forma preliminar, el MOP hace un positivo balance de este ‘súper lunes’ y destaca la planificación que tuvieron los automovilistas en adelantar de 10 a 15 minutos sus horarios de salida, lo que ayudó a desconcentrar las congestiones que habitualmente se producían entre las 7.30 y 8 horas”, destacó el secretario de Estado. Con el propósito de mejorar los tiempos de circulación, el ministro De Solminihac insistió en recomendar a los automovilistas que adelanten o retrasen sus viajes, en la medida de lo posible, en los horarios de mayor congestión, de modo que estos períodos no sean tan concentrados. ... Cabe recordar que el MOP informó, el jueves pasado, de 14 puntos críticos en las autopistas urbanas y que los principales sectores correspondían a las zonas que están dentro de las autopistas Costanera Norte y Autopista Central, que son las que tienen un gran efecto sobre el flujo de la capital, dado que se comunican directamente con el centro."
+    ],
+    "score": null
+   }
+  ]
+ }
+}
