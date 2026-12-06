@@ -130,8 +130,7 @@ export function HoyVsNud0() {
         Hoy, meses o años para decidir. <span className="text-indigoBrand-light">Con nud0, antes del estudio, una primera respuesta en minutos.</span>
       </Title>
       <Body>
-        Una mitigación vial pasa por estudio, revisión y, si toca una autopista concesionada, un decreto. Nadie mide lo que cuesta la obra mientras
-        se construye. nud0 no acorta el trámite: llega antes, para que el estudio y la decisión partan por la alternativa correcta.
+        Trámites y decretos toman meses o años sin medir la fase de obra. nud0 llega antes para enfocar el estudio desde el primer día.
       </Body>
 
       <div className="mt-10 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
@@ -491,7 +490,7 @@ export function PorDentro() {
         Un sistema real, <span className="text-indigoBrand-light">no una capa encima.</span>
       </Title>
       <Body>
-        Cada cifra de la demo sale de este motor. El lenguaje natural solo explica: no puede poner números que el motor no calculó.
+        Cada cifra sale del motor físico. El LLM solo redacta — nunca inventa números.
       </Body>
 
       <BlurFade delay={0.2} className="mt-10">

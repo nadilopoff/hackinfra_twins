@@ -13,11 +13,25 @@ import {
   NetworkLandmark,
 } from "@/types/contract";
 
-interface CameraState {
+export interface CameraState {
   center: [number, number];
   zoom: number;
   bearing: number;
   pitch: number;
+}
+
+/** Imperative camera sync bus between split-screen maps (zero React re-renders during drag/zoom). */
+export class CameraSyncBus {
+  private listeners = new Set<(cam: CameraState, sender: symbol) => void>();
+  subscribe(fn: (cam: CameraState, sender: symbol) => void): () => void {
+    this.listeners.add(fn);
+    return () => {
+      this.listeners.delete(fn);
+    };
+  }
+  emit(cam: CameraState, sender: symbol): void {
+    this.listeners.forEach((fn) => fn(cam, sender));
+  }
 }
 
 interface TrafficMapCanvasProps {
@@ -30,6 +44,7 @@ interface TrafficMapCanvasProps {
   playbackSpeed: number;
   syncedCamera?: CameraState | null;
   onCameraMove?: (cam: CameraState) => void;
+  cameraBus?: CameraSyncBus | null;
   compact?: boolean;
   projectorMode?: boolean;
   showLegend?: boolean;
@@ -606,6 +621,7 @@ export function TrafficMapCanvas({
   playbackSpeed,
   syncedCamera,
   onCameraMove,
+  cameraBus = null,
   compact = false,
   projectorMode = false,
   showLegend = true,
@@ -618,9 +634,13 @@ export function TrafficMapCanvas({
   const mallMarkerRef = useRef<maplibregl.Marker | null>(null);
   const readyRef = useRef(false);
   const syncingRef = useRef(false);
+  const isCameraMovingRef = useRef(false);
+  const instanceIdRef = useRef<symbol>(Symbol("traffic-map"));
   const phaseRef = useRef(0);
   const lastEmittedCameraRef = useRef<CameraState | null>(null);
   const onCameraMoveRef = useRef(onCameraMove);
+  const cameraBusRef = useRef(cameraBus);
+  cameraBusRef.current = cameraBus;
   const edgeStatesRef = useRef(edgeStates);
   const playingRef = useRef(isPlaying);
   const speedRef = useRef(playbackSpeed);
@@ -673,6 +693,32 @@ export function TrafficMapCanvas({
     });
 
     mapRef.current = map;
+
+    map.scrollZoom.setWheelZoomRate(1 / 260);
+    map.scrollZoom.setZoomRate(1 / 90);
+
+    const onStartMove = () => {
+      isCameraMovingRef.current = true;
+    };
+    const onEndMove = () => {
+      isCameraMovingRef.current = false;
+    };
+    map.on("movestart", onStartMove);
+    map.on("zoomstart", onStartMove);
+    map.on("moveend", onEndMove);
+    map.on("zoomend", onEndMove);
+
+    let resizeRaf = 0;
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            if (resizeRaf) cancelAnimationFrame(resizeRaf);
+            resizeRaf = requestAnimationFrame(() => {
+              if (mapRef.current) mapRef.current.resize();
+            });
+          })
+        : null;
+    if (ro && containerRef.current) ro.observe(containerRef.current);
 
     map.on("load", () => {
       readyRef.current = true;
@@ -1086,8 +1132,9 @@ export function TrafficMapCanvas({
         }
       }
 
+      const bus = cameraBusRef.current;
       const cb = onCameraMoveRef.current;
-      if (syncingRef.current || !cb) return;
+      if (syncingRef.current || (!bus && !cb)) return;
       const c = map.getCenter();
       const nextCam: CameraState = {
         center: [c.lng, c.lat],
@@ -1096,11 +1143,18 @@ export function TrafficMapCanvas({
         pitch: map.getPitch(),
       };
       lastEmittedCameraRef.current = nextCam;
-      cb(nextCam);
+      if (bus) {
+        bus.emit(nextCam, instanceIdRef.current);
+      } else if (cb) {
+        cb(nextCam);
+      }
     });
 
     return () => {
       readyRef.current = false;
+      isCameraMovingRef.current = false;
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      ro?.disconnect();
       navControlRef.current = null;
       for (const m of markersRef.current) m.remove();
       markersRef.current = [];
@@ -1189,7 +1243,29 @@ export function TrafficMapCanvas({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [pinnedRoad, infoTarget]);
 
-  // Sync camera from peer split-screen map
+  // Sync camera from peer split-screen map via imperative bus (zero React re-renders)
+  useEffect(() => {
+    if (!cameraBus) return;
+    return cameraBus.subscribe((nextCam, sender) => {
+      if (sender === instanceIdRef.current) return;
+      const map = mapRef.current;
+      if (!map) return;
+      syncingRef.current = true;
+      map.jumpTo({
+        center: nextCam.center,
+        zoom: nextCam.zoom,
+        bearing: nextCam.bearing,
+        pitch: nextCam.pitch,
+      });
+      if (pinnedRoadRef.current) {
+        const pt = map.project(pinnedRoadRef.current.lngLat);
+        setPinnedRoad((prev) => (prev ? { ...prev, x: pt.x, y: pt.y } : null));
+      }
+      syncingRef.current = false;
+    });
+  }, [cameraBus]);
+
+  // Sync camera from explicit imperative command (e.g. JudgeMoment zoom)
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !syncedCamera || syncedCamera === lastEmittedCameraRef.current) return;
@@ -1279,23 +1355,27 @@ export function TrafficMapCanvas({
     };
   }, [networkSignature, network.center, network.zoom, compact]);
 
-  // Smooth 30-60fps particle animation loop
+  // Throttled ~20fps particle animation loop, paused during active pan/zoom for 60fps camera fluidity
   useEffect(() => {
     let rafId = 0;
     let lastTs = performance.now();
+    let lastPush = 0;
 
     const tick = (now: number) => {
       const dt = Math.min(0.1, (now - lastTs) / 1000);
       lastTs = now;
 
-      if (playingRef.current) {
+      if (playingRef.current && !isCameraMovingRef.current && !document.hidden) {
         phaseRef.current = (phaseRef.current + dt * 0.14 * speedRef.current) % 1;
-        const map = mapRef.current;
-        if (map && readyRef.current) {
-          const vSrc = map.getSource("vehicles") as maplibregl.GeoJSONSource | undefined;
-          if (vSrc) {
-            const stateMap = new Map(edgeStatesRef.current.map((e) => [e.edgeId, e]));
-            vSrc.setData(buildVehiclesGeoJSON(networkRef.current.edges, stateMap, phaseRef.current));
+        if (now - lastPush >= 50) {
+          lastPush = now;
+          const map = mapRef.current;
+          if (map && readyRef.current) {
+            const vSrc = map.getSource("vehicles") as maplibregl.GeoJSONSource | undefined;
+            if (vSrc) {
+              const stateMap = new Map(edgeStatesRef.current.map((e) => [e.edgeId, e]));
+              vSrc.setData(buildVehiclesGeoJSON(networkRef.current.edges, stateMap, phaseRef.current));
+            }
           }
         }
       }
@@ -1311,10 +1391,12 @@ export function TrafficMapCanvas({
     if (!map) return;
     const go3D = map.getPitch() < 15;
     setIs3DView(go3D);
+    map.stop();
     map.easeTo({
       pitch: go3D ? PITCH_3D : PITCH_2D,
       bearing: go3D ? DEFAULT_BEARING : 0,
-      duration: 520,
+      duration: 460,
+      easing: (t) => 1 - Math.pow(1 - t, 3),
     });
   }, []);
 
@@ -1323,12 +1405,14 @@ export function TrafficMapCanvas({
     if (!map) return;
     setHoveredRoad(null);
     const keep2D = map.getPitch() < 15;
+    map.stop();
     map.easeTo({
       center: network.center,
       zoom: compact ? network.zoom - 0.35 : network.zoom,
       bearing: keep2D ? 0 : DEFAULT_BEARING,
       pitch: keep2D ? PITCH_2D : DEFAULT_PITCH,
-      duration: 500,
+      duration: 480,
+      easing: (t) => 1 - Math.pow(1 - t, 3),
     });
   }, [network.center, network.zoom, compact]);
 

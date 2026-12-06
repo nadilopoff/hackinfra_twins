@@ -38,7 +38,7 @@ export function Slide({
   inner?: string;
 }) {
   return (
-    <section id={id} data-slide className={cn("relative flex min-h-screen items-center py-24 sm:py-28", className)}>
+    <section id={id} data-slide className={cn("relative flex min-h-[82vh] items-center py-16 sm:py-20", className)}>
       <div className={cn("mx-auto w-full max-w-6xl px-4 sm:px-8 md:pr-20", inner)}>{children}</div>
     </section>
   );

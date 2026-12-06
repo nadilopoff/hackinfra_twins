@@ -275,7 +275,7 @@ export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onC
                   </div>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-3">
-                  <Big value={fmtPct(w.postDelayDeltaPct)} label="demora de la red vs hoy" tone="text-[#35c98a]" />
+                  <Big value={fmtPct(w.postDelayDeltaPct)} label="atraso prom. / vehículo vs hoy" tone="text-[#35c98a]" />
                   <Big
                     value={w.roadWorks ? fmtPct(w.worksDelayDeltaPct) : "0%"}
                     label={w.roadWorks ? "demora mientras se construye" : "sin obra vial: no cierra pistas"}
@@ -320,7 +320,7 @@ export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onC
             <div className="mt-5 grid grid-cols-1 gap-3">
               <Big
                 value={`${fmtSec(s.baseAvgDelaySec)} → ${fmtSec(s.avgDelaySec)}`}
-                label="demora media por vehículo"
+                label="atraso promedio por vehículo al cruzar el sector"
                 tone="text-[#f7f7f9]"
               />
               <div className="grid grid-cols-2 gap-3">

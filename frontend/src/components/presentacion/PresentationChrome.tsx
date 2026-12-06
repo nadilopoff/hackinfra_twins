@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Moon, Sun } from "lucide-react";
 import { Nud0Logo } from "@/components/Nud0Logo";
 import { ScrollProgress } from "./ui/ScrollProgress";
 import { scrollToY } from "./lenisStore";
@@ -38,7 +38,23 @@ function toggleFullscreen() {
 /** Barra superior, barra de progreso, índice de puntos y navegación por teclado. */
 export function PresentationChrome({ slides, escenario = false }: { slides: SlideMeta[]; escenario?: boolean }) {
   const [active, setActive] = useState(0);
+  const [lightTheme, setLightTheme] = useState(false);
   const activeRef = useRef(0);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    setLightTheme(document.documentElement.dataset.projector === "true");
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setLightTheme((prev) => {
+      const next = !prev;
+      if (typeof document !== "undefined") {
+        document.documentElement.dataset.projector = next ? "true" : "false";
+      }
+      return next;
+    });
+  }, []);
 
   const getTops = useCallback(() => {
     return slides.map((s) => {
@@ -147,12 +163,21 @@ export function PresentationChrome({ slides, escenario = false }: { slides: Slid
   return (
     <>
       <ScrollProgress />
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-hairline bg-[color-mix(in_srgb,var(--canvas)_72%,transparent)] backdrop-blur-md">
+      <header className="glass-chrome fixed inset-x-0 top-0 z-50 border-b border-hairline">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-8">
           <button type="button" onClick={() => goTo(0)} className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo-light)]" aria-label="Ir a la portada">
-            <Nud0Logo size="sm" />
+            <Nud0Logo tone={lightTheme ? "light" : "dark"} size="sm" />
           </button>
-          <div className="flex items-center gap-3 sm:gap-5">
+          <div className="flex items-center gap-2.5 sm:gap-4">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="pressable inline-flex h-8 w-8 items-center justify-center rounded-full border border-hairline-mid bg-side-lane text-ink-body transition-colors hover:border-[var(--indigo-light)] hover:text-ink"
+              aria-label={lightTheme ? "Cambiar a tema oscuro" : "Cambiar a tema claro"}
+              title={lightTheme ? "Cambiar a tema oscuro" : "Cambiar a tema claro"}
+            >
+              {lightTheme ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            </button>
             <Link
               href="/"
               className="group inline-flex items-center gap-1.5 rounded-full border border-hairline-mid px-3 py-1.5 text-xs font-medium text-ink-body transition-colors hover:border-[var(--indigo)] hover:text-ink sm:text-[13px]"

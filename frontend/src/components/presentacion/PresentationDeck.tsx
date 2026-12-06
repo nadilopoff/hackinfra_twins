@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useHydratedReducedMotion } from "./useHydratedReducedMotion";
-import { ArrowDown, Check, Moon, Truck, TrafficCone, Waypoints } from "lucide-react";
+import { ArrowDown, Bot, Check, Cpu, MessageSquare, Moon, QrCode, Scale, Sparkles, TrafficCone, Truck, Volume2, Waypoints, type LucideIcon } from "lucide-react";
 import { AmbientBackground } from "@/components/presentacion/AmbientBackground";
 import { LogoSwarm } from "@/components/presentacion/LogoSwarm";
 import { GraciasMosaic } from "@/components/presentacion/GraciasMosaic";
@@ -136,8 +136,8 @@ function Portada({ escenario = false }: { escenario?: boolean }) {
           </BlurFade>
           <BlurFade delay={0.58}>
             <p className="mt-5 max-w-xl text-pretty text-[clamp(0.98rem,1.25vw,1.12rem)] leading-relaxed text-ink-body">
-              Un gemelo digital que dice qué intervención conviene en cualquier nudo con congestión, cuánto cuesta mientras se construye
-              y cuándo empieza a rendir. <span className="text-ink">Caso piloto: El Cortijo, Conchalí.</span>
+              Simula obras viales antes de construirlas: mide el costo durante la faena y evita trasladar el taco.{" "}
+              <span className="text-ink">Piloto: El Cortijo, Conchalí.</span>
             </p>
           </BlurFade>
           <BlurFade delay={0.72} yOffset={6}>
@@ -257,7 +257,7 @@ function Piloto() {
               tone="vermilion"
               delay={0.1}
             />
-            <StatCard value={<N v={49} />} unit="s" label="demora media de la red por vehículo" delay={0.2} />
+            <StatCard value={<N v={49} />} unit="seg / veh" label="atraso promedio por vehículo al cruzar el sector" delay={0.2} />
           </div>
         </div>
       </div>
@@ -325,8 +325,7 @@ function Obra() {
       <Eyebrow>Mientras se construye</Eyebrow>
       <Title>La obra también le cuesta a la gente.</Title>
       <Body>
-        Una obra de día y sin plan cierra pistas en punta. El Plan de Refuerzo nud0 mueve la faena pesada a la noche, saca 35% de los
-        camiones de la punta y suma desvío temporal y semáforos de contingencia.
+        Sin plan, cerrar pistas en punta colapsa el sector. El Plan de Refuerzo nud0 concentra faenas de noche, retira 35% de camiones y coordina desvíos.
       </Body>
       <div className="mt-10 grid gap-4 md:grid-cols-2">
         <BlurFade delay={0.15} className="h-full">
@@ -392,8 +391,7 @@ function Terminado() {
             Menos demora, <span className="text-indigoBrand-light">sin mover el taco.</span>
           </Title>
           <Body>
-            Acceso, pista de desaceleración, bahía de camiones y semáforos adaptativos. Con la misma demanda, la demora de la red baja a menos de
-            la mitad sin trasladar el taco a otra calle.
+            Acceso, pista de desaceleración, bahía de camiones y semáforos adaptativos. El atraso baja a menos de la mitad sin mover el taco.
           </Body>
           <div className="mt-8 flex flex-wrap gap-2">
             {parts.map((p, i) => (
@@ -415,7 +413,7 @@ function Terminado() {
               </span>
               <span className="text-base text-ink-muted">s</span>
             </div>
-            <p className="mt-3 text-sm text-ink-body">demora media de la red por vehículo, misma demanda</p>
+            <p className="mt-3 text-sm text-ink-body">atraso promedio por vehículo en el sector (misma demanda)</p>
           </BlurFade>
           <BlurFade delay={0.3} className="mt-8">
             <CompareBars
@@ -456,12 +454,11 @@ function Gemelo() {
 
 function GemeloIntro() {
   return (
-      <Slide id="gemelo-intro" className="min-h-[90vh]">
+      <Slide id="gemelo-intro" className="min-h-[78vh]">
         <Eyebrow>Cómo funciona</Eyebrow>
-        <Title>Un modelo de tránsito, no una opinión.</Title>
+        <Title>Un modelo físico, no una opinión.</Title>
         <Body>
-          Motor de transmisión celular (CTM) propio sobre la red de OpenStreetMap. Cuatro fases con la misma demanda (hoy, obra sin plan,
-          obra con refuerzo y obra terminada), y cada combinación pasa por una auditoría anti-spillback.
+          Motor CTM propio sobre OpenStreetMap. Simula 4 fases con la misma demanda y audita calle por calle para descartar traslados de taco.
         </Body>
         <div className="mt-10 grid gap-4 sm:grid-cols-3">
           <StatCard value={<N v={192} />} unit="combinaciones" label="evaluadas con la misma demanda" tone="indigo" />
@@ -514,7 +511,7 @@ function GemeloFases() {
 /* 08 · ELIGE UNA SECUENCIA */
 function Secuencia() {
   return (
-    <section id="secuencia" data-slide className="relative py-24 sm:py-28">
+    <section id="secuencia" data-slide className="relative py-16 sm:py-20">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-8 md:pr-20">
         <Eyebrow>Elige una secuencia</Eyebrow>
         <Title>
@@ -646,31 +643,41 @@ function TimelineCard({ title, children, accent }: { title?: string; children: R
 /* 09 · ¿Y PARA LA GENTE? */
 function Gente() {
   return (
-    <Slide id="gente">
-      <Eyebrow>Solución social</Eyebrow>
+    <Slide
+      id="gente"
+      className="border-y border-hairline"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          background:
+            "radial-gradient(60% 80% at 15% 15%, rgba(53,201,138,0.12) 0%, transparent 65%), radial-gradient(50% 70% at 85% 85%, rgba(76,92,200,0.14) 0%, transparent 65%)",
+        }}
+      />
+      <Eyebrow>Impacto en las personas</Eyebrow>
       <Title>¿Y para la gente?</Title>
       <Body>
-        El ahorro se mide en horas de personas, no solo de vehículos. Y el problema crece: un mall proyectado en el frontis empeora todo si
-        no se decide ahora.
+        Tiempo devuelto a vecinos, conductores y pasajeros de micro — antes de que llegue el mall proyectado.
       </Body>
-      <div className="mt-10 grid gap-4 md:grid-cols-3">
-        <StatCard value={<N v={14600} />} unit="horas-persona/mes" label="ahorradas con nud0" tone="green" big className="md:col-span-1" />
+      <div className="mt-8 grid gap-4 md:grid-cols-3">
+        <StatCard value={<N v={14600} />} unit="horas-persona / mes" label="tiempo ahorrado sumando todos los pasajeros (autos y micros)" tone="green" big className="md:col-span-1" />
         <StatCard
           value={
             <>
               ≈ <N v={797} />
             </>
           }
-          unit="MM CLP/año"
-          label="valor social del tiempo (no es caja) · precio social MDSF 2026: $3.338/h"
+          unit="MM CLP / año"
+          label="valor social del tiempo (no es caja) · MDSF 2026: $3.338/h"
           tone="indigo"
           delay={0.1}
         />
-        <StatCard value={<N v={20} />} unit="buses/h" label="en punta frente a El Cortijo, atrapados en la fila (paradero PB503)" delay={0.2} />
+        <StatCard value={<N v={20} />} unit="buses / hora" label="11 recorridos Red Movilidad liberados frente a El Cortijo (PB503)" delay={0.2} />
       </div>
       <BlurFade delay={0.2} className="mt-6">
         <div className="rounded-2xl border border-[color-mix(in_srgb,var(--vermilion)_30%,transparent)] bg-[color-mix(in_srgb,var(--side-lane)_70%,transparent)] p-6">
-          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
             <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-vermilion">Si llega el mall proyectado</p>
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">supuesto +25% autos · sin IMIV público</p>
           </div>
@@ -678,8 +685,8 @@ function Gente() {
             <CompareBars
               max={265}
               rows={[
-                { label: "Demora de la red hoy", value: 49, display: "49 s", tone: "indigo" },
-                { label: "Demora de la red con el mall", value: 265, display: "265 s", tone: "vermilion" },
+                { label: "Atraso promedio por vehículo hoy", value: 49, display: "49 seg", tone: "indigo" },
+                { label: "Atraso promedio por vehículo con mall", value: 265, display: "265 seg", tone: "vermilion" },
               ]}
             />
             <CompareBars
@@ -692,7 +699,7 @@ function Gente() {
           </div>
         </div>
       </BlurFade>
-      <Source>Fuentes: gemelo nud0 · precio social del tiempo MDSF 2026 · Red Movilidad vía Croma (paradero PB503)</Source>
+      <Source>Fuentes: gemelo nud0 · precio social MDSF 2026 · Red Movilidad vía Croma (paradero PB503)</Source>
     </Slide>
   );
 }
@@ -834,14 +841,14 @@ function Nudos() {
 }
 
 /* 12 · EN LA MESA */
-const PIECES: { name: string; text: string }[] = [
-  { name: "Motor CTM propio", text: "Python/NumPy sobre OpenStreetMap" },
-  { name: "QR", text: "El juez elige: menos taco, menos plata o menos molestia en la obra" },
-  { name: "Velum", text: "Narrativa del optimizador, solo con cifras del gemelo" },
-  { name: "Mistral", text: "Lenguaje natural con red de seguridad" },
-  { name: "ElevenLabs", text: "Voz chilena" },
-  { name: "Kapso", text: "WhatsApp con nota de voz y botones" },
-  { name: "Croma", text: "Datos públicos con fuente: MOP, MDSF, Red Movilidad, Ley Chile" },
+const PIECES: { name: string; text: string; icon: LucideIcon }[] = [
+  { name: "Motor CTM propio", text: "Python/NumPy sobre OpenStreetMap", icon: Cpu },
+  { name: "QR en vivo", text: "El juez prioriza taco, plata o molestia en obra", icon: QrCode },
+  { name: "Velum", text: "Propone planes y narra solo con cifras del gemelo", icon: Bot },
+  { name: "Mistral", text: "Preguntas en lenguaje natural con red de seguridad", icon: Sparkles },
+  { name: "ElevenLabs", text: "Resumen en voz chilena (15 s)", icon: Volume2 },
+  { name: "Kapso", text: "Cierre directo a WhatsApp con nota de voz", icon: MessageSquare },
+  { name: "Croma", text: "Datos públicos verificados: MOP, MDSF, Red, BCN", icon: Scale },
 ];
 
 function Mesa() {
@@ -871,14 +878,20 @@ function Mesa() {
       </BlurFade>
       <div className="mx-auto mt-10 max-w-6xl px-4 sm:px-8 md:pr-20">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {PIECES.map((p, i) => (
-            <BlurFade key={p.name} delay={0.05 * i} className="h-full">
-              <SpotlightCard className="h-full p-4">
-                <p className="font-mono text-xs uppercase tracking-[0.18em] text-indigoBrand-light">{p.name}</p>
-                <p className="mt-2 text-sm leading-snug text-ink-body">{p.text}</p>
-              </SpotlightCard>
-            </BlurFade>
-          ))}
+          {PIECES.map((p, i) => {
+            const Icon = p.icon;
+            return (
+              <BlurFade key={p.name} delay={0.05 * i} className="h-full">
+                <SpotlightCard className="h-full p-4">
+                  <div className="flex items-center gap-2">
+                    <Icon className="h-4 w-4 shrink-0 text-indigoBrand-light" />
+                    <p className="font-mono text-xs uppercase tracking-[0.14em] text-indigoBrand-light">{p.name}</p>
+                  </div>
+                  <p className="mt-2 text-sm leading-snug text-ink-body">{p.text}</p>
+                </SpotlightCard>
+              </BlurFade>
+            );
+          })}
           <BlurFade delay={0.4} className="h-full">
             <div className="flex h-full items-center rounded-2xl border border-dashed border-hairline-strong p-4">
               <p className="text-sm leading-snug text-ink-body">
