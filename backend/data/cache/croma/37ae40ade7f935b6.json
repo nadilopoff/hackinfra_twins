@@ -1,0 +1,21 @@
+{
+ "cachedAt": "2026-12-06T07:25:38.470170+00:00",
+ "payload": {
+  "path": "/global/extract/markdown/v1",
+  "payload": {
+   "url": "https://www.cnnchile.com/pais/aceleradamente-avanzan-trabajos-de-mitigacion-para-disminuir-congestion-en-ciudad-empresarial/",
+   "effort": "standard",
+   "include_metadata": true
+  }
+ },
+ "value": {
+  "url": "https://www.cnnchile.com/pais/aceleradamente-avanzan-trabajos-de-mitigacion-para-disminuir-congestion-en-ciudad-empresarial/",
+  "markdown": "Aceleradamente avanzan trabajos de mitigación para disminuir congestión en Ciudad Empresarial\n\n# Aceleradamente avanzan trabajos de mitigación para disminuir congestión en Ciudad Empresarial \n\n Por CNN \n\nCon el ensanchamiento de Avenida El Salto y la reversibilidad de La Rinconada, se espera mitigar la congestión generada por el cierre del acceso a Ciudad Empresarial durante desarrollo de los trabajos del proyecto Concesión Américo Vespucio Oriente, tramo Avenida El Salto Príncipe de Gales.\n\nLa idea fue propuesta por la Municipalidad de Huechuraba en una reunión con la Unidad Operativa de Control de Tránsito, la Concesionaria y la Seremi de Transportes a comienzos de diciembre, anticipándose al efecto en el flujo vehicular una vez cerrado el acceso a Ciudad Empresarial. \n\nEstas propuestas quedaron establecidas como opciones en caso de ser necesario ante un colapso de la Avenida, incluyéndose como una tercera alternativa invertir el sentido de tránsito de oriente a poniente en el Camino Antiguo de La Pirámide, camino de tuición del MOP, que ya fue solicitado y debe ser aprobado por la SEREMITT.\n\nEl alcalde de Huechuraba Carlos Cuadrado Prats señaló que “como Municipio explicamos que si normalmente 1.800 vehículos por hora circulan por El Salto, y se suman 2.800 vehículos más, que son los que ingresaban Ciudad Empresarial, necesitábamos medidas de mitigación desde el momento en que se hiciera efectivo el cierre total del acceso a Ciudad Empresarial. Sin embargo, nuestra postura sólo fue apoyada por la UOCT y tuvimos que esperar hasta el 26 de diciembre, cuando hubo tacos de hasta 5 horas, para que se implementaran las medidas de mitigación correspondientes”.\n\nPor esta razón, ahora se llevan a cabo los trabajos de ensanchamiento de Av. El Salto, en una pista al poniente, en el tramo comprendido entre Av. Américo Vespucio y La Rinconada, que permitirá aumentar en una pista su capacidad mientras duren las obras, es decir, hasta el 28 de febrero. \n\nAsimismo, la Municipalidad de Huechuraba tramitó el Decreto para hacer reversible La Rinconada entre El Salto y Avenida El Parque, con sentido poniente a oriente, 07:00 a 10:00 horas, de lunes a viernes. \n\n> Esta reversibilidad comenzaría a regir este lunes 7 de enero.\n\nDe ser insuficientes estas medidas, se pasará a la tercera propuesta de la Municipalidad de Huechuraba que es la habilitación del Camino Antiguo de La Pirámide, sólo en el sentido de oriente a poniente, que ya fue solicitado y debe ser aprobado por la SEREMITT. De esta manera, existirá otro acceso a Huechuraba.\n\n Mira la entrevista al edil de la comuna en el video adjunto.",
+  "metadata": {
+   "title": "Aceleradamente avanzan trabajos de mitigación para disminuir congestión en Ciudad Empresarial",
+   "author": "CNN",
+   "published_at": "2019-01-07T11:42:51.000Z",
+   "image": "https://media.cnnchile.com/2019/01/ENT-AUX-CARLOS-CUADRADO-070119.Sub_.01_001-768x432.jpg"
+  }
+ }
+}
