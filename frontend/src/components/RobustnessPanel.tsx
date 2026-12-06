@@ -62,7 +62,7 @@ const PRESET_META: Record<string, PresetMeta> = {
     order: 2,
   },
   preset3_nudocero_refuerzo: {
-    short: "Óptimo NudoCero",
+    short: "Óptimo nud0",
     subtitle: "Acceso con plan de refuerzo",
     order: 3,
   },
@@ -437,7 +437,7 @@ export function RobustnessPanel({
             <span className="font-medium text-sky-200">Mall abierto +25% (1.25×): </span>
             {p3Mall125 ? (
               <span className="text-slate-400">
-                NudoCero mantiene {formatPct(p3Mall125.postVsBasePct)} en demora sin trasladar congestión (payback{" "}
+                nud0 mantiene {formatPct(p3Mall125.postVsBasePct)} en demora sin trasladar congestión (payback{" "}
                 {formatPayback(p3Mall125.paybackReinforced)}), absorbiendo el pico de demanda futura.
               </span>
             ) : (

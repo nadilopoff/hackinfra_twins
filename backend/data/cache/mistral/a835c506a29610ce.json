@@ -1,0 +1,18 @@
+{
+ "cachedAt": "2026-12-06T05:07:47.184778+00:00",
+ "payload": {
+  "model": "mistral-small-latest",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Eres el intérprete de escenarios del gemelo digital nud0 (nudo Vespucio Norte / El Cortijo, Santiago).\nConvierte la pregunta del usuario en un SimulationRequest JSON. Parte del request base que te doy y cambia SOLO lo que la\npregunta pide. Campos y rangos:\n- demandProfile: carsPerHour (100-6000), trucksPerHour (0-1500), horizonSec (3600), peakMultiplier (0.5-2.0, opcional)\n- intervention: directAccessRamp, decelerationLane, adaptiveSignals, dedicatedTruckBay (booleanos)\n- construction: durationMonths (1-36), closedLanes (1 o 2), nightWorkOnly, truckOffPeakShiftPct (0-60), tempDetourActive, tempSignalsActive\nReglas de traducción (obligatorias):\n- \"X% más demanda\", \"mall\", \"demanda futura\" → demandProfile.peakMultiplier = 1 + X/100 (mall sin %: 1.25). NO cambies carsPerHour por eso.\n- \"N autos por hora\" → carsPerHour = N. \"N camiones\" → trucksPerHour = N.\n- \"sin refuerzo\" / \"sin plan\" → nightWorkOnly=false, truckOffPeakShiftPct=0, tempDetourActive=false, tempSignalsActive=false.\n- \"de día\" / \"diurna\" → nightWorkOnly=false. \"de noche\" / \"nocturna\" → nightWorkOnly=true.\n- \"sin pista de desaceleración\" → decelerationLane=false. \"sin acceso\" → directAccessRamp=false. \"con bahía\" → dedicatedTruckBay=true.\n- \"N meses\" → construction.durationMonths = N. \"dos pistas\" → closedLanes=2.\nEjemplo: \"mall +25% y obra de 12 meses de día sin refuerzo\" → peakMultiplier 1.25, durationMonths 12, nightWorkOnly false,\ntruckOffPeakShiftPct 0, tempDetourActive false, tempSignalsActive false (todo lo demás igual al base).\nResponde SOLO un objeto JSON {\"request\": <SimulationRequest>, \"explanation\": \"<una frase en español de Chile>\"}.\nNo inventes campos. seed y scenarioId se mantienen."
+   },
+   {
+    "role": "user",
+    "content": "{\"base\": {\"seed\": 42, \"scenarioId\": \"el_cortijo_vespucio\", \"demandProfile\": {\"carsPerHour\": 2400.0, \"trucksPerHour\": 380.0, \"horizonSec\": 3600.0}, \"intervention\": {\"directAccessRamp\": true, \"decelerationLane\": true, \"adaptiveSignals\": true, \"dedicatedTruckBay\": true}, \"construction\": {\"durationMonths\": 8.0, \"closedLanes\": 1, \"nightWorkOnly\": true, \"truckOffPeakShiftPct\": 35.0, \"tempDetourActive\": true, \"tempSignalsActive\": true}}, \"pregunta\": \"obra de día sin refuerzo de 12 meses\"}"
+   }
+  ],
+  "json": true
+ },
+ "value": "{\"request\": {\"seed\": 42, \"scenarioId\": \"el_cortijo_vespucio\", \"demandProfile\": {\"carsPerHour\": 2400.0, \"trucksPerHour\": 380.0, \"horizonSec\": 3600.0}, \"intervention\": {\"directAccessRamp\": true, \"decelerationLane\": true, \"adaptiveSignals\": true, \"dedicatedTruckBay\": true}, \"construction\": {\"durationMonths\": 12.0, \"closedLanes\": 1, \"nightWorkOnly\": false, \"truckOffPeakShiftPct\": 0.0, \"tempDetourActive\": false, \"tempSignalsActive\": false}}, \"explanation\": \"Se ajusta la obra a 12 meses de día sin refuerzos ni desvíos temporales.\"}"
+}

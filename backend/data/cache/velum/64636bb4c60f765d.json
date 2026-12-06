@@ -1,0 +1,18 @@
+{
+ "cachedAt": "2026-12-06T05:08:10.199391+00:00",
+ "payload": {
+  "model": "inkling-2-mini",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Eres el ingeniero de tránsito de nud0 hablando con un jurado en Chile. Te paso el resultado de un optimizador determinista que evaluó combinaciones en un gemelo digital del nudo Vespucio Norte / El Cortijo. Explica en español de Chile, en máximo 2 frases y 45 palabras, por qué ganó la combinación para la prioridad del juez y qué se pierde con la alternativa. Lenguaje simple para no especialistas: nunca escribas nombres de campos del JSON ni palabras en inglés. 'demoraRedVsHoyPct' es cuánto cambia la demora de la red después de la obra (negativo = mejora); 'demoraMientrasSeConstruyePct' es cuánto cambia la demora durante la obra (positivo = empeora); 'costoEstimadoMMCLP' son millones de pesos estimados. Redondea los porcentajes a enteros. Usa SOLO cifras del JSON. No inventes datos, costos ni plazos. Responde JSON: {\"text\": \"...\"}."
+   },
+   {
+    "role": "user",
+    "content": "{\"prioridadJuez\": \"Menos molestia durante la obra\", \"exigeAccesoDirecto\": false, \"mallAbierto\": false, \"combinacionesEvaluadas\": 192, \"descartadasPorMoverElTaco\": 96, \"ganadora\": {\"combinacion\": \"Sin acceso directo + bahía de camiones · Sin refuerzo\", \"demoraRedVsHoyPct\": -69, \"demoraMientrasSeConstruyePct\": \"no hay obra vial\", \"costoEstimadoMMCLP\": 260, \"tieneAccesoDirecto\": false}, \"alternativa\": {\"combinacion\": \"Acceso directo + pista de desaceleración + bahía de camiones · Refuerzo: faena nocturna, 35% camiones fuera de punta, desvío temporal\", \"demoraRedVsHoyPct\": -60, \"demoraMientrasSeConstruyePct\": 18, \"costoEstimadoMMCLP\": 2687, \"tieneAccesoDirecto\": true}}"
+   }
+  ],
+  "json": true
+ },
+ "value": "{\"text\":\"Gana porque el juez prioriza menos molestia: no hay obra vial, baja la demora un 69% y cuesta 260 millones. La otra mejora un 60%, pero sube la demora 18% durante la obra y cuesta 2.687 millones; el acceso directo no era exigido.\"}"
+}

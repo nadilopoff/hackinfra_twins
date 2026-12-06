@@ -174,7 +174,7 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
           {/* Header + 1-line Actionable Verdict */}
           <header className="space-y-3.5 border-b border-[#22262C] pb-5 print:space-y-2.5 print:border-slate-300 print:pb-3.5">
             <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-[#9CA3AF] print:text-[10px] print:text-slate-600">
-              <span>NudoCero, evaluación vial El Cortijo y Vespucio Norte</span>
+              <span>nud0, evaluación vial El Cortijo y Vespucio Norte</span>
               <span className="font-mono tabular-nums">
                 {totalCars.toLocaleString("es-CL")} autos/h, {totalTrucks.toLocaleString("es-CL")} camiones/h (semilla{" "}
                 {Math.round(sim.request.seed)}, hash {shortHash})

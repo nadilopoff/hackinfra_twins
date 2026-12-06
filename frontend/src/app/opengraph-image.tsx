@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "NudoCero — Gemelo digital de movilidad urbana · El Cortijo / Vespucio Norte";
+export const alt = "nud0 — Gemelo digital de movilidad urbana · El Cortijo / Vespucio Norte";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -33,7 +33,7 @@ export default function OpenGraphImage() {
               }}
             />
             <span style={{ fontSize: "24px", fontWeight: 700, letterSpacing: "-0.02em" }}>
-              NudoCero
+              nud0
             </span>
             <span style={{ fontSize: "20px", color: "#9CA3AF" }}>
               El Cortijo / Autopista Vespucio Norte

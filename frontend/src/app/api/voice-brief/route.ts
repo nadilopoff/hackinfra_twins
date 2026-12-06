@@ -8,7 +8,8 @@ export async function POST(req: NextRequest) {
     }
 
     const apiKey = process.env.ELEVENLABS_API_KEY;
-    const voiceId = process.env.ELEVENLABS_VOICE_ID || "pNInz6obpgDQGcFmaJgB";
+    // Por defecto: "Esteban", voz chilena de narración de la biblioteca de ElevenLabs (alternativa: Olivia, lLsDvdl6OjtZfLJPM2HA)
+    const voiceId = process.env.ELEVENLABS_VOICE_ID || "fawH90GsqqfRlrMoVpk5";
 
     if (!apiKey) {
       return NextResponse.json({ fallback: true, reason: "ELEVENLABS_API_KEY not set" }, { status: 200 });
@@ -25,8 +26,8 @@ export async function POST(req: NextRequest) {
         text,
         model_id: "eleven_multilingual_v2",
         voice_settings: {
-          stability: 0.48,
-          similarity_boost: 0.78,
+          stability: 0.5,
+          similarity_boost: 0.8,
         },
       }),
     });

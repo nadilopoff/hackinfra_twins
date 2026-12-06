@@ -1,4 +1,4 @@
-# NudoCero · backend
+# nud0 · backend
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt

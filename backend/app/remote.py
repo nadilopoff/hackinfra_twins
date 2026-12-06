@@ -35,7 +35,7 @@ CHOICES: dict[str, dict[str, Any]] = {
     "obra_sin_plan": {"label": "Obra sin plan", "preset": "preset2_obra_diurna_sin_refuerzo", "focus": "construction_raw"},
     "obra_con_plan": {"label": "Obra con Plan de Refuerzo", "preset": "preset3_nudocero_refuerzo", "focus": "construction_reinforced"},
     "sin_pista": {"label": "Acceso sin pista de desaceleración", "preset": "preset1_acceso_sin_desaceleracion", "focus": "post_construction"},
-    "nudocero": {"label": "NudoCero: obra con plan, terminada", "preset": "preset3_nudocero_refuerzo", "focus": "post_construction"},
+    "nudocero": {"label": "nud0: obra con plan, terminada", "preset": "preset3_nudocero_refuerzo", "focus": "post_construction"},
     "mall25": {"label": "Mall abierto: +25% de demanda", "preset": "preset3_nudocero_refuerzo", "focus": "post_construction", "peakMultiplier": 1.25},
 }
 STEPS = {"A": "hoy", "B": "obra_con_plan", "C": "nudocero"}

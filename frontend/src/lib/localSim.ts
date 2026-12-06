@@ -607,7 +607,7 @@ export function runLocalOptimizer(baseReq: SimulationRequest): OptimizeResponse 
     },
     {
       id: "cand_pareto_opt",
-      label: "Óptimo NudoCero (Acceso + Pista + Refuerzo Nocturno 40%)",
+      label: "Óptimo nud0 (Acceso + Pista + Refuerzo Nocturno 40%)",
       mod: {
         intervention: {
           directAccessRamp: true,
@@ -727,7 +727,7 @@ export function buildLocalFicha(sim: CompareSimulationResponse): FichaResponse {
 
   return {
     source: "local_structured",
-    title: "NudoCero · Ficha Breve · Nudo El Cortijo / Vespucio Norte",
+    title: "nud0 · Ficha Breve · Nudo El Cortijo / Vespucio Norte",
     executiveSummary: `${sim.reproducibleHash.startsWith("NC-") ? "Aproximación local determinista" : "Evaluación determinista"} (semilla #${Math.round(sim.request.seed)}, demanda fija de ${n0(sim.request.demandProfile.carsPerHour)} autos por hora y ${n0(sim.request.demandProfile.trucksPerHour)} camiones por hora). La solución propuesta cambia la demora promedio de ${n0(base.avgDelaySec)} segundos a ${n0(post.avgDelaySec)} segundos (${delayPct > 0 ? "+" : ""}${delayPct}%), llevando los viajes completados de ${n0(base.completedTrips)} a ${n0(post.completedTrips)}.`,
     antiSpillbackVerdict: sim.phases.post_construction.spillback.verdict,
     constructionPlanSummary: `Durante los ${sim.request.construction.durationMonths} meses de construcción, una faena sin mitigación eleva la demora en +${rawPct}% (${n0(sim.payback.constructionLostHoursRaw)} h-persona perdidas, payback ${formatPaybackMonths(sim.payback.paybackMonthsRaw, "sobre 60 meses")}). Activando el Plan de Refuerzo (faena ${sim.request.construction.nightWorkOnly ? "nocturna" : "diurna"}, ${sim.request.construction.truckOffPeakShiftPct}% camiones fuera de punta y desvíos), el impacto baja a ${reinfPct >= 0 ? `+${reinfPct}` : reinfPct}% y el Payback Vial queda en ${formatPaybackMonths(sim.payback.paybackMonthsReinforced, "más de 60 meses")}.`,
@@ -766,7 +766,7 @@ function buildVoiceScript(sim: CompareSimulationResponse, delayPct: number, move
     (isPaybackUnrecovered(paybackMonthsRaw) && isPaybackUnrecovered(paybackMonthsReinforced));
 
   if (noReinforcement) {
-    return `Diseño final aprobado: la solución ${delayPhrase} sin mover el taco a otra calle. Pero esta obra se ejecuta sin plan de refuerzo: ${paybackPhrase(paybackMonthsRaw)}. Con el Plan de Refuerzo NudoCero ese plazo se acorta drásticamente.`;
+    return `Diseño final aprobado: la solución ${delayPhrase} sin mover el taco a otra calle. Pero esta obra se ejecuta sin plan de refuerzo: ${paybackPhrase(paybackMonthsRaw)}. Con el Plan de Refuerzo nud0 ese plazo se acorta drásticamente.`;
   }
-  return `Veredicto NudoCero aprobado. La solución ${delayPhrase} sin mover el taco a otra calle. Con nuestro plan de refuerzo en obra, ${paybackPhrase(paybackMonthsReinforced)}, y la solución genera ${benefit} millones de pesos anuales en beneficio social.`;
+  return `Veredicto nud0 aprobado. La solución ${delayPhrase} sin mover el taco a otra calle. Con nuestro plan de refuerzo en obra, ${paybackPhrase(paybackMonthsReinforced)}, y la solución genera ${benefit} millones de pesos anuales en beneficio social.`;
 }

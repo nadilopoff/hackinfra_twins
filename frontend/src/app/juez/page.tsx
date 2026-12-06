@@ -3,6 +3,7 @@
 // Celular del juez: escanea el QR de la mesa, dice qué le importa y aprieta APLICAR.
 // El optimizador elige entre las 192 combinaciones evaluadas en el gemelo y la pantalla grande cambia frente a él.
 import { useCallback, useEffect, useState } from "react";
+import { Building2, Car, ChevronRight, Coins, HardHat, RotateCcw, ShoppingBag, Sparkles, Users, type LucideIcon } from "lucide-react";
 import {
   fmtInt,
   fmtMonths,
@@ -14,17 +15,74 @@ import {
   type RemoteState,
 } from "@/lib/remote";
 
-const OBJECTIVES: { id: RemoteObjective; title: string; hint: string }[] = [
-  { id: "taco", title: "Menos taco", hint: "Que la gente pase más rápido" },
-  { id: "plata", title: "Menos plata", hint: "La solución más barata que funcione" },
-  { id: "obra", title: "Menos molestia en la obra", hint: "Que construir no colapse el nudo" },
+const OBJECTIVES: { id: RemoteObjective; title: string; hint: string; icon: LucideIcon; color: string }[] = [
+  { id: "taco", title: "Menos taco", hint: "Que la gente pase más rápido", icon: Car, color: "from-sky-500/25 border-sky-400" },
+  { id: "plata", title: "Menos plata", hint: "Lo más barato que funcione", icon: Coins, color: "from-amber-500/25 border-amber-300" },
+  { id: "obra", title: "Menos molestia en la obra", hint: "Que construir no colapse el nudo", icon: HardHat, color: "from-emerald-500/25 border-emerald-400" },
 ];
 
-function Big({ label, value, tone = "white" }: { label: string; value: string; tone?: "white" | "green" | "red" | "amber" }) {
-  const color = { white: "text-white", green: "text-emerald-400", red: "text-red-400", amber: "text-amber-300" }[tone];
+function vibrate(p: number | number[]) {
+  try {
+    navigator.vibrate?.(p);
+  } catch {
+    /* sin vibración */
+  }
+}
+
+function Toggle({ on, onChange, icon: Icon, title, hint }: { on: boolean; onChange: (v: boolean) => void; icon: LucideIcon; title: string; hint: string }) {
   return (
-    <div className="rounded-xl bg-white/5 p-3">
-      <div className={`text-2xl font-bold leading-tight ${color}`}>{value}</div>
+    <button
+      type="button"
+      onClick={() => onChange(!on)}
+      className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition ${on ? "border-amber-300/70 bg-amber-300/10" : "border-white/10 bg-white/[0.04]"}`}
+    >
+      <Icon size={22} className={on ? "text-amber-300" : "text-slate-400"} />
+      <span className="flex-1">
+        <span className="block font-semibold">{title}</span>
+        <span className="block text-xs text-slate-400">{hint}</span>
+      </span>
+      <span className={`flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition ${on ? "justify-end bg-amber-400" : "justify-start bg-slate-700"}`}>
+        <span className="h-5 w-5 rounded-full bg-white shadow" />
+      </span>
+    </button>
+  );
+}
+
+/** Barra comparativa: hoy = 100 %, con la decisión = 100 % + delta */
+function DeltaBar({ label, deltaPct }: { label: string; deltaPct: number }) {
+  const after = Math.max(0, 100 + deltaPct);
+  const scale = Math.max(100, after);
+  const tone = deltaPct <= 0 ? "emerald" : deltaPct > 50 ? "red" : "amber";
+  const txt = { emerald: "text-emerald-400", red: "text-red-400", amber: "text-amber-300" }[tone];
+  const bg = { emerald: "bg-emerald-400", red: "bg-red-400", amber: "bg-amber-300" }[tone];
+  return (
+    <div className="rounded-2xl bg-white/[0.04] p-3.5">
+      <div className="flex items-baseline justify-between">
+        <span className="text-sm text-slate-300">{label}</span>
+        <span className={`text-xl font-black tabular-nums ${txt}`}>{fmtPct(deltaPct)}</span>
+      </div>
+      <div className="mt-2 space-y-1.5 text-[10px] text-slate-500">
+        <div className="flex items-center gap-2">
+          <span className="w-14">Hoy</span>
+          <div className="h-2.5 flex-1 rounded-full bg-white/5">
+            <div className="h-full rounded-full bg-slate-400" style={{ width: `${(100 / scale) * 100}%` }} />
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="w-14">Decisión</span>
+          <div className="h-2.5 flex-1 rounded-full bg-white/5">
+            <div className={`h-full rounded-full transition-all duration-700 ${bg}`} style={{ width: `${(after / scale) * 100}%` }} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Stat({ value, label, tone = "text-white" }: { value: string; label: string; tone?: string }) {
+  return (
+    <div className="rounded-2xl bg-white/[0.04] p-3.5">
+      <div className={`text-2xl font-black leading-tight tabular-nums ${tone}`}>{value}</div>
       <div className="mt-1 text-xs text-slate-400">{label}</div>
     </div>
   );
@@ -59,6 +117,7 @@ export default function JudgePage() {
         const [res] = await Promise.all([sendRemoteAction(sid, action), new Promise((r) => setTimeout(r, minMs))]);
         setSt(res);
         setEditing(false);
+        vibrate([30, 60, 30]);
       } catch {
         setError("No pudimos conectar con el gemelo. Intenta de nuevo.");
       } finally {
@@ -68,21 +127,22 @@ export default function JudgePage() {
     [sid]
   );
 
-  const apply = () =>
-    text.trim()
-      ? send({ type: "ask", text: text.trim() }, 1600)
-      : send({ type: "optimize", objective, needAccess, mall }, 1600);
+  // ~3,6 s: lo que dura el suspenso en la pantalla grande
+  const apply = () => {
+    vibrate(20);
+    return text.trim() ? send({ type: "ask", text: text.trim() }, 3600) : send({ type: "optimize", objective, needAccess, mall }, 3600);
+  };
 
   if (!sid) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 p-6 text-slate-200">
-        <div className="text-xs uppercase tracking-widest text-amber-300">NudoCero · El Cortijo</div>
-        <h1 className="text-2xl font-bold">Tú decides</h1>
+      <main className="mx-auto flex min-h-[100dvh] max-w-md flex-col justify-center gap-4 bg-[#07090c] p-6 text-slate-200">
+        <div className="text-xs uppercase tracking-[0.3em] text-amber-300">nud0 · El Cortijo</div>
+        <h1 className="text-3xl font-black">Tú decides</h1>
         <p className="text-sm text-slate-400">Escanea el QR de la pantalla o escribe el código de 6 letras que aparece junto a él.</p>
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            const code = (new FormData(e.currentTarget).get("code") as string || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+            const code = ((new FormData(e.currentTarget).get("code") as string) || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
             if (code.length === 6) window.location.search = `?s=${code}`;
           }}
           className="flex gap-2"
@@ -92,9 +152,9 @@ export default function JudgePage() {
             maxLength={6}
             autoCapitalize="characters"
             placeholder="ABC123"
-            className="w-full rounded-xl border border-white/15 bg-white/5 p-3 text-center font-mono text-xl uppercase tracking-[0.3em]"
+            className="w-full rounded-2xl border border-white/15 bg-white/5 p-3 text-center font-mono text-xl uppercase tracking-[0.3em]"
           />
-          <button className="rounded-xl bg-amber-400 px-4 font-bold text-slate-900">Entrar</button>
+          <button className="rounded-2xl bg-amber-400 px-5 font-bold text-slate-900">Entrar</button>
         </form>
       </main>
     );
@@ -106,70 +166,73 @@ export default function JudgePage() {
   const s = st?.summary;
 
   return (
-    <main className="mx-auto min-h-screen max-w-md px-4 pb-10 pt-5 font-sans text-slate-100">
-      <header className="mb-4 flex items-center justify-between">
+    <main className="mx-auto min-h-[100dvh] max-w-md bg-[#07090c] px-4 pb-10 pt-5 font-sans text-slate-100">
+      <header className="mb-5 flex items-center justify-between">
         <div>
-          <div className="text-xs uppercase tracking-widest text-amber-300">NudoCero · El Cortijo</div>
-          <h1 className="text-xl font-bold">Tú decides</h1>
+          <div className="text-[11px] uppercase tracking-[0.3em] text-amber-300">nud0 · El Cortijo</div>
+          <h1 className="text-2xl font-black">Tú decides</h1>
         </div>
-        <span className="rounded-full bg-white/10 px-2 py-1 font-mono text-xs text-slate-300">{sid}</span>
+        <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-xs text-slate-300">{sid}</span>
       </header>
 
-      {error && <div className="mb-3 rounded-lg bg-red-500/15 p-3 text-sm text-red-300">{error}</div>}
+      {error && <div className="mb-3 rounded-2xl bg-red-500/15 p-3 text-sm text-red-300">{error}</div>}
 
       {busy && (
-        <div className="mb-4 rounded-xl border border-amber-300/30 bg-amber-300/10 p-4 text-center">
-          <div className="mx-auto mb-2 h-6 w-6 animate-spin rounded-full border-2 border-amber-300 border-t-transparent" />
-          <div className="font-semibold text-amber-200">El gemelo está revisando 192 combinaciones…</div>
-          <div className="text-xs text-slate-400">Misma demanda, misma semilla. Descarta las que mueven el taco.</div>
+        <div className="mb-4 rounded-2xl border border-amber-300/30 bg-amber-300/10 p-6 text-center">
+          <div className="mx-auto mb-3 h-9 w-9 animate-spin rounded-full border-[3px] border-amber-300 border-t-transparent" />
+          <div className="text-lg font-bold text-amber-200">Mira la pantalla grande</div>
+          <div className="mt-1 text-xs text-slate-400">El gemelo revisa 192 combinaciones y descarta las que mueven el taco</div>
         </div>
       )}
 
       {stage === "hoy" && !busy && (
-        <section className="space-y-4">
-          <p className="text-sm text-slate-300">
-            Hoy la fila para entrar a El Cortijo bloquea la caletera de Vespucio Norte. ¿Qué te importa más?
+        <section className="space-y-5">
+          <p className="text-[15px] leading-snug text-slate-300">
+            Hoy la fila para entrar al sector El Cortijo bloquea la caletera de Vespucio Norte. <b className="text-white">¿Qué te importa más?</b>
           </p>
-          <div className="space-y-2">
-            {OBJECTIVES.map((o) => (
-              <button
-                key={o.id}
-                onClick={() => setObjective(o.id)}
-                className={`w-full rounded-xl border p-4 text-left transition ${
-                  objective === o.id ? "border-amber-300 bg-amber-300/15" : "border-white/10 bg-white/5"
-                }`}
-              >
-                <div className="text-lg font-semibold">{o.title}</div>
-                <div className="text-xs text-slate-400">{o.hint}</div>
-              </button>
-            ))}
+          <div className="space-y-2.5">
+            {OBJECTIVES.map((o) => {
+              const Icon = o.icon;
+              const on = objective === o.id;
+              return (
+                <button
+                  key={o.id}
+                  onClick={() => {
+                    setObjective(o.id);
+                    vibrate(10);
+                  }}
+                  className={`flex w-full items-center gap-4 rounded-2xl border bg-gradient-to-r p-4 text-left transition active:scale-[0.99] ${
+                    on ? `${o.color} to-transparent shadow-lg` : "border-white/10 from-white/[0.03] to-transparent"
+                  }`}
+                >
+                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${on ? "bg-white/15" : "bg-white/5"}`}>
+                    <Icon size={26} className={on ? "text-white" : "text-slate-400"} />
+                  </span>
+                  <span>
+                    <span className="block text-lg font-bold">{o.title}</span>
+                    <span className="block text-xs text-slate-400">{o.hint}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
-          <label className="flex items-start gap-3 rounded-xl bg-white/5 p-3">
-            <input type="checkbox" className="mt-1 h-5 w-5" checked={needAccess} onChange={(e) => setNeedAccess(e.target.checked)} />
-            <span>
-              <span className="font-medium">Quiero el acceso directo desde Vespucio</span>
-              <span className="block text-xs text-slate-400">La pregunta del desafío: ¿alivia el nudo o traslada la fila?</span>
-            </span>
-          </label>
-          <label className="flex items-start gap-3 rounded-xl bg-white/5 p-3">
-            <input type="checkbox" className="mt-1 h-5 w-5" checked={mall} onChange={(e) => setMall(e.target.checked)} />
-            <span>
-              <span className="font-medium">Con el mall abierto</span>
-              <span className="block text-xs text-slate-400">25 % más autos en punta</span>
-            </span>
-          </label>
+          <div className="space-y-2.5">
+            <div className="text-[11px] uppercase tracking-widest text-slate-500">Condiciones</div>
+            <Toggle on={needAccess} onChange={setNeedAccess} icon={Building2} title="Quiero el acceso directo desde Vespucio" hint="¿Alivia el nudo o traslada la fila?" />
+            <Toggle on={mall} onChange={setMall} icon={ShoppingBag} title="Con el mall abierto" hint="25 % más autos en punta" />
+          </div>
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={2}
             maxLength={300}
             placeholder="O dilo con tus palabras: «me importa más el taco que la plata»"
-            className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-sm placeholder:text-slate-500"
+            className="w-full rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-sm placeholder:text-slate-500"
           />
           <button
             onClick={apply}
             disabled={busy || !st}
-            className="w-full rounded-2xl bg-amber-400 py-5 text-xl font-black uppercase tracking-wider text-slate-900 shadow-lg active:scale-[0.98] disabled:opacity-50"
+            className="w-full rounded-3xl bg-gradient-to-r from-amber-300 to-amber-500 py-6 text-2xl font-black uppercase tracking-[0.2em] text-slate-900 shadow-[0_10px_40px_rgba(251,191,36,0.35)] active:scale-[0.97] disabled:opacity-50"
           >
             Aplicar
           </button>
@@ -177,99 +240,96 @@ export default function JudgePage() {
       )}
 
       {stage === "ingenieria" && !busy && opt && (
-        <section className="space-y-4">
+        <section className="space-y-3.5">
           {st?.question && <p className="text-sm italic text-slate-400">«{st.question}»</p>}
-          <div className="text-xs uppercase tracking-widest text-slate-400">
-            Solución de ingeniería · {opt.objectiveLabel.toLowerCase()}
-          </div>
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <Big label="evaluadas" value={fmtInt(opt.evaluated)} />
-            <Big label="mueven el taco" value={fmtInt(opt.discardedMoved)} tone="red" />
-            <Big label="sirven" value={fmtInt(opt.feasibleCount)} tone="green" />
+          <div className="text-[11px] uppercase tracking-widest text-slate-400">Solución de ingeniería · {opt.objectiveLabel.toLowerCase()}</div>
+          <div className="flex justify-between rounded-2xl bg-white/[0.04] px-4 py-3 text-center">
+            <div>
+              <div className="text-2xl font-black">{fmtInt(opt.evaluated)}</div>
+              <div className="text-[11px] text-slate-400">evaluadas</div>
+            </div>
+            <div>
+              <div className="text-2xl font-black text-red-400">{fmtInt(opt.discardedMoved)}</div>
+              <div className="text-[11px] text-slate-400">mueven el taco</div>
+            </div>
+            <div>
+              <div className="text-2xl font-black text-emerald-400">{fmtInt(opt.feasibleCount)}</div>
+              <div className="text-[11px] text-slate-400">sirven</div>
+            </div>
           </div>
           {w ? (
             <>
-              <div className="rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-4">
-                <div className="text-xs text-emerald-300">Gana</div>
+              <div className="rounded-2xl border border-emerald-400/40 bg-emerald-400/10 p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Gana</div>
                 <div className="text-lg font-bold leading-snug">{w.label}</div>
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <Big label="demora de la red vs hoy" value={fmtPct(w.postDelayDeltaPct)} tone="green" />
-                <Big
-                  label="demora mientras se construye"
-                  value={w.roadWorks ? fmtPct(w.worksDelayDeltaPct) : "sin obra vial"}
-                  tone={w.roadWorks && w.worksDelayDeltaPct > 50 ? "red" : w.roadWorks && w.worksDelayDeltaPct > 0 ? "amber" : "green"}
-                />
-                <Big label="costo estimado (MM CLP, por validar)" value={fmtInt(w.totalCostMClp)} />
-                <Big label="¿mueve el taco?" value="NO" tone="green" />
+              <DeltaBar label="Demora de la red" deltaPct={w.postDelayDeltaPct} />
+              {w.roadWorks ? (
+                <DeltaBar label="Demora mientras se construye" deltaPct={w.worksDelayDeltaPct} />
+              ) : (
+                <Stat value="Sin obra vial" label="no cierra pistas de Vespucio" tone="text-emerald-400" />
+              )}
+              <div className="grid grid-cols-2 gap-2.5">
+                <Stat value={fmtInt(w.totalCostMClp)} label="MM CLP estimados (por validar)" />
+                <Stat value="NO" label="¿mueve el taco?" tone="text-emerald-400" />
               </div>
-
               {opt.narrative && (
-                <div className="rounded-lg border border-sky-400/25 bg-sky-400/5 p-3">
+                <div className="rounded-2xl border border-sky-400/25 bg-sky-400/[0.06] p-4">
                   <p className="text-[15px] leading-snug text-slate-100">{opt.narrative}</p>
-                  <p className="mt-1 text-[10px] uppercase tracking-wider text-sky-300/80">
-                    {opt.narrativeSource === "velum" ? "Redactado por Velum · cifras del gemelo" : "Cifras del gemelo"}
+                  <p className="mt-1.5 flex items-center gap-1 text-[10px] uppercase tracking-wider text-sky-300/80">
+                    <Sparkles size={11} /> {opt.narrativeSource === "velum" ? "Redactado por Velum · cifras del gemelo" : "Cifras del gemelo"}
                   </p>
                 </div>
               )}
               {opt.alternative && (
-                <p className="rounded-xl bg-white/5 p-3 text-sm text-slate-300">
-                  {w.access ? "Sin acceso directo" : "Con acceso directo"}, lo mejor sería:{" "}
-                  <b>{opt.alternative.label}</b> ({fmtPct(opt.alternative.postDelayDeltaPct)} de demora,{" "}
-                  {fmtInt(opt.alternative.totalCostMClp)} MM CLP).
+                <p className="rounded-2xl bg-white/[0.04] p-3.5 text-sm text-slate-300">
+                  {w.access ? "Sin acceso directo" : "Con acceso directo"}, lo mejor sería <b>{opt.alternative.label}</b> (
+                  {fmtPct(opt.alternative.postDelayDeltaPct)} de demora, {fmtInt(opt.alternative.totalCostMClp)} MM CLP).
                 </p>
               )}
             </>
           ) : (
-            <p className="rounded-xl bg-red-500/10 p-3 text-sm text-red-300">
-              Ninguna combinación cumple sin mover el taco. Prueba otra prioridad.
-            </p>
+            <p className="rounded-2xl bg-red-500/10 p-3.5 text-sm text-red-300">Ninguna combinación cumple sin mover el taco. Prueba otra prioridad.</p>
           )}
           <button
             onClick={() => send({ type: "stage", stage: "social" })}
-            className="w-full rounded-2xl bg-emerald-400 py-4 text-lg font-bold text-slate-900"
+            className="flex w-full items-center justify-center gap-2 rounded-3xl bg-gradient-to-r from-emerald-300 to-emerald-500 py-5 text-xl font-black text-slate-900 shadow-[0_10px_40px_rgba(52,211,153,0.3)] active:scale-[0.97]"
           >
-            ¿Y para la gente? →
+            <Users size={22} /> ¿Y para la gente? <ChevronRight size={22} />
           </button>
-          <button onClick={() => setEditing(true)} className="w-full rounded-2xl border border-white/15 py-3 text-sm">
-            Cambiar mi prioridad
+          <button onClick={() => setEditing(true)} className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 py-3 text-sm">
+            <RotateCcw size={15} /> Cambiar mi prioridad
           </button>
         </section>
       )}
 
       {stage === "ingenieria" && !busy && !opt && st?.explanation && (
         <section className="space-y-3">
-          <p className="rounded-xl bg-white/5 p-3 text-sm">{st.explanation}</p>
-          <button onClick={() => send({ type: "stage", stage: "social" })} className="w-full rounded-2xl bg-emerald-400 py-4 text-lg font-bold text-slate-900">
+          <p className="rounded-2xl bg-white/[0.04] p-4 text-sm">{st.explanation}</p>
+          <button onClick={() => send({ type: "stage", stage: "social" })} className="w-full rounded-3xl bg-emerald-400 py-5 text-xl font-black text-slate-900">
             ¿Y para la gente? →
           </button>
         </section>
       )}
 
       {stage === "social" && !busy && s && (
-        <section className="space-y-4">
-          <div className="text-xs uppercase tracking-widest text-slate-400">Solución social · lo que gana la gente</div>
-          <div className="grid grid-cols-1 gap-2">
-            <Big label="horas-persona ahorradas al mes (según el gemelo)" value={fmtInt(s.monthlySavedHoursPost)} tone="green" />
-            <div className="grid grid-cols-2 gap-2">
-              <Big label="demora media por vehículo" value={`${fmtSec(s.baseAvgDelaySec)} → ${fmtSec(s.avgDelaySec)}`} />
-              <Big label="buses por hora que hoy quedan atrapados (Red Movilidad)" value={fmtInt(s.busesPerHourCaletera ?? 20)} />
-              <Big label="la obra se paga en" value={fmtMonths(s.paybackMonthsReinforced)} tone="green" />
-              <Big
-                label="valor social del tiempo al año (MM CLP)"
-                value={fmtInt(s.socialBenefitAnnualMClp ?? 0)}
-              />
-            </div>
+        <section className="space-y-3.5">
+          <div className="text-[11px] uppercase tracking-widest text-slate-400">Solución social · lo que gana la gente</div>
+          <div className="rounded-3xl border border-emerald-400/30 bg-gradient-to-b from-emerald-400/15 to-transparent p-5 text-center">
+            <div className="text-5xl font-black tabular-nums text-emerald-400">{fmtInt(s.monthlySavedHoursPost)}</div>
+            <div className="mt-1 text-sm text-slate-300">horas-persona ahorradas al mes</div>
           </div>
-          <p className="text-xs text-slate-500">
-            Valor social del tiempo: 3.338 CLP por hora-persona (MDSF 2026). No es plata que alguien recibe. Cifras del
-            gemelo con la misma demanda; costos por validar con Patagónica.
+          <Stat value={`${fmtSec(s.baseAvgDelaySec)} → ${fmtSec(s.avgDelaySec)}`} label="demora media por vehículo" />
+          <div className="grid grid-cols-2 gap-2.5">
+            <Stat value={fmtInt(s.busesPerHourCaletera ?? 20)} label="buses/h que hoy quedan atrapados" />
+            <Stat value={fmtMonths(s.paybackMonthsReinforced)} label="la obra se paga en" tone="text-emerald-400" />
+          </div>
+          <p className="text-xs leading-snug text-slate-500">
+            Según el gemelo, con la misma demanda. Valor social del tiempo 3.338 CLP/h-persona (MDSF 2026): es tiempo de la gente, no plata que
+            alguien recibe. Costos por validar con Patagónica.
           </p>
-          <button
-            onClick={() => send({ type: "stage", stage: "hoy" })}
-            className="w-full rounded-2xl border border-white/15 py-3 text-sm"
-          >
-            Probar otra prioridad
+          <button onClick={() => send({ type: "stage", stage: "hoy" })} className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 py-3 text-sm">
+            <RotateCcw size={15} /> Probar otra prioridad
           </button>
         </section>
       )}

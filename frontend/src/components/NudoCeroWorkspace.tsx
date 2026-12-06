@@ -56,7 +56,7 @@ import { DemoGuideOverlay } from "@/components/DemoGuideOverlay";
 import { FichaModal } from "@/components/FichaModal";
 import { PaybackChart } from "@/components/PaybackChart";
 import { PerksStatusBar } from "@/components/PerksStatusBar";
-import { JudgeResultCard } from "@/components/JudgeResultCard";
+import { JudgeMoment } from "@/components/JudgeMoment";
 import { judgeUrl } from "@/lib/remote";
 import { QrRemoteModal } from "@/components/QrRemoteModal";
 import { RobustnessPanel } from "@/components/RobustnessPanel";
@@ -105,7 +105,7 @@ function formatPaybackLabel(months: number) {
 }
 
 export function NudoCeroWorkspace() {
-  const optimalRequest = DEMO_PRESETS[2].request; // Preset 3 · NudoCero óptimo
+  const optimalRequest = DEMO_PRESETS[2].request; // Preset 3 · nud0 óptimo
 
   const [network, setNetwork] = useState<NetworkGraph>(EL_CORTIJO_NETWORK);
   const [backendMode, setBackendMode] = useState<BackendMode>("local_demo");
@@ -274,7 +274,11 @@ export function NudoCeroWorkspace() {
             setJudgeChoice("none");
           }
 
-          if (next.choice === "optimizer") setJudgeChoice("custom");
+          if (next.choice === "optimizer") {
+            setJudgeChoice("custom");
+            // Momento juez: zoom a El Cortijo para que se vea el antes / después de la fila
+            setCamera({ center: [-70.6962, -33.3672], zoom: 15.3, bearing: -8, pitch: 24 });
+          }
           setRemoteBanner(
             next.optimizer && next.stage !== "social"
               ? `Optimizador · ${next.optimizer.objectiveLabel.toLowerCase()}: ${next.optimizer.winner?.label ?? "ninguna combinación cumple"}`
@@ -533,7 +537,7 @@ export function NudoCeroWorkspace() {
         <div className="mx-auto flex max-w-[1720px] flex-wrap items-center justify-between gap-3">
           {/* Brand */}
           <div className="flex items-baseline gap-2.5">
-            <h1 className="font-display text-base font-bold tracking-tight">NudoCero</h1>
+            <h1 className="font-display text-base font-bold tracking-tight">nud0</h1>
             <span className={`hidden text-xs sm:inline ${mutedCls}`}>El Cortijo / Vespucio Norte</span>
           </div>
 
@@ -1350,7 +1354,7 @@ export function NudoCeroWorkspace() {
       />
 
       {remoteSession && (remoteSession.optimizer || remoteSession.stage === "social") && remoteSession.stage !== "hoy" && (
-        <JudgeResultCard state={remoteSession} />
+        <JudgeMoment state={remoteSession} />
       )}
 
       <QrRemoteModal

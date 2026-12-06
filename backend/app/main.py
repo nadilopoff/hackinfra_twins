@@ -1,4 +1,4 @@
-"""API NudoCero. Correr: uvicorn backend.app.main:app --reload --port 8000"""
+"""API nud0. Correr: uvicorn backend.app.main:app --reload --port 8000"""
 from __future__ import annotations
 
 import hashlib
@@ -16,7 +16,7 @@ from .config import CACHE, ENGINE_VERSION, MOCK, network
 from .integrations import croma, elevenlabs, firecrawl, mistral, velum
 from .presets import PRESETS, closest_preset, preset_request
 
-app = FastAPI(title="NudoCero API", version=ENGINE_VERSION)
+app = FastAPI(title="nud0 API", version=ENGINE_VERSION)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],

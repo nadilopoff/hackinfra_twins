@@ -1,4 +1,4 @@
-# Front NudoCero: A · B · C (brief para Nahum)
+# Front nud0: A · B · C (brief para Nahum)
 
 **Problema:** la página muestra demasiado. Un juez tiene ~3 minutos en la mesa y se queda con 3 números, no con 30.
 **Regla:** una pantalla, tres actos. Cada acto = **un estado del mapa + un número grande + una frase**. Todo lo demás va a

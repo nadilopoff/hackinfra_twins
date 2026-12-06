@@ -16,7 +16,7 @@ def cl(x, d=0) -> str:
 def main():
     f = json.loads((CACHE / "croma_snapshot.json").read_text())
     c, sp, tr, lg, spn = f["concession"], f["socialPrices2026"], f["transit"], f["legal"], f["sponsor"]
-    L = ["# NudoCero · Datos verificados y supuestos", "",
+    L = ["# nud0 · Datos verificados y supuestos", "",
          f"Generado desde `backend/data/cache/croma_snapshot.json` (cosecha Croma {f['harvestedAt']}). No editar a mano: "
          "`python -m backend.scripts.make_evidence_doc`.", "",
          "## Verificados (con fuente)", "",

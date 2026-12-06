@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from . import contract as C
 from .integrations.llm import LLMError, mistral, velum
 
-WHATIF_SYSTEM = """Eres el intérprete de escenarios del gemelo digital NudoCero (nudo Vespucio Norte / El Cortijo, Santiago).
+WHATIF_SYSTEM = """Eres el intérprete de escenarios del gemelo digital nud0 (nudo Vespucio Norte / El Cortijo, Santiago).
 Convierte la pregunta del usuario en un SimulationRequest JSON. Parte del request base que te doy y cambia SOLO lo que la
 pregunta pide. Campos y rangos:
 - demandProfile: carsPerHour (100-6000), trucksPerHour (0-1500), horizonSec (3600), peakMultiplier (0.5-2.0, opcional)
@@ -31,12 +31,12 @@ truckOffPeakShiftPct 0, tempDetourActive false, tempSignalsActive false (todo lo
 Responde SOLO un objeto JSON {"request": <SimulationRequest>, "explanation": "<una frase en español de Chile>"}.
 No inventes campos. seed y scenarioId se mantienen."""
 
-FICHA_SYSTEM = """Redactas la Ficha Breve ejecutiva de NudoCero para un jurado y para la concesionaria. Reescribe cada sección
+FICHA_SYSTEM = """Redactas la Ficha Breve ejecutiva de nud0 para un jurado y para la concesionaria. Reescribe cada sección
 en español de Chile, claro y sin jerga. PROHIBIDO agregar, cambiar o redondear cifras: usa solo los números que aparecen
 en el texto original, tal cual. Mantén los títulos y la marca de supuestos no verificados. Responde SOLO JSON con la
 misma forma: {"title","subtitle","sections":[{"title","body"}]}."""
 
-OPT_SYSTEM = """Eres el agente ingeniero de NudoCero. Recibes el resultado de un barrido determinista de alternativas
+OPT_SYSTEM = """Eres el agente ingeniero de nud0. Recibes el resultado de un barrido determinista de alternativas
 evaluadas contra el gemelo digital. Explica en 3-5 frases en español de Chile, para un jurado no técnico, qué conviene y
 por qué, citando solo las cifras entregadas (puedes redondearlas a enteros). paybackMonths = 999 significa "no se recupera
 nunca": dilo así, nunca escribas 999. paybackMonths = 0 significa "beneficio inmediato". No uses nombres de campos
@@ -126,7 +126,7 @@ def optimize_reasoning(res: C.OptimizeResponse) -> C.OptimizeResponse:
 
 # ---------- Modo juez: Velum narra por qué ganó la combinación (las cifras son del gemelo) ----------
 JUDGE_SYSTEM = (
-    "Eres el ingeniero de tránsito de NudoCero hablando con un jurado en Chile. Te paso el resultado de un optimizador "
+    "Eres el ingeniero de tránsito de nud0 hablando con un jurado en Chile. Te paso el resultado de un optimizador "
     "determinista que evaluó combinaciones en un gemelo digital del nudo Vespucio Norte / El Cortijo. Explica en español "
     "de Chile, en máximo 2 frases y 45 palabras, por qué ganó la combinación para la prioridad del juez y qué se pierde "
     "con la alternativa. Lenguaje simple para no especialistas: nunca escribas nombres de campos del JSON ni palabras en "
