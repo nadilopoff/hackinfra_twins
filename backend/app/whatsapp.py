@@ -45,9 +45,12 @@ def _first_time(message_id: str) -> bool:
     r = remote._redis()
     if r:
         try:
-            resp = httpx.post(f"{r[0]}/set/nud0:wa:{message_id}/1?NX=true&EX=86400",
-                              headers={"Authorization": f"Bearer {r[1]}"}, timeout=3)
-            return resp.json().get("result") == "OK"
+            # comando como arreglo JSON (API REST de Upstash): SET clave 1 NX EX 86400 → "OK" solo la primera vez
+            resp = httpx.post(r[0], headers={"Authorization": f"Bearer {r[1]}"},
+                              json=["SET", f"nud0:wa:{message_id}", "1", "NX", "EX", "86400"], timeout=3)
+            data = resp.json()
+            if "error" not in data:
+                return data.get("result") == "OK"
         except httpx.HTTPError:
             pass
     now = time.time()
