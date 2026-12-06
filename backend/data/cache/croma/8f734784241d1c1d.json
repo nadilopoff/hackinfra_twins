@@ -1,0 +1,172 @@
+{
+ "cachedAt": "2026-12-06T05:28:20.000789+00:00",
+ "payload": {
+  "path": "/cl/contraloria-cl/dictamenes-search/v1",
+  "payload": {
+   "query": "obras de mitigación vial costo concesionaria",
+   "per_page": 8
+  }
+ },
+ "value": {
+  "as_of": "2026-12-05T11:03:38.440Z",
+  "query": "obras de mitigación vial costo concesionaria",
+  "number": null,
+  "year": null,
+  "from_date": null,
+  "to_date": null,
+  "criterion": null,
+  "status": null,
+  "references": null,
+  "total": 3,
+  "total_is_exact": true,
+  "page": 1,
+  "per_page": 8,
+  "total_pages": 1,
+  "count": 3,
+  "results": [
+   {
+    "id": "E188454N22",
+    "number": "E188454",
+    "year": 2022,
+    "issued_date": "2022-02-24",
+    "subject": "No se advierten reparos que formular respecto de lo obrado por el Ministerio de Obras Públicas en relación con la idea de iniciativa privada del proyecto “Orbital Sur Santiago”.",
+    "descriptors": [
+     "Obras públicas",
+     "construcción camino público",
+     "iniciativa privada",
+     "evaluación consejo de concesiones",
+     "declaración de interés público",
+     "evaluación impacto ambiental"
+    ],
+    "legal_sources": "DFL 850/97 moopp art/1, DFL 850/97 moopp art/3 lt/a, DFL 850/97 moopp art/22 bis, DFL 850/97 moopp art/87, DFL 850/97 moopp art/105, DTO 900/96 moopp art/1, DTO 900/96 moopp art/1 bis num/4, DTO 900/96 moopp art/2, DTO 900/96 moopp art/7, DTO 900/96 moopp art/15, DTO 900/96 moopp art/39, DFL 458/75 vivie art/59, DTO 47/92 vivie art/1/1/2, DTO 47/92 vivie art/2/1/7, DTO 47/92 vivie art/2/1/29, DL 2186/78",
+    "criterion": "generates",
+    "statuses": [
+     "new"
+    ],
+    "status_flags": {
+     "new": true,
+     "applied": false,
+     "reconsidered": false,
+     "partially_reconsidered": false,
+     "clarified": false,
+     "altered": false,
+     "confirmed": false,
+     "complemented": false,
+     "reactivated": false
+    },
+    "related": [],
+    "action_text": null,
+    "recipients": "Oxiel Schneider Zuanich y otros",
+    "attorneys": "SBT AAGM PSA",
+    "origin": "División de Infraestructura y Regulación",
+    "origins": [
+     "DIR"
+    ],
+    "character": "NNN",
+    "protection_appeal": null,
+    "topic": null,
+    "relevant": false,
+    "bulletin": true,
+    "official_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E188454N22/html",
+    "document_url": null,
+    "source_document_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/E188454N22/pdf"
+   },
+   {
+    "id": "060075N15",
+    "number": "60075",
+    "year": 2015,
+    "issued_date": "2015-07-29",
+    "subject": "Sobre modificaciones a medidas de mitigación de los proyectos inmobiliarios que indica, en la comuna de Colina.",
+    "descriptors": [
+     "vivienda y urbanismo",
+     "facultades MINVU",
+     "planes reguladores o planos reguladores"
+    ],
+    "legal_sources": "dto 900/96 MOOPP art/41, dto 956/97 MOOPP art/91",
+    "criterion": "applies",
+    "statuses": [
+     "applied",
+     "altered",
+     "complemented",
+     "reactivated"
+    ],
+    "status_flags": {
+     "new": false,
+     "applied": true,
+     "reconsidered": false,
+     "partially_reconsidered": false,
+     "clarified": false,
+     "altered": true,
+     "confirmed": false,
+     "complemented": true,
+     "reactivated": true
+    },
+    "related": [
+     {
+      "action": "Aplica",
+      "dictamen_id": "034617N13",
+      "number": "34617",
+      "year": 2013
+     }
+    ],
+    "action_text": "Aplica dictamen 34617/2013",
+    "recipients": "Director General de Obras Públicas",
+    "attorneys": "MISM MFV EPA FSO COG",
+    "origin": "División de Infraestructura y Regulación",
+    "origins": [
+     "DIR"
+    ],
+    "character": "NNN",
+    "protection_appeal": null,
+    "topic": null,
+    "relevant": false,
+    "bulletin": false,
+    "official_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/060075N15/html",
+    "document_url": null,
+    "source_document_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/060075N15/pdf"
+   },
+   {
+    "id": "018416N08",
+    "number": "18416",
+    "year": 2008,
+    "issued_date": "2008-04-22",
+    "subject": "Se pronuncia sobre la procedencia de que la Dirección General de Obras Públicas pague a empresa los mayores costos en que habría incurrido en la ejecución del contrato sobre construcción Eje Caupolicán, Temuco, analizando los mayores gastos generales correspondientes a días de atraso en el inicio de la ejecución de las faenas; mayores gastos generales, costos directos y permanencia en obra de equipos de pavimentación; servicios de ingeniería extraordinarios no contemplados inicialmente; coste en las restantes obras originado por indefiniciones del proyecto, retraso en la tramitación de desplazamiento de servicios y solicitudes adicionales de la contratante y eliminación del ítem traslado de postación.",
+    "descriptors": [
+     "pago mayores costos obra pública vial Temuco"
+    ],
+    "legal_sources": "Dto 15/92 MOOPP art/139, Dto 15/92 MOOPP art/140",
+    "criterion": "applies",
+    "statuses": [
+     "reactivated"
+    ],
+    "status_flags": {
+     "new": false,
+     "applied": false,
+     "reconsidered": false,
+     "partially_reconsidered": false,
+     "clarified": false,
+     "altered": false,
+     "confirmed": false,
+     "complemented": false,
+     "reactivated": true
+    },
+    "related": [],
+    "action_text": null,
+    "recipients": "Fernando Pascual Larragoiti, Constructora Ferrovial Agroman Chile SA",
+    "attorneys": "JIBM CCHI",
+    "origin": "División de Vivienda, Obras Públicas y Transportes",
+    "origins": [
+     "VOT"
+    ],
+    "character": "NNN",
+    "protection_appeal": null,
+    "topic": null,
+    "relevant": false,
+    "bulletin": false,
+    "official_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/018416N08/html",
+    "document_url": null,
+    "source_document_url": "https://www.contraloria.cl/pdfbuscador/dictamenes/018416N08/pdf"
+   }
+  ]
+ }
+}
