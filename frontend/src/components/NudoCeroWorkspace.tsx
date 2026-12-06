@@ -111,6 +111,16 @@ function formatPaybackLabel(months: number) {
   return `${r.toLocaleString("es-CL", { minimumFractionDigits: Number.isInteger(r) ? 0 : 1, maximumFractionDigits: 1 })} meses`;
 }
 
+/** "…plazo máximo de sesenta días corridos…" (DS 30 MTT, art. 4.3.1, vía ground-truth) → "60 días corridos". */
+const SPANISH_NUMBERS: Record<string, number> = { treinta: 30, cuarenta: 40, "cuarenta y cinco": 45, sesenta: 60, noventa: 90 };
+function parseImivDeadline(text: string | undefined): string | null {
+  if (!text) return null;
+  const m = text.match(/plazo máximo de ([a-záéíóú ]+?) días (corridos|hábiles)/i);
+  if (!m) return null;
+  const n = SPANISH_NUMBERS[m[1].trim().toLowerCase()];
+  return n ? `${n} días ${m[2].toLowerCase()}` : null;
+}
+
 export function NudoCeroWorkspace() {
   const optimalRequest = DEMO_PRESETS[2].request; // Preset 3 · nud0 óptimo
 
@@ -146,6 +156,8 @@ export function NudoCeroWorkspace() {
 
   // Verified evidence, sequence, sensitivity, optimizer, what-if
   const [groundTruth, setGroundTruth] = useState<GroundTruthResponse>(GROUND_TRUTH_FALLBACK);
+  // Trampa del preset 1 (acceso sin pista): demora de la troncal base → post-obra, desde el compare (API o snapshot en /mock)
+  const [trapTroncal, setTrapTroncal] = useState<{ base: number; post: number } | null>(null);
   const [sequenceData, setSequenceData] = useState<SequenceResponse | null>(null);
   const [sensitivityData, setSensitivityData] = useState<SensitivityResponse | null>(null);
   const [optResult, setOptResult] = useState<OptimizeResponse | null>(null);
@@ -276,6 +288,20 @@ export function NudoCeroWorkspace() {
     })();
     return () => {
       mounted = false;
+    };
+  }, []);
+
+  // Preset 1 (trampa): la cifra "troncal X → Y s" sale del compare real, no de un texto fijo
+  useEffect(() => {
+    let cancelled = false;
+    void compareSimulation(DEMO_PRESETS[0].request).then((res) => {
+      if (cancelled) return;
+      const base = res.data.phases.base.spillback.byCorridor.find((c) => c.id === "vespucio_troncal");
+      const post = res.data.phases.post_construction.spillback.byCorridor.find((c) => c.id === "vespucio_troncal");
+      if (base && post) setTrapTroncal({ base: base.phaseDelaySec, post: post.phaseDelaySec });
+    });
+    return () => {
+      cancelled = true;
     };
   }, []);
 
@@ -656,6 +682,12 @@ export function NudoCeroWorkspace() {
   const tagP8 = groundTruth.tagTariffs[0];
   const mallInvestment = groundTruth.sponsor?.mallProject?.investmentMUsd ?? 25.2;
   const walmartUf = groundTruth.legal?.privateMitigationPrecedent?.privatePaymentToConcessionaireUf ?? 98483;
+  const concessionEndYear = groundTruth.concession
+    ? Number(groundTruth.concession.startDate.slice(0, 4)) + groundTruth.concession.termYears
+    : null;
+  const imivDeadline = parseImivDeadline(groundTruth.legal?.imivDeadlineArticle?.text);
+  const imivArticle = groundTruth.legal?.imivDeadlineArticle?.article?.replace(/\.$/, "") ?? "4.3.1";
+  const trapLabel = trapTroncal ? `${Math.round(trapTroncal.base)} → ${Math.round(trapTroncal.post)} s` : "—";
   const noRoadWork = !request.intervention.directAccessRamp && !request.intervention.decelerationLane;
   const optWinner = judgeChoice === "custom" ? remoteSession?.optimizer?.winner ?? null : null;
   const recoveryLabel = noRoadWork ? "Sin obra vial" : formatPaybackLabel(sim.payback.paybackMonthsReinforced);
@@ -811,8 +843,10 @@ export function NudoCeroWorkspace() {
       {
         title: "Concesión Vespucio Norte",
         label: "VIGENCIA CONTRATO",
-        value: "Hasta 2033",
-        auth: "FUENTE: MOP · CONCESIONES",
+        value: concessionEndYear ? `Hasta ${concessionEndYear}` : "—",
+        auth: groundTruth.concession
+          ? `FUENTE: DÍPTICO VNE · MOP (DESDE ${groundTruth.concession.startDate.slice(0, 4)}, ${groundTruth.concession.termYears} AÑOS)`
+          : "FUENTE: MOP · CONCESIONES",
         chip: "Oficial · Concesión",
       },
       {
@@ -823,10 +857,10 @@ export function NudoCeroWorkspace() {
         chip: "Precedente · DS 133",
       },
       {
-        title: "IMIV 60 días",
-        label: "PLAZO REVISIÓN LEGAL",
-        value: "60 días hábiles",
-        auth: "FUENTE: LEY 20.958 · DS 30 MTT · BCN.CL",
+        title: `IMIV ${imivDeadline ?? "60 días corridos"}`,
+        label: "PLAZO REVISIÓN SEREMITT (IMIV INTERMEDIO O MAYOR)",
+        value: imivDeadline ?? "60 días corridos",
+        auth: `FUENTE: DS 30 MTT, ART. ${imivArticle} · BCN.CL`,
         chip: "Regulación · DS 30",
       },
       {
@@ -837,7 +871,7 @@ export function NudoCeroWorkspace() {
         chip: "Oportunidad · Cofinanciamiento",
       },
     ],
-    [mallInvestment, tagP8, vstClp, walmartUf]
+    [mallInvestment, tagP8, vstClp, walmartUf, concessionEndYear, groundTruth.concession, imivDeadline, imivArticle]
   );
 
   // Vista previa del celular: misma respuesta que el optimizador real de /juez (sin exigir acceso directo).
@@ -980,6 +1014,33 @@ export function NudoCeroWorkspace() {
                 <strong className="font-semibold text-[var(--ink)]">nud0 prueba obras viales antes de construirlas, en cualquier nudo con congestión.</strong>{" "}
                 Compara alternativas con la misma demanda, mide si la obra traslada la fila a otra calle y cuenta lo que cuesta mientras se construye.
               </p>
+
+              {/* Franja: cómo se decide hoy vs con nud0 (cifras con fuente; detalle en la presentación) */}
+              <div className="mx-auto mt-6 grid max-w-[760px] grid-cols-1 overflow-hidden rounded-[6px] border border-[var(--hairline-mid)] bg-[var(--side-lane)] text-left sm:grid-cols-2">
+                <div className="border-b border-[var(--hairline-mid)] px-4 py-3 sm:border-b-0 sm:border-r">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--vermilion)]">
+                    Hoy: meses de estudios y trámites
+                  </span>
+                  <p className="mt-1 text-[13px] leading-[1.5] text-[var(--ink-body)]">
+                    La SEREMITT tiene hasta {imivDeadline ?? "60 días corridos"} para revisar un IMIV (DS 30, art. {imivArticle}). Walmart / Autopista
+                    Central: unos 5 años y 2 meses del oficio a la publicación del decreto (DS 133).
+                  </p>
+                </div>
+                <div className="px-4 py-3">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--green)]">
+                    Con nud0: una primera respuesta en minutos
+                  </span>
+                  <p className="mt-1 text-[13px] leading-[1.5] text-[var(--ink-body)]">
+                    192 combinaciones con la misma demanda y un veredicto anti-traslado.{" "}
+                    <a
+                      href="/nud0/presentacion#hoy"
+                      className="font-medium text-[var(--indigo-light)] underline decoration-[var(--hairline-strong)] underline-offset-2 hover:text-[var(--ink)]"
+                    >
+                      Ver cómo se decide hoy
+                    </a>
+                  </p>
+                </div>
+              </div>
             </div>
 
             {/* LIVE 3-COLUMN INTERACTIVE DIGITAL TWIN FRAME (#gemelo) */}
@@ -1811,7 +1872,7 @@ export function NudoCeroWorkspace() {
                     </div>
                     <div>
                       <span className="block font-mono text-[13.5px] font-semibold tabular-nums text-white">
-                        25 → 290 s
+                        {trapLabel}
                       </span>
                       <span className="mt-0.5 block font-mono text-[9.5px] uppercase text-[var(--indigo-bright)]/85">
                         Trampa sin pista
