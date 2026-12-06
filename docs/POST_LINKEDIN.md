@@ -1,6 +1,6 @@
 # Post de LinkedIn (publicar ~8–9 am, domingo 6-dic)
 
-**Adjuntar (recomendado):** «Nud0 resumen + demo 1min (para LinkedIn).mp4» (57 s, en iCloud › Imagenes/nud0-video), que muestra al equipo y la demo. Alternativa: `demo/screenshots/tour.mp4` (1:47).
+**Adjuntar (recomendado):** `demo/screenshots/nud0_resumen_demo_linkedin.mp4` (57 s; también en el iCloud de Seba), que muestra al equipo y la demo. Alternativa: `demo/screenshots/tour.mp4` (1:47).
 En ambos casos, el video va subido directo a LinkedIn, no como link de YouTube, porque el video nativo llega a más gente. Si no se puede, una captura del momento del juez.
 **Links:** van en el primer comentario. LinkedIn muestra menos los posts que llevan links en el cuerpo.
 **Etiquetas:** desde LinkedIn, etiquetar a los integrantes, a Hack Infra Futuro, a Patagónica y a los sponsors que usamos
