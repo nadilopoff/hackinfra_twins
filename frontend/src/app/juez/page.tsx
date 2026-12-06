@@ -28,6 +28,7 @@ import {
   getWhatsappInfo,
   investmentRecovery,
   sendRemoteAction,
+  siteUrl,
   worksRecovery,
   type RemoteObjective,
   type RemoteState,
@@ -171,7 +172,7 @@ function WhatsappShare({ sid, number, st }: { sid: string; number: string | null
         }`
       : "",
     "Según el gemelo, con la misma demanda; costos por validar.",
-    "Ver el gemelo: https://nudocero.vercel.app",
+    `Ver el gemelo: ${siteUrl()}`,
   ].filter(Boolean).join("\n");
   return (
     <div className="mt-4 space-y-2.5 rounded-[10px] border border-[#0e0e12]/25 bg-[#0e0e12] p-4 text-[#f7f7f9]">
@@ -346,7 +347,7 @@ export default function JudgePage() {
           </section>
 
           <footer className="flex items-center justify-between border-t border-[#1b1b22] px-5 py-4 font-mono text-[10px] text-[#62626e]">
-            <span>nud0 · CTM determinista</span>
+            <span>nud0 · El Cortijo</span>
             <span>/juez</span>
           </footer>
         </main>
@@ -839,7 +840,7 @@ export default function JudgePage() {
 
         {/* Mobile Architectural Footer */}
         <footer className="flex items-center justify-between border-t border-[#1b1b22] bg-[#0e0e12] px-5 py-4 font-mono text-[10px] text-[#62626e]">
-          <span>nud0 · CTM determinista</span>
+          <span>nud0 · El Cortijo</span>
           <span>Sesión {sid}</span>
         </footer>
       </main>

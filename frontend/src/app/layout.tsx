@@ -2,16 +2,23 @@ import type { Metadata } from "next";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 
+// Dominio público: NEXT_PUBLIC_SITE_URL, o el de producción del proyecto Vercel donde se despliegue.
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
+  "https://nudocero.vercel.app"
+).replace(/\/+$/, "");
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://nudocero.vercel.app"),
-  title: "nud0 — No elijas una obra, elige una secuencia · El Cortijo / Vespucio Norte",
+  metadataBase: new URL(SITE_URL),
+  title: "nud0 — No elijas una obra, elige una secuencia",
   description:
-    "Gemelo digital determinista para movilidad urbana: mide congestión, traslado de fila (spillback), efecto durante la construcción, secuencia de obras, permisos reales e incentivos de concesión.",
+    "Gemelo digital para cualquier nudo con congestión: mide la fila, si el taco se traslada a otra calle, el costo durante la obra, la secuencia de obras, permisos e incentivos de la concesión. Caso piloto: El Cortijo / Vespucio Norte.",
   openGraph: {
-    title: "nud0 — Gemelo digital determinista · El Cortijo / Vespucio Norte",
+    title: "nud0 — Gemelo digital de nudos viales · Caso piloto El Cortijo",
     description:
       "No elijas una obra, elige una secuencia. Gemelo digital para cualquier nudo con congestión (caso piloto: El Cortijo / Vespucio Norte): compara alternativas con la misma demanda, incluido el costo durante la obra.",
-    url: "https://nudocero.vercel.app",
+    url: SITE_URL,
     siteName: "nud0",
     locale: "es_CL",
     type: "website",
@@ -20,7 +27,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "nud0 — No elijas una obra, elige una secuencia",
     description:
-      "Gemelo digital determinista para El Cortijo / Vespucio Norte (Hack Infra Futuro 2026 · Track 02 Patagónica).",
+      "Gemelo digital para cualquier nudo con congestión. Caso piloto: El Cortijo / Vespucio Norte.",
   },
 };
 

@@ -180,7 +180,7 @@ export function JudgeMoment({ state }: { state: RemoteSessionState }) {
             </span>
           </div>
           <div className="mt-3 font-mono text-[11px] uppercase tracking-[0.06em] text-[#62626e]">
-            Evaluadas en el gemelo CTM con la misma demanda y semilla
+            Evaluadas en el gemelo con la misma demanda y semilla
           </div>
         </div>
       </div>

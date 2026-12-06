@@ -73,14 +73,20 @@ export type RemoteAction =
   | { type: "stage"; stage: RemoteStage }
   | { type: "ask"; text: string };
 
+/** Dominio público del front: NEXT_PUBLIC_SITE_URL, o el dominio donde corre (fuera de localhost), o el de respaldo. */
+export function siteUrl(): string {
+  const env = (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_JUDGE_URL || "").replace(/\/+$/, "");
+  if (env) return env;
+  if (typeof window !== "undefined" && !/localhost|127\.0\.0\.1/.test(window.location.hostname)) {
+    return window.location.origin;
+  }
+  return "https://nudocero.vercel.app";
+}
+
 /** URL pública que abre el celular del juez (el notebook de la mesa no es alcanzable desde el celular). */
 export function judgeUrl(sessionId: string): string {
   const env = (process.env.NEXT_PUBLIC_JUDGE_URL || "").replace(/\/+$/, "");
-  let base = env;
-  if (!base && typeof window !== "undefined") {
-    base = /localhost|127\.0\.0\.1/.test(window.location.hostname) ? "https://nudocero.vercel.app" : window.location.origin;
-  }
-  return `${base || "https://nudocero.vercel.app"}/juez?s=${encodeURIComponent(sessionId)}`;
+  return `${env || siteUrl()}/juez?s=${encodeURIComponent(sessionId)}`;
 }
 
 async function call<T>(path: string, init?: RequestInit, timeoutMs = 15000): Promise<T> {
