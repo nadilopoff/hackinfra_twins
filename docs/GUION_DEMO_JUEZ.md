@@ -208,5 +208,5 @@ Desde ahí puede reenviarla al encargado de la obra.
 - Último recurso: el front de respaldo `demo/` (rama `feat/demo-fallback`) funciona sin backend ni internet, con
   `?tour=1&proyector=1` (tour de 6 pasos con ← →).
 - Si tampoco funciona, mostrar el video `demo/screenshots/tour.mp4` (2:44).
-- **Ojo:** los mocks de `demo/` son de una versión anterior del motor (por ejemplo, demora base de 51 s en vez de 49 s).
-  Antes de la mesa hay que volver a copiarlos, o decir las cifras que muestre la pantalla, no las de este guion.
+- Los mocks de `demo/public/mock/` ya están actualizados a las cifras de este guion (demora base 49 s). Si el motor cambia,
+  volver a copiarlos desde `public/mock/` y `backend/data/cache/`.
