@@ -20,7 +20,7 @@ app = FastAPI(title="NudoCero API", version=ENGINE_VERSION)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
-    allow_origin_regex=r"https://.*\.vercel\.app",
+    allow_origin_regex=r"(https://.*\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)",
     allow_methods=["*"],
     allow_headers=["*"],
 )
