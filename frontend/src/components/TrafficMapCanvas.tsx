@@ -180,6 +180,13 @@ function createLandmarkMarkerElement(
   return wrapper;
 }
 
+const CARTO_API_KEY = (process.env.NEXT_PUBLIC_CARTO_API_KEY || "").trim();
+
+function cartoTileUrl(sub: "a" | "b" | "c", theme: "dark_all" | "light_all"): string {
+  const base = `https://${sub}.basemaps.cartocdn.com/${theme}/{z}/{x}/{y}@2x.png`;
+  return CARTO_API_KEY ? `${base}?key=${encodeURIComponent(CARTO_API_KEY)}` : base;
+}
+
 function buildDualBasemapStyle(initialProjectorMode: boolean): maplibregl.StyleSpecification {
   return {
     version: 8,
@@ -187,9 +194,9 @@ function buildDualBasemapStyle(initialProjectorMode: boolean): maplibregl.StyleS
       cartoDark: {
         type: "raster",
         tiles: [
-          "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-          "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-          "https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+          cartoTileUrl("a", "dark_all"),
+          cartoTileUrl("b", "dark_all"),
+          cartoTileUrl("c", "dark_all"),
         ],
         tileSize: 256,
         minzoom: 0,
@@ -199,9 +206,9 @@ function buildDualBasemapStyle(initialProjectorMode: boolean): maplibregl.StyleS
       cartoLight: {
         type: "raster",
         tiles: [
-          "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png",
-          "https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png",
-          "https://c.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png",
+          cartoTileUrl("a", "light_all"),
+          cartoTileUrl("b", "light_all"),
+          cartoTileUrl("c", "light_all"),
         ],
         tileSize: 256,
         minzoom: 0,
