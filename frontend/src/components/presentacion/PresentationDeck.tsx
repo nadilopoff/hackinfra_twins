@@ -668,7 +668,7 @@ function Gente() {
             </>
           }
           unit="MM CLP/año"
-          label="valor social del tiempo (no es caja) · precio social MDSF 2026: $3.338/h"
+          label="valor social según el gemelo (no es caja) · incluye camiones, buses y combustible · VST MDSF 2026"
           tone="indigo"
           delay={0.1}
         />

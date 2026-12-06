@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Nud0Logo } from "@/components/Nud0Logo";
 import { ScrollProgress } from "./ui/ScrollProgress";
-import { scrollToY } from "./lenisStore";
+import { scrollTargetY, scrollToY } from "./lenisStore";
 import { cn } from "./cn";
 
 export interface SlideMeta {
@@ -93,14 +93,13 @@ export function PresentationChrome({ slides, escenario = false }: { slides: Slid
       // Espacio activa botones y links enfocados; widgets con teclado propio se respetan.
       if (el?.closest(OWN_KEYS)) return;
       if (e.key === " " && el?.closest(INTERACTIVE)) return;
-      // Modo escenario: F alterna pantalla completa; → / ← también avanzan (control remoto).
-      if (escenario && (e.key === "f" || e.key === "F")) {
+      // F alterna pantalla completa; → / ← también avanzan (control remoto), con o sin modo escenario.
+      if (e.key === "f" || e.key === "F") {
         e.preventDefault();
         toggleFullscreen();
         return;
       }
-      const side = escenario && (e.key === "ArrowRight" || e.key === "ArrowLeft");
-      if (side && el?.closest(INTERACTIVE)) return;
+      const side = e.key === "ArrowRight" || e.key === "ArrowLeft";
       const forward = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey) || (side && e.key === "ArrowRight");
       const backward = e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey) || (side && e.key === "ArrowLeft");
       if (e.key === "Home" || e.key === "End") {
@@ -113,8 +112,10 @@ export function PresentationChrome({ slides, escenario = false }: { slides: Slid
 
       const tops = getTops();
       const vh = window.innerHeight;
-      const y = window.scrollY;
-      const cur = activeRef.current;
+      // Se usa el destino de Lenis (no la posición intermedia) para no perder pulsaciones seguidas.
+      const y = scrollTargetY();
+      let cur = 0;
+      for (let i = 0; i < tops.length; i++) if (tops[i].top <= y + vh * 0.4) cur = i;
       const sec = tops[cur];
       const tall = sec.bottom - sec.top > vh * 1.3;
 

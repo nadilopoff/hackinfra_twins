@@ -7,6 +7,11 @@ export function setLenis(instance: Lenis | null): void {
   current = instance;
 }
 
+/** Destino lógico del scroll: hacia donde va Lenis (o la posición actual si no hay Lenis). */
+export function scrollTargetY(): number {
+  return current ? current.targetScroll : window.scrollY;
+}
+
 export function scrollToY(y: number): void {
   const top = Math.max(0, Math.round(y));
   if (current) {

@@ -649,7 +649,7 @@ export function PorDentro() {
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard value={<N v={23} />} unit="arcos" label="red del nudo, 22 desde OpenStreetMap" tone="indigo" />
-        <StatCard value={<N v={51} />} unit="tests" label="motor, contrato, API, controles del LLM, WhatsApp y control remoto" tone="green" delay={0.08} />
+        <StatCard value={<N v={59} />} unit="tests" label="motor, contrato, API, controles del LLM, WhatsApp y control remoto" tone="green" delay={0.08} />
         <StatCard value="SHA-256" label="determinista: el mismo request da el mismo hash y las mismas cifras" delay={0.16} />
         <StatCard
           value={
