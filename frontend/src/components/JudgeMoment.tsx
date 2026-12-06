@@ -42,7 +42,7 @@ function Big({ value, label, tone }: { value: string; label: string; tone: strin
 // Preferencia de "silenciar voz": sobrevive al desmontaje del panel (entre decisiones), no a una recarga.
 let mutedPref = false;
 
-export function JudgeMoment({ state }: { state: RemoteSessionState }) {
+export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onClose?: (seq: number) => void }) {
   const opt = state.optimizer;
   const [phase, setPhase] = useState<"scan" | "result">("result");
   const [progress, setProgress] = useState(1);
@@ -247,6 +247,7 @@ export function JudgeMoment({ state }: { state: RemoteSessionState }) {
               type="button"
               onClick={() => {
                 setClosedSeq(state.seq);
+                onClose?.(state.seq);
                 audioRef.current?.pause();
               }}
               aria-label="Cerrar"

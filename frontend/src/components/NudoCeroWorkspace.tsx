@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Check,
@@ -170,6 +170,26 @@ export function NudoCeroWorkspace() {
   // QR Remote Control state (/api/remote/*)
   const [qrOpen, setQrOpen] = useState(false);
   const [remoteSession, setRemoteSession] = useState<RemoteSessionState | null>(null);
+  const [judgeClosedSeq, setJudgeClosedSeq] = useState<number | null>(null);
+  const judgeTakeover = Boolean(
+    remoteSession &&
+      (remoteSession.optimizer || remoteSession.stage === "social") &&
+      remoteSession.stage !== "hoy" &&
+      judgeClosedSeq !== remoteSession.seq
+  );
+  const gemeloRef = useRef<HTMLDivElement | null>(null);
+  const [gemeloHeight, setGemeloHeight] = useState(0);
+  // Guarda la altura del gemelo en la página para reservar su lugar mientras pasa a pantalla del juez
+  useLayoutEffect(() => {
+    if (judgeTakeover) return;
+    const el = gemeloRef.current;
+    if (!el) return;
+    const save = () => setGemeloHeight(el.offsetHeight);
+    save();
+    const ro = new ResizeObserver(save);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [judgeTakeover]);
   const [remoteLoading, setRemoteLoading] = useState(false);
   const [remoteBanner, setRemoteBanner] = useState<string | null>(null);
   const [remoteOffline, setRemoteOffline] = useState(false);
@@ -962,14 +982,20 @@ export function NudoCeroWorkspace() {
             </div>
 
             {/* LIVE 3-COLUMN INTERACTIVE DIGITAL TWIN FRAME (#gemelo) */}
+            {/* Momento del juez: el gemelo pasa a ocupar el 2/3 izquierdo de la pantalla (el panel del resultado usa el 1/3 derecho) */}
+            {judgeTakeover && <div aria-hidden style={{ height: gemeloHeight || undefined }} className="min-h-[560px]" />}
             <div
               id="gemelo"
-              className="anim-map scroll-mt-24 overflow-hidden rounded-[10px] border border-[var(--hairline-mid)] bg-[var(--map-well)] shadow-[0_28px_80px_rgba(0,0,0,0.45)]"
+              ref={gemeloRef}
+              className={`overflow-hidden rounded-[10px] border border-[var(--hairline-mid)] bg-[var(--map-well)] shadow-[0_28px_80px_rgba(0,0,0,0.45)] ${
+                judgeTakeover ? "animate-surface-enter fixed bottom-4 left-4 top-[136px] z-[60] flex flex-col" : "anim-map scroll-mt-24"
+              }`}
+              style={judgeTakeover ? { width: "min(calc(67vw - 2rem), calc(100vw - 380px - 3rem))" } : undefined}
               aria-label="Módulo interactivo del gemelo digital nud0"
             >
-              <div className="grid grid-cols-1 xl:grid-cols-[252px_1fr_276px]">
+              <div className={judgeTakeover ? "grid min-h-0 flex-1 grid-cols-1" : "grid grid-cols-1 xl:grid-cols-[252px_1fr_276px]"}>
                 {/* LEFT LANE: A·B·C ACT SELECTOR + LIVE SCENARIO CONTROLS */}
-                <div className="flex flex-col justify-between gap-5 border-b border-[var(--hairline)] bg-[var(--side-lane)] p-5 xl:border-b-0 xl:border-r">
+                <div className={`flex flex-col justify-between gap-5 border-b border-[var(--hairline)] bg-[var(--side-lane)] p-5 xl:border-b-0 xl:border-r ${judgeTakeover ? "hidden" : ""}`}>
                   <div className="space-y-5">
                     <div>
                       <div className="mb-3 flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
@@ -1178,10 +1204,10 @@ export function NudoCeroWorkspace() {
                 </div>
 
                 {/* CENTER MAP WELL: LIVE MAPLIBRE SPLIT-SCREEN STAGE */}
-                <div className="relative flex flex-col bg-[var(--map-well)]">
-                  <div className="flex flex-1 flex-col p-3">
+                <div className={`relative flex flex-col bg-[var(--map-well)] ${judgeTakeover ? "min-h-0" : ""}`}>
+                  <div className={`flex flex-1 flex-col p-3 ${judgeTakeover ? "min-h-0" : ""}`}>
                     <div
-                      className={`grid min-h-[470px] flex-1 gap-2.5 lg:min-h-[560px] ${
+                      className={`grid flex-1 gap-2.5 ${judgeTakeover ? "min-h-0" : "min-h-[470px] lg:min-h-[560px]"} ${
                         act === "A" ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2"
                       }`}
                     >
@@ -1346,7 +1372,7 @@ export function NudoCeroWorkspace() {
                 </div>
 
                 {/* RIGHT LANE: LIVE KPI READOUT + TELEMETRY + ACTIONS */}
-                <div className="flex flex-col justify-between gap-5 border-t border-[var(--hairline)] bg-[var(--side-lane)] p-5 xl:border-l xl:border-t-0">
+                <div className={`flex flex-col justify-between gap-5 border-t border-[var(--hairline)] bg-[var(--side-lane)] p-5 xl:border-l xl:border-t-0 ${judgeTakeover ? "hidden" : ""}`}>
                   <div className="space-y-4">
                     {remoteSession && remoteOffline && (
                       <div
@@ -1768,17 +1794,18 @@ export function NudoCeroWorkspace() {
                     LA OBRA · COSTO OCULTO
                   </div>
                   <p className="mt-4 text-[14px] leading-[1.55] text-[var(--indigo-bright)]">
-                    El costo que nadie mide: horas-persona perdidas en la construcción. Recuperarlas toma{" "}
-                    {formatPaybackLabel(sim.payback.paybackMonthsRaw)} sin plan y{" "}
-                    {formatPaybackLabel(sim.payback.paybackMonthsReinforced)} con plan de refuerzo.
+                    El costo que nadie mide: horas-persona perdidas en la construcción.{" "}
+                    {noRoadWork
+                      ? "La opción que se ve ahora no hace obra vial: no cierra pistas ni pierde horas en la construcción."
+                      : `Recuperarlas toma ${formatPaybackLabel(sim.payback.paybackMonthsRaw)} sin plan y ${formatPaybackLabel(sim.payback.paybackMonthsReinforced)} con plan de refuerzo.`}
                   </p>
                   <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/15 pt-4">
                     <div>
                       <span className="block font-mono text-[13.5px] font-semibold tabular-nums text-white">
-                        −{workSavedPct}% h-p
+                        {noRoadWork ? "Sin obra vial" : `−${workSavedPct}% h-p`}
                       </span>
                       <span className="mt-0.5 block font-mono text-[9.5px] uppercase text-[var(--indigo-bright)]/85">
-                        {rawLost.toLocaleString("es-CL")} → {reinfLost.toLocaleString("es-CL")}
+                        {noRoadWork ? "no cierra pistas" : `${rawLost.toLocaleString("es-CL")} → ${reinfLost.toLocaleString("es-CL")}`}
                       </span>
                     </div>
                     <div>
@@ -2305,9 +2332,7 @@ export function NudoCeroWorkspace() {
         groundTruth={groundTruth}
       />
 
-      {remoteSession &&
-        (remoteSession.optimizer || remoteSession.stage === "social") &&
-        remoteSession.stage !== "hoy" && <JudgeMoment state={remoteSession} />}
+      {judgeTakeover && remoteSession && <JudgeMoment state={remoteSession} onClose={setJudgeClosedSeq} />}
 
       <QrRemoteModal
         open={qrOpen}
