@@ -29,6 +29,8 @@ interface TrafficMapCanvasProps {
   syncedCamera?: CameraState | null;
   onCameraMove?: (cam: CameraState) => void;
   compact?: boolean;
+  /** Velocidad media horaria de la fase (KPI del motor de tráfico), si está disponible. */
+  phaseAvgSpeedKmh?: number;
 }
 
 interface HoveredRoadState {
@@ -96,7 +98,7 @@ const LANDMARK_COMPACT_LABELS: Record<string, string> = {
   el_cortijo_hub: "El Cortijo",
   nudo_quilicura: "Nudo Quilicura",
   portico_p8: "Pórtico TAG P8",
-  metro_libertadores: "Metro Los Libertadores",
+  metro_libertadores: "Metro Libertadores",
 };
 
 const LANDMARK_ACCENTS: Record<
@@ -198,34 +200,132 @@ function createLandmarkMarkerElement(landmark: NetworkLandmark, compact: boolean
   return wrapper;
 }
 
-const DARK_RASTER_STYLE: maplibregl.StyleSpecification = {
+// Estilo vectorial CARTO Dark Matter (sin marca de agua "API KEY REQUIRED" de los tiles raster)
+const BASEMAP_STYLE_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+
+// Respaldo sin red: solo fondo oscuro; las capas propias se agregan igual en map.on("load")
+const FALLBACK_STYLE: maplibregl.StyleSpecification = {
   version: 8,
-  sources: {
-    cartoDark: {
-      type: "raster",
-      tiles: [
-        "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-      ],
-      tileSize: 256,
-      minzoom: 0,
-      maxzoom: 19,
-      attribution: "© OpenStreetMap · © CARTO",
-    },
-  },
-  layers: [
-    {
-      id: "carto-dark-base",
-      type: "raster",
-      source: "cartoDark",
-      paint: {
-        "raster-opacity": 0.92,
-        "raster-contrast": 0.08,
-      },
-    },
-  ],
+  sources: {},
+  layers: [{ id: "bg", type: "background", paint: { "background-color": "#0a0f18" } }],
 };
+
+async function loadBasemapStyle(timeoutMs = 4000): Promise<maplibregl.StyleSpecification> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(BASEMAP_STYLE_URL, { signal: controller.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = (await res.json()) as maplibregl.StyleSpecification;
+    if (!json || json.version !== 8 || !Array.isArray(json.layers)) throw new Error("estilo inválido");
+    return json;
+  } catch {
+    return FALLBACK_STYLE;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Desplazamiento lateral (px) de cada calzada hacia la derecha de su sentido de avance.
+// La geometría OSM sigue el sentido del flujo, así que las calzadas opuestas se separan.
+const ROAD_OFFSET_STOPS: [number, number][] = [
+  [12, 3],
+  [13, 4],
+  [14, 4.5],
+  [16, 7],
+  [18, 12],
+];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const ROAD_OFFSET: any = ["interpolate", ["linear"], ["zoom"], ...ROAD_OFFSET_STOPS.flat()];
+
+function roadOffsetPxAtZoom(zoom: number): number {
+  const stops = ROAD_OFFSET_STOPS;
+  if (zoom <= stops[0][0]) return stops[0][1];
+  for (let i = 0; i < stops.length - 1; i++) {
+    const [z0, v0] = stops[i];
+    const [z1, v1] = stops[i + 1];
+    if (zoom <= z1) return v0 + ((zoom - z0) / (z1 - z0)) * (v1 - v0);
+  }
+  return stops[stops.length - 1][1];
+}
+
+// Chevrons: icon-offset se multiplica por icon-size, así que se divide para igualar el desplazamiento en px
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function chevronOffsetExpr(iconSize: number): any {
+  return [
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    ...ROAD_OFFSET_STOPS.flatMap(([z, px]) => [z, ["literal", [0, Number((px / iconSize).toFixed(2))]]]),
+  ];
+}
+
+function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, v));
+}
+
+/** Severidad visual del tramo: combina ocupación, cola relativa al largo y caída de velocidad. */
+function edgeSeverity(edge: NetworkEdge, st: EdgeFrameState | undefined): number | null {
+  if (!st) return null;
+  const occ = Number.isFinite(st.occupancy) ? st.occupancy : 0;
+  const queueRatio = clamp01((st.queueMeters ?? 0) / Math.max(edge.lengthM, 1));
+  const speedDrop =
+    st.carsCount + st.trucksCount > 0
+      ? clamp01(1 - (st.speedKmh ?? edge.freeFlowKmh) / Math.max(edge.freeFlowKmh, 1)) * 0.9
+      : 0;
+  return Math.max(occ, queueRatio, speedDrop);
+}
+
+function networkBounds(network: NetworkGraph): [[number, number], [number, number]] | null {
+  let minLon = Infinity;
+  let minLat = Infinity;
+  let maxLon = -Infinity;
+  let maxLat = -Infinity;
+  const push = (c: [number, number]) => {
+    if (!Array.isArray(c) || !Number.isFinite(c[0]) || !Number.isFinite(c[1])) return;
+    minLon = Math.min(minLon, c[0]);
+    maxLon = Math.max(maxLon, c[0]);
+    minLat = Math.min(minLat, c[1]);
+    maxLat = Math.max(maxLat, c[1]);
+  };
+  // Se encuadra el eje Vespucio (troncal, caletera y acceso) más los hitos: ahí se forman las colas.
+  // Los ramales largos de Ruta 5 / Autopista Central (norte-sur) pueden salir del cuadro.
+  const isAxis = (e: NetworkEdge) => e.corridor !== "enlace_ruta5";
+  const axisEdges = network.edges.filter((e) => !e.isProposedRamp && !e.isDetour && isAxis(e));
+  const framedEdges = axisEdges.length > 0 ? axisEdges : network.edges;
+  for (const e of framedEdges) {
+    for (const c of e.coordinates ?? []) push(c);
+  }
+  for (const lm of network.landmarks) push(lm.coordinates);
+  if (!Number.isFinite(minLon) || !Number.isFinite(minLat)) return null;
+  return [
+    [minLon, minLat],
+    [maxLon, maxLat],
+  ];
+}
+
+function computeFramedCamera(
+  map: maplibregl.Map,
+  network: NetworkGraph,
+  bearing: number,
+  compact: boolean
+): { center: [number, number]; zoom: number } {
+  const fallback = { center: network.center, zoom: compact ? network.zoom - 0.35 : network.zoom };
+  const bounds = networkBounds(network);
+  if (!bounds) return fallback;
+  try {
+    const cam = map.cameraForBounds(bounds, {
+      // Margen derecho mayor: la etiqueta del Metro (extremo oriente) se dibuja centrada sobre su punto
+      padding: { top: 76, bottom: 52, left: 20, right: 44 },
+      bearing,
+    });
+    if (!cam || !cam.center || typeof cam.zoom !== "number" || !Number.isFinite(cam.zoom)) return fallback;
+    const c = maplibregl.LngLat.convert(cam.center);
+    return { center: [c.lng, c.lat], zoom: Math.min(cam.zoom, network.zoom) };
+  } catch {
+    return fallback;
+  }
+}
 
 function interpolatePolyline(coords: [number, number][], t: number): [number, number] {
   if (coords.length === 0) return [-70.6959, -33.3666];
@@ -258,6 +358,54 @@ function interpolatePolyline(coords: [number, number][], t: number): [number, nu
   return coords[coords.length - 1];
 }
 
+function interpolatePolylineOffset(
+  coords: [number, number][],
+  t: number,
+  offsetMeters: number
+): [number, number] {
+  if (coords.length < 2 || offsetMeters === 0) return interpolatePolyline(coords, t);
+  const clamped = ((t % 1) + 1) % 1;
+  const segLengths: number[] = [];
+  let total = 0;
+  for (let i = 0; i < coords.length - 1; i++) {
+    const len = Math.hypot(coords[i + 1][0] - coords[i][0], coords[i + 1][1] - coords[i][1]);
+    segLengths.push(len);
+    total += len;
+  }
+  if (total === 0) return coords[0];
+  let target = clamped * total;
+  for (let i = 0; i < segLengths.length; i++) {
+    if (target <= segLengths[i] || i === segLengths.length - 1) {
+      const ratio = segLengths[i] > 0 ? target / segLengths[i] : 0;
+      const a = coords[i];
+      const b = coords[i + 1];
+      const lon = a[0] + (b[0] - a[0]) * ratio;
+      const lat = a[1] + (b[1] - a[1]) * ratio;
+      // Vector del segmento en metros (este, norte) y normal a la derecha (dy, -dx)
+      const mPerDegLat = 111_320;
+      const mPerDegLon = 111_320 * Math.cos((lat * Math.PI) / 180);
+      const dx = (b[0] - a[0]) * mPerDegLon;
+      const dy = (b[1] - a[1]) * mPerDegLat;
+      const len = Math.hypot(dx, dy);
+      if (len === 0) return [lon, lat];
+      const nx = dy / len;
+      const ny = -dx / len;
+      return [lon + (nx * offsetMeters) / mPerDegLon, lat + (ny * offsetMeters) / mPerDegLat];
+    }
+    target -= segLengths[i];
+  }
+  return coords[coords.length - 1];
+}
+
+function metersPerPixel(zoom: number, lat: number): number {
+  return (40_075_016.686 * Math.cos((lat * Math.PI) / 180)) / (512 * Math.pow(2, zoom));
+}
+
+function vehicleOffsetMeters(map: maplibregl.Map): number {
+  const zoom = map.getZoom();
+  return roadOffsetPxAtZoom(zoom) * metersPerPixel(zoom, map.getCenter().lat);
+}
+
 function buildRoadsGeoJSON(
   edges: NetworkEdge[],
   stateById: Map<string, EdgeFrameState>
@@ -277,13 +425,16 @@ function buildRoadsGeoJSON(
       })
       .map((edge) => {
         const st = stateById.get(edge.id);
+        const severity = edgeSeverity(edge, st);
         return {
           type: "Feature",
           properties: {
             id: edge.id,
             name: edge.name,
             corridor: edge.corridor,
-            occupancy: st?.occupancy ?? 0.2,
+            hasState: st ? 1 : 0,
+            occupancy: st?.occupancy ?? 0,
+            severity: severity ?? 0,
             speedKmh: st?.speedKmh ?? edge.freeFlowKmh,
             queueMeters: st?.queueMeters ?? 0,
             carsCount: st?.carsCount ?? 0,
@@ -304,7 +455,8 @@ function buildRoadsGeoJSON(
 function buildVehiclesGeoJSON(
   edges: NetworkEdge[],
   stateById: Map<string, EdgeFrameState>,
-  phaseOffset: number
+  phaseOffset: number,
+  offsetMeters = 0
 ): GeoJSON.FeatureCollection<GeoJSON.Point> {
   const features: GeoJSON.Feature<GeoJSON.Point>[] = [];
 
@@ -325,7 +477,7 @@ function buildVehiclesGeoJSON(
         properties: { kind: "car", occ: st.occupancy },
         geometry: {
           type: "Point",
-          coordinates: interpolatePolyline(edge.coordinates, t),
+          coordinates: interpolatePolylineOffset(edge.coordinates, t, offsetMeters),
         },
       });
     }
@@ -337,7 +489,7 @@ function buildVehiclesGeoJSON(
         properties: { kind: "truck", occ: st.occupancy },
         geometry: {
           type: "Point",
-          coordinates: interpolatePolyline(edge.coordinates, t),
+          coordinates: interpolatePolylineOffset(edge.coordinates, t, offsetMeters),
         },
       });
     }
@@ -376,6 +528,7 @@ export function TrafficMapCanvas({
   syncedCamera,
   onCameraMove,
   compact = false,
+  phaseAvgSpeedKmh,
 }: TrafficMapCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -392,6 +545,9 @@ export function TrafficMapCanvas({
   const [hoveredRoad, setHoveredRoad] = useState<HoveredRoadState | null>(null);
   const [pinnedRoad, setPinnedRoad] = useState<PinnedRoadState | null>(null);
   const [is3DView, setIs3DView] = useState<boolean>(true);
+  const [mapEpoch, setMapEpoch] = useState(0);
+  const compactRef = useRef(compact);
+  compactRef.current = compact;
   const pinnedRoadRef = useRef<PinnedRoadState | null>(null);
 
   pinnedRoadRef.current = pinnedRoad;
@@ -418,375 +574,441 @@ export function TrafficMapCanvas({
   speedRef.current = playbackSpeed;
   networkRef.current = network;
 
-  // Initialize MapLibre once
+  // Initialize MapLibre once (estilo vectorial remoto con respaldo local si no hay red)
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
+    let cancelled = false;
+    let createdMap: maplibregl.Map | null = null;
 
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: DARK_RASTER_STYLE,
-      center: network.center,
-      zoom: compact ? network.zoom - 0.35 : network.zoom,
-      pitch: DEFAULT_PITCH,
-      bearing: DEFAULT_BEARING,
-      attributionControl: { compact: true },
-    });
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
-    mapRef.current = map;
-
-    map.on("load", () => {
-      readyRef.current = true;
-      const stateMap = new Map(edgeStatesRef.current.map((e) => [e.edgeId, e]));
-
-      map.addSource("roads", {
-        type: "geojson",
-        promoteId: "id",
-        data: buildRoadsGeoJSON(networkRef.current.edges, stateMap),
+    const initMap = (style: maplibregl.StyleSpecification) => {
+      if (!containerRef.current) return;
+      const map = new maplibregl.Map({
+        container: containerRef.current,
+        style,
+        center: network.center,
+        zoom: compact ? network.zoom - 0.35 : network.zoom,
+        pitch: DEFAULT_PITCH,
+        bearing: DEFAULT_BEARING,
+        attributionControl: { compact: true },
       });
 
-      map.addSource("vehicles", {
-        type: "geojson",
-        data: buildVehiclesGeoJSON(networkRef.current.edges, stateMap, phaseRef.current),
-      });
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+      mapRef.current = map;
 
-      map.addSource("landmarks", {
-        type: "geojson",
-        promoteId: "id",
-        data: buildLandmarksGeoJSON(networkRef.current),
-      });
+      map.on("load", () => {
+        readyRef.current = true;
+        const stateMap = new Map(edgeStatesRef.current.map((e) => [e.edgeId, e]));
 
-      // Soft congestion halo
-      map.addLayer({
-        id: "roads-glow",
-        type: "line",
-        source: "roads",
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-width": ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 7, 0.95, 14],
-          "line-blur": 7,
-          "line-opacity": 0.36,
-          "line-color": [
-            "interpolate",
-            ["linear"],
-            ["get", "occupancy"],
-            0.15,
-            "#10b981",
-            0.55,
-            "#f59e0b",
-            0.82,
-            "#ef4444",
-          ],
-        },
-      });
+        map.addSource("roads", {
+          type: "geojson",
+          promoteId: "id",
+          data: buildRoadsGeoJSON(networkRef.current.edges, stateMap),
+        });
 
-      // Hovered road subtle luminous highlight
-      map.addLayer({
-        id: "roads-hover",
-        type: "line",
-        source: "roads",
-        filter: ["==", ["get", "id"], ""],
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-width": 12,
-          "line-color": "#e2e8f0",
-          "line-blur": 2,
-          "line-opacity": 0.45,
-        },
-      });
+        map.addSource("vehicles", {
+          type: "geojson",
+          data: buildVehiclesGeoJSON(
+            networkRef.current.edges,
+            stateMap,
+            phaseRef.current,
+            vehicleOffsetMeters(map)
+          ),
+        });
 
-      // Pinned road crisp cyan tactical highlight
-      map.addLayer({
-        id: "roads-pinned",
-        type: "line",
-        source: "roads",
-        filter: ["==", ["get", "id"], ""],
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-width": 14,
-          "line-color": "#22d3ee",
-          "line-blur": 2.5,
-          "line-opacity": 0.65,
-        },
-      });
+        map.addSource("landmarks", {
+          type: "geojson",
+          promoteId: "id",
+          data: buildLandmarksGeoJSON(networkRef.current),
+        });
 
-      // Dark casing separates parallel dual carriageways cleanly on real OSM geometry
-      map.addLayer({
-        id: "roads-casing",
-        type: "line",
-        source: "roads",
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-width": ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 4.6, 0.95, 7.6],
-          "line-color": "#080b11",
-          "line-opacity": 0.85,
-        },
-      });
-
-      // Main crisp corridor line
-      map.addLayer({
-        id: "roads-core",
-        type: "line",
-        source: "roads",
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-width": ["interpolate", ["linear"], ["get", "occupancy"], 0.1, 2.8, 0.95, 5.8],
-          "line-opacity": 0.96,
-          "line-color": [
-            "interpolate",
-            ["linear"],
-            ["get", "occupancy"],
-            0.15,
-            "#10b981",
-            0.52,
-            "#f59e0b",
-            0.8,
-            "#ef4444",
-          ],
-        },
-      });
-
-      // Proposed ramp cyan outline highlight
-      map.addLayer({
-        id: "roads-proposed-outline",
-        type: "line",
-        source: "roads",
-        filter: ["==", ["get", "isProposedRamp"], 1],
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-width": 11,
-          "line-color": "#06b6d4",
-          "line-opacity": 0.35,
-        },
-      });
-
-      // Construction zone striped warning overlay
-      map.addLayer({
-        id: "roads-workzone",
-        type: "line",
-        source: "roads",
-        filter: ["==", ["get", "underConstruction"], 1],
-        layout: { "line-cap": "butt", "line-join": "round" },
-        paint: {
-          "line-width": 4,
-          "line-color": "#fbbf24",
-          "line-dasharray": [2.2, 1.8],
-          "line-opacity": 0.95,
-        },
-      });
-
-      // Temporary reinforcement detour dashed cyan overlay
-      map.addLayer({
-        id: "roads-detour",
-        type: "line",
-        source: "roads",
-        filter: ["==", ["get", "isDetour"], 1],
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-width": 3,
-          "line-color": "#22d3ee",
-          "line-dasharray": [3, 2],
-          "line-opacity": 0.9,
-        },
-      });
-
-      // Invisible wide hit-target layer for responsive hover and click-to-pin inspection
-      map.addLayer({
-        id: "roads-hit",
-        type: "line",
-        source: "roads",
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-width": 18,
-          "line-opacity": 0,
-        },
-      });
-
-      // Runtime directional flow chevrons (no external sprite/glyphs required)
-      const baseChevron = createFlowChevronImageData("rgba(248, 250, 252, 0.92)");
-      const activeChevron = createFlowChevronImageData("#22d3ee");
-      if (baseChevron && !map.hasImage("flow-chevron")) {
-        map.addImage("flow-chevron", baseChevron, { pixelRatio: 2 });
-      }
-      if (activeChevron && !map.hasImage("flow-chevron-active")) {
-        map.addImage("flow-chevron-active", activeChevron, { pixelRatio: 2 });
-      }
-
-      if (map.hasImage("flow-chevron")) {
+        // Soft congestion halo
         map.addLayer({
-          id: "roads-flow-arrows",
-          type: "symbol",
+          id: "roads-glow",
+          type: "line",
           source: "roads",
-          layout: {
-            "symbol-placement": "line",
-            "symbol-spacing": 96,
-            "icon-image": "flow-chevron",
-            "icon-size": 0.72,
-            "icon-rotation-alignment": "map",
-            "icon-pitch-alignment": "map",
-            "icon-keep-upright": false,
-            "icon-allow-overlap": true,
-            "icon-ignore-placement": true,
-          },
+          layout: { "line-cap": "round", "line-join": "round", "line-sort-key": ["get", "severity"] },
           paint: {
-            "icon-opacity": 0.44,
+            "line-width": ["interpolate", ["linear"], ["get", "queueMeters"], 0, 6, 1500, 10],
+            "line-offset": ROAD_OFFSET,
+            "line-blur": 6,
+            "line-opacity": 0.36,
+            "line-color": [
+              "case",
+              ["==", ["get", "hasState"], 0],
+              "#475569",
+              [
+                "interpolate",
+                ["linear"],
+                ["get", "severity"],
+                0.15,
+                "#10b981",
+                0.55,
+                "#f59e0b",
+                0.82,
+                "#ef4444",
+              ],
+            ],
           },
         });
-      }
 
-      if (map.hasImage("flow-chevron-active")) {
+        // Hovered road subtle luminous highlight
         map.addLayer({
-          id: "roads-flow-arrows-active",
-          type: "symbol",
+          id: "roads-hover",
+          type: "line",
           source: "roads",
           filter: ["==", ["get", "id"], ""],
-          layout: {
-            "symbol-placement": "line",
-            "symbol-spacing": 52,
-            "icon-image": "flow-chevron-active",
-            "icon-size": 0.95,
-            "icon-rotation-alignment": "map",
-            "icon-pitch-alignment": "map",
-            "icon-keep-upright": false,
-            "icon-allow-overlap": true,
-            "icon-ignore-placement": true,
-          },
+          layout: { "line-cap": "round", "line-join": "round" },
           paint: {
-            "icon-opacity": 0.96,
+            "line-width": 12,
+            "line-offset": ROAD_OFFSET,
+            "line-color": "#e2e8f0",
+            "line-blur": 2,
+            "line-opacity": 0.45,
           },
         });
-      }
 
-      // Live vehicle particles: Cars
-      map.addLayer({
-        id: "vehicles-cars",
-        type: "circle",
-        source: "vehicles",
-        filter: ["==", ["get", "kind"], "car"],
-        paint: {
-          "circle-radius": 2.7,
-          "circle-color": "#e2e8f0",
-          "circle-stroke-width": 1,
-          "circle-stroke-color": "#080b11",
-          "circle-opacity": 0.95,
-        },
-      });
+        // Pinned road crisp cyan tactical highlight
+        map.addLayer({
+          id: "roads-pinned",
+          type: "line",
+          source: "roads",
+          filter: ["==", ["get", "id"], ""],
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-width": 14,
+            "line-offset": ROAD_OFFSET,
+            "line-color": "#22d3ee",
+            "line-blur": 2.5,
+            "line-opacity": 0.65,
+          },
+        });
 
-      // Live vehicle particles: Heavy Trucks (El Cortijo logistics!)
-      map.addLayer({
-        id: "vehicles-trucks",
-        type: "circle",
-        source: "vehicles",
-        filter: ["==", ["get", "kind"], "truck"],
-        paint: {
-          "circle-radius": 4.4,
-          "circle-color": "#fbbf24",
-          "circle-stroke-width": 1.4,
-          "circle-stroke-color": "#080b11",
-          "circle-opacity": 0.98,
-        },
-      });
+        // Dark casing separates parallel dual carriageways cleanly on real OSM geometry
+        map.addLayer({
+          id: "roads-casing",
+          type: "line",
+          source: "roads",
+          layout: { "line-cap": "round", "line-join": "round", "line-sort-key": ["get", "severity"] },
+          paint: {
+            "line-width": ["interpolate", ["linear"], ["get", "queueMeters"], 0, 4.6, 1500, 7.8],
+            "line-offset": ROAD_OFFSET,
+            "line-color": "#080b11",
+            "line-opacity": 0.85,
+          },
+        });
 
-      // Key landmarks pins
-      map.addLayer({
-        id: "landmarks-dots",
-        type: "circle",
-        source: "landmarks",
-        paint: {
-          "circle-radius": 6,
-          "circle-color": [
-            "match",
-            ["get", "kind"],
-            "hub",
-            "#06b6d4",
-            "junction",
-            "#38bdf8",
-            "gantry",
-            "#f59e0b",
-            "metro",
-            "#a855f7",
-            "#64748b",
-          ],
-          "circle-stroke-width": 2,
-          "circle-stroke-color": "#080b11",
-        },
-      });
+        // Main crisp corridor line
+        map.addLayer({
+          id: "roads-core",
+          type: "line",
+          source: "roads",
+          layout: { "line-cap": "round", "line-join": "round", "line-sort-key": ["get", "severity"] },
+          paint: {
+            // Grosor por cola (m), color por severidad (ocupación, cola relativa y caída de velocidad)
+            "line-width": ["interpolate", ["linear"], ["get", "queueMeters"], 0, 2.8, 1500, 6],
+            "line-offset": ROAD_OFFSET,
+            "line-opacity": 0.96,
+            "line-color": [
+              "case",
+              ["==", ["get", "hasState"], 0],
+              "#64748b",
+              [
+                "interpolate",
+                ["linear"],
+                ["get", "severity"],
+                0.15,
+                "#10b981",
+                0.52,
+                "#f59e0b",
+                0.8,
+                "#ef4444",
+              ],
+            ],
+          },
+        });
 
-      map.on("mousemove", "roads-hit", (e) => {
-        const feat = e.features?.[0];
-        const edgeId = feat?.properties?.id;
-        if (!edgeId) return;
-        map.getCanvas().style.cursor = "pointer";
-        setHoveredRoad({
-          edgeId: String(edgeId),
-          x: e.point.x,
-          y: e.point.y,
+        // Proposed ramp cyan outline highlight
+        map.addLayer({
+          id: "roads-proposed-outline",
+          type: "line",
+          source: "roads",
+          filter: ["==", ["get", "isProposedRamp"], 1],
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-width": 11,
+            "line-offset": ROAD_OFFSET,
+            "line-color": "#06b6d4",
+            "line-opacity": 0.35,
+          },
+        });
+
+        // Construction zone striped warning overlay
+        map.addLayer({
+          id: "roads-workzone",
+          type: "line",
+          source: "roads",
+          filter: ["==", ["get", "underConstruction"], 1],
+          layout: { "line-cap": "butt", "line-join": "round" },
+          paint: {
+            "line-width": 4,
+            "line-offset": ROAD_OFFSET,
+            "line-color": "#fbbf24",
+            "line-dasharray": [2.2, 1.8],
+            "line-opacity": 0.95,
+          },
+        });
+
+        // Temporary reinforcement detour dashed cyan overlay
+        map.addLayer({
+          id: "roads-detour",
+          type: "line",
+          source: "roads",
+          filter: ["==", ["get", "isDetour"], 1],
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-width": 3,
+            "line-offset": ROAD_OFFSET,
+            "line-color": "#22d3ee",
+            "line-dasharray": [3, 2],
+            "line-opacity": 0.9,
+          },
+        });
+
+        // Invisible wide hit-target layer for responsive hover and click-to-pin inspection
+        map.addLayer({
+          id: "roads-hit",
+          type: "line",
+          source: "roads",
+          // El tramo más severo queda arriba para que el hover no lo tape la calzada opuesta
+          layout: { "line-cap": "round", "line-join": "round", "line-sort-key": ["get", "severity"] },
+          paint: {
+            "line-width": 9,
+            "line-offset": ROAD_OFFSET,
+            "line-opacity": 0,
+          },
+        });
+
+        // Runtime directional flow chevrons (no external sprite/glyphs required)
+        const baseChevron = createFlowChevronImageData("rgba(248, 250, 252, 0.92)");
+        const activeChevron = createFlowChevronImageData("#22d3ee");
+        if (baseChevron && !map.hasImage("flow-chevron")) {
+          map.addImage("flow-chevron", baseChevron, { pixelRatio: 2 });
+        }
+        if (activeChevron && !map.hasImage("flow-chevron-active")) {
+          map.addImage("flow-chevron-active", activeChevron, { pixelRatio: 2 });
+        }
+
+        if (map.hasImage("flow-chevron")) {
+          map.addLayer({
+            id: "roads-flow-arrows",
+            type: "symbol",
+            source: "roads",
+            layout: {
+              "symbol-placement": "line",
+              "symbol-spacing": 96,
+              "icon-image": "flow-chevron",
+              "icon-size": 0.72,
+              "icon-offset": chevronOffsetExpr(0.72),
+              "icon-rotation-alignment": "map",
+              "icon-pitch-alignment": "map",
+              "icon-keep-upright": false,
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+            },
+            paint: {
+              "icon-opacity": 0.44,
+            },
+          });
+        }
+
+        if (map.hasImage("flow-chevron-active")) {
+          map.addLayer({
+            id: "roads-flow-arrows-active",
+            type: "symbol",
+            source: "roads",
+            filter: ["==", ["get", "id"], ""],
+            layout: {
+              "symbol-placement": "line",
+              "symbol-spacing": 52,
+              "icon-image": "flow-chevron-active",
+              "icon-size": 0.95,
+              "icon-offset": chevronOffsetExpr(0.95),
+              "icon-rotation-alignment": "map",
+              "icon-pitch-alignment": "map",
+              "icon-keep-upright": false,
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+            },
+            paint: {
+              "icon-opacity": 0.96,
+            },
+          });
+        }
+
+        // Live vehicle particles: Cars
+        map.addLayer({
+          id: "vehicles-cars",
+          type: "circle",
+          source: "vehicles",
+          filter: ["==", ["get", "kind"], "car"],
+          paint: {
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 12.5, 1.5, 14, 2.2, 16, 2.9],
+            "circle-color": "#e2e8f0",
+            "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 12.5, 0.5, 15, 1],
+            "circle-stroke-color": "#080b11",
+            "circle-opacity": 0.95,
+          },
+        });
+
+        // Live vehicle particles: Heavy Trucks (El Cortijo logistics!)
+        map.addLayer({
+          id: "vehicles-trucks",
+          type: "circle",
+          source: "vehicles",
+          filter: ["==", ["get", "kind"], "truck"],
+          paint: {
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 12.5, 2.2, 14, 3.1, 16, 4.4],
+            "circle-color": "#fbbf24",
+            "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 12.5, 0.6, 15, 1.4],
+            "circle-stroke-color": "#080b11",
+            "circle-opacity": 0.98,
+          },
+        });
+
+        // Key landmarks pins
+        map.addLayer({
+          id: "landmarks-dots",
+          type: "circle",
+          source: "landmarks",
+          paint: {
+            "circle-radius": 6,
+            "circle-color": [
+              "match",
+              ["get", "kind"],
+              "hub",
+              "#06b6d4",
+              "junction",
+              "#38bdf8",
+              "gantry",
+              "#f59e0b",
+              "metro",
+              "#a855f7",
+              "#64748b",
+            ],
+            "circle-stroke-width": 2,
+            "circle-stroke-color": "#080b11",
+          },
+        });
+
+        // Atribución plegada (botón "i") para que no quede bajo la leyenda inferior
+        map
+          .getContainer()
+          .querySelector(".maplibregl-ctrl-attrib.maplibregl-compact-show")
+          ?.classList.remove("maplibregl-compact-show");
+
+        // Mantener las partículas alineadas con la calzada desplazada al cambiar el zoom (también en pausa)
+        map.on("zoomend", () => {
+          const vSrc = map.getSource("vehicles") as maplibregl.GeoJSONSource | undefined;
+          if (!vSrc) return;
+          const sm = new Map(edgeStatesRef.current.map((st) => [st.edgeId, st]));
+          vSrc.setData(
+            buildVehiclesGeoJSON(networkRef.current.edges, sm, phaseRef.current, vehicleOffsetMeters(map))
+          );
+        });
+
+        // Encuadrar toda la red (incluye el poniente de Vespucio, donde se forma la cola)
+        {
+          const framed = computeFramedCamera(map, networkRef.current, DEFAULT_BEARING, compactRef.current);
+          syncingRef.current = true;
+          map.jumpTo({ center: framed.center, zoom: framed.zoom, bearing: DEFAULT_BEARING, pitch: DEFAULT_PITCH });
+          syncingRef.current = false;
+        }
+
+        map.on("mousemove", "roads-hit", (e) => {
+          const feat = e.features?.[0];
+          const edgeId = feat?.properties?.id;
+          if (!edgeId) return;
+          map.getCanvas().style.cursor = "pointer";
+          setHoveredRoad({
+            edgeId: String(edgeId),
+            x: e.point.x,
+            y: e.point.y,
+          });
+        });
+
+        map.on("mouseleave", "roads-hit", () => {
+          map.getCanvas().style.cursor = "";
+          setHoveredRoad(null);
+        });
+
+        map.on("click", (e) => {
+          const hits = map.getLayer("roads-hit")
+            ? map.queryRenderedFeatures(e.point, { layers: ["roads-hit"] })
+            : [];
+          const feat = hits[0];
+          const edgeId = feat?.properties?.id ? String(feat.properties.id) : null;
+          if (edgeId) {
+            setPinnedRoad((prev) =>
+              prev?.edgeId === edgeId
+                ? null
+                : {
+                    edgeId,
+                    lngLat: [e.lngLat.lng, e.lngLat.lat],
+                    x: e.point.x,
+                    y: e.point.y,
+                  }
+            );
+          } else {
+            setPinnedRoad(null);
+          }
         });
       });
 
-      map.on("mouseleave", "roads-hit", () => {
-        map.getCanvas().style.cursor = "";
+      map.on("dragstart", () => {
         setHoveredRoad(null);
       });
 
-      map.on("click", (e) => {
-        const hits = map.getLayer("roads-hit")
-          ? map.queryRenderedFeatures(e.point, { layers: ["roads-hit"] })
-          : [];
-        const feat = hits[0];
-        const edgeId = feat?.properties?.id ? String(feat.properties.id) : null;
-        if (edgeId) {
-          setPinnedRoad((prev) =>
-            prev?.edgeId === edgeId
-              ? null
-              : {
-                  edgeId,
-                  lngLat: [e.lngLat.lng, e.lngLat.lat],
-                  x: e.point.x,
-                  y: e.point.y,
-                }
-          );
-        } else {
-          setPinnedRoad(null);
-        }
+      map.on("pitchend", () => {
+        setIs3DView(map.getPitch() > 8);
       });
-    });
 
-    map.on("dragstart", () => {
-      setHoveredRoad(null);
-    });
-
-    map.on("pitchend", () => {
-      setIs3DView(map.getPitch() > 8);
-    });
-
-    map.on("move", () => {
-      const pinned = pinnedRoadRef.current;
-      if (pinned) {
-        const pt = map.project(pinned.lngLat);
-        if (Math.abs(pt.x - pinned.x) >= 0.5 || Math.abs(pt.y - pinned.y) >= 0.5) {
-          setPinnedRoad((prev) => (prev ? { ...prev, x: pt.x, y: pt.y } : null));
+      map.on("move", () => {
+        const pinned = pinnedRoadRef.current;
+        if (pinned) {
+          const pt = map.project(pinned.lngLat);
+          if (Math.abs(pt.x - pinned.x) >= 0.5 || Math.abs(pt.y - pinned.y) >= 0.5) {
+            setPinnedRoad((prev) => (prev ? { ...prev, x: pt.x, y: pt.y } : null));
+          }
         }
-      }
 
-      const cb = onCameraMoveRef.current;
-      if (syncingRef.current || !cb) return;
-      const c = map.getCenter();
-      const nextCam: CameraState = {
-        center: [c.lng, c.lat],
-        zoom: map.getZoom(),
-        bearing: map.getBearing(),
-        pitch: map.getPitch(),
-      };
-      lastEmittedCameraRef.current = nextCam;
-      cb(nextCam);
+        const cb = onCameraMoveRef.current;
+        if (syncingRef.current || !cb) return;
+        const c = map.getCenter();
+        const nextCam: CameraState = {
+          center: [c.lng, c.lat],
+          zoom: map.getZoom(),
+          bearing: map.getBearing(),
+          pitch: map.getPitch(),
+        };
+        lastEmittedCameraRef.current = nextCam;
+        cb(nextCam);
+      });
+
+      createdMap = map;
+      setMapEpoch((n) => n + 1);
+    };
+
+    void loadBasemapStyle().then((style) => {
+      if (cancelled || mapRef.current) return;
+      initMap(style);
     });
 
     return () => {
+      cancelled = true;
       readyRef.current = false;
       for (const m of markersRef.current) m.remove();
       markersRef.current = [];
-      map.remove();
+      createdMap?.remove();
       mapRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -814,7 +1036,7 @@ export function TrafficMapCanvas({
       for (const m of markersRef.current) m.remove();
       markersRef.current = [];
     };
-  }, [network, compact]);
+  }, [network, compact, mapEpoch]);
 
   // Update hovered, pinned, and active flow-chevron highlight layers
   useEffect(() => {
@@ -879,7 +1101,9 @@ export function TrafficMapCanvas({
 
     const vehiclesSrc = map.getSource("vehicles") as maplibregl.GeoJSONSource | undefined;
     if (vehiclesSrc) {
-      vehiclesSrc.setData(buildVehiclesGeoJSON(network.edges, stateMap, phaseRef.current));
+      vehiclesSrc.setData(
+        buildVehiclesGeoJSON(network.edges, stateMap, phaseRef.current, vehicleOffsetMeters(map))
+      );
     }
 
     const landmarksSrc = map.getSource("landmarks") as maplibregl.GeoJSONSource | undefined;
@@ -923,9 +1147,10 @@ export function TrafficMapCanvas({
     };
     map.once("moveend", releaseSync);
     releaseTimer = window.setTimeout(releaseSync, 750);
+    const framed = computeFramedCamera(map, network, DEFAULT_BEARING, compact);
     map.easeTo({
-      center: network.center,
-      zoom: compact ? network.zoom - 0.35 : network.zoom,
+      center: framed.center,
+      zoom: framed.zoom,
       bearing: DEFAULT_BEARING,
       pitch: DEFAULT_PITCH,
       duration: 600,
@@ -935,7 +1160,27 @@ export function TrafficMapCanvas({
       map.off("moveend", releaseSync);
       releaseSync();
     };
-  }, [networkSignature, network.center, network.zoom, compact]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [networkSignature]);
+
+  // Reencuadrar al pasar de vista única a split (o al revés): cambia el ancho del contenedor
+  const prevCompactRef = useRef(compact);
+  useEffect(() => {
+    if (prevCompactRef.current === compact) return;
+    prevCompactRef.current = compact;
+    const map = mapRef.current;
+    if (!map) return;
+    const raf = requestAnimationFrame(() => {
+      map.resize();
+      const keep2D = map.getPitch() < 15;
+      const bearing = keep2D ? 0 : DEFAULT_BEARING;
+      const framed = computeFramedCamera(map, networkRef.current, bearing, compact);
+      syncingRef.current = true;
+      map.jumpTo({ center: framed.center, zoom: framed.zoom, bearing, pitch: map.getPitch() });
+      syncingRef.current = false;
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [compact]);
 
   // Smooth 30-60fps particle animation loop
   useEffect(() => {
@@ -953,7 +1198,14 @@ export function TrafficMapCanvas({
           const vSrc = map.getSource("vehicles") as maplibregl.GeoJSONSource | undefined;
           if (vSrc) {
             const stateMap = new Map(edgeStatesRef.current.map((e) => [e.edgeId, e]));
-            vSrc.setData(buildVehiclesGeoJSON(networkRef.current.edges, stateMap, phaseRef.current));
+            vSrc.setData(
+              buildVehiclesGeoJSON(
+                networkRef.current.edges,
+                stateMap,
+                phaseRef.current,
+                vehicleOffsetMeters(map)
+              )
+            );
           }
         }
       }
@@ -981,14 +1233,16 @@ export function TrafficMapCanvas({
     if (!map) return;
     setHoveredRoad(null);
     const keep2D = map.getPitch() < 15;
+    const bearing = keep2D ? 0 : DEFAULT_BEARING;
+    const framed = computeFramedCamera(map, network, bearing, compact);
     map.easeTo({
-      center: network.center,
-      zoom: compact ? network.zoom - 0.35 : network.zoom,
-      bearing: keep2D ? 0 : DEFAULT_BEARING,
+      center: framed.center,
+      zoom: framed.zoom,
+      bearing,
       pitch: keep2D ? PITCH_2D : DEFAULT_PITCH,
       duration: 500,
     });
-  }, [network.center, network.zoom, compact]);
+  }, [network, compact]);
 
   const activeRoad = pinnedRoad ?? hoveredRoad;
   const isRoadPinned = Boolean(pinnedRoad);
@@ -1001,10 +1255,13 @@ export function TrafficMapCanvas({
     if ((edge.isProposedRamp || edge.isDetour) && (!st || (st.carsCount + st.trucksCount <= 0 && st.occupancy <= 0 && !st.underConstruction))) {
       return null;
     }
+    const severity = edgeSeverity(edge, st);
     return {
       edge,
-      occupancyPct: Math.round((st?.occupancy ?? 0.2) * 100),
-      speedKmh: Math.round(st?.speedKmh ?? edge.freeFlowKmh),
+      hasState: Boolean(st),
+      occupancyPct: st ? Math.round(st.occupancy * 100) : null,
+      severityPct: severity === null ? null : Math.round(severity * 100),
+      speedKmh: st ? Math.round(st.speedKmh) : null,
       queueMeters: Math.round(st?.queueMeters ?? 0),
       carsCount: Math.round(st?.carsCount ?? 0),
       trucksCount: Math.round(st?.trucksCount ?? 0),
@@ -1036,15 +1293,20 @@ export function TrafficMapCanvas({
   }, [inspectedRoadDetail]);
 
   const hasWorkzone = edgeStates.some((e) => e.underConstruction);
-  const avgSpeed =
-    edgeStates.length > 0
-      ? Math.round(
-          edgeStates
-            .filter((e) => e.carsCount + e.trucksCount > 0)
-            .reduce((acc, e) => acc + e.speedKmh, 0) /
-            Math.max(1, edgeStates.filter((e) => e.carsCount + e.trucksCount > 0).length)
-        )
-      : 0;
+  // Velocidad del instante ponderada por vehículos en cada tramo (null si el cuadro no trae vehículos)
+  const instantSpeed = useMemo(() => {
+    let sumW = 0;
+    let sumVW = 0;
+    for (const e of edgeStates) {
+      const w = e.carsCount + e.trucksCount;
+      if (!(w > 0) || !Number.isFinite(e.speedKmh)) continue;
+      sumW += w;
+      sumVW += e.speedKmh * w;
+    }
+    return sumW > 0 ? Math.round(sumVW / sumW) : null;
+  }, [edgeStates]);
+  const hasPhaseSpeed = typeof phaseAvgSpeedKmh === "number" && Number.isFinite(phaseAvgSpeedKmh);
+  const instantSpeedText = instantSpeed === null ? "—" : `${instantSpeed} km/h`;
 
   const badgeStyles: Record<TrafficMapCanvasProps["badgeTone"], string> = {
     neutral: "border-slate-700 bg-slate-900/90 text-slate-200",
@@ -1063,20 +1325,23 @@ export function TrafficMapCanvas({
 
       {/* Top HUD overlay */}
       <div className="pointer-events-none absolute top-3 left-3 right-3 z-10 flex items-start justify-between gap-2">
-        <div className="rounded-lg border border-slate-800/90 bg-[#080b11]/88 px-3 py-2 backdrop-blur-md">
+        <div className="min-w-0 rounded-lg border border-slate-800/90 bg-[#080b11]/88 px-3 py-2 backdrop-blur-md">
           <div className="flex items-center gap-2">
             <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-slate-400 uppercase">
               {title}
             </span>
           </div>
-          <div className="mt-1 flex items-center gap-2">
+          <div className={`mt-1 flex gap-1.5 ${compact ? "flex-col items-start" : "items-center"}`}>
             <span
-              className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold ${badgeStyles[badgeTone]}`}
+              title={badgeText}
+              className={`inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 font-mono font-semibold ${
+                compact ? "max-w-[190px] truncate text-[10px]" : "text-[11px]"
+              } ${badgeStyles[badgeTone]}`}
             >
               {badgeText}
             </span>
             {hasWorkzone && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
+              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
                 FAENA ACTIVA
               </span>
@@ -1085,9 +1350,28 @@ export function TrafficMapCanvas({
         </div>
 
         <div className="flex flex-col items-end gap-1.5">
-          <div className="rounded-lg border border-slate-800/90 bg-[#080b11]/88 px-2.5 py-1.5 text-right font-mono backdrop-blur-md">
-            <div className="text-[10px] text-slate-400">VEL. RED</div>
-            <div className="text-sm font-bold text-slate-100">{avgSpeed} km/h</div>
+          <div
+            className="pointer-events-auto rounded-lg border border-slate-800/90 bg-[#080b11]/88 px-2.5 py-1.5 text-right font-mono backdrop-blur-md"
+            title={
+              hasPhaseSpeed
+                ? "Media horaria: KPI del motor de tráfico para esta fase. Instante: velocidad de los tramos ponderada por vehículos en este cuadro."
+                : "Velocidad de los tramos ponderada por vehículos en este cuadro."
+            }
+          >
+            {hasPhaseSpeed ? (
+              <>
+                <div className="text-[10px] text-slate-400">VEL. MEDIA (HORA)</div>
+                <div className="text-sm font-bold text-slate-100">
+                  {(phaseAvgSpeedKmh as number).toFixed(1).replace(".", ",")} km/h
+                </div>
+                <div className="text-[9px] text-slate-500">instante: {instantSpeedText}</div>
+              </>
+            ) : (
+              <>
+                <div className="text-[10px] text-slate-400">VEL. TRAMOS (INSTANTE)</div>
+                <div className="text-sm font-bold text-slate-100">{instantSpeedText}</div>
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -1168,32 +1452,38 @@ export function TrafficMapCanvas({
             </div>
           </div>
 
-          {/* Occupancy bar */}
+          {/* Occupancy bar: el % es la ocupación; el color usa la misma severidad que el mapa */}
           <div className="mt-2">
             <div className="flex items-center justify-between text-[10px]">
               <span className="text-slate-400">OCUPACIÓN</span>
               <span
                 className={
-                  inspectedRoadDetail.occupancyPct >= 80
-                    ? "font-bold text-red-400"
-                    : inspectedRoadDetail.occupancyPct >= 52
-                      ? "font-bold text-amber-400"
-                      : "font-bold text-emerald-400"
+                  inspectedRoadDetail.severityPct === null
+                    ? "font-bold text-slate-400"
+                    : inspectedRoadDetail.severityPct >= 80
+                      ? "font-bold text-red-400"
+                      : inspectedRoadDetail.severityPct >= 52
+                        ? "font-bold text-amber-400"
+                        : "font-bold text-emerald-400"
                 }
               >
-                {inspectedRoadDetail.occupancyPct}%
+                {inspectedRoadDetail.occupancyPct === null ? "sin dato" : `${inspectedRoadDetail.occupancyPct}%`}
               </span>
             </div>
             <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
               <div
                 className={
-                  inspectedRoadDetail.occupancyPct >= 80
-                    ? "h-full rounded-full bg-red-500"
-                    : inspectedRoadDetail.occupancyPct >= 52
-                      ? "h-full rounded-full bg-amber-500"
-                      : "h-full rounded-full bg-emerald-500"
+                  inspectedRoadDetail.severityPct === null
+                    ? "h-full rounded-full bg-slate-600"
+                    : inspectedRoadDetail.severityPct >= 80
+                      ? "h-full rounded-full bg-red-500"
+                      : inspectedRoadDetail.severityPct >= 52
+                        ? "h-full rounded-full bg-amber-500"
+                        : "h-full rounded-full bg-emerald-500"
                 }
-                style={{ width: `${Math.min(100, Math.max(4, inspectedRoadDetail.occupancyPct))}%` }}
+                style={{
+                  width: `${Math.min(100, Math.max(4, inspectedRoadDetail.occupancyPct ?? 0))}%`,
+                }}
               />
             </div>
           </div>
@@ -1202,11 +1492,17 @@ export function TrafficMapCanvas({
           <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-slate-800/90 pt-2 text-[10px]">
             <div className="rounded bg-slate-900/75 px-2 py-1">
               <div className="text-[9px] text-slate-400">VELOCIDAD</div>
-              <div className="font-bold text-slate-100">{inspectedRoadDetail.speedKmh} km/h</div>
+              <div className="font-bold text-slate-100">
+                {inspectedRoadDetail.speedKmh === null ? "sin dato" : `${inspectedRoadDetail.speedKmh} km/h`}
+              </div>
             </div>
             <div className="rounded bg-slate-900/75 px-2 py-1">
               <div className="text-[9px] text-slate-400">COLA</div>
-              <div className="font-bold text-slate-100">{inspectedRoadDetail.queueMeters} m</div>
+              <div className="font-bold text-slate-100">
+                {inspectedRoadDetail.hasState
+                  ? `${inspectedRoadDetail.queueMeters.toLocaleString("es-CL")} m`
+                  : "sin dato"}
+              </div>
             </div>
             <div className="flex items-center justify-between rounded bg-slate-900/75 px-2 py-1">
               <span className="inline-flex items-center gap-1 text-[9px] text-slate-400">
@@ -1232,7 +1528,12 @@ export function TrafficMapCanvas({
       )}
 
       {/* Bottom Legend HUD */}
-      <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-slate-800/80 bg-[#080b11]/85 px-2.5 py-1.5 font-mono text-[10px] text-slate-300 backdrop-blur-md">
+      <div
+        className={`pointer-events-none absolute bottom-3 left-3 right-12 z-10 flex w-fit max-w-[calc(100%-3.75rem)] items-center rounded-lg border border-slate-800/80 bg-[#080b11]/85 px-2.5 py-1.5 font-mono text-slate-300 backdrop-blur-md ${
+          compact ? "gap-2 whitespace-nowrap text-[9px]" : "flex-wrap gap-3 text-[10px]"
+        }`}
+        title="Color: severidad (ocupación, cola y caída de velocidad). Grosor: largo de la cola."
+      >
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-emerald-500" /> Fluido
         </span>
@@ -1240,9 +1541,9 @@ export function TrafficMapCanvas({
           <span className="h-2 w-2 rounded-full bg-amber-500" /> Denso
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-red-500" /> Cola / Spillback
+          <span className="h-2 w-2 rounded-full bg-red-500" /> {compact ? "Cola" : "Cola / Spillback"}
         </span>
-        <span className="inline-flex items-center gap-1.5 border-l border-slate-700 pl-2">
+        <span className={`inline-flex items-center gap-1.5 border-l border-slate-700 ${compact ? "pl-1.5" : "pl-2"}`}>
           <span className="h-2 w-2 rounded-full bg-slate-200" /> Autos
         </span>
         <span className="inline-flex items-center gap-1.5">

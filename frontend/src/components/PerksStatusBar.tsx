@@ -134,6 +134,11 @@ function formatKeyDetailsTooltip(details?: Record<string, string>): string {
   return pairs.length > 0 ? ` · Keys: ${pairs.join(", ")}` : "";
 }
 
+// "CTM" no se muestra en la interfaz (en Chile es una grosería): se nombra como motor de tráfico
+function engineDisplayName(compare: string): string {
+  return compare.toLowerCase() === "ctm" ? "Motor de tráfico" : compare.toUpperCase();
+}
+
 export function PerksStatusBar({
   backendMode,
   onConnectionChange,
@@ -194,7 +199,7 @@ export function PerksStatusBar({
       if (announce) {
         if (backendHealth.mode === "fastapi_live") {
           const engineTag = backendHealth.engine?.compare
-            ? ` · ${backendHealth.engine.compare.toUpperCase()}`
+            ? ` · ${engineDisplayName(backendHealth.engine.compare)}`
             : "";
           setFeedback({
             tone: "emerald",
@@ -255,12 +260,12 @@ export function PerksStatusBar({
   const ctmCount = engineInfo?.simulatePhasesCtm?.length ?? 0;
   const engineLabel =
     mode === "fastapi_live" && engineInfo?.compare
-      ? `${engineInfo.compare.toUpperCase()}${ctmCount > 0 ? ` ${ctmCount}/4` : ""}`
+      ? `${engineDisplayName(engineInfo.compare)}${ctmCount > 0 ? ` ${ctmCount}/4` : ""}`
       : null;
   const engineTooltip = engineInfo
-    ? `Motor ${engineInfo.compare?.toUpperCase() ?? "CTM"}${engineInfo.version ? ` v${engineInfo.version}` : ""}${
-        ctmCount > 0 ? ` · Fases CTM: ${engineInfo.simulatePhasesCtm.join(", ")}` : ""
-      }`
+    ? `${engineInfo.compare && engineInfo.compare.toLowerCase() !== "ctm" ? `Motor ${engineInfo.compare.toUpperCase()}` : "Motor de tráfico (modelo de celdas)"}${
+        engineInfo.version ? ` v${engineInfo.version}` : ""
+      }${ctmCount > 0 ? ` · Fases simuladas: ${engineInfo.simulatePhasesCtm.join(", ")}` : ""}`
     : undefined;
 
   return (

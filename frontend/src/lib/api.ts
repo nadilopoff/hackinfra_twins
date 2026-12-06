@@ -72,15 +72,34 @@ const VALID_CORRIDORS = new Set<CorridorId>([
   "enlace_ruta5",
 ]);
 
+// API desplegada. En el navegador se consume vía el proxy same-origin /backend (rewrite en next.config.ts),
+// porque el backend solo admite CORS desde nudocero.vercel.app (localhost, previews o IP de LAN quedan bloqueados).
+export const DEPLOYED_API_BASE_URL = "https://nudocero-api.vercel.app";
+export const API_PROXY_PATH = "/backend";
+
 function normalizeApiUrl(raw: string | null | undefined): string {
   const trimmed = (raw ?? "").trim();
   if (!trimmed) return "";
+  if (trimmed.startsWith("/")) {
+    // Ruta relativa same-origin (proxy)
+    return trimmed.replace(/\/api\/health\/?$/i, "").replace(/\/+$/, "") || "/";
+  }
   const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`;
   return withProtocol.replace(/\/api\/health\/?$/i, "").replace(/\/+$/, "");
 }
 
+/** En el navegador, la URL desplegada se reescribe al proxy same-origin para evitar el bloqueo CORS. */
+function viaProxyIfDeployed(url: string): string {
+  if (typeof window === "undefined") return url;
+  return url.toLowerCase() === DEPLOYED_API_BASE_URL ? API_PROXY_PATH : url;
+}
+
 export function getDefaultApiBaseUrl(): string {
-  return normalizeApiUrl(process.env.NEXT_PUBLIC_API_URL) || DEFAULT_API_BASE_URL;
+  const fromEnv = normalizeApiUrl(process.env.NEXT_PUBLIC_API_URL);
+  if (!fromEnv) {
+    return typeof window !== "undefined" ? API_PROXY_PATH : DEPLOYED_API_BASE_URL;
+  }
+  return viaProxyIfDeployed(fromEnv);
 }
 
 export function getApiBaseUrl(): string {
@@ -88,7 +107,7 @@ export function getApiBaseUrl(): string {
     try {
       const stored = normalizeApiUrl(window.localStorage.getItem(API_URL_STORAGE_KEY));
       if (stored) {
-        return stored;
+        return viaProxyIfDeployed(stored);
       }
     } catch {
       // Ignore storage errors (private mode / restricted iframe)
@@ -372,8 +391,17 @@ function parseNetworkGraph(raw: BackendNetworkGeoJson): NetworkGraph {
       ];
     }
 
-    // Preserve El Cortijo landmarks and enrich with any backend tagGantries
-    const landmarks: NetworkLandmark[] = [...EL_CORTIJO_NETWORK.landmarks];
+    // Preserve El Cortijo landmarks (reubicados sobre la geometría OSM) and enrich with any backend tagGantries.
+    // Las coordenadas de EL_CORTIJO_NETWORK calzan con la red esquemática, no con la de OSM.
+    const OSM_LANDMARK_OVERRIDES: Record<string, Partial<NetworkLandmark>> = {
+      // Enlace Ruta 5 / Autopista Central × Vespucio (entre ramp_r5_vt y ramp_vt_r5)
+      nudo_quilicura: { coordinates: [-70.7013, -33.3646] },
+      // Sobre la troncal de Vespucio Norte, oriente del nudo (vt_eb_e). Ubicación y tarifa no verificadas en terreno.
+      portico_p8: { coordinates: [-70.6905, -33.3665], sublabel: "Vespucio Norte · ubicación referencial" },
+    };
+    const landmarks: NetworkLandmark[] = EL_CORTIJO_NETWORK.landmarks.map((lm) =>
+      OSM_LANDMARK_OVERRIDES[lm.id] ? { ...lm, ...OSM_LANDMARK_OVERRIDES[lm.id] } : lm
+    );
     const existingIds = new Set(landmarks.map((lm) => lm.id.toLowerCase()));
     const existingLabels = new Set(landmarks.map((lm) => lm.label.toLowerCase()));
 
@@ -576,8 +604,9 @@ async function fetchWithTimeout<T>(url: string, options: RequestInit = {}, timeo
     const res = await fetch(url, {
       ...options,
       signal: controller.signal,
+      // Content-Type solo con cuerpo: un GET simple no necesita preflight CORS
       headers: {
-        "Content-Type": "application/json",
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
         ...(options.headers || {}),
       },
     });
@@ -679,12 +708,14 @@ export async function checkBackendHealth(): Promise<BackendMode> {
   return details.mode;
 }
 
-export async function getNetworkGraph(): Promise<{ data: NetworkGraph; mode: BackendMode }> {
+export async function getNetworkGraph(
+  timeoutMs = 3000
+): Promise<{ data: NetworkGraph; mode: BackendMode }> {
   try {
     const raw = await fetchWithTimeout<BackendNetworkGeoJson>(
       `${getApiBaseUrl()}/api/network`,
       { method: "GET" },
-      3000
+      timeoutMs
     );
     return { data: parseNetworkGraph(raw), mode: "fastapi_live" };
   } catch {

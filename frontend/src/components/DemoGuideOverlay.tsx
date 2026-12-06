@@ -139,7 +139,7 @@ export function DemoGuideOverlay({
               </span>
             </div>
             <p className="font-mono text-[9px] text-slate-400">
-              Base CTM: 45s · 1.196m · 2.400 autos/h + 380 cam/h (#42)
+              Base (modelo de celdas): 45s · 1.196m · 2.400 autos/h + 380 cam/h (#42)
             </p>
           </div>
         </div>

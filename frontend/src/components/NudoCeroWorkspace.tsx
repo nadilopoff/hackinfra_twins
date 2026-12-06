@@ -108,7 +108,10 @@ function formatClock(tSec: number) {
 export function NudoCeroWorkspace() {
   const initialPreset = DEMO_PRESETS[2]; // Start on Optimal NudoCero so first impression shines!
 
-  const [network, setNetwork] = useState<NetworkGraph>(EL_CORTIJO_NETWORK);
+  // Red OSM de la API (null hasta que llegue). La red dibujada siempre sale del mismo origen que los frames.
+  const [apiNetwork, setApiNetwork] = useState<NetworkGraph | null>(null);
+  const apiNetworkRef = useRef<NetworkGraph | null>(null);
+  const [simMode, setSimMode] = useState<BackendMode>("local_demo");
   const [backendMode, setBackendMode] = useState<BackendMode>("local_demo");
   const [activePresetId, setActivePresetId] = useState<string>(initialPreset.id);
   const [request, setRequest] = useState<SimulationRequest>(initialPreset.request);
@@ -169,13 +172,18 @@ export function NudoCeroWorkspace() {
 
       const [netRes, gtRes] = await Promise.all([getNetworkGraph(), getGroundTruth()]);
       if (!mounted) return;
-      setNetwork(netRes.data);
+      if (netRes.mode === "fastapi_live") {
+        apiNetworkRef.current = netRes.data;
+        setApiNetwork(netRes.data);
+      }
       setGroundTruth(gtRes.data);
     })();
     return () => {
       mounted = false;
     };
   }, []);
+
+  const hasApiNetwork = apiNetwork !== null;
 
   // Re-run comparison whenever request changes
   useEffect(() => {
@@ -184,15 +192,32 @@ export function NudoCeroWorkspace() {
     const timer = setTimeout(async () => {
       const res = await compareSimulation(request);
       if (cancelled) return;
-      setSim(res.data);
-      setBackendMode(res.mode);
+      let data = res.data;
+      let mode = res.mode;
+      // Frames de la API sin la red de la API: los ids no calzan y el mapa quedaría muerto.
+      // Reintentar la red con más plazo; si no llega, usar el motor local completo (red + frames).
+      if (mode === "fastapi_live" && !apiNetworkRef.current) {
+        const netRes = await getNetworkGraph(8000);
+        if (cancelled) return;
+        if (netRes.mode === "fastapi_live") {
+          apiNetworkRef.current = netRes.data;
+          setApiNetwork(netRes.data);
+        } else {
+          data = runLocalComparison(request);
+          mode = "local_demo";
+        }
+      }
+      setSim(data);
+      setSimMode(mode);
+      setBackendMode(mode);
       setIsSimulating(false);
     }, 60);
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [request]);
+    // hasApiNetwork: si la red de la API llega tarde, se recalcula para pasar a frames de la API
+  }, [request, hasApiNetwork]);
 
   const totalFrames = Math.max(1, sim.phases.base.frames.length);
 
@@ -201,10 +226,16 @@ export function NudoCeroWorkspace() {
     if (!isPlaying) return;
     const ms = Math.max(120, Math.round(520 / playbackSpeed));
     const iv = setInterval(() => {
-      setFrameIdx((prev) => (prev + 1) % totalFrames);
+      // El frame 0 (07:30) viene vacío: el loop vuelve al 1
+      setFrameIdx((prev) => (prev + 1 >= totalFrames ? Math.min(1, totalFrames - 1) : prev + 1));
     }, ms);
     return () => clearInterval(iv);
   }, [isPlaying, playbackSpeed, totalFrames]);
+
+  const network = useMemo<NetworkGraph>(
+    () => (simMode === "fastapi_live" && apiNetwork ? apiNetwork : EL_CORTIJO_NETWORK),
+    [simMode, apiNetwork]
+  );
 
   const basePhase = sim.phases.base;
   const activePhaseData = sim.phases[selectedPhase];
@@ -417,9 +448,19 @@ export function NudoCeroWorkspace() {
             if (mode === "fastapi_live") {
               Promise.all([getNetworkGraph(), getGroundTruth(), compareSimulation(request)]).then(
                 ([netRes, gtRes, simRes]) => {
-                  setNetwork(netRes.data);
+                  if (netRes.mode === "fastapi_live") {
+                    apiNetworkRef.current = netRes.data;
+                    setApiNetwork(netRes.data);
+                  }
                   setGroundTruth(gtRes.data);
-                  setSim(simRes.data);
+                  // Solo mostrar frames de la API si también tenemos su red (mismos ids)
+                  if (simRes.mode === "fastapi_live" && apiNetworkRef.current) {
+                    setSim(simRes.data);
+                    setSimMode("fastapi_live");
+                  } else {
+                    setSim(simRes.mode === "local_demo" ? simRes.data : runLocalComparison(request));
+                    setSimMode("local_demo");
+                  }
                 }
               );
             }
@@ -546,6 +587,7 @@ export function NudoCeroWorkspace() {
                   badgeTone="neutral"
                   network={network}
                   edgeStates={baseEdges}
+                  phaseAvgSpeedKmh={basePhase.kpis?.avgSpeedKmh}
                   isPlaying={isPlaying}
                   playbackSpeed={playbackSpeed}
                   syncedCamera={camera}
@@ -564,6 +606,7 @@ export function NudoCeroWorkspace() {
                 }
                 network={network}
                 edgeStates={activeEdges}
+                phaseAvgSpeedKmh={activePhaseData.kpis?.avgSpeedKmh}
                 isPlaying={isPlaying}
                 playbackSpeed={playbackSpeed}
                 syncedCamera={camera}
