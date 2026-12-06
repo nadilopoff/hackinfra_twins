@@ -1,4 +1,4 @@
-# NudoCero · Datos verificados y supuestos
+# nud0 · Datos verificados y supuestos
 
 Generado desde `backend/data/cache/croma_snapshot.json` (cosecha Croma 2026-12-05T22:24:44+00:00). No editar a mano: `python -m backend.scripts.make_evidence_doc`.
 

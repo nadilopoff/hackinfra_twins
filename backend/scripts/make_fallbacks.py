@@ -79,7 +79,7 @@ def main():
         print("ficha", k, f.source)
 
     w("ficha_fallback.json", FichaResponse(
-        title="NudoCero · Ficha Breve · Nudo El Cortijo / Vespucio Norte",
+        title="nud0 · Ficha Breve · Nudo El Cortijo / Vespucio Norte",
         subtitle="Plantilla sin IA: se completa con los KPIs reales de /api/simulate/compare",
         sections=[FichaSection(title=t, body="{{" + k + "}}") for t, k in [
             ("Caso", "case"), ("Alternativas comparadas (misma demanda)", "alternatives"), ("Efecto medido", "kpis"),

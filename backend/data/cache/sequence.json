@@ -265,7 +265,7 @@
    "cumulativeHours60": 557126.7
   },
   "nudoceroSequence": {
-   "label": "Secuencia NudoCero: bahía primero, acceso después",
+   "label": "Secuencia nud0: bahía primero, acceso después",
    "curve": [
     {
      "month": 0,
@@ -770,5 +770,5 @@
   }
  },
  "best": "truckBayOnly",
- "verdict": "Con la misma demanda, «Solo bahía de camiones» acumula más horas-persona ahorradas a 60 meses (748.035). Todo junto: 557.127 (rinde desde el mes 11); secuencia NudoCero: 601.639 (desde el mes 3); solo bahía: 748.035."
+ "verdict": "Con la misma demanda, «Solo bahía de camiones» acumula más horas-persona ahorradas a 60 meses (748.035). Todo junto: 557.127 (rinde desde el mes 11); secuencia nud0: 601.639 (desde el mes 3); solo bahía: 748.035."
 }

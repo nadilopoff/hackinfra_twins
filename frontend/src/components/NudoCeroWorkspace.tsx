@@ -57,7 +57,7 @@ import { FichaModal } from "@/components/FichaModal";
 import { Nud0Logo } from "@/components/Nud0Logo";
 import { PaybackChart } from "@/components/PaybackChart";
 import { PerksStatusBar } from "@/components/PerksStatusBar";
-import { JudgeResultCard } from "@/components/JudgeResultCard";
+import { JudgeMoment } from "@/components/JudgeMoment";
 import { judgeUrl } from "@/lib/remote";
 import { QrRemoteModal } from "@/components/QrRemoteModal";
 import { RobustnessPanel } from "@/components/RobustnessPanel";
@@ -106,7 +106,7 @@ function formatPaybackLabel(months: number) {
 }
 
 export function NudoCeroWorkspace() {
-  const optimalRequest = DEMO_PRESETS[2].request; // Preset 3 · NudoCero óptimo
+  const optimalRequest = DEMO_PRESETS[2].request; // Preset 3 · nud0 óptimo
 
   const [network, setNetwork] = useState<NetworkGraph>(EL_CORTIJO_NETWORK);
   const [backendMode, setBackendMode] = useState<BackendMode>("local_demo");
@@ -275,7 +275,11 @@ export function NudoCeroWorkspace() {
             setJudgeChoice("none");
           }
 
-          if (next.choice === "optimizer") setJudgeChoice("custom");
+          if (next.choice === "optimizer") {
+            setJudgeChoice("custom");
+            // Momento juez: zoom a El Cortijo para que se vea el antes / después de la fila
+            setCamera({ center: [-70.6962, -33.3672], zoom: 15.3, bearing: -8, pitch: 24 });
+          }
           setRemoteBanner(
             next.optimizer && next.stage !== "social"
               ? `Optimizador · ${next.optimizer.objectiveLabel.toLowerCase()}: ${next.optimizer.winner?.label ?? "ninguna combinación cumple"}`
@@ -1352,7 +1356,7 @@ export function NudoCeroWorkspace() {
       />
 
       {remoteSession && (remoteSession.optimizer || remoteSession.stage === "social") && remoteSession.stage !== "hoy" && (
-        <JudgeResultCard state={remoteSession} />
+        <JudgeMoment state={remoteSession} />
       )}
 
       <QrRemoteModal

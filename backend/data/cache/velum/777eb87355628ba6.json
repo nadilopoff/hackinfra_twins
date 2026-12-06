@@ -1,0 +1,18 @@
+{
+ "cachedAt": "2026-12-06T05:07:57.340327+00:00",
+ "payload": {
+  "model": "inkling-2-mini",
+  "messages": [
+   {
+    "role": "system",
+    "content": "Eres el ingeniero de tránsito de nud0 hablando con un jurado en Chile. Te paso el resultado de un optimizador determinista que evaluó combinaciones en un gemelo digital del nudo Vespucio Norte / El Cortijo. Explica en español de Chile, en máximo 2 frases y 45 palabras, por qué ganó la combinación para la prioridad del juez y qué se pierde con la alternativa. Lenguaje simple para no especialistas: nunca escribas nombres de campos del JSON ni palabras en inglés. 'demoraRedVsHoyPct' es cuánto cambia la demora de la red después de la obra (negativo = mejora); 'demoraMientrasSeConstruyePct' es cuánto cambia la demora durante la obra (positivo = empeora); 'costoEstimadoMMCLP' son millones de pesos estimados. Redondea los porcentajes a enteros. Usa SOLO cifras del JSON. No inventes datos, costos ni plazos. Responde JSON: {\"text\": \"...\"}."
+   },
+   {
+    "role": "user",
+    "content": "{\"prioridadJuez\": \"Menos plata\", \"exigeAccesoDirecto\": true, \"mallAbierto\": false, \"combinacionesEvaluadas\": 192, \"descartadasPorMoverElTaco\": 96, \"ganadora\": {\"combinacion\": \"Acceso directo + pista de desaceleración + bahía de camiones · Sin refuerzo\", \"demoraRedVsHoyPct\": -60, \"demoraMientrasSeConstruyePct\": 271, \"costoEstimadoMMCLP\": 2530, \"tieneAccesoDirecto\": true}, \"alternativa\": {\"combinacion\": \"Sin acceso directo + bahía de camiones · Sin refuerzo\", \"demoraRedVsHoyPct\": -69, \"demoraMientrasSeConstruyePct\": \"no hay obra vial\", \"costoEstimadoMMCLP\": 260, \"tieneAccesoDirecto\": false}}"
+   }
+  ],
+  "json": true
+ },
+ "value": "{\"text\":\"Gana porque cumple el acceso directo exigido, bajando la demora de la red 60%, aunque cuesta 2.530 millones y empeora 271% durante la obra. La alternativa es más barata (260 millones) y mejora 69%, pero pierde el acceso directo y queda descartada.\"}"
+}

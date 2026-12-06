@@ -393,7 +393,7 @@ export const SEQUENCE_FALLBACK: SequenceResponse = {
   },
   best: "truckBayOnly",
   verdict:
-    "Con la misma demanda, «Solo bahía de camiones» acumula más horas-persona ahorradas a 60 meses (791.540). Todo junto: 596.525 (rinde desde el mes 11); secuencia NudoCero: 645.260 (desde el mes 3); solo bahía: 791.540.",
+    "Con la misma demanda, «Solo bahía de camiones» acumula más horas-persona ahorradas a 60 meses (791.540). Todo junto: 596.525 (rinde desde el mes 11); secuencia nud0: 645.260 (desde el mes 3); solo bahía: 791.540.",
 };
 
 /**

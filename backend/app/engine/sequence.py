@@ -1,7 +1,7 @@
 """"No elijas una obra, elige una secuencia": curvas acumuladas de horas-persona para 3 caminos con la misma demanda.
 
 A) Todo junto: acceso completo con Plan de Refuerzo desde el mes 1.
-B) Secuencia NudoCero: bahía de camiones primero (obra interna, sin cerrar pistas), y el acceso después, construido
+B) Secuencia nud0: bahía de camiones primero (obra interna, sin cerrar pistas), y el acceso después, construido
    con la bahía ya operando (la obra duele menos porque la fila de El Cortijo ya no bloquea la caletera).
 C) Solo bahía.
 Todas las demoras salen del CTM; los meses de implementación son supuestos (assumptions.yaml → sequence).
@@ -83,7 +83,7 @@ def run_sequence(req: SimulationRequest) -> dict:
 
     paths = {
         "allAtOnce": {"label": "Todo junto (acceso + refuerzo)", "curve": a_curve},
-        "nudoceroSequence": {"label": "Secuencia NudoCero: bahía primero, acceso después", "curve": b_curve},
+        "nudoceroSequence": {"label": "Secuencia nud0: bahía primero, acceso después", "curve": b_curve},
         "truckBayOnly": {"label": "Solo bahía de camiones", "curve": c_curve},
     }
     for p in paths.values():
@@ -99,7 +99,7 @@ def run_sequence(req: SimulationRequest) -> dict:
         "verdict": (
             f"Con la misma demanda, «{paths[best]['label']}» acumula más horas-persona ahorradas a 60 meses ({n(paths[best]['cumulativeHours60'])}). "
             f"Todo junto: {n(paths['allAtOnce']['cumulativeHours60'])} (rinde desde el mes {paths['allAtOnce']['firstPositiveMonth']}); "
-            f"secuencia NudoCero: {n(paths['nudoceroSequence']['cumulativeHours60'])} (desde el mes {paths['nudoceroSequence']['firstPositiveMonth']}); "
+            f"secuencia nud0: {n(paths['nudoceroSequence']['cumulativeHours60'])} (desde el mes {paths['nudoceroSequence']['firstPositiveMonth']}); "
             f"solo bahía: {n(paths['truckBayOnly']['cumulativeHours60'])}."
         ),
     }

@@ -49,6 +49,6 @@ def build_template_ficha(r: CompareSimulationResponse) -> FichaResponse:
             f"IMIV según Ley 20.958 y DS 30 MTT ({(lg.get('imivRegulation') or {}).get('url', '')}). "
             f"{pb.concessionImpact.incentiveSummary}")),
     ]
-    return FichaResponse(title="NudoCero · Ficha Breve · Nudo El Cortijo / Vespucio Norte",
+    return FichaResponse(title="nud0 · Ficha Breve · Nudo El Cortijo / Vespucio Norte",
                          subtitle=f"Hash reproducible {r.reproducibleHash[:12]} · cifras de costos y tarifas no verificadas",
                          sections=sec, unverifiedAssumptions=unverified_assumptions(), source="template")

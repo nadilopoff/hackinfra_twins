@@ -25,7 +25,7 @@ PRESETS: dict[str, dict] = {
         },
     },
     "preset3_nudocero_refuerzo": {
-        "label": "Solución NudoCero + Plan de Refuerzo en Obra",
+        "label": "Solución nud0 + Plan de Refuerzo en Obra",
         "expect": "cero spillback, payback mínimo",
         "request": {
             "seed": 42, "scenarioId": "el_cortijo_vespucio", "demandProfile": _DEMAND,

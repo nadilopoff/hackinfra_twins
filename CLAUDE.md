@@ -1,6 +1,6 @@
-# NudoCero · Hack Infra Futuro 2026
+# nud0 · Hack Infra Futuro 2026
 
-> **Actualización (sáb 5 dic, 18:20):** el proyecto se llama **NudoCero** (antes NudoSim). `docs/BRIEF.md` es el
+> **Actualización (sáb 5 dic, 18:20):** el proyecto se llama **nud0** (antes NudoSim). `docs/BRIEF.md` es el
 > brief técnico acordado y **su contrato (sección 6.2, `src/types/contract.ts`) es ley**. Donde este archivo
 > contradiga al brief, manda el brief. Decisiones vigentes:
 > - 4 fases con la misma demanda: `base`, `construction_raw`, `construction_reinforced`, `post_construction`.
