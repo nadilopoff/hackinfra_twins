@@ -94,3 +94,15 @@ def test_deterministic(result):
     a = {k: v for k, v in result.items() if k != "computeTimeMs"}
     b = {k: v for k, v in again.items() if k != "computeTimeMs"}
     assert json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
+
+
+def test_turn_weights_ban_a_turn():
+    """network.turnWeights: factor 0 prohíbe un giro (p. ej. un retorno de doble calzada) y las filas siguen sumando 1."""
+    net = build_network(OSM, SPEC)
+    pp0, _ = build_phase_params(net, SPEC, "base")
+    i, outs = next((i, o) for i, o in pp0.turn_cars.items() if sum(1 for v in o.values() if v > 0) >= 2)
+    j = max(outs, key=outs.get)
+    spec = {**SPEC, "network": {"turnWeights": {i: {j: 0.0}}}}
+    pp1, _ = build_phase_params(build_network(OSM, spec), spec, "base")
+    assert pp1.turn_cars[i][j] == 0.0
+    assert abs(sum(pp1.turn_cars[i].values()) - 1.0) < 1e-9

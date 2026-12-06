@@ -413,7 +413,11 @@ def _demand_cfg(spec: dict) -> dict:
     return d
 
 
-def _turns(edges: list[EdgeParams], cont_bonus: float, exclude_out: set[str]) -> dict[str, dict[str, float]]:
+def _turns(edges: list[EdgeParams], cont_bonus: float, exclude_out: set[str],
+           weights: dict | None = None) -> dict[str, dict[str, float]]:
+    """Giros supuestos. `weights` (spec network.turnWeights) = {arco_entrada: {arco_salida: factor}}: multiplica el peso
+    de ese giro (0 = prohibido, p. ej. un retorno de doble calzada que la regla 'sin vueltas en U' no detecta)."""
+    weights = weights or {}
     outs_of = defaultdict(list)
     for e in edges:
         outs_of[e.from_node].append(e)
@@ -423,8 +427,12 @@ def _turns(edges: list[EdgeParams], cont_bonus: float, exclude_out: set[str]) ->
         if not outs:
             continue
         cand = [o for o in outs if not (o.to_node == i.from_node and o.corridor == i.corridor)] or outs
-        w = {o.id: o.lanes * (cont_bonus if o.corridor == i.corridor else 1.0) for o in cand}
+        w = {o.id: o.lanes * (cont_bonus if o.corridor == i.corridor else 1.0) * float(weights.get(i.id, {}).get(o.id, 1.0))
+             for o in cand}
         s = sum(w.values())
+        if s <= 0:  # todos los giros anulados: vuelve al reparto por pistas
+            w = {o.id: float(o.lanes) for o in cand}
+            s = sum(w.values())
         turn[i.id] = {o.id: (w.get(o.id, 0.0) / s) for o in outs}
     return turn
 
@@ -504,7 +512,8 @@ def _base_demand(net: dict, spec: dict) -> dict:
         eps = _edge_params(raw)
         edges = list(eps.values())
         turn = _turns(edges, float(spec.get("network", {}).get("continueBonus", DEFAULTS["continueBonus"])),
-                      exclude_out={e["id"] for e in raw if e["role"] == "pole_in"})
+                      exclude_out={e["id"] for e in raw if e["role"] == "pole_in"},
+                      weights=spec.get("network", {}).get("turnWeights"))
         pce_per_veh = 1 - ts + ts * pce_t
         f_src = _propagate(edges, veh, turn)
         f_pole = _propagate(edges, {"pole_out": pole_veh} if pole_veh and "pole_out" in eps else {}, turn)
@@ -604,7 +613,8 @@ def build_phase_params(net: dict, spec: dict, phase: str) -> tuple[PhaseParams, 
 
     # giros: peso ∝ pistas, bonificación por seguir la misma vía, sin vueltas en U; el polo con fracción calibrada
     pole_edges = {e.id for e in edges if any(r["id"] == e.id and r["role"] == "pole_in" for r in raw)}
-    turn = _turns(edges, cont_bonus, exclude_out=pole_edges | {r["id"] for r in raw if r["proposedOnly"]})
+    turn = _turns(edges, cont_bonus, exclude_out=pole_edges | {r["id"] for r in raw if r["proposedOnly"]},
+                  weights=netcfg.get("turnWeights"))
     # los arcos propuestos se agregan con su `share` (o por capacidad si no la trae)
     ins_of = defaultdict(list)
     for e in edges:
@@ -801,6 +811,12 @@ def _assumptions(spec: dict, net: dict) -> list[dict]:
         {"key": "audit.queueThresholdM", "value": spec.get("audit", {}).get("defaultQueueThresholdM", DEFAULTS["queueThresholdM"]), "unit": "m",
          "source": "Umbral de derrame por corredor (por defecto; el spec puede fijarlo por corredor)", "verified": False},
     ]
+    if dcfg.get("sourceOverrides"):
+        out.append({"key": "demand.sourceOverrides", "value": dcfg["sourceOverrides"], "unit": "veh/h",
+                    "source": dcfg.get("overridesSource", "Supuesto del spec: volumen de punta por arco de entrada (sin aforos)"), "verified": False})
+    if nc.get("turnWeights"):
+        out.append({"key": "network.turnWeights", "value": nc["turnWeights"], "unit": "x",
+                    "source": nc.get("turnWeightsSource", "Supuesto del spec: factores sobre giros puntuales (0 = prohibido)"), "verified": False})
     if spec.get("pole"):
         p = spec["pole"]
         out.append({"key": "pole.demand", "value": {"inVehPerHour": p.get("inVehPerHour", 0), "outVehPerHour": p.get("outVehPerHour", 0)},
