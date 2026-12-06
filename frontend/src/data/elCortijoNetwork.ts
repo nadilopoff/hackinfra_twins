@@ -308,7 +308,7 @@ export const DEMO_PRESETS: DemoPreset[] = [
   },
   {
     id: "nudocero_optimal",
-    badge: "PRESET 3 · ÓPTIMO NUDOCERO",
+    badge: "PRESET 3 · ÓPTIMO nud0",
     title: "Acceso + Pista + Plan de Refuerzo en Obra",
     subtitle: "Faena nocturna + 1 pista + 35% camiones fuera de punta: la obra deja de colapsar la caletera y el Payback Vial baja al mínimo; post-obra sin traslado de congestión.",
     recommendedPhase: "construction_reinforced",

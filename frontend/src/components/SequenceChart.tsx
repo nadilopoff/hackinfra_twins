@@ -107,28 +107,28 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
   const { delaysSec, assumptions, paths } = data;
 
   return (
-    <div className="rounded-lg border border-[#22262C] bg-[#121417] p-4">
+    <div className="rounded-[8px] border border-[var(--hairline-mid)] bg-[var(--side-lane)] p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold text-slate-100">
+        <h3 className="text-sm font-bold text-[var(--ink)]">
           No elijas una obra, elige una secuencia
         </h3>
-        <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+        <div className="flex flex-wrap items-center gap-3 font-mono text-[10.5px] uppercase text-[var(--ink-body)]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <span className="h-2 w-2 rounded-full bg-[#35c98a]" />
             Solo bahía
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-sky-400" />
+            <span className="h-2 w-2 rounded-full bg-[#8893e8]" />
             Bahía + acceso
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-amber-500" />
+            <span className="h-2 w-2 rounded-full bg-[#f5a623]" />
             Todo junto
           </span>
         </div>
       </div>
 
-      <p className="mt-1 text-xs leading-relaxed text-slate-400 tabular-nums">
+      <p className="mt-1 text-xs leading-relaxed text-[var(--ink-body)] tabular-nums">
         Habilitar la bahía primero baja la demora de {delaysSec.base.toFixed(1)} s a{" "}
         {delaysSec.truckBayOnly.toFixed(1)} s antes de abrir la faena ({delaysSec.worksWithBay.toFixed(1)} s en obra
         frente a {delaysSec.worksAllAtOnce.toFixed(1)} s todo junto).
@@ -139,29 +139,29 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
           <AreaChart data={chartData} margin={{ top: 14, right: 16, left: 4, bottom: 4 }}>
             <defs>
               <linearGradient id={gradBayId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#10b981" stopOpacity={0.14} />
-                <stop offset="95%" stopColor="#10b981" stopOpacity={0.01} />
+                <stop offset="5%" stopColor="#35c98a" stopOpacity={0.18} />
+                <stop offset="95%" stopColor="#35c98a" stopOpacity={0.01} />
               </linearGradient>
               <linearGradient id={gradSeqId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.11} />
-                <stop offset="95%" stopColor="#38bdf8" stopOpacity={0.01} />
+                <stop offset="5%" stopColor="#8893e8" stopOpacity={0.16} />
+                <stop offset="95%" stopColor="#8893e8" stopOpacity={0.01} />
               </linearGradient>
               <linearGradient id={gradAllId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.08} />
-                <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.01} />
+                <stop offset="5%" stopColor="#f5a623" stopOpacity={0.12} />
+                <stop offset="95%" stopColor="#f5a623" stopOpacity={0.01} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} strokeDasharray="2 3" stroke="#1F2329" />
+            <CartesianGrid vertical={false} strokeDasharray="2 3" stroke="#22222c" />
             <XAxis
               dataKey="month"
-              stroke="#3A414B"
-              tick={{ fill: "#9CA3AF", fontSize: 10 }}
+              stroke="#3a3a48"
+              tick={{ fill: "#a8a8b2", fontSize: 10 }}
               tickLine={false}
               tickFormatter={(v) => `M${v}`}
             />
             <YAxis
-              stroke="#3A414B"
-              tick={{ fill: "#9CA3AF", fontSize: 10 }}
+              stroke="#3a3a48"
+              tick={{ fill: "#a8a8b2", fontSize: 10 }}
               tickLine={false}
               axisLine={false}
               tickFormatter={(v) => `${Math.round(Number(v) / 1000)}k h`}
@@ -169,13 +169,13 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#0B0C0E",
-                borderColor: "#22262C",
+                backgroundColor: "#0e0e12",
+                borderColor: "#2a2a34",
                 borderRadius: "6px",
                 fontSize: "11px",
                 fontVariantNumeric: "tabular-nums",
               }}
-              labelStyle={{ color: "#E5E7EB", marginBottom: "2px", fontWeight: 600 }}
+              labelStyle={{ color: "#f7f7f9", marginBottom: "2px", fontWeight: 600 }}
               labelFormatter={(m) => {
                 const monthNum = Number(m);
                 if (monthNum <= assumptions.truckBayImplementationMonths) {
@@ -201,33 +201,33 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
                 ];
               }}
             />
-            <ReferenceLine y={0} stroke="#3A414B" strokeWidth={1.25} />
+            <ReferenceLine y={0} stroke="#3a3a48" strokeWidth={1.25} />
             <ReferenceLine
               x={assumptions.truckBayImplementationMonths}
-              stroke="#10b981"
+              stroke="#35c98a"
               strokeDasharray="3 3"
               label={{
                 value: `M${assumptions.truckBayImplementationMonths} Bahía`,
                 position: "insideTopLeft",
-                fill: "#34d399",
+                fill: "#35c98a",
                 fontSize: 10,
               }}
             />
             <ReferenceLine
               x={assumptions.rampStartMonth}
-              stroke="#38bdf8"
+              stroke="#8893e8"
               strokeDasharray="3 3"
               label={{
                 value: `M${assumptions.rampStartMonth} Acceso`,
                 position: "insideTopRight",
-                fill: "#7dd3fc",
+                fill: "#8893e8",
                 fontSize: 10,
               }}
             />
             <Area
               type="monotone"
               dataKey="allAtOnce"
-              stroke="#f59e0b"
+              stroke="#f5a623"
               strokeWidth={1.8}
               strokeDasharray="4 3"
               fill={`url(#${gradAllId})`}
@@ -235,14 +235,14 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
             <Area
               type="monotone"
               dataKey="nudoceroSequence"
-              stroke="#38bdf8"
+              stroke="#8893e8"
               strokeWidth={2.1}
               fill={`url(#${gradSeqId})`}
             />
             <Area
               type="monotone"
               dataKey="truckBayOnly"
-              stroke="#10b981"
+              stroke="#35c98a"
               strokeWidth={2.3}
               fill={`url(#${gradBayId})`}
             />
@@ -250,33 +250,33 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
         </ResponsiveContainer>
       </div>
 
-      {/* Max 3 clean summary figures (hairline divider, no nested borders) */}
-      <div className="mt-3 grid grid-cols-3 gap-3 border-t border-[#22262C] pt-3 tabular-nums">
+      {/* Max 3 clean summary figures */}
+      <div className="mt-3 grid grid-cols-3 gap-3 border-t border-[var(--hairline-mid)] pt-3 tabular-nums">
         <div>
-          <div className="text-[11px] text-slate-400">Solo bahía (60m)</div>
-          <div className="mt-0.5 font-mono text-sm font-semibold text-emerald-300">
+          <div className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">Solo bahía (60m)</div>
+          <div className="mt-0.5 font-mono text-sm font-bold text-[#35c98a]">
             {formatKHours(paths.truckBayOnly.cumulativeHours60)}
           </div>
-          <div className="text-[10.5px] text-slate-500">
+          <div className="text-[10.5px] text-[var(--ink-muted)]">
             {delaysSec.truckBayOnly.toFixed(1)} s desde {formatPositiveMonth(paths.truckBayOnly.firstPositiveMonth)}
           </div>
         </div>
         <div>
-          <div className="text-[11px] text-slate-400">Bahía + acceso (60m)</div>
-          <div className="mt-0.5 font-mono text-sm font-semibold text-sky-300">
+          <div className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">Bahía + acceso (60m)</div>
+          <div className="mt-0.5 font-mono text-sm font-bold text-[#8893e8]">
             {formatKHours(paths.nudoceroSequence.cumulativeHours60)}
           </div>
-          <div className="text-[10.5px] text-slate-500">
+          <div className="text-[10.5px] text-[var(--ink-muted)]">
             {delaysSec.fullPost.toFixed(1)} s post-obra ({formatPositiveMonth(paths.nudoceroSequence.firstPositiveMonth)})
           </div>
         </div>
         <div>
-          <div className="text-[11px] text-slate-400">Todo junto (60m)</div>
-          <div className="mt-0.5 font-mono text-sm font-semibold text-amber-300">
+          <div className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">Todo junto (60m)</div>
+          <div className="mt-0.5 font-mono text-sm font-bold text-[#f5a623]">
             {formatKHours(paths.allAtOnce.cumulativeHours60)}
           </div>
-          <div className="text-[10.5px] text-slate-500">
-            Positivo recién en {formatPositiveMonth(paths.allAtOnce.firstPositiveMonth)}
+          <div className="text-[10.5px] text-[var(--ink-muted)]">
+            Positivo en {formatPositiveMonth(paths.allAtOnce.firstPositiveMonth)}
           </div>
         </div>
       </div>

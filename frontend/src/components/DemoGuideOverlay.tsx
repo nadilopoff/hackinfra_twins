@@ -104,7 +104,7 @@ export function DemoGuideOverlay({
   return (
     <aside
       aria-label="Guía rápida de presentador"
-      className={`no-print fixed bottom-3 right-3 z-40 w-[400px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-[#22262C] bg-[#121417] text-[#F3F4F6] shadow-2xl ${className}`}
+      className={`no-print animate-surface-enter fixed bottom-4 right-4 z-40 w-[400px] max-w-[calc(100vw-1.5rem)] rounded-[12px] border border-[#2a2a34] bg-[#0e0e12] text-[#f7f7f9] shadow-2xl ${className}`}
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-3 border-b border-[#22262C] px-4 py-3">

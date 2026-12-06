@@ -3,7 +3,22 @@
 // Celular del juez: escanea el QR de la mesa, dice qué le importa y aprieta APLICAR.
 // El optimizador elige entre las 192 combinaciones evaluadas en el gemelo y la pantalla grande cambia frente a él.
 import { useCallback, useEffect, useState } from "react";
-import { Building2, Car, ChevronRight, Coins, HardHat, MessageCircle, RotateCcw, Send, ShoppingBag, Sparkles, Users, type LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  Car,
+  Check,
+  Coins,
+  HardHat,
+  MessageCircle,
+  RotateCcw,
+  Send,
+  ShoppingBag,
+  Sparkles,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+import { Nud0Logo } from "@/components/Nud0Logo";
 import {
   fmtInt,
   fmtMonths,
@@ -18,10 +33,15 @@ import {
   type RemoteState,
 } from "@/lib/remote";
 
-const OBJECTIVES: { id: RemoteObjective; title: string; hint: string; icon: LucideIcon; color: string }[] = [
-  { id: "taco", title: "Menos taco", hint: "Que la gente pase más rápido", icon: Car, color: "from-sky-500/25 border-sky-400" },
-  { id: "plata", title: "Menos plata", hint: "Lo más barato que funcione", icon: Coins, color: "from-amber-500/25 border-amber-300" },
-  { id: "obra", title: "Menos molestia en la obra", hint: "Que construir no colapse el nudo", icon: HardHat, color: "from-emerald-500/25 border-emerald-400" },
+const OBJECTIVES: { id: RemoteObjective; title: string; hint: string; icon: LucideIcon }[] = [
+  { id: "taco", title: "Menos taco", hint: "Que la gente pase más rápido", icon: Car },
+  { id: "plata", title: "Menos plata", hint: "Lo más barato que funcione", icon: Coins },
+  {
+    id: "obra",
+    title: "Menos molestia en la obra",
+    hint: "Que construir no colapse el nudo",
+    icon: HardHat,
+  },
 ];
 
 function vibrate(p: number | number[]) {
@@ -32,61 +52,104 @@ function vibrate(p: number | number[]) {
   }
 }
 
-function Toggle({ on, onChange, icon: Icon, title, hint }: { on: boolean; onChange: (v: boolean) => void; icon: LucideIcon; title: string; hint: string }) {
+function ArchitecturalToggle({
+  on,
+  onChange,
+  icon: Icon,
+  title,
+  hint,
+}: {
+  on: boolean;
+  onChange: (v: boolean) => void;
+  icon: LucideIcon;
+  title: string;
+  hint: string;
+}) {
+  // Toda la fila es el interruptor (en el celular se toca el texto, no solo el switch)
   return (
     <button
       type="button"
-      onClick={() => onChange(!on)}
-      className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition ${on ? "border-amber-300/70 bg-amber-300/10" : "border-white/10 bg-white/[0.04]"}`}
+      role="switch"
+      aria-checked={on}
+      onClick={() => {
+        onChange(!on);
+        vibrate(10);
+      }}
+      className="flex w-full items-center justify-between gap-3.5 px-4 py-3.5 text-left"
     >
-      <Icon size={22} className={on ? "text-amber-300" : "text-slate-400"} />
-      <span className="flex-1">
-        <span className="block font-semibold">{title}</span>
-        <span className="block text-xs text-slate-400">{hint}</span>
+      <span className="flex min-w-0 items-start gap-3">
+        <Icon
+          size={17}
+          className={`mt-0.5 shrink-0 transition-colors ${on ? "text-[#8893e8]" : "text-[#62626e]"}`}
+        />
+        <span className="min-w-0">
+          <span className="block text-[13.5px] font-semibold leading-snug text-[#f7f7f9]">{title}</span>
+          <span className="mt-0.5 block font-mono text-[10px] leading-snug text-[#62626e]">{hint}</span>
+        </span>
       </span>
-      <span className={`flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition ${on ? "justify-end bg-amber-400" : "justify-start bg-slate-700"}`}>
-        <span className="h-5 w-5 rounded-full bg-white shadow" />
+      <span
+        aria-hidden="true"
+        className={`relative h-[26px] w-[46px] shrink-0 rounded-full border transition-colors duration-200 ${
+          on ? "border-[#8893e8] bg-[#4c5cc8]" : "border-[#3a3a48] bg-[#1b1b22]"
+        }`}
+      >
+        <span
+          className={`absolute top-[2px] left-[2px] h-5 w-5 rounded-full bg-white transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            on ? "translate-x-5" : "translate-x-0"
+          }`}
+        />
       </span>
     </button>
   );
 }
 
-/** Barra comparativa: hoy = 100 %, con la decisión = 100 % + delta */
+/** Barra comparativa Hoy vs Decisión (sistema visual Juice /juez) */
 function DeltaBar({ label, deltaPct }: { label: string; deltaPct: number }) {
-  const after = Math.max(0, 100 + deltaPct);
+  const after = Math.max(4, 100 + deltaPct);
   const scale = Math.max(100, after);
-  const tone = deltaPct <= 0 ? "emerald" : deltaPct > 50 ? "red" : "amber";
-  const txt = { emerald: "text-emerald-400", red: "text-red-400", amber: "text-amber-300" }[tone];
-  const bg = { emerald: "bg-emerald-400", red: "bg-red-400", amber: "bg-amber-300" }[tone];
-  return (
-    <div className="rounded-2xl bg-white/[0.04] p-3.5">
-      <div className="flex items-baseline justify-between">
-        <span className="text-sm text-slate-300">{label}</span>
-        <span className={`text-xl font-black tabular-nums ${txt}`}>{fmtPct(deltaPct)}</span>
-      </div>
-      <div className="mt-2 space-y-1.5 text-[10px] text-slate-500">
-        <div className="flex items-center gap-2">
-          <span className="w-14">Hoy</span>
-          <div className="h-2.5 flex-1 rounded-full bg-white/5">
-            <div className="h-full rounded-full bg-slate-400" style={{ width: `${(100 / scale) * 100}%` }} />
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="w-14">Decisión</span>
-          <div className="h-2.5 flex-1 rounded-full bg-white/5">
-            <div className={`h-full rounded-full transition-all duration-700 ${bg}`} style={{ width: `${(after / scale) * 100}%` }} />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+  const improved = deltaPct <= 0;
+  const severe = deltaPct > 50;
+  const deltaTone = improved ? "text-[#35c98a]" : severe ? "text-[#ff8c7a]" : "text-[#f5a623]";
+  const barTone = improved ? "bg-[#8893e8]" : severe ? "bg-[#e8452c]" : "bg-[#f5a623]";
 
-function Stat({ value, label, tone = "text-white" }: { value: string; label: string; tone?: string }) {
   return (
-    <div className="rounded-2xl bg-white/[0.04] p-3.5">
-      <div className={`text-2xl font-black leading-tight tabular-nums ${tone}`}>{value}</div>
-      <div className="mt-1 text-xs text-slate-400">{label}</div>
+    <div className="space-y-2">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.05em] text-[#a8a8b2]">
+          {label}
+        </span>
+        <span className={`font-mono text-[11px] font-bold tabular-nums ${deltaTone}`}>
+          {fmtPct(deltaPct)}
+        </span>
+      </div>
+
+      <div className="space-y-1.5">
+        <div className="grid grid-cols-[62px_1fr_54px] items-center gap-2">
+          <span className="font-mono text-[10px] uppercase text-[#62626e]">Hoy</span>
+          <div className="h-2.5 overflow-hidden rounded-[3px] bg-[#1b1b22]">
+            <div
+              className="h-full rounded-[3px] bg-[#e8452c] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ width: `${(100 / scale) * 100}%` }}
+            />
+          </div>
+          <span className="text-right font-mono text-[11px] font-semibold tabular-nums text-[#a8a8b2]">
+            100%
+          </span>
+        </div>
+
+        <div className="grid grid-cols-[62px_1fr_54px] items-center gap-2">
+          <span className="font-mono text-[10px] uppercase text-[#62626e]">Decisión</span>
+          <div className="h-2.5 overflow-hidden rounded-[3px] bg-[#1b1b22]">
+            <div
+              className={`h-full rounded-[3px] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${barTone}`}
+              style={{ width: `${Math.min(100, (after / scale) * 100)}%` }}
+            />
+          </div>
+          <span className="text-right font-mono text-[11px] font-semibold tabular-nums text-[#f7f7f9]">
+            {Math.round(after)}%
+          </span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -96,7 +159,7 @@ function WhatsappShare({ sid, number, st }: { sid: string; number: string | null
   const w = st.optimizer?.winner;
   const s = st.summary;
   const summary = [
-    `nud0 · Nudo Vespucio Norte / El Cortijo (sesión ${sid})`,
+    `nud0 · Caso piloto: nudo Vespucio Norte / El Cortijo (sesión ${sid})`,
     w ? `Recomendación: ${w.label}` : st.label ? `Escenario: ${st.label}` : "",
     w ? `Demora de la red ${fmtPct(w.postDelayDeltaPct)} vs hoy${w.roadWorks ? ` · durante la obra ${fmtPct(w.worksDelayDeltaPct)}` : " · sin obra vial"} · no mueve el taco` : "",
     w ? `Costo estimado ${fmtInt(w.totalCostMClp)} MM CLP (por validar)` : "",
@@ -111,27 +174,35 @@ function WhatsappShare({ sid, number, st }: { sid: string; number: string | null
     "Ver el gemelo: https://nudocero.vercel.app",
   ].filter(Boolean).join("\n");
   return (
-    <div className="space-y-2.5 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.04] p-3.5">
-      <div className="text-[11px] uppercase tracking-widest text-emerald-300">Llévatelo</div>
+    <div className="mt-4 space-y-2.5 rounded-[10px] border border-[#0e0e12]/25 bg-[#0e0e12] p-4 text-[#f7f7f9]">
+      <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#35c98a]">
+        Llévatelo por WhatsApp
+      </div>
       {number && (
         <a
           href={`https://wa.me/${number}?text=${encodeURIComponent(`nud0 ${sid}`)}`}
           target="_blank"
           rel="noreferrer"
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] py-4 text-lg font-black text-slate-900 active:scale-[0.98]"
+          className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-[8px] bg-[#25D366] px-4 text-[14px] font-extrabold text-[#0e0e12]"
         >
-          <MessageCircle size={22} /> Recibe la ficha en tu WhatsApp
+          <MessageCircle size={18} />
+          <span>Recibe la ficha en tu WhatsApp</span>
         </a>
       )}
       <a
         href={`https://wa.me/?text=${encodeURIComponent(summary)}`}
         target="_blank"
         rel="noreferrer"
-        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 py-3 text-sm font-semibold"
+        className="pressable flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-[#2a2a34] bg-[#17171c] px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-[#f7f7f9] hover:border-[#3a3a48]"
       >
-        <Send size={16} /> Mándasela al encargado de la obra
+        <Send size={14} />
+        <span>Mándasela al encargado de la obra</span>
       </a>
-      {number && <p className="text-[10px] leading-snug text-slate-500">Solo envías el código de la sesión; no guardamos tu número.</p>}
+      {number && (
+        <p className="font-mono text-[10px] leading-snug text-[#a8a8b2]">
+          Solo envías el código de la sesión; no guardamos tu número.
+        </p>
+      )}
     </div>
   );
 }
@@ -222,32 +293,64 @@ export default function JudgePage() {
     return send({ type: "optimize", objective, needAccess, mall }, SCREEN_REVEAL_MS);
   };
 
+  // Pantalla sin código de sesión
   if (!sid) {
     return (
-      <main className="mx-auto flex min-h-[100dvh] max-w-md flex-col justify-center gap-4 bg-[#07090c] p-6 text-slate-200">
-        <div className="text-xs uppercase tracking-[0.3em] text-amber-300">nud0 · El Cortijo</div>
-        <h1 className="text-3xl font-black">Tú decides</h1>
-        <p className="text-sm text-slate-400">Escanea el QR de la pantalla o escribe el código de 6 letras que aparece junto a él.</p>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const code = ((new FormData(e.currentTarget).get("code") as string) || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
-            if (code.length === 6) window.location.search = `?s=${code}`;
-            else setCodeErr("El código tiene 6 letras o números.");
-          }}
-          className="flex gap-2"
-        >
-          <input
-            name="code"
-            maxLength={6}
-            autoCapitalize="characters"
-            placeholder="ABC123"
-            className="w-full rounded-2xl border border-white/15 bg-white/5 p-3 text-center font-mono text-xl uppercase tracking-[0.3em]"
-          />
-          <button className="rounded-2xl bg-amber-400 px-5 font-bold text-slate-900">Entrar</button>
-        </form>
-        {codeErr && <p className="text-sm text-red-300">{codeErr}</p>}
-      </main>
+      <div className="min-h-[100dvh] bg-[#0a0a0e] text-[#f7f7f9]">
+        <main className="mx-auto flex min-h-[100dvh] w-full max-w-[440px] flex-col justify-between border-x border-[#1b1b22] bg-[#0e0e12]">
+          <header className="border-b border-[#1b1b22] px-5 py-4">
+            <Nud0Logo tone="dark" size="sm" />
+            <div className="mt-1 pl-7 font-mono text-[10px] text-[#62626e]">
+              El Cortijo · Vespucio Norte
+            </div>
+          </header>
+
+          <section className="flex flex-1 flex-col justify-center px-5 py-10">
+            <span className="mb-3.5 inline-flex w-fit items-center gap-1.5 rounded bg-[#4c5cc8]/15 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8893e8]">
+              Control remoto en vivo
+            </span>
+            <h1 className="text-[32px] font-extrabold leading-[1.1] tracking-[-0.04em] text-[#f7f7f9]">
+              Tú decides
+            </h1>
+            <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#a8a8b2]">
+              Escanea el QR de la pantalla de mesa o escribe el código de 6 caracteres que aparece junto a él.
+            </p>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const code = ((new FormData(e.currentTarget).get("code") as string) || "")
+                  .toUpperCase()
+                  .replace(/[^A-Z0-9]/g, "")
+                  .slice(0, 6);
+                if (code.length === 6) window.location.search = `?s=${code}`;
+                else setCodeErr("El código tiene 6 letras o números.");
+              }}
+              className="mt-6 flex flex-col gap-3"
+            >
+              <input
+                name="code"
+                maxLength={6}
+                autoCapitalize="characters"
+                placeholder="K7M2P9"
+                className="h-14 w-full rounded-[8px] border border-[#2a2a34] bg-[#0a0a0e] px-4 text-center font-mono text-2xl font-bold uppercase tracking-[0.32em] text-[#f7f7f9] placeholder:text-[#62626e] focus:border-[#8893e8] focus:outline-none focus:ring-2 focus:ring-[#4c5cc8]/25"
+              />
+              <button
+                type="submit"
+                className="pressable h-[52px] w-full rounded-[8px] bg-[#4c5cc8] font-mono text-[13px] font-bold uppercase tracking-[0.09em] text-white shadow-[0_10px_28px_rgba(76,92,200,0.3)] hover:bg-[#3a48b8]"
+              >
+                Conectar sesión
+              </button>
+            </form>
+            {codeErr && <p className="mt-3 text-sm text-[#ff8c7a]">{codeErr}</p>}
+          </section>
+
+          <footer className="flex items-center justify-between border-t border-[#1b1b22] px-5 py-4 font-mono text-[10px] text-[#62626e]">
+            <span>nud0 · CTM determinista</span>
+            <span>/juez</span>
+          </footer>
+        </main>
+      </div>
     );
   }
 
@@ -261,220 +364,485 @@ export default function JudgePage() {
   const invest = s ? investmentRecovery(s) : null;
 
   return (
-    <main className="mx-auto min-h-[100dvh] max-w-md bg-[#07090c] px-4 pb-4 pt-5 font-sans text-slate-100">
-      <header className="mb-5 flex items-center justify-between">
-        <div>
-          <div className="text-[11px] uppercase tracking-[0.3em] text-amber-300">nud0 · El Cortijo</div>
-          <h1 className="text-2xl font-black">Tú decides</h1>
-        </div>
-        <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-xs text-slate-300">{sid}</span>
-      </header>
-
-      {error && (
-        <div className="mb-3 rounded-2xl bg-red-500/15 p-3 text-sm text-red-300">
-          {error}
-          {!st && (
-            <div className="mt-2.5 flex gap-2">
-              <button onClick={() => window.location.reload()} className="rounded-xl border border-red-300/40 px-3 py-1.5 text-xs font-semibold text-red-200">
-                Reintentar
-              </button>
-              <a href="/juez" className="rounded-xl border border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-200">
-                Escribir otro código
-              </a>
+    <div className="min-h-[100dvh] bg-[#0a0a0e] text-[#f7f7f9]">
+      <main className="mx-auto flex min-h-[100dvh] w-full max-w-[440px] flex-col border-x border-[#1b1b22] bg-[#0e0e12]">
+        {/* 1. Sticky Architectural Header */}
+        <header className="sticky top-0 z-40 border-b border-[#1b1b22] bg-[#0e0e12]/92 px-5 py-3.5 backdrop-blur-md">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <Nud0Logo tone="dark" size="sm" />
+              <div className="mt-0.5 pl-7 font-mono text-[10px] tracking-[0.03em] text-[#62626e]">
+                El Cortijo · Vespucio Norte
+              </div>
             </div>
-          )}
-        </div>
-      )}
+            <div
+              className="inline-flex h-[30px] shrink-0 items-center gap-2 rounded-[6px] border border-[#2a2a34] bg-[#17171c] px-2.5 font-mono text-[11px] font-semibold tracking-[0.08em] text-[#f7f7f9]"
+              aria-label={`Código de sesión ${sid}`}
+            >
+              <span className="live-dot-pulse h-1.5 w-1.5 rounded-full bg-[#35c98a] shadow-[0_0_0_3px_rgba(53,201,138,0.16)]" />
+              <span>{sid}</span>
+            </div>
+          </div>
+        </header>
 
-      {busy && (
-        <div className="mb-4 rounded-2xl border border-amber-300/30 bg-amber-300/10 p-6 text-center">
-          <div className="mx-auto mb-3 h-9 w-9 animate-spin rounded-full border-[3px] border-amber-300 border-t-transparent" />
-          <div className="text-lg font-bold text-amber-200">Mira la pantalla grande</div>
-          <div className="mt-1 text-xs text-slate-400">El gemelo revisa 192 combinaciones y descarta las que mueven el taco</div>
-        </div>
-      )}
+        {/* Step Navigation Rail */}
+        <nav className="grid grid-cols-3 gap-1.5 border-b border-[#1b1b22] bg-[#0a0a0e] px-5 py-2.5" aria-label="Etapas">
+          {[
+            { id: "hoy", label: "1. Decidir" },
+            { id: "ingenieria", label: "2. Ingeniería" },
+            { id: "social", label: "3. Social" },
+          ].map((step) => {
+            const active = stage === step.id;
+            return (
+              <div
+                key={step.id}
+                className={`rounded-[6px] border px-2 py-1.5 text-center font-mono text-[10px] font-semibold uppercase tracking-[0.04em] transition-colors ${
+                  active
+                    ? "border-[#2a2a34] bg-[#17171c] text-[#f7f7f9]"
+                    : "border-transparent text-[#62626e]"
+                }`}
+              >
+                {step.label}
+              </div>
+            );
+          })}
+        </nav>
 
-      {stage === "hoy" && !busy && !(notFound && !st) && (
-        <section className="space-y-5">
-          <p className="text-[15px] leading-snug text-slate-300">
-            Hoy la fila para entrar al sector El Cortijo bloquea la caletera de Vespucio Norte. <b className="text-white">¿Qué te importa más?</b>
-          </p>
-          <div className="space-y-2.5">
-            {OBJECTIVES.map((o) => {
-              const Icon = o.icon;
-              const on = objective === o.id;
-              return (
+        {error && (
+          <div className="mx-5 mt-4 rounded-[8px] border border-[#e8452c]/40 bg-[#e8452c]/15 px-3.5 py-3 text-xs text-[#ff8c7a]">
+            {error}
+            {!st && (
+              <div className="mt-2.5 flex gap-2">
                 <button
-                  key={o.id}
-                  onClick={() => {
-                    setObjective(o.id);
-                    setText("");
-                    vibrate(10);
-                  }}
-                  className={`flex w-full items-center gap-4 rounded-2xl border bg-gradient-to-r p-4 text-left transition active:scale-[0.99] ${
-                    on ? `${o.color} to-transparent shadow-lg` : "border-white/10 from-white/[0.03] to-transparent"
-                  }`}
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="pressable rounded-[6px] border border-[#ff8c7a]/40 px-3 py-1.5 font-mono text-[11px] font-semibold uppercase text-[#ff8c7a]"
                 >
-                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${on ? "bg-white/15" : "bg-white/5"}`}>
-                    <Icon size={26} className={on ? "text-white" : "text-slate-400"} />
-                  </span>
-                  <span>
-                    <span className="block text-lg font-bold">{o.title}</span>
-                    <span className="block text-xs text-slate-400">{o.hint}</span>
-                  </span>
+                  Reintentar
                 </button>
-              );
-            })}
-          </div>
-          <div className="space-y-2.5">
-            <div className="text-[11px] uppercase tracking-widest text-slate-500">Condiciones</div>
-            <Toggle
-              on={needAccess}
-              onChange={(v) => {
-                setNeedAccess(v);
-                setText("");
-              }}
-              icon={Building2}
-              title="Quiero el acceso directo desde Vespucio"
-              hint="¿Alivia el nudo o traslada la fila?"
-            />
-            <Toggle
-              on={mall}
-              onChange={(v) => {
-                setMall(v);
-                setText("");
-              }}
-              icon={ShoppingBag}
-              title="Con el mall abierto"
-              hint="25 % más autos en punta"
-            />
-          </div>
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            rows={2}
-            maxLength={300}
-            placeholder="O dilo con tus palabras: «me importa más el taco que la plata»"
-            className="w-full rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-sm placeholder:text-slate-500"
-          />
-          <div className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-[#07090c] via-[#07090c] to-transparent px-4 pb-3 pt-3">
-          <button
-            onClick={apply}
-            disabled={busy}
-            className="w-full rounded-3xl bg-gradient-to-r from-amber-300 to-amber-500 py-5 text-2xl font-black uppercase tracking-[0.2em] text-slate-900 shadow-[0_10px_40px_rgba(251,191,36,0.35)] active:scale-[0.97] disabled:opacity-50"
-          >
-            Aplicar
-          </button>
-          </div>
-        </section>
-      )}
-
-      {stage === "ingenieria" && !busy && opt && (
-        <section className="space-y-3.5">
-          {st?.question && <p className="text-sm italic text-slate-400">«{st.question}»</p>}
-          <div className="text-[11px] uppercase tracking-widest text-slate-400">Solución de ingeniería · {opt.objectiveLabel.toLowerCase()}</div>
-          <div className="flex justify-between rounded-2xl bg-white/[0.04] px-4 py-3 text-center">
-            <div>
-              <div className="text-2xl font-black">{fmtInt(countBase)}</div>
-              <div className="text-[11px] text-slate-400">{opt.needAccess ? "con acceso" : "evaluadas"}</div>
-            </div>
-            <div>
-              <div className="text-2xl font-black text-red-400">{fmtInt(opt.discardedMoved)}</div>
-              <div className="text-[11px] text-slate-400">mueven el taco</div>
-            </div>
-            <div>
-              <div className="text-2xl font-black text-emerald-400">{fmtInt(opt.feasibleCount)}</div>
-              <div className="text-[11px] text-slate-400">sirven</div>
-            </div>
-            {countRest > 0 && (
-              <div>
-                <div className="text-2xl font-black text-slate-400">{fmtInt(countRest)}</div>
-                <div className="text-[11px] text-slate-400">no mejoran o repiten</div>
+                <a
+                  href="/juez"
+                  className="pressable rounded-[6px] border border-[#2a2a34] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase text-[#f7f7f9]"
+                >
+                  Escribir otro código
+                </a>
               </div>
             )}
           </div>
-          {w ? (
-            <>
-              <div className="rounded-2xl border border-emerald-400/40 bg-emerald-400/10 p-4">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Gana</div>
-                <div className="text-lg font-bold leading-snug">{w.label}</div>
+        )}
+
+        {/* Busy / Scanning Suspense State */}
+        {busy && (
+          <section className="animate-surface-enter flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
+            <div className="mb-5 h-10 w-10 animate-spin rounded-full border-[3px] border-[#4c5cc8] border-t-[#8893e8]" />
+            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#8893e8]">
+              Sincronizando pantalla grande
+            </div>
+            <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.03em] text-[#f7f7f9]">
+              Mira la pantalla grande
+            </h2>
+            <p className="mt-2 max-w-[280px] text-[13.5px] leading-relaxed text-[#a8a8b2]">
+              El gemelo revisa 192 combinaciones y descarta las que mueven el taco.
+            </p>
+          </section>
+        )}
+
+        {/* STAGE 1: TÚ DECIDES */}
+        {stage === "hoy" && !busy && !(notFound && !st) && (
+          <section className="animate-surface-enter flex-1 px-5 py-7">
+            <span className="mb-3.5 inline-flex items-center gap-1.5 rounded bg-[#4c5cc8]/15 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8893e8]">
+              Paso 01 · Prioridad del juez
+            </span>
+            <h1 className="text-[32px] font-extrabold leading-[1.1] tracking-[-0.04em] text-[#f7f7f9]">
+              Tú decides
+            </h1>
+            <p className="mt-2.5 text-[14.5px] leading-[1.55] text-[#a8a8b2]">
+              Hoy la fila para entrar a El Cortijo bloquea la caletera de Vespucio Norte.{" "}
+              <strong className="font-semibold text-[#f7f7f9]">¿Qué te importa más?</strong>
+            </p>
+
+            {/* 3 Priority Cards */}
+            <div className="mt-6">
+              <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#62626e]">
+                <span>PRIORIDAD PRINCIPAL</span>
+                <span>192 COMBINACIONES</span>
               </div>
-              <DeltaBar label="Demora de la red" deltaPct={w.postDelayDeltaPct} />
-              {w.roadWorks ? (
-                <DeltaBar label="Demora mientras se construye" deltaPct={w.worksDelayDeltaPct} />
-              ) : (
-                <Stat value="Sin obra vial" label="no cierra pistas de Vespucio" tone="text-emerald-400" />
-              )}
-              <div className="grid grid-cols-2 gap-2.5">
-                <Stat value={fmtInt(w.totalCostMClp)} label="MM CLP estimados (por validar)" />
-                <Stat value="NO" label="¿mueve el taco?" tone="text-emerald-400" />
+              <div className="space-y-2.5">
+                {OBJECTIVES.map((o) => {
+                  const Icon = o.icon;
+                  const selected = objective === o.id;
+                  return (
+                    <button
+                      key={o.id}
+                      type="button"
+                      onClick={() => {
+                        setObjective(o.id);
+                        setText("");
+                        vibrate(10);
+                      }}
+                      className={`pressable flex w-full items-center justify-between gap-3.5 rounded-[8px] border px-4 py-4 text-left transition-all ${
+                        selected
+                          ? "border-[#8893e8] bg-[#4c5cc8] text-white shadow-[0_10px_28px_rgba(76,92,200,0.28)]"
+                          : "border-[#2a2a34] bg-[#17171c] text-[#f7f7f9] hover:border-[#3a3a48]"
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-3.5">
+                        <span
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[7px] ${
+                            selected ? "bg-white/15 text-white" : "bg-[#0a0a0e] text-[#8893e8]"
+                          }`}
+                        >
+                          <Icon size={20} />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[16px] font-bold leading-snug tracking-[-0.015em]">
+                            {o.title}
+                          </span>
+                          <span
+                            className={`mt-0.5 block text-[12.5px] leading-snug ${
+                              selected ? "text-[#c4c7f2]" : "text-[#a8a8b2]"
+                            }`}
+                          >
+                            {o.hint}
+                          </span>
+                        </span>
+                      </div>
+
+                      <span
+                        className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border transition-all ${
+                          selected
+                            ? "border-white bg-white text-[#4c5cc8]"
+                            : "border-[#3a3a48] bg-[#0a0a0e] text-transparent"
+                        }`}
+                      >
+                        <Check size={13} strokeWidth={3} />
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-              {opt.narrative && (
-                <div className="rounded-2xl border border-sky-400/25 bg-sky-400/[0.06] p-4">
-                  <p className="text-[15px] leading-snug text-slate-100">{opt.narrative}</p>
-                  <p className="mt-1.5 flex items-center gap-1 text-[10px] uppercase tracking-wider text-sky-300/80">
-                    <Sparkles size={11} /> {opt.narrativeSource === "velum" ? "Redactado por Velum · cifras del gemelo" : "Cifras del gemelo"}
-                  </p>
+            </div>
+
+            {/* 2 Architectural Condition Toggles */}
+            <div className="mt-6">
+              <div className="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#62626e]">
+                CONDICIONES DE BORDE
+              </div>
+              <div className="divide-y divide-[#1b1b22] overflow-hidden rounded-[8px] border border-[#2a2a34] bg-[#121218]">
+                <ArchitecturalToggle
+                  on={needAccess}
+                  onChange={(v) => {
+                    setNeedAccess(v);
+                    setText("");
+                  }}
+                  icon={Building2}
+                  title="Quiero el acceso directo desde Vespucio"
+                  hint="¿Alivia el nudo o traslada la fila?"
+                />
+                <ArchitecturalToggle
+                  on={mall}
+                  onChange={(v) => {
+                    setMall(v);
+                    setText("");
+                  }}
+                  icon={ShoppingBag}
+                  title="Con el mall abierto"
+                  hint="+25% autos en hora punta"
+                />
+              </div>
+            </div>
+
+            {/* Free Text Input */}
+            <div className="mt-6">
+              <div className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#62626e]">
+                O DILO CON TUS PALABRAS (VELUM / MISTRAL)
+              </div>
+              <textarea
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                rows={2}
+                maxLength={300}
+                placeholder="Ej.: «me importa más el taco que la plata»"
+                className="w-full rounded-[8px] border border-[#2a2a34] bg-[#0a0a0e] px-3.5 py-3 text-[13.5px] leading-relaxed text-[#f7f7f9] placeholder:text-[#62626e] focus:border-[#8893e8] focus:outline-none focus:ring-2 focus:ring-[#4c5cc8]/20"
+              />
+            </div>
+
+            {/* Primary Indigo CTA (fijo abajo: siempre a la vista en el celular) */}
+            <div className="sticky bottom-0 z-10 -mx-5 mt-6 bg-gradient-to-t from-[#0e0e12] via-[#0e0e12] to-transparent px-5 pb-3 pt-3">
+              <button
+                type="button"
+                onClick={apply}
+                disabled={busy}
+                className="pressable flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[8px] bg-[#4c5cc8] font-mono text-[13px] font-bold uppercase tracking-[0.1em] text-white shadow-[0_10px_28px_rgba(76,92,200,0.32)] hover:bg-[#3a48b8] disabled:opacity-45"
+              >
+                <span>Aplicar</span>
+                <ArrowRight size={16} />
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* STAGE 2: SOLUCIÓN DE INGENIERÍA */}
+        {stage === "ingenieria" && !busy && opt && (
+          <section className="animate-surface-enter flex-1 bg-[#0a0a0e] px-5 py-7">
+            <span className="mb-3 inline-flex items-center gap-1.5 rounded bg-[#4c5cc8]/15 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8893e8]">
+              Paso 02 · Solución de ingeniería · {opt.objectiveLabel}
+            </span>
+
+            {st?.question && (
+              <p className="mb-4 text-[13.5px] italic text-[#a8a8b2]">«{st.question}»</p>
+            )}
+
+            {/* Contadores que suman: base = evaluadas (o con acceso) = mueven + sirven + resto */}
+            <div className={`mb-4 grid gap-2 ${countRest > 0 ? "grid-cols-4" : "grid-cols-3"}`}>
+              <div className="rounded-[8px] border border-[#2a2a34] bg-[#17171c] p-3">
+                <span className="block text-2xl font-extrabold leading-none tabular-nums text-[#f7f7f9]">
+                  {fmtInt(countBase)}
+                </span>
+                <span className="mt-1.5 block font-mono text-[9.5px] uppercase text-[#62626e]">
+                  {opt.needAccess ? "Con acceso" : "Evaluadas"}
+                </span>
+              </div>
+              <div className="rounded-[8px] border border-[#2a2a34] bg-[#17171c] p-3">
+                <span className="block text-2xl font-extrabold leading-none tabular-nums text-[#e8452c]">
+                  {fmtInt(opt.discardedMoved)}
+                </span>
+                <span className="mt-1.5 block font-mono text-[9.5px] uppercase text-[#62626e]">
+                  Mueven taco
+                </span>
+              </div>
+              <div className="rounded-[8px] border border-[#2a2a34] bg-[#17171c] p-3">
+                <span className="block text-2xl font-extrabold leading-none tabular-nums text-[#35c98a]">
+                  {fmtInt(opt.feasibleCount)}
+                </span>
+                <span className="mt-1.5 block font-mono text-[9.5px] uppercase text-[#62626e]">
+                  Sirven
+                </span>
+              </div>
+              {countRest > 0 && (
+                <div className="rounded-[8px] border border-[#2a2a34] bg-[#17171c] p-3">
+                  <span className="block text-2xl font-extrabold leading-none tabular-nums text-[#a8a8b2]">
+                    {fmtInt(countRest)}
+                  </span>
+                  <span className="mt-1.5 block font-mono text-[9.5px] uppercase text-[#62626e]">
+                    No mejoran o repiten
+                  </span>
                 </div>
               )}
-              {opt.alternative && (
-                <p className="rounded-2xl bg-white/[0.04] p-3.5 text-sm text-slate-300">
-                  Mejor alternativa: <b>{opt.alternative.label}</b> ({fmtPct(opt.alternative.postDelayDeltaPct)} de demora, {fmtInt(opt.alternative.totalCostMClp)} MM CLP).
-                </p>
-              )}
-            </>
-          ) : (
-            <p className="rounded-2xl bg-red-500/10 p-3.5 text-sm text-red-300">Ninguna combinación cumple sin mover el taco. Prueba otra prioridad.</p>
-          )}
-          <button
-            onClick={() => send({ type: "stage", stage: "social" })}
-            className="flex w-full items-center justify-center gap-2 rounded-3xl bg-gradient-to-r from-emerald-300 to-emerald-500 py-5 text-xl font-black text-slate-900 shadow-[0_10px_40px_rgba(52,211,153,0.3)] active:scale-[0.97]"
+            </div>
+
+            {w ? (
+              <>
+                {/* Winner Card with Top Indigo Bar */}
+                <div className="relative mb-4 overflow-hidden rounded-[10px] border border-[#8893e8] bg-[#121218] p-4">
+                  <div className="absolute inset-x-0 top-0 h-[3px] bg-[#4c5cc8]" />
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-[#8893e8]">
+                      Gana
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded border border-[#35c98a] bg-[#35c98a]/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.04em] text-[#35c98a]">
+                      ¿Mueve el taco? NO
+                    </span>
+                  </div>
+
+                  <h2 className="text-[20px] font-extrabold leading-snug tracking-[-0.025em] text-[#f7f7f9]">
+                    {w.label}
+                  </h2>
+
+                  <div className="mt-4 space-y-4 border-t border-[#2a2a34] pt-4">
+                    <DeltaBar label="Demora de la red" deltaPct={w.postDelayDeltaPct} />
+                    {w.roadWorks ? (
+                      <DeltaBar label="Demora mientras se construye" deltaPct={w.worksDelayDeltaPct} />
+                    ) : (
+                      <div className="flex items-center justify-between rounded-[6px] border border-[#35c98a]/30 bg-[#35c98a]/10 px-3 py-2">
+                        <span className="font-mono text-[10px] uppercase text-[#a8a8b2]">
+                          Durante la obra
+                        </span>
+                        <span className="font-mono text-[11px] font-bold text-[#35c98a]">
+                          Sin obra vial · no cierra pistas
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-[#2a2a34] pt-3.5">
+                    <span className="font-mono text-[10px] uppercase text-[#62626e]">
+                      Costo estimado
+                    </span>
+                    <div className="text-right">
+                      <span className="text-[15px] font-bold tabular-nums text-[#f7f7f9]">
+                        {fmtInt(w.totalCostMClp)} MM CLP
+                      </span>
+                      <span className="block font-mono text-[9.5px] text-[#8893e8]">
+                        Por validar con Patagónica
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Velum Narrative Synthesis */}
+                {opt.narrative && (
+                  <div className="mb-4 rounded-[6px] border border-[#2a2a34] border-l-2 border-l-[#8893e8] bg-[#17171c] p-3.5">
+                    <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-[#8893e8]">
+                      <Sparkles size={12} />
+                      <span>
+                        {opt.narrativeSource === "velum"
+                          ? "Redactado por Velum · cifras del gemelo"
+                          : "Cifras del gemelo"}
+                      </span>
+                    </div>
+                    <p className="text-[13.5px] leading-relaxed text-[#a8a8b2]">{opt.narrative}</p>
+                  </div>
+                )}
+
+                {opt.alternative && (
+                  <p className="mb-4 rounded-[8px] border border-[#2a2a34] bg-[#17171c] p-3.5 text-[13px] leading-snug text-[#a8a8b2]">
+                    Mejor alternativa:{" "}
+                    <strong className="font-semibold text-[#f7f7f9]">{opt.alternative.label}</strong> (
+                    {fmtPct(opt.alternative.postDelayDeltaPct)} de demora,{" "}
+                    {fmtInt(opt.alternative.totalCostMClp)} MM CLP).
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="mb-4 rounded-[8px] border border-[#e8452c]/40 bg-[#e8452c]/10 p-4 text-sm text-[#ff8c7a]">
+                Ninguna combinación cumple sin mover el taco. Prueba otra prioridad.
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={() => send({ type: "stage", stage: "social" })}
+              className="pressable mb-2.5 flex h-[52px] w-full items-center justify-center gap-2 rounded-[8px] bg-gradient-to-r from-[#ff4a2c] to-[#e8452c] font-mono text-[12.5px] font-bold uppercase tracking-[0.06em] text-white shadow-[0_10px_28px_rgba(232,69,44,0.3)]"
+            >
+              <Users size={18} />
+              <span>¿Y para la gente?</span>
+              <ArrowRight size={16} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="pressable flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-[#2a2a34] bg-[#17171c] font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-[#a8a8b2] hover:border-[#3a3a48] hover:text-[#f7f7f9]"
+            >
+              <RotateCcw size={14} />
+              <span>Cambiar mi prioridad</span>
+            </button>
+          </section>
+        )}
+
+        {/* STAGE 2 FALLBACK (ask without optimizer) */}
+        {stage === "ingenieria" && !busy && !opt && st?.explanation && (
+          <section className="animate-surface-enter flex-1 space-y-4 bg-[#0a0a0e] px-5 py-7">
+            <p className="rounded-[8px] border border-[#2a2a34] bg-[#17171c] p-4 text-sm leading-relaxed text-[#f7f7f9]">
+              {st.explanation}
+            </p>
+            <button
+              type="button"
+              onClick={() => send({ type: "stage", stage: "social" })}
+              className="pressable flex h-[52px] w-full items-center justify-center gap-2 rounded-[8px] bg-gradient-to-r from-[#ff4a2c] to-[#e8452c] font-mono text-[12.5px] font-bold uppercase tracking-[0.06em] text-white"
+            >
+              <span>¿Y para la gente?</span>
+              <ArrowRight size={16} />
+            </button>
+          </section>
+        )}
+
+        {/* STAGE 3: FULL-BLEED VERMILION HEAT SOCIAL BAND */}
+        {stage === "social" && !busy && s && (
+          <section
+            className="animate-surface-enter flex-1 px-5 py-8 text-white"
+            style={{ background: "linear-gradient(135deg, #ff4a2c 0%, #e8452c 100%)" }}
           >
-            <Users size={22} /> ¿Y para la gente? <ChevronRight size={22} />
-          </button>
-          <button onClick={() => setEditing(true)} className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 py-3 text-sm">
-            <RotateCcw size={15} /> Cambiar mi prioridad
-          </button>
-        </section>
-      )}
+            <span className="mb-3.5 inline-block rounded bg-[#0e0e12]/20 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-white">
+              Paso 03 · Impacto social
+            </span>
 
-      {stage === "ingenieria" && !busy && !opt && st?.explanation && (
-        <section className="space-y-3">
-          <p className="rounded-2xl bg-white/[0.04] p-4 text-sm">{st.explanation}</p>
-          <button onClick={() => send({ type: "stage", stage: "social" })} className="w-full rounded-3xl bg-emerald-400 py-5 text-xl font-black text-slate-900">
-            ¿Y para la gente? →
-          </button>
-        </section>
-      )}
+            <h2 className="text-[32px] font-extrabold leading-[1.08] tracking-[-0.04em] text-white">
+              ¿Y para la gente?
+            </h2>
 
-      {stage === "social" && !busy && s && (
-        <section className="space-y-3.5">
-          <div className="text-[11px] uppercase tracking-widest text-slate-400">Solución social · lo que gana la gente</div>
-          <div className="rounded-3xl border border-emerald-400/30 bg-gradient-to-b from-emerald-400/15 to-transparent p-5 text-center">
-            <div className="text-5xl font-black tabular-nums text-emerald-400">{fmtInt(s.monthlySavedHoursPost)}</div>
-            <div className="mt-1 text-sm text-slate-300">horas-persona ahorradas al mes</div>
-          </div>
-          <Stat value={`${fmtSec(s.baseAvgDelaySec)} → ${fmtSec(s.avgDelaySec)}`} label="demora media por vehículo" />
-          <div className="grid grid-cols-2 gap-2.5">
-            {s.busesPerHourCaletera !== undefined && <Stat value={fmtInt(s.busesPerHourCaletera)} label="buses/h que hoy quedan atrapados" />}
-            {recovery && <Stat value={recovery.value} label={recovery.label} tone="text-emerald-400" />}
-          </div>
-          {invest && (
-            <Stat
-              value={fmtMonths(invest.months)}
-              label={`el costo estimado (${fmtInt(invest.investMClp)} MM CLP, por validar) se compensa en valor social del tiempo en`}
-            />
-          )}
-          <p className="text-xs leading-snug text-slate-500">
-            Según el gemelo, con la misma demanda. Valor social del tiempo 3.338 CLP/h-persona (MDSF 2026): es tiempo de la gente, no plata que
-            alguien recibe. Costos por validar con Patagónica.
-          </p>
-          {st && <WhatsappShare sid={sid} number={waNumber} st={st} />}
-          <button onClick={() => send({ type: "stage", stage: "hoy" })} className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 py-3 text-sm">
-            <RotateCcw size={15} /> Probar otra prioridad
-          </button>
-        </section>
-      )}
-    </main>
+            <div className="mt-5 rounded-[10px] border border-[#0e0e12]/20 bg-[#0e0e12]/16 p-5">
+              <span className="block text-[52px] font-extrabold leading-none tracking-[-0.05em] tabular-nums text-white">
+                {fmtInt(s.monthlySavedHoursPost)}
+              </span>
+              <span className="mt-2 block text-[15px] font-semibold text-[#0e0e12]/90">
+                horas-persona ahorradas al mes
+              </span>
+            </div>
+
+            <div className="mt-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-3 rounded-[8px] bg-[#0e0e12] px-4 py-3.5">
+                <span className="font-mono text-[10.5px] font-semibold uppercase text-[#a8a8b2]">
+                  Demora media
+                </span>
+                <span className="text-[15px] font-extrabold tabular-nums text-[#f7f7f9]">
+                  {fmtSec(s.baseAvgDelaySec)} → {fmtSec(s.avgDelaySec)}
+                </span>
+              </div>
+
+              {s.busesPerHourCaletera !== undefined && (
+                <div className="flex items-center justify-between gap-3 rounded-[8px] bg-[#0e0e12] px-4 py-3.5">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase text-[#a8a8b2]">
+                    Buses/h que hoy quedan atrapados
+                  </span>
+                  <span className="text-[15px] font-extrabold tabular-nums text-[#f7f7f9]">
+                    {fmtInt(s.busesPerHourCaletera)}
+                  </span>
+                </div>
+              )}
+
+              {recovery && (
+                <div className="flex items-center justify-between gap-3 rounded-[8px] bg-[#0e0e12] px-4 py-3.5">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase text-[#a8a8b2]">
+                    {recovery.label}
+                  </span>
+                  <span className="shrink-0 text-[15px] font-extrabold tabular-nums text-[#35c98a]">
+                    {recovery.value}
+                  </span>
+                </div>
+              )}
+
+              {invest && (
+                <div className="rounded-[8px] bg-[#0e0e12] px-4 py-3.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-mono text-[10.5px] font-semibold uppercase text-[#a8a8b2]">
+                      Costo compensado en valor social del tiempo
+                    </span>
+                    <span className="shrink-0 text-[15px] font-extrabold tabular-nums text-[#f7f7f9]">
+                      {fmtMonths(invest.months)}
+                    </span>
+                  </div>
+                  <div className="mt-1 font-mono text-[10px] text-[#62626e]">
+                    Costo estimado {fmtInt(invest.investMClp)} MM CLP, por validar
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <p className="mt-4 rounded-[8px] bg-[#0e0e12]/14 p-3.5 font-mono text-[10.5px] leading-[1.55] text-[#0e0e12]/90">
+              <strong className="font-bold text-[#0e0e12]">Nota transparente:</strong> Según el gemelo, con la misma demanda. Valor social del tiempo $3.338 CLP/h-persona (MDSF 2026): es tiempo de la gente, no plata que alguien recibe. Costos por validar con Patagónica.
+            </p>
+
+            {st && <WhatsappShare sid={sid} number={waNumber} st={st} />}
+
+            <button
+              type="button"
+              onClick={() => send({ type: "stage", stage: "hoy" })}
+              className="pressable mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[8px] bg-[#0e0e12] font-mono text-[11.5px] font-bold uppercase tracking-[0.06em] text-white hover:bg-[#17171c]"
+            >
+              <RotateCcw size={15} />
+              <span>Probar otra prioridad</span>
+            </button>
+          </section>
+        )}
+
+        {/* Mobile Architectural Footer */}
+        <footer className="flex items-center justify-between border-t border-[#1b1b22] bg-[#0e0e12] px-5 py-4 font-mono text-[10px] text-[#62626e]">
+          <span>nud0 · CTM determinista</span>
+          <span>Sesión {sid}</span>
+        </footer>
+      </main>
+    </div>
   );
 }
