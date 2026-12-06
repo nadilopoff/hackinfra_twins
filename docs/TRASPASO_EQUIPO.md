@@ -58,6 +58,16 @@ Impacto 35 % · Creatividad 25 % · Funcionalidad 25 % (que funcione de punta a 
 - **Funcionalidad:** que el juez escanee y vea el mapa cambiar. Ensáyenlo.
 - **Complejidad:** motor de tráfico propio, 192 combinaciones, calibración con datos del MOP, LLM con controles de cifras.
 
+## Formato oficial de la Fase 1 (plataforma del evento): 3 minutos con el juez en la mesa
+1. **Pitch con presentación de apoyo (link público):** https://nudocero.vercel.app/nud0/presentacion?escenario
+   (8 secciones con tiempos: portada 10 s · problema 15 · hoy vs nud0 15 · la trampa y la obra 25 ·
+   **demo en vivo 70** · **por qué es complejo 30** · cualquier nudo 10 · gracias 5).
+2. **Flujo principal de punta a punta, en vivo** (dura menos de 1 min): en la sección "Demo en vivo", cambiar a la pestaña
+   del gemelo → botón QR Juez → el juez escanea, elige y aprieta APLICAR → mapa cambia → "¿Y para la gente?" → WhatsApp.
+3. **Por qué es técnicamente complejo** (sección "Por dentro"): motor de tráfico propio (no SUMO), 4 fases, 192
+   combinaciones, calibración con datos del MOP, LLM con controles de cifras (Velum propone, el gemelo evalúa), QR + Redis,
+   WhatsApp firmado. Los 3 mejores de cada track repiten esto mismo en el escenario.
+
 ## La demo en la mesa (resumen de CHECKLIST_MESA)
 1. Abrir https://nudocero.vercel.app en el notebook, pantalla completa. Hacer un clic en la página (para que suene la voz).
 2. Contar A → B → C (fila de 1,1 km → el costo de la obra → la decisión).
