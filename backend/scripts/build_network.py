@@ -160,8 +160,8 @@ AC = name_is("Autopista Central", {"motorway"})
 
 # Puntos de corte (lon, lat) aproximados; el recorte se ajusta al nodo OSM más cercano.
 X_W, X_R5, X_CORT, X_E = -70.7140, -70.7030, -70.6935, -70.6810
-GATE = (-70.6952, -33.3679)  # portón Centro de Empresas El Cortijo, costado sur (Conchalí). Manual, validar en terreno
-YARD = (-70.6962, -33.3693)  # patio interno / bahía de camiones (manual)
+GATE = (-70.695494, -33.36801)  # portón: fin de la calle interna principal del sector El Cortijo (nodo OSM). Validar en terreno
+YARD = (-70.69638, -33.36933)  # patio de camiones junto al Centro de Distribución (nodo OSM)
 X_DIV = -70.6990  # divergencia del acceso directo propuesto en la troncal oriente
 X_CAL_ACC = -70.6956  # ingreso a El Cortijo desde la caletera oriente
 
@@ -202,6 +202,11 @@ LANES_DEFAULT = {"vespucio_troncal": 3, "caletera": 2, "enlace_ruta5": 3, "acces
 FREEFLOW = {"vespucio_troncal": 100, "caletera": 50, "enlace_ruta5": 100, "acceso_cortijo": 30}
 
 
+_SECTOR = Path(__file__).resolve().parents[1] / "data" / "el_cortijo_sector.json"
+SECTOR_ROUTES = ({k: v["coordinates"] for k, v in json.loads(_SECTOR.read_text())["accessRoutes"].items()}
+                 if _SECTOR.exists() else {})
+
+
 def main():
     edges = []
     for eid, name, corr, in_nudo, uc, fn, tn, geo in SPEC:
@@ -222,6 +227,13 @@ def main():
                     pt = tuple(rc[0] if which == "start" else rc[-1])
                 coords.append(pt)
             src = "manual"
+            # Accesos de El Cortijo por sus calles internas reales (OSM, scripts/build_cortijo_sector.py)
+            sec = SECTOR_ROUTES.get(eid)
+            if sec:
+                coords, src = [tuple(c) for c in sec], "osm"
+            elif eid == "acc_direct_ramp" and "acc_in" in SECTOR_ROUTES:
+                # rampa propuesta: baja de la troncal al frontis y entra por la misma calle interna que acc_in
+                coords = [coords[0]] + [tuple(c) for c in SECTOR_ROUTES["acc_in"][1:]]
         lanes = int(str(tags.get("lanes", LANES_DEFAULT[corr])).split(";")[0])
         if eid.startswith("ramp_"):
             lanes = 1

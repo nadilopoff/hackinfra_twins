@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
+import { SectorInfoCard, type InfoTarget, type SectorData } from "@/components/SectorInfoCard";
+import { getApiBaseUrl } from "@/lib/api";
 import { Crosshair, Pin, X } from "lucide-react";
 import {
   CorridorId,
@@ -178,6 +180,29 @@ function createLandmarkMarkerElement(
   wrapper.appendChild(label);
 
   return wrapper;
+}
+
+
+let sectorPromise: Promise<SectorData | null> | null = null;
+/** /api/sector (polígono OSM del sector, sitio del mall y fichas). Respaldo: /mock/sector.json precalculado. */
+function loadSectorData(): Promise<SectorData | null> {
+  if (!sectorPromise) {
+    sectorPromise = (async () => {
+      for (const url of [`${getApiBaseUrl()}/api/sector`, "/mock/sector.json"]) {
+        try {
+          const ctl = new AbortController();
+          const t = setTimeout(() => ctl.abort(), 6000);
+          const r = await fetch(url, { signal: ctl.signal });
+          clearTimeout(t);
+          if (r.ok) return (await r.json()) as SectorData;
+        } catch {
+          /* siguiente fuente */
+        }
+      }
+      return null;
+    })();
+  }
+  return sectorPromise;
 }
 
 const CARTO_API_KEY = (process.env.NEXT_PUBLIC_CARTO_API_KEY || "").trim();
@@ -570,6 +595,7 @@ export function TrafficMapCanvas({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const navControlRef = useRef<maplibregl.NavigationControl | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const mallMarkerRef = useRef<maplibregl.Marker | null>(null);
   const readyRef = useRef(false);
   const syncingRef = useRef(false);
   const phaseRef = useRef(0);
@@ -582,6 +608,8 @@ export function TrafficMapCanvas({
   const projectorModeRef = useRef(projectorMode);
   const [hoveredRoad, setHoveredRoad] = useState<HoveredRoadState | null>(null);
   const [pinnedRoad, setPinnedRoad] = useState<PinnedRoadState | null>(null);
+  const [sectorData, setSectorData] = useState<SectorData | null>(null);
+  const [infoTarget, setInfoTarget] = useState<InfoTarget | null>(null);
   const [is3DView, setIs3DView] = useState<boolean>(true);
   const pinnedRoadRef = useRef<PinnedRoadState | null>(null);
 
@@ -645,6 +673,43 @@ export function TrafficMapCanvas({
         type: "geojson",
         promoteId: "id",
         data: buildLandmarksGeoJSON(networkRef.current),
+      });
+
+      // Sector El Cortijo (polígono OSM) y sitio aproximado del mall: se agregan bajo las calles cuando llegan los datos
+      void loadSectorData().then((d) => {
+        if (!d || mapRef.current !== map) return;
+        setSectorData(d);
+        const poly = (c?: number[][]) => ({
+          type: "Feature" as const,
+          properties: {},
+          geometry: { type: "Polygon" as const, coordinates: [c ?? []] },
+        });
+        if (d.sector?.polygon?.length) {
+          map.addSource("cortijo-sector", { type: "geojson", data: poly(d.sector.polygon) });
+          map.addLayer({ id: "cortijo-sector-fill", type: "fill", source: "cortijo-sector", paint: { "fill-color": "#38bdf8", "fill-opacity": 0.1 } }, "roads-glow");
+          map.addLayer({ id: "cortijo-sector-line", type: "line", source: "cortijo-sector", paint: { "line-color": "#38bdf8", "line-width": 1.6, "line-opacity": 0.8, "line-dasharray": [3, 2] } }, "roads-glow");
+        }
+        if (d.internalRoads?.length) {
+          map.addSource("cortijo-roads", {
+            type: "geojson",
+            data: { type: "FeatureCollection", features: d.internalRoads.map((r) => ({ type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: r.coordinates } })) },
+          });
+          map.addLayer({ id: "cortijo-roads", type: "line", source: "cortijo-roads", paint: { "line-color": "#94a3b8", "line-width": 1.2, "line-opacity": 0.45 } }, "roads-glow");
+        }
+        if (d.mallSite?.polygon?.length) {
+          map.addSource("cortijo-mall", { type: "geojson", data: poly(d.mallSite.polygon) });
+          map.addLayer({ id: "cortijo-mall-fill", type: "fill", source: "cortijo-mall", paint: { "fill-color": "#f59e0b", "fill-opacity": 0.18 } }, "roads-glow");
+          map.addLayer({ id: "cortijo-mall-line", type: "line", source: "cortijo-mall", paint: { "line-color": "#f59e0b", "line-width": 2, "line-dasharray": [2, 1.5] } }, "roads-glow");
+          const pts = d.mallSite.polygon.slice(0, -1);
+          const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+          const cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+          const el = document.createElement("div");
+          el.textContent = "Mall proyectado (aprox.)";
+          el.style.cssText = "font:600 10px/1.2 system-ui;color:#fde68a;background:rgba(11,12,14,.85);border:1px solid rgba(245,158,11,.6);border-radius:4px;padding:2px 5px;white-space:nowrap;cursor:pointer";
+          el.addEventListener("click", (ev) => { ev.stopPropagation(); setInfoTarget({ kind: "mall" }); });
+          mallMarkerRef.current?.remove();
+          mallMarkerRef.current = new maplibregl.Marker({ element: el }).setLngLat([cx, cy]).addTo(map);
+        }
       });
 
       // Subtle congestion emphasis only on high-load queues (zero halo noise on fluid roads)
@@ -937,6 +1002,17 @@ export function TrafficMapCanvas({
           : [];
         const feat = hits[0];
         const edgeId = feat?.properties?.id ? String(feat.properties.id) : null;
+        // Ficha: accesos de El Cortijo → intervenciones; mall; sector
+        const cardFor: Record<string, string[]> = {
+          acc_direct_ramp: ["ramp_no_decel", "ramp_decel"],
+          acc_yard: ["truck_bay"],
+        };
+        const layerHit = (id: string) => (map.getLayer(id) ? map.queryRenderedFeatures(e.point, { layers: [id] }).length > 0 : false);
+        if (edgeId && cardFor[edgeId]) setInfoTarget({ kind: "interventions", ids: cardFor[edgeId] });
+        else if (edgeId && edgeId.startsWith("acc_")) setInfoTarget({ kind: "sector" });
+        else if (!edgeId && layerHit("cortijo-mall-fill")) setInfoTarget({ kind: "mall" });
+        else if (!edgeId && layerHit("cortijo-sector-fill")) setInfoTarget({ kind: "sector" });
+        else if (!edgeId) setInfoTarget(null);
         if (edgeId) {
           setPinnedRoad((prev) =>
             prev?.edgeId === edgeId
@@ -989,6 +1065,7 @@ export function TrafficMapCanvas({
       navControlRef.current = null;
       for (const m of markersRef.current) m.remove();
       markersRef.current = [];
+      mallMarkerRef.current?.remove();
       map.remove();
       mapRef.current = null;
     };
@@ -1322,6 +1399,9 @@ export function TrafficMapCanvas({
       onMouseLeave={() => setHoveredRoad(null)}
     >
       <div ref={containerRef} className="h-full w-full" />
+      {sectorData && infoTarget && (
+        <SectorInfoCard data={sectorData} target={infoTarget} onClose={() => setInfoTarget(null)} />
+      )}
 
       {/* Minimalist Felt-style Top HUD: unified left pill + optional right micro-controls */}
       <div className="pointer-events-none absolute top-2.5 left-2.5 right-2.5 z-10 flex items-center justify-between gap-2">

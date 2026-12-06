@@ -339,7 +339,7 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
               </h3>
 
               <p className="text-xs leading-relaxed text-[#9CA3AF] print:text-[11px] print:text-slate-700">
-                Según el gemelo CTM, con la misma demanda, habilitar primero la bahía interna de camiones baja la demora de 51,1 s a 15,2 s desde el mes 3 (15.700 h-persona/mes ahorradas en régimen post-obra con la solución completa).
+                Según el gemelo CTM, con la misma demanda, habilitar primero la bahía interna de camiones baja la demora de 49,1 s a 15,2 s desde el mes 3 (14.600 h-persona/mes ahorradas en régimen post-obra con la solución completa).
               </p>
 
               <div className="rounded-lg border border-[#22262C] bg-[#171A1F]/70 p-3 text-xs print:border-slate-200 print:bg-slate-50 print:p-2.5 print:text-[11px]">

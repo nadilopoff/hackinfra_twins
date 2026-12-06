@@ -129,7 +129,7 @@ export function DemoGuideOverlay({
             </span>
           </div>
           <p className="mt-0.5 text-[11px] text-[#9CA3AF]">
-            No elijas una obra, elige una secuencia. Base 51,1 s y 1.196 m (semilla 42).
+            No elijas una obra, elige una secuencia. Base 49,1 s y 1.121 m (semilla 42).
           </p>
         </div>
         <button
