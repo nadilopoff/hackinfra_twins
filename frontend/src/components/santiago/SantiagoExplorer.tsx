@@ -1,9 +1,11 @@
 "use client";
 
 import maplibregl from "maplibre-gl";
-import { ArrowLeft, ArrowRight, ExternalLink, FlaskConical, Layers, MapPin, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, CornerDownLeft, ExternalLink, Layers, MapPin } from "lucide-react";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Nud0Logo } from "@/components/Nud0Logo";
+import { ExploratoryBanner, ExploratoryTwinView } from "@/components/santiago/ExploratoryTwinView";
+import "@/components/santiago/santiago.css";
 import {
   CaseKind,
   CasePhaseId,
@@ -11,41 +13,83 @@ import {
   CasesListing,
   DataSource,
   ExploratoryCase,
-  PHASE_LABEL,
-  PHASE_ORDER,
   loadCase,
   loadCases,
   sourceHost,
 } from "@/lib/cases";
 
 const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
-const EXPLORATORY_BANNER = "Exploratorio: red OSM real, demanda supuesta (sin aforos). No es un estudio.";
 const RM_BOUNDS: [[number, number], [number, number]] = [
   [-70.92, -33.62],
   [-70.5, -33.22],
 ];
+const FLY_ZOOM = 13.2;
+const LABELS_ALL_ZOOM = 12.3;
 
-const KIND_STYLE: Record<CaseKind, { color: string; ring: string; size: number; title: string }> = {
-  piloto: { color: "#4c5cc8", ring: "#dfe0fb", size: 20, title: "Piloto modelado" },
-  exploratorio: { color: "#f5a623", ring: "#0e0e12", size: 16, title: "Gemelo exploratorio" },
-  candidato: { color: "rgba(14,14,18,0.55)", ring: "#f7f7f9", size: 12, title: "Candidato (sin gemelo)" },
+// Paleta nud0 para la leyenda y la lista (los marcadores del mapa se dibujan en santiago.css)
+const KIND_STYLE: Record<CaseKind, { fill: string; ring: string; size: number; title: string; short: string }> = {
+  piloto: { fill: "#4c5cc8", ring: "#dfe0fb", size: 16, title: "Piloto modelado", short: "Piloto" },
+  exploratorio: { fill: "#f5a623", ring: "#0e0e12", size: 14, title: "Gemelo exploratorio", short: "Exploratorio" },
+  candidato: { fill: "#f7f7f9", ring: "#8893e8", size: 12, title: "Candidato (sin gemelo)", short: "Candidato" },
 };
+const KIND_RANK: Record<CaseKind, number> = { piloto: 0, exploratorio: 1, candidato: 2 };
 
-// Color por fracción del arco ocupada por fila (los arcos tienen largos muy distintos; > 100% = la fila sale del área)
-const QUEUE_LEGEND = [
-  { label: "sin fila", color: "#35c98a" },
-  { label: "10–40%", color: "#f5a623" },
-  { label: "40–75%", color: "#ff7a2c" },
-  { label: "> 75%", color: "#e8452c" },
-];
+// Nombre corto para la pastilla y el contador ("Cruce Chicureo", "Entorno Costanera Center")
+export function shortName(c: Pick<CasePoint, "name" | "kind">): string {
+  if (c.kind === "piloto") return "El Cortijo";
+  return c.name.split(":")[0].replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+}
 
-const nf0 = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 0 });
-const nf1 = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+function KindSwatch({ kind }: { kind: CaseKind }) {
+  const st = KIND_STYLE[kind];
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block shrink-0 rounded-full"
+      style={{
+        width: st.size,
+        height: st.size,
+        background: st.fill,
+        border: `3px solid ${st.ring}`,
+        boxShadow: kind === "exploratorio" ? "0 0 0 1.5px #ffe3a8, 0 0 8px rgba(245,166,35,.7)" : kind === "piloto" ? "0 0 8px rgba(136,147,232,.8)" : "0 0 0 1.5px rgba(10,10,14,.85)",
+      }}
+    />
+  );
+}
 
-function signed(v: number, fmt: Intl.NumberFormat): string {
-  const abs = fmt.format(Math.abs(v));
-  if (Math.abs(v) < 0.05 || /^0([,.]0+)?$/.test(abs)) return "±0";
-  return `${v > 0 ? "+" : "−"}${abs}`;
+// MapLibre posiciona el contenedor externo con `transform`: el estilo (escala, brillo) va en el botón interno.
+function markerElement(c: CasePoint, onClick: () => void): { wrap: HTMLElement; el: HTMLElement } {
+  const wrap = document.createElement("div");
+  wrap.className = "stg-mk-wrap";
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = "stg-mk";
+  el.dataset.caseId = c.id;
+  el.dataset.kind = c.kind;
+  el.dataset.navKey = "1";
+  el.dataset.selected = "false";
+  const label = shortName(c);
+  el.setAttribute("aria-label", `${label} (${KIND_STYLE[c.kind].title})`);
+  const halo = document.createElement("span");
+  halo.className = "stg-mk-halo";
+  const sel = document.createElement("span");
+  sel.className = "stg-mk-sel";
+  const dot = document.createElement("span");
+  dot.className = "stg-mk-dot";
+  const pill = document.createElement("span");
+  pill.className = "stg-mk-label";
+  const tag = document.createElement("b");
+  tag.textContent = KIND_STYLE[c.kind].short;
+  const txt = document.createElement("span");
+  txt.textContent = label;
+  pill.append(tag, txt);
+  el.append(halo, sel, dot, pill);
+  wrap.appendChild(el);
+  el.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    onClick();
+  });
+  return { wrap, el };
 }
 
 function buildStyle(): maplibregl.StyleSpecification {
@@ -77,61 +121,6 @@ function buildStyle(): maplibregl.StyleSpecification {
       { id: "labels", type: "raster", source: "labels", paint: { "raster-opacity": 0.55 } },
     ],
   };
-}
-
-function twinGeoJSON(twin: ExploratoryCase, phase: CasePhaseId): GeoJSON.FeatureCollection {
-  const states = twin.phases[phase]?.edges ?? {};
-  return {
-    type: "FeatureCollection",
-    features: twin.network.edges
-      .filter((e) => states[e.id] && e.coordinates.length >= 2)
-      .map((e) => {
-        const s = states[e.id];
-        return {
-          type: "Feature" as const,
-          properties: {
-            id: e.id,
-            corridorName: e.corridorName,
-            lanes: e.lanes,
-            queue: Math.round(s.maxQueueM),
-            qf: s.maxQueueM < 15 ? 0 : s.maxQueueM / Math.max(e.realLengthM || 1, 1),
-            vc: s.loadVc,
-            works: s.underConstruction ? 1 : 0,
-            proposed: e.proposedOnly ? 1 : 0,
-          },
-          geometry: { type: "LineString" as const, coordinates: e.coordinates },
-        };
-      }),
-  };
-}
-
-// MapLibre posiciona el elemento externo con `transform`: el estilo (escala, contorno) va en el botón interno.
-function markerElement(c: CasePoint, onClick: () => void): { wrap: HTMLElement; el: HTMLElement } {
-  const st = KIND_STYLE[c.kind];
-  const wrap = document.createElement("div");
-  wrap.style.cssText = `width:${st.size}px;height:${st.size}px`;
-  const el = document.createElement("button");
-  wrap.appendChild(el);
-  el.type = "button";
-  el.dataset.caseId = c.id;
-  el.dataset.kind = c.kind;
-  el.className = "stg-marker";
-  el.title = `${c.name} · ${st.title}`;
-  el.setAttribute("aria-label", `${c.name} (${st.title})`);
-  el.style.cssText = `width:${st.size}px;height:${st.size}px;border-radius:999px;background:${st.color};border:2px solid ${st.ring};box-shadow:0 0 0 3px rgba(0,0,0,.35),0 6px 16px rgba(0,0,0,.45);cursor:pointer;padding:0;transition:transform 160ms cubic-bezier(.22,1,.36,1)`;
-  if (c.kind === "piloto") {
-    const tag = document.createElement("span");
-    tag.textContent = "El Cortijo · piloto";
-    tag.style.cssText =
-      "position:absolute;left:24px;top:50%;transform:translateY(-50%);white-space:nowrap;font:700 10.5px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:rgba(76,92,200,.92);border-radius:4px;padding:4px 6px;pointer-events:none";
-    el.style.position = "relative";
-    el.appendChild(tag);
-  }
-  el.addEventListener("click", (ev) => {
-    ev.stopPropagation();
-    onClick();
-  });
-  return { wrap, el };
 }
 
 function KindBadge({ kind, label }: { kind: CaseKind; label: string }) {
@@ -179,138 +168,12 @@ function FichaSection({ title, children }: { title: string; children: React.Reac
   );
 }
 
-function ExploratoryBanner({ className = "" }: { className?: string }) {
-  return (
-    <div
-      role="note"
-      data-testid="exploratory-label"
-      className={`flex items-start gap-2 rounded-[6px] border border-dashed border-[var(--amber)] bg-[rgba(245,166,35,0.12)] px-3 py-2 text-[12px] font-semibold leading-snug text-[var(--amber)] ${className}`}
-    >
-      <FlaskConical className="mt-[1px] h-3.5 w-3.5 shrink-0" />
-      <span>{EXPLORATORY_BANNER}</span>
-    </div>
-  );
-}
-
-function TwinPanel({ twin, phase }: { twin: ExploratoryCase; phase: CasePhaseId }) {
-  const ph = twin.phases[phase];
-  const base = twin.phases.base;
-  const k = ph.kpis;
-  const b = base.kpis;
-  const isBase = phase === "base";
-  const kpis = [
-    { label: "Demora media", value: `≈ ${nf1.format(k.avgDelaySec)} s/veh`, delta: isBase ? null : `${signed(k.avgDelaySec - b.avgDelaySec, nf1)} s vs hoy` },
-    { label: "Fila máxima", value: `≈ ${nf0.format(k.maxQueueMeters)} m`, delta: isBase ? null : `${signed(k.maxQueueMeters - b.maxQueueMeters, nf0)} m vs hoy` },
-    {
-      label: "Viajes completados / pendientes",
-      value: `≈ ${nf0.format(k.completedTrips)} / ${nf0.format(k.pendingTrips)}`,
-      delta: "en la hora punta modelada",
-    },
-    {
-      label: "Horas-vehículo perdidas",
-      value: `≈ ${nf0.format(k.totalHoursLostPeak)} h`,
-      delta: isBase ? "en la hora punta" : `${signed(k.totalHoursLostPeak - b.totalHoursLostPeak, nf1)} h vs hoy`,
-    },
-  ];
-  const review = twin.review;
-  const reviewText = review?.summary ?? review?.findings?.[0];
-  const reviewLimits = (review?.limits ?? review?.caveats ?? []).slice(0, 3);
-  const rein = twin.construction?.reinforcement;
-  const phaseNote =
-    phase === "construction_reinforced" && rein
-      ? rein.nightWorkOnly
-        ? `Obra con plan (supuesto): faenas solo de noche, sin cierre de pistas en la punta${
-            rein.truckOffPeakShiftPct ? ` y ${nf0.format(rein.truckOffPeakShiftPct)}% de los camiones del polo fuera de la punta` : ""
-          }. Por eso la punta queda casi igual que hoy.`
-        : "Obra con plan (supuesto): pistas cerradas con desvío reforzado."
-      : null;
-  return (
-    <div data-testid="twin-panel" className="space-y-4">
-      <div className="rounded-[8px] border border-dashed border-[var(--amber)]/70 bg-[var(--map-well)] p-3">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--amber)]">
-            Cifras exploratorias · {PHASE_LABEL[phase]}
-          </span>
-          {review?.confidence && (
-            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">Confianza: {review.confidence}</span>
-          )}
-        </div>
-        <div className="grid grid-cols-2 gap-2" data-testid="twin-kpis">
-          {kpis.map((x) => (
-            <div key={x.label} className="rounded-[6px] border border-[var(--hairline-mid)] bg-[var(--side-lane)] px-2.5 py-2">
-              <div className="text-[11px] leading-tight text-[var(--ink-muted)]">{x.label}</div>
-              <div className="mt-1 font-mono text-[15px] font-semibold tabular-nums text-[var(--ink)]">{x.value}</div>
-              {x.delta && <div className="mt-0.5 font-mono text-[10.5px] tabular-nums text-[var(--ink-body)]">{x.delta}</div>}
-            </div>
-          ))}
-        </div>
-        {phaseNote && <p className="mt-3 text-[12px] leading-snug text-[var(--ink-body)]">{phaseNote}</p>}
-        <p className="mt-3 text-[12.5px] leading-[1.55] text-[var(--ink-body)]">
-          <span className="font-semibold text-[var(--ink)]">¿Movió el taco? </span>
-          {ph.spillback.verdict}
-        </p>
-        <p className="mt-2 text-[11px] leading-snug text-[var(--ink-muted)]">
-          1 hora punta, semilla {twin.seed}, misma demanda en las 4 fases. {twin.assumptions.length} supuestos, ninguno verificado con aforos.
-        </p>
-      </div>
-
-      {(twin.intervention?.name || twin.construction?.durationMonths) && (
-        <FichaSection title="Qué se modeló">
-          {twin.intervention?.name && <p className="font-semibold text-[var(--ink)]">{twin.intervention.name}</p>}
-          {twin.intervention?.note && <p className="mt-1">{twin.intervention.note}</p>}
-          {twin.construction?.durationMonths ? (
-            <p className="mt-1">Obra supuesta: {nf0.format(twin.construction.durationMonths)} meses.</p>
-          ) : null}
-        </FichaSection>
-      )}
-
-      {twin.variants && twin.variants.length > 0 && (
-        <FichaSection title="Alternativas que probó el motor (supuestas)">
-          <ul className="space-y-2">
-            {twin.variants.map((v) => (
-              <li key={v.id} className="rounded-[6px] border border-[var(--hairline-mid)] px-2.5 py-2">
-                <div className="text-[13px] font-semibold text-[var(--ink)]">{v.name}</div>
-                <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[var(--ink-body)]">
-                  demora {signed(v.vsBase.avgDelaySec, nf1)} s/veh vs hoy · fila {signed(v.vsBase.maxQueueMeters, nf0)} m
-                </div>
-                <div className="mt-1 text-[12px] leading-snug">{v.post.spillback.verdict}</div>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-[11px] text-[var(--ink-muted)]">
-            No son proyectos anunciados. La obra propia de cada alternativa no se modeló. El motor representa cada semáforo
-            como capacidad reducida, sin la espera propia del rojo: una mejora cercana al 100% es optimista.
-          </p>
-        </FichaSection>
-      )}
-
-      {reviewText && (
-        <FichaSection title="Revisión de plausibilidad del equipo">
-          <p>{reviewText}</p>
-          {reviewLimits.length > 0 && (
-            <ul className="mt-2 list-disc space-y-1 pl-4 text-[12px] leading-snug">
-              {reviewLimits.map((l) => (
-                <li key={l}>{l}</li>
-              ))}
-            </ul>
-          )}
-          {twin.plausibility && twin.plausibility.allPass === false && (
-            <p className="mt-2 text-[11.5px] text-[var(--amber)]">
-              No pasa todos los chequeos automáticos de plausibilidad
-              {twin.plausibility.checks?.queuesWithinBbox === false ? " (la fila máxima supera el área modelada)" : ""}.
-            </p>
-          )}
-        </FichaSection>
-      )}
-    </div>
-  );
-}
 
 export function SantiagoExplorer() {
   const mapContainer = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
-  const markersRef = useRef<Map<string, { marker: maplibregl.Marker; el: HTMLElement }>>(new Map());
-  const popupRef = useRef<maplibregl.Popup | null>(null);
+  const markersRef = useRef<Map<string, { marker: maplibregl.Marker; el: HTMLElement; wrap: HTMLElement }>>(new Map());
+  const mainRef = useRef<HTMLElement | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [listing, setListing] = useState<CasesListing | null>(null);
   const [source, setSource] = useState<DataSource | null>(null);
@@ -319,10 +182,16 @@ export function SantiagoExplorer() {
   const [twin, setTwin] = useState<ExploratoryCase | null>(null);
   const [twinLoading, setTwinLoading] = useState(false);
   const [twinError, setTwinError] = useState<string | null>(null);
-  const [phase, setPhase] = useState<CasePhaseId>("base");
+  const [phase, setPhase] = useState<CasePhaseId>("construction_raw");
 
   const cases = useMemo(() => listing?.cases ?? [], [listing]);
+  // Orden de recorrido: piloto → exploratorios → candidatos, cada grupo de norte a sur
+  const navOrder = useMemo(
+    () => [...cases].sort((a, b) => KIND_RANK[a.kind] - KIND_RANK[b.kind] || b.lat - a.lat || a.lon - b.lon),
+    [cases],
+  );
   const selected = useMemo(() => cases.find((c) => c.id === selectedId) ?? null, [cases, selectedId]);
+  const selIndex = selected ? navOrder.findIndex((c) => c.id === selected.id) : -1;
   const twinOpen = !!twin && twin.case.id === selectedId;
 
   useEffect(() => {
@@ -339,7 +208,7 @@ export function SantiagoExplorer() {
     };
   }, []);
 
-  // Mapa MapLibre (una vez)
+  // Mapa MapLibre (una vez). Las flechas del teclado las maneja la navegación entre nudos, no el paneo.
   useEffect(() => {
     if (!mapContainer.current || mapRef.current) return;
     const map = new maplibregl.Map({
@@ -349,62 +218,15 @@ export function SantiagoExplorer() {
       fitBoundsOptions: { padding: 24 },
       attributionControl: { compact: true },
       maxZoom: 18.5,
+      keyboard: false,
+      dragRotate: false,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     mapRef.current = map;
+    const syncLabels = () => mapContainer.current?.classList.toggle("stg-labels-all", map.getZoom() >= LABELS_ALL_ZOOM);
+    map.on("zoom", syncLabels);
     map.on("load", () => {
-      map.addSource("twin", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      map.addLayer({
-        id: "twin-casing",
-        type: "line",
-        source: "twin",
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-color": "#0b0c10",
-          "line-opacity": 0.85,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 13, ["+", 3, ["get", "lanes"]], 17, ["+", 8, ["*", 2.5, ["get", "lanes"]]]],
-        },
-      });
-      map.addLayer({
-        id: "twin-edges",
-        type: "line",
-        source: "twin",
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-color": ["step", ["get", "qf"], "#35c98a", 0.1, "#f5a623", 0.4, "#ff7a2c", 0.75, "#e8452c"],
-          "line-width": ["interpolate", ["linear"], ["zoom"], 13, ["+", 1.5, ["*", 0.6, ["get", "lanes"]]], 17, ["+", 4, ["*", 1.8, ["get", "lanes"]]]],
-        },
-      });
-      map.addLayer({
-        id: "twin-works",
-        type: "line",
-        source: "twin",
-        filter: ["==", ["get", "works"], 1],
-        paint: {
-          "line-color": "#ffffff",
-          "line-width": ["interpolate", ["linear"], ["zoom"], 13, 1.5, 17, 3],
-          "line-dasharray": [1.2, 1.2],
-        },
-      });
-      map.on("mouseenter", "twin-edges", () => (map.getCanvas().style.cursor = "pointer"));
-      map.on("mouseleave", "twin-edges", () => (map.getCanvas().style.cursor = ""));
-      map.on("click", "twin-edges", (e) => {
-        const f = e.features?.[0];
-        if (!f) return;
-        const p = f.properties as { corridorName: string; queue: number; vc: number; works: number };
-        const div = document.createElement("div");
-        div.style.cssText = "font:12px/1.45 Inter,system-ui;color:#0e0e12;min-width:160px";
-        const title = document.createElement("strong");
-        title.textContent = p.corridorName || "Arco";
-        const body = document.createElement("div");
-        body.textContent = `Fila máx. ≈ ${nf0.format(p.queue)} m · v/c ${nf1.format(Number(p.vc))}${Number(p.works) ? " · en obra" : ""}`;
-        const note = document.createElement("div");
-        note.textContent = "Exploratorio: demanda supuesta";
-        note.style.cssText = "color:#8a5a00;font-size:11px;margin-top:2px";
-        div.append(title, body, note);
-        popupRef.current?.remove();
-        popupRef.current = new maplibregl.Popup({ closeButton: true, maxWidth: "260px" }).setLngLat(e.lngLat).setDOMContent(div).addTo(map);
-      });
+      syncLabels();
       setMapReady(true);
     });
     return () => {
@@ -414,10 +236,24 @@ export function SantiagoExplorer() {
     };
   }, []);
 
+  const overviewBounds = useCallback((): [[number, number], [number, number]] | null => {
+    if (!cases.length) return null;
+    const lons = cases.map((c) => c.lon);
+    const lats = cases.map((c) => c.lat);
+    return [
+      [Math.min(...lons), Math.min(...lats)],
+      [Math.max(...lons), Math.max(...lats)],
+    ];
+  }, [cases]);
+
+  const overviewPadding = useCallback(() => {
+    const w = mapContainer.current?.clientWidth ?? 800;
+    return w < 640 ? { top: 80, bottom: 110, left: 30, right: 70 } : { top: 100, bottom: 120, left: 80, right: 240 };
+  }, []);
+
   const selectCase = useCallback((id: string | null) => {
     setSelectedId(id);
     setTwinError(null);
-    popupRef.current?.remove();
   }, []);
 
   // Marcadores
@@ -427,50 +263,56 @@ export function SantiagoExplorer() {
     markersRef.current.forEach(({ marker }) => marker.remove());
     markersRef.current.clear();
     // candidatos abajo, piloto arriba
-    [...cases].reverse().forEach((c) => {
+    [...navOrder].reverse().forEach((c) => {
       const { wrap, el } = markerElement(c, () => selectCase(c.id));
       const marker = new maplibregl.Marker({ element: wrap }).setLngLat([c.lon, c.lat]).addTo(map);
-      markersRef.current.set(c.id, { marker, el });
+      markersRef.current.set(c.id, { marker, el, wrap });
     });
-    const lons = cases.map((c) => c.lon);
-    const lats = cases.map((c) => c.lat);
-    map.fitBounds(
-      [
-        [Math.min(...lons), Math.min(...lats)],
-        [Math.max(...lons), Math.max(...lats)],
-      ],
-      { padding: 56, duration: 0, maxZoom: 12 },
-    );
-  }, [cases, mapReady, selectCase]);
+    const bounds = overviewBounds();
+    if (bounds) map.fitBounds(bounds, { padding: overviewPadding(), duration: 0, maxZoom: 11.2 });
+  }, [cases, navOrder, mapReady, selectCase, overviewBounds, overviewPadding]);
 
-  // Resaltar seleccionado; ocultar su marcador mientras se ve el gemelo
+  // Resaltar el seleccionado (más grande, brillo, etiqueta) y dejarlo encima de los demás
   useEffect(() => {
-    markersRef.current.forEach(({ el }, id) => {
+    markersRef.current.forEach(({ el, wrap }, id) => {
       const isSel = id === selectedId;
-      el.style.transform = isSel ? "scale(1.35)" : "";
-      el.style.outline = isSel ? "2px solid #fff" : "";
-      el.style.outlineOffset = isSel ? "3px" : "";
-      el.style.visibility = isSel && twinOpen ? "hidden" : "visible";
+      el.dataset.selected = isSel ? "true" : "false";
+      el.setAttribute("aria-pressed", isSel ? "true" : "false");
+      wrap.style.zIndex = isSel ? "5" : el.dataset.kind === "piloto" ? "3" : el.dataset.kind === "exploratorio" ? "2" : "1";
     });
-  }, [selectedId, twinOpen]);
+    mapContainer.current?.classList.toggle("stg-has-selection", !!selectedId);
+  }, [selectedId, cases, mapReady]);
 
-  // Volar al punto seleccionado (si no hay gemelo abierto)
+  // Volar al nudo seleccionado
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady) return;
-    if (selected && !twinOpen) {
-      map.flyTo({ center: [selected.lon, selected.lat], zoom: Math.max(map.getZoom(), 12.5), duration: 900, essential: true });
-    }
+    if (!map || !mapReady || !selected || twinOpen) return;
+    const w = mapContainer.current?.clientWidth ?? 800;
+    map.flyTo({
+      center: [selected.lon, selected.lat],
+      zoom: FLY_ZOOM,
+      speed: 1.1,
+      curve: 1.5,
+      essential: true,
+      // deja espacio para la etiqueta a la derecha del marcador
+      offset: w < 640 ? [-40, -10] : [-80, 0],
+    });
   }, [selected, twinOpen, mapReady]);
 
-  // Pintar el gemelo según la fase
-  useEffect(() => {
+  const flyOverview = useCallback(() => {
     const map = mapRef.current;
-    if (!map || !mapReady) return;
-    const src = map.getSource("twin") as maplibregl.GeoJSONSource | undefined;
-    if (!src) return;
-    src.setData(twinOpen && twin ? twinGeoJSON(twin, phase) : { type: "FeatureCollection", features: [] });
-  }, [twin, twinOpen, phase, mapReady]);
+    const bounds = overviewBounds();
+    if (map && bounds) map.fitBounds(bounds, { padding: overviewPadding(), duration: 1300, maxZoom: 11.2, essential: true });
+  }, [overviewBounds, overviewPadding]);
+
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      if (!navOrder.length) return;
+      const next = selIndex < 0 ? (dir === 1 ? 0 : navOrder.length - 1) : (selIndex + dir + navOrder.length) % navOrder.length;
+      selectCase(navOrder[next].id);
+    },
+    [navOrder, selIndex, selectCase],
+  );
 
   const openTwin = useCallback(async (id: string) => {
     setTwinLoading(true);
@@ -478,15 +320,8 @@ export function SantiagoExplorer() {
     try {
       const { data } = await loadCase(id);
       setTwin(data);
-      setPhase("base");
-      const [w, s, e, n] = data.case.bbox;
-      mapRef.current?.fitBounds(
-        [
-          [w, s],
-          [e, n],
-        ],
-        { padding: 40, duration: 1100, essential: true },
-      );
+      setPhase("construction_raw");
+      requestAnimationFrame(() => mainRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch {
       setTwinError("No se pudo cargar el gemelo exploratorio.");
     } finally {
@@ -494,29 +329,64 @@ export function SantiagoExplorer() {
     }
   }, []);
 
+  // Volver del gemelo a Santiago con el mismo nudo seleccionado
   const closeTwin = useCallback(() => {
     setTwin(null);
-    popupRef.current?.remove();
-    const sel = cases.find((c) => c.id === selectedId);
-    if (sel) mapRef.current?.flyTo({ center: [sel.lon, sel.lat], zoom: 12.5, duration: 900, essential: true });
+    requestAnimationFrame(() => {
+      mapRef.current?.resize();
+      const sel = cases.find((c) => c.id === selectedId);
+      const w = mapContainer.current?.clientWidth ?? 800;
+      if (sel) mapRef.current?.jumpTo({ center: [sel.lon, sel.lat], zoom: FLY_ZOOM });
+      if (sel) mapRef.current?.panBy(w < 640 ? [40, 10] : [80, 0], { duration: 0 });
+    });
   }, [cases, selectedId]);
 
   const backToList = useCallback(() => {
     setTwin(null);
     selectCase(null);
-    const map = mapRef.current;
-    if (map && cases.length) {
-      const lons = cases.map((c) => c.lon);
-      const lats = cases.map((c) => c.lat);
-      map.fitBounds(
-        [
-          [Math.min(...lons), Math.min(...lats)],
-          [Math.max(...lons), Math.max(...lats)],
-        ],
-        { padding: 56, duration: 900, maxZoom: 12 },
-      );
-    }
-  }, [cases, selectCase]);
+    flyOverview();
+  }, [selectCase, flyOverview]);
+
+  const activate = useCallback(() => {
+    if (!selected) return;
+    if (selected.kind === "exploratorio") void openTwin(selected.id);
+    else if (selected.kind === "piloto") window.location.href = selected.href ?? "/";
+  }, [selected, openTwin]);
+
+  // Teclado tipo mapa de juego: ← → recorren, Enter abre el gemelo, Esc vuelve a la vista general
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      if (twinOpen) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeTwin();
+        }
+        return; // ← → cambian de fase dentro del gemelo
+      }
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        step(1);
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        step(-1);
+      } else if (e.key === "Enter") {
+        // En botones comunes Enter conserva su acción; en marcadores y botones de navegación abre el gemelo
+        const isOtherControl = t && (t.tagName === "A" || (t.tagName === "BUTTON" && !t.closest("[data-nav-key]")));
+        if (isOtherControl || !selected) return;
+        e.preventDefault();
+        activate();
+      } else if (e.key === "Escape") {
+        if (!selected) return;
+        e.preventDefault();
+        backToList();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [twinOpen, step, activate, closeTwin, backToList, selected]);
 
   const groups: { kind: CaseKind; title: string; hint: string }[] = [
     { kind: "piloto", title: "Piloto modelado", hint: "Gemelo completo en la portada." },
@@ -524,8 +394,11 @@ export function SantiagoExplorer() {
     { kind: "candidato", title: "Candidatos con fuentes", hint: "Taco y decisión documentados; sin gemelo todavía." },
   ];
 
+  const navBtn =
+    "pressable pointer-events-auto inline-flex h-11 min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-[8px] border border-white/15 bg-[rgba(10,10,14,0.88)] px-3 text-[13px] font-semibold text-[var(--ink)] shadow-[0_10px_28px_rgba(0,0,0,0.55)] backdrop-blur transition-colors hover:border-[var(--indigo-light)] hover:bg-[rgba(76,92,200,0.35)]";
+
   return (
-    <div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)]">
+    <div className="min-h-screen overflow-x-hidden bg-[var(--canvas)] text-[var(--ink)]">
       <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--canvas)]/90 backdrop-blur-md">
         <div className="nud0-container">
           <nav className="flex min-h-[60px] items-center justify-between gap-4 py-2" aria-label="Navegación">
@@ -556,99 +429,118 @@ export function SantiagoExplorer() {
         </div>
       </header>
 
-      <main className="nud0-container pb-16 pt-8 lg:pt-10">
-        <div className="mb-6 max-w-3xl">
-          <div className="mb-3 inline-flex items-center gap-2 rounded border border-[var(--hairline-mid)] bg-[var(--side-lane)] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--indigo-light)]">
-            <MapPin className="h-3 w-3" />
-            <span>Región Metropolitana · {cases.length || "…"} nudos</span>
-          </div>
-          <h1 className="text-[32px] font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-[44px] lg:text-[52px]">
-            Santiago: dónde más sirve nud0
-          </h1>
-          <p className="mt-3 max-w-[680px] text-[15px] leading-[1.65] text-[var(--ink-body)]">
-            El Cortijo es el caso piloto modelado. Estos son otros nudos con taco diario y decisiones pendientes.
-          </p>
-          {listing?.context && (
-            <p className="mt-2 text-[12.5px] text-[var(--ink-muted)]">
-              {listing.context.text}{" "}
-              <a href={listing.context.source} target="_blank" rel="noopener noreferrer" className="text-[var(--indigo-light)] hover:underline">
-                Fuente
-              </a>
+      <main ref={mainRef} className="nud0-container scroll-mt-[64px] pb-16 pt-8 lg:pt-10">
+        {!twinOpen && (
+          <div className="mb-6 max-w-3xl">
+            <div className="mb-3 inline-flex items-center gap-2 rounded border border-[var(--hairline-mid)] bg-[var(--side-lane)] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--indigo-light)]">
+              <MapPin className="h-3 w-3" />
+              <span>Región Metropolitana · {cases.length || "…"} nudos</span>
+            </div>
+            <h1 className="text-[32px] font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-[44px] lg:text-[52px]">Santiago: dónde más sirve nud0</h1>
+            <p className="mt-3 max-w-[680px] text-[15px] leading-[1.65] text-[var(--ink-body)]">
+              El Cortijo es el caso piloto modelado. Estos son otros nudos con taco diario y decisiones pendientes. Recórrelos con las flechas.
             </p>
-          )}
-        </div>
-
-        {loadError && (
-          <div className="mb-4 rounded-[6px] border border-[var(--vermilion)] px-3 py-2 text-[13px] text-[var(--vermilion)]">{loadError}</div>
+            {listing?.context && (
+              <p className="mt-2 text-[12.5px] text-[var(--ink-muted)]">
+                {listing.context.text}{" "}
+                <a href={listing.context.source} target="_blank" rel="noopener noreferrer" className="text-[var(--indigo-light)] hover:underline">
+                  Fuente
+                </a>
+              </p>
+            )}
+          </div>
         )}
 
-        <div className="grid grid-cols-1 overflow-hidden rounded-[10px] border border-[var(--hairline-mid)] bg-[var(--map-well)] shadow-[0_28px_80px_rgba(0,0,0,0.45)] lg:grid-cols-[minmax(0,1fr)_400px]">
+        {loadError && <div className="mb-4 rounded-[6px] border border-[var(--vermilion)] px-3 py-2 text-[13px] text-[var(--vermilion)]">{loadError}</div>}
+
+        {twinOpen && twin && (
+          <ExploratoryTwinView
+            twin={twin}
+            point={selected}
+            phase={phase}
+            onPhase={setPhase}
+            onBack={closeTwin}
+            shortName={selected ? shortName(selected) : twin.case.name}
+          />
+        )}
+
+        {/* El mapa de Santiago queda montado (oculto) mientras se ve el gemelo, para volver sin recargarlo */}
+        <div
+          className={`grid grid-cols-1 overflow-hidden rounded-[10px] border border-[var(--hairline-mid)] bg-[var(--map-well)] shadow-[0_28px_80px_rgba(0,0,0,0.45)] lg:grid-cols-[minmax(0,1fr)_400px] ${
+            twinOpen ? "hidden" : ""
+          }`}
+        >
           {/* MAPA */}
-          <div className="relative h-[58vh] min-h-[380px] lg:h-[760px]">
+          <div className="relative h-[62vh] min-h-[420px] lg:h-[760px]">
             <div ref={mapContainer} className="absolute inset-0" data-testid="santiago-map" />
 
-            {twinOpen && twin && (
-              <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-col items-start gap-2 pr-10">
-                <ExploratoryBanner className="pointer-events-auto max-w-full shadow-[0_8px_24px_rgba(0,0,0,0.5)] backdrop-blur" />
-                <div
-                  role="tablist"
-                  aria-label="Fase del gemelo exploratorio"
-                  data-testid="phase-switch"
-                  className="pointer-events-auto flex max-w-full flex-wrap gap-1 rounded-[8px] border border-[var(--hairline-mid)] bg-[var(--canvas)]/90 p-1 backdrop-blur"
-                >
-                  {PHASE_ORDER.map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      role="tab"
-                      aria-selected={phase === p}
-                      onClick={() => setPhase(p)}
-                      className={`pressable rounded-[6px] px-2.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
-                        phase === p ? "bg-[var(--indigo)] text-white" : "text-[var(--ink-body)] hover:text-[var(--ink)]"
-                      }`}
-                    >
-                      {PHASE_LABEL[p]}
-                    </button>
-                  ))}
-                </div>
+            {/* Mini HUD: leyenda y teclas */}
+            <div
+              className="pointer-events-none absolute left-3 top-3 z-10 max-w-[calc(100%-70px)] rounded-[8px] border border-white/10 bg-[rgba(10,10,14,0.82)] px-3 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur"
+              data-testid="map-legend"
+            >
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                {(Object.keys(KIND_STYLE) as CaseKind[]).map((k) => (
+                  <span key={k} className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink)]">
+                    <KindSwatch kind={k} />
+                    {KIND_STYLE[k].title}
+                  </span>
+                ))}
               </div>
-            )}
+              <div className="mt-2 hidden items-center gap-2 border-t border-white/10 pt-2 text-[11px] text-[var(--ink-body)] sm:flex">
+                <span className="stg-key">←</span>
+                <span className="stg-key">→</span>
+                <span>recorrer</span>
+                <span className="stg-key">Enter</span>
+                <span>abrir gemelo</span>
+                <span className="stg-key">Esc</span>
+                <span>vista general</span>
+              </div>
+            </div>
 
-            <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-[8px] border border-[var(--hairline-mid)] bg-[var(--canvas)]/90 px-3 py-2 backdrop-blur">
-              {twinOpen ? (
-                <div className="space-y-1">
-                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--ink-muted)]">Fila máxima (% del largo del arco)</div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    {QUEUE_LEGEND.map((l) => (
-                      <span key={l.label} className="inline-flex items-center gap-1.5 text-[11px] text-[var(--ink-body)]">
-                        <span className="h-1.5 w-4 rounded-full" style={{ background: l.color }} />
-                        {l.label}
+            {/* Navegación: anterior / contador / siguiente */}
+            <div className="pointer-events-none absolute inset-x-3 bottom-8 z-10 flex justify-center">
+              <div className="pointer-events-none flex w-full max-w-[580px] items-center gap-2">
+                <button type="button" data-nav-key="1" data-testid="nav-prev" onClick={() => step(-1)} className={navBtn} aria-label="Nudo anterior">
+                  <ChevronLeft className="h-5 w-5" />
+                  <span className="hidden sm:inline">Anterior</span>
+                </button>
+                <div
+                  data-testid="nav-counter"
+                  aria-live="polite"
+                  className="pointer-events-auto flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-[8px] border border-white/15 bg-[rgba(10,10,14,0.88)] px-3 shadow-[0_10px_28px_rgba(0,0,0,0.55)] backdrop-blur"
+                >
+                  {selected ? (
+                    <>
+                      <KindSwatch kind={selected.kind} />
+                      <span className="shrink-0 font-mono text-[12px] font-semibold tabular-nums text-[var(--ink-body)]">
+                        {selIndex + 1} / {navOrder.length}
                       </span>
-                    ))}
-                    <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--ink-body)]">
-                      <span className="h-0 w-4 border-t-2 border-dashed border-white" />
-                      en obra
+                      <span className="min-w-0 truncate text-[13px] font-semibold text-[var(--ink)]">· {shortName(selected)}</span>
+                      {selected.kind !== "candidato" && (
+                        <button
+                          type="button"
+                          data-nav-key="1"
+                          onClick={activate}
+                          className="pressable ml-1 hidden shrink-0 items-center gap-1 rounded-[5px] border border-white/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[var(--amber)] hover:border-[var(--amber)] sm:inline-flex"
+                          title={selected.kind === "piloto" ? "Abrir el gemelo de El Cortijo" : "Ver gemelo exploratorio"}
+                        >
+                          <CornerDownLeft className="h-3 w-3" />
+                          Gemelo
+                        </button>
+                      )}
+                    </>
+                  ) : (
+                    <span className="truncate font-mono text-[11.5px] font-semibold text-[var(--ink-body)]">
+                      {navOrder.length ? `${navOrder.length} nudos · usa las flechas` : "Cargando nudos…"}
                     </span>
-                  </div>
+                  )}
                 </div>
-              ) : (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1" data-testid="map-legend">
-                  {(Object.keys(KIND_STYLE) as CaseKind[]).map((k) => (
-                    <span key={k} className="inline-flex items-center gap-1.5 text-[11px] text-[var(--ink-body)]">
-                      <span
-                        className="inline-block rounded-full"
-                        style={{
-                          width: KIND_STYLE[k].size - 4,
-                          height: KIND_STYLE[k].size - 4,
-                          background: KIND_STYLE[k].color,
-                          border: `2px solid ${KIND_STYLE[k].ring}`,
-                        }}
-                      />
-                      {KIND_STYLE[k].title}
-                    </span>
-                  ))}
-                </div>
-              )}
+                <button type="button" data-nav-key="1" data-testid="nav-next" onClick={() => step(1)} className={navBtn} aria-label="Nudo siguiente">
+                  <span className="hidden sm:inline">Siguiente</span>
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -657,7 +549,7 @@ export function SantiagoExplorer() {
             {!selected ? (
               <div className="p-5" data-testid="case-list">
                 {groups.map((g) => {
-                  const items = cases.filter((c) => c.kind === g.kind);
+                  const items = navOrder.filter((c) => c.kind === g.kind);
                   if (!items.length) return null;
                   return (
                     <div key={g.kind} className="mb-6 last:mb-0">
@@ -676,10 +568,9 @@ export function SantiagoExplorer() {
                               onClick={() => selectCase(c.id)}
                               className="pressable group flex w-full items-start gap-3 rounded-[6px] border border-[var(--hairline-mid)] bg-[var(--map-well)] px-3 py-2.5 text-left transition-colors hover:border-[var(--hairline-strong)]"
                             >
-                              <span
-                                className="mt-1 inline-block shrink-0 rounded-full"
-                                style={{ width: 10, height: 10, background: KIND_STYLE[c.kind].color, border: `2px solid ${KIND_STYLE[c.kind].ring}` }}
-                              />
+                              <span className="mt-1 inline-flex">
+                                <KindSwatch kind={c.kind} />
+                              </span>
                               <span className="min-w-0 flex-1">
                                 <span className="block text-[13.5px] font-semibold leading-snug text-[var(--ink)]">{c.name}</span>
                                 <span className="mt-0.5 block text-[12px] text-[var(--ink-muted)]">
@@ -710,7 +601,10 @@ export function SantiagoExplorer() {
                   <KindBadge kind={selected.kind} label={selected.kindLabel} />
                 </div>
                 <div>
-                  <h2 className="text-[21px] font-bold leading-tight tracking-[-0.02em]">{selected.name}</h2>
+                  <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                    {selIndex + 1} / {navOrder.length}
+                  </div>
+                  <h2 className="mt-1 text-[21px] font-bold leading-tight tracking-[-0.02em]">{selected.name}</h2>
                   <p className="mt-0.5 text-[13px] text-[var(--ink-muted)]">{selected.comuna}</p>
                 </div>
 
@@ -726,30 +620,20 @@ export function SantiagoExplorer() {
                   </a>
                 )}
 
-                {selected.kind === "exploratorio" &&
-                  (twinOpen && twin ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={closeTwin}
-                        className="pressable inline-flex items-center gap-1.5 rounded-[7px] border border-[var(--hairline-mid)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--ink-body)] hover:text-[var(--ink)]"
-                      >
-                        <X className="h-3.5 w-3.5" /> Cerrar gemelo
-                      </button>
-                      <TwinPanel twin={twin} phase={phase} />
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      data-testid="open-twin"
-                      onClick={() => openTwin(selected.id)}
-                      disabled={twinLoading}
-                      className="pressable flex w-full items-center justify-center gap-2 rounded-[7px] border border-dashed border-[var(--amber)] bg-[rgba(245,166,35,0.12)] px-4 py-2.5 text-[14px] font-semibold text-[var(--amber)] hover:bg-[rgba(245,166,35,0.2)] disabled:opacity-60"
-                    >
-                      <Layers className="h-4 w-4" />
-                      {twinLoading ? "Cargando gemelo…" : "Ver gemelo exploratorio"}
-                    </button>
-                  ))}
+                {selected.kind === "exploratorio" && (
+                  <button
+                    type="button"
+                    data-testid="open-twin"
+                    data-nav-key="1"
+                    onClick={() => openTwin(selected.id)}
+                    disabled={twinLoading}
+                    className="pressable flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[7px] border border-dashed border-[var(--amber)] bg-[rgba(245,166,35,0.12)] px-4 py-2.5 text-[14px] font-semibold text-[var(--amber)] hover:bg-[rgba(245,166,35,0.2)] disabled:opacity-60"
+                  >
+                    <Layers className="h-4 w-4" />
+                    {twinLoading ? "Cargando gemelo…" : "Ver gemelo exploratorio"}
+                    <span className="stg-key ml-1 hidden sm:inline-flex">Enter</span>
+                  </button>
+                )}
                 {twinError && <p className="text-[12.5px] text-[var(--vermilion)]">{twinError}</p>}
 
                 {selected.problem && (
