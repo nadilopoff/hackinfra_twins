@@ -205,6 +205,15 @@ function loadSectorData(): Promise<SectorData | null> {
   return sectorPromise;
 }
 
+/** Si el punto tocado quedaría bajo la ficha (anclada a la derecha), desplaza el mapa para dejarlo a la vista. */
+function revealUnderCard(map: maplibregl.Map, pt: { x: number; y: number }) {
+  const w = map.getCanvas().clientWidth;
+  const cardW = Math.min(w * 0.92, 340) + 20; // ficha + margen
+  const free = w - cardW;
+  if (free < 80 || pt.x < free - 20) return; // ya visible, o el mapa es demasiado angosto
+  map.panBy([pt.x - free / 2, 0], { duration: 450 });
+}
+
 const CARTO_API_KEY = (process.env.NEXT_PUBLIC_CARTO_API_KEY || "").trim();
 
 function cartoTileUrl(sub: "a" | "b" | "c", theme: "dark_all" | "light_all"): string {
@@ -213,7 +222,8 @@ function cartoTileUrl(sub: "a" | "b" | "c", theme: "dark_all" | "light_all"): st
 }
 
 // Mapa base por defecto: SATELITAL (Esri World Imagery, oscurecido para que la fila roja resalte) + nombres de vías.
-// Modo proyector: CARTO claro. `?mapa=oscuro`: CARTO oscuro como antes.
+// Modo proyector: Esri Canvas gris claro (sin API key). `?mapa=oscuro`: Esri Canvas gris oscuro.
+// Si hay NEXT_PUBLIC_CARTO_API_KEY se usa CARTO (con key no aparece la marca "API KEY REQUIRED").
 const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
 
 function wantsDarkBasemap(): boolean {
@@ -243,30 +253,40 @@ function buildDualBasemapStyle(initialProjectorMode: boolean): maplibregl.StyleS
         tileSize: 256,
         maxzoom: 19,
       },
-      cartoDark: {
-        type: "raster",
-        tiles: [
-          cartoTileUrl("a", "dark_all"),
-          cartoTileUrl("b", "dark_all"),
-          cartoTileUrl("c", "dark_all"),
-        ],
-        tileSize: 256,
-        minzoom: 0,
-        maxzoom: 19,
-        attribution: "© OpenStreetMap · © CARTO",
-      },
-      cartoLight: {
-        type: "raster",
-        tiles: [
-          cartoTileUrl("a", "light_all"),
-          cartoTileUrl("b", "light_all"),
-          cartoTileUrl("c", "light_all"),
-        ],
-        tileSize: 256,
-        minzoom: 0,
-        maxzoom: 19,
-        attribution: "© OpenStreetMap · © CARTO",
-      },
+      cartoDark: CARTO_API_KEY
+        ? {
+            type: "raster",
+            tiles: [cartoTileUrl("a", "dark_all"), cartoTileUrl("b", "dark_all"), cartoTileUrl("c", "dark_all")],
+            tileSize: 256,
+            minzoom: 0,
+            maxzoom: 19,
+            attribution: "© OpenStreetMap · © CARTO",
+          }
+        : {
+            type: "raster",
+            tiles: [`${ESRI}/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`],
+            tileSize: 256,
+            minzoom: 0,
+            maxzoom: 16, // Canvas solo tiene teselas nativas hasta ~z16: MapLibre sobre-amplía
+            attribution: "Mapa base © Esri, HERE, Garmin, © OpenStreetMap",
+          },
+      cartoLight: CARTO_API_KEY
+        ? {
+            type: "raster",
+            tiles: [cartoTileUrl("a", "light_all"), cartoTileUrl("b", "light_all"), cartoTileUrl("c", "light_all")],
+            tileSize: 256,
+            minzoom: 0,
+            maxzoom: 19,
+            attribution: "© OpenStreetMap · © CARTO",
+          }
+        : {
+            type: "raster",
+            tiles: [`${ESRI}/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`],
+            tileSize: 256,
+            minzoom: 0,
+            maxzoom: 16,
+            attribution: "Mapa base © Esri, HERE, Garmin, © OpenStreetMap",
+          },
     },
     layers: [
       { id: "basemap-bg", type: "background", paint: { "background-color": "#0a0f18" } },
@@ -698,17 +718,23 @@ export function TrafficMapCanvas({
         }
         if (d.mallSite?.polygon?.length) {
           map.addSource("cortijo-mall", { type: "geojson", data: poly(d.mallSite.polygon) });
-          map.addLayer({ id: "cortijo-mall-fill", type: "fill", source: "cortijo-mall", paint: { "fill-color": "#f59e0b", "fill-opacity": 0.18 } }, "roads-glow");
+          map.addLayer({ id: "cortijo-mall-fill", type: "fill", source: "cortijo-mall", paint: { "fill-color": "#f59e0b", "fill-opacity": 0.28 } }, "roads-glow");
           map.addLayer({ id: "cortijo-mall-line", type: "line", source: "cortijo-mall", paint: { "line-color": "#f59e0b", "line-width": 2, "line-dasharray": [2, 1.5] } }, "roads-glow");
+          // Etiqueta fuera del borde este del rectángulo: así no tapa el polígono ni el acceso a El Cortijo
           const pts = d.mallSite.polygon.slice(0, -1);
-          const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
-          const cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+          const maxLon = Math.max(...pts.map((p) => p[0]));
+          const cy = (Math.min(...pts.map((p) => p[1])) + Math.max(...pts.map((p) => p[1]))) / 2;
           const el = document.createElement("div");
           el.textContent = "Mall proyectado (aprox.)";
           el.style.cssText = "font:600 10px/1.2 system-ui;color:#fde68a;background:rgba(11,12,14,.85);border:1px solid rgba(245,158,11,.6);border-radius:4px;padding:2px 5px;white-space:nowrap;cursor:pointer";
-          el.addEventListener("click", (ev) => { ev.stopPropagation(); setInfoTarget({ kind: "mall" }); });
+          el.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            setInfoTarget({ kind: "mall" });
+            setPinnedRoad(null);
+            revealUnderCard(map, map.project([maxLon, cy]));
+          });
           mallMarkerRef.current?.remove();
-          mallMarkerRef.current = new maplibregl.Marker({ element: el }).setLngLat([cx, cy]).addTo(map);
+          mallMarkerRef.current = new maplibregl.Marker({ element: el, anchor: "left", offset: [6, 0] }).setLngLat([maxLon, cy]).addTo(map);
         }
       });
 
@@ -1008,12 +1034,20 @@ export function TrafficMapCanvas({
           acc_yard: ["truck_bay"],
         };
         const layerHit = (id: string) => (map.getLayer(id) ? map.queryRenderedFeatures(e.point, { layers: [id] }).length > 0 : false);
+        // Los tramos que abren ficha no se fijan: el tooltip taparía costo y plazo
+        const opensCard = Boolean(edgeId && (cardFor[edgeId] || edgeId.startsWith("acc_")));
+        let opened = true;
         if (edgeId && cardFor[edgeId]) setInfoTarget({ kind: "interventions", ids: cardFor[edgeId] });
         else if (edgeId && edgeId.startsWith("acc_")) setInfoTarget({ kind: "sector" });
         else if (!edgeId && layerHit("cortijo-mall-fill")) setInfoTarget({ kind: "mall" });
         else if (!edgeId && layerHit("cortijo-sector-fill")) setInfoTarget({ kind: "sector" });
-        else if (!edgeId) setInfoTarget(null);
-        if (edgeId) {
+        else {
+          setInfoTarget(null); // otra calle o zona vacía: cierra la ficha
+          opened = false;
+        }
+        if (opened) revealUnderCard(map, e.point);
+        if (opensCard) setHoveredRoad(null);
+        if (edgeId && !opensCard) {
           setPinnedRoad((prev) =>
             prev?.edgeId === edgeId
               ? null
@@ -1137,17 +1171,18 @@ export function TrafficMapCanvas({
     }
   }, [hoveredRoad?.edgeId, pinnedRoad?.edgeId]);
 
-  // Allow Escape key to release a pinned road tooltip quickly
+  // Escape suelta el tooltip fijado y cierra la ficha
   useEffect(() => {
-    if (!pinnedRoad) return;
+    if (!pinnedRoad && !infoTarget) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setPinnedRoad(null);
+        setInfoTarget(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [pinnedRoad]);
+  }, [pinnedRoad, infoTarget]);
 
   // Sync camera from peer split-screen map
   useEffect(() => {
@@ -1296,7 +1331,7 @@ export function TrafficMapCanvas({
   const isRoadPinned = Boolean(pinnedRoad);
 
   const inspectedRoadDetail = useMemo(() => {
-    if (!activeRoad) return null;
+    if (!activeRoad || infoTarget) return null; // con la ficha abierta no se muestra el tooltip del tramo
     const edge = network.edges.find((e) => e.id === activeRoad.edgeId);
     if (!edge) return null;
     const st = edgeStates.find((s) => s.edgeId === activeRoad.edgeId);
@@ -1314,7 +1349,7 @@ export function TrafficMapCanvas({
       x: activeRoad.x,
       y: activeRoad.y,
     };
-  }, [activeRoad, network.edges, edgeStates]);
+  }, [activeRoad, network.edges, edgeStates, infoTarget]);
 
   const tooltipPosition = useMemo(() => {
     if (!inspectedRoadDetail) return null;
@@ -1338,16 +1373,6 @@ export function TrafficMapCanvas({
   }, [inspectedRoadDetail]);
 
   const hasWorkzone = edgeStates.some((e) => e.underConstruction);
-  const avgSpeed =
-    edgeStates.length > 0
-      ? Math.round(
-          edgeStates
-            .filter((e) => e.carsCount + e.trucksCount > 0)
-            .reduce((acc, e) => acc + e.speedKmh, 0) /
-            Math.max(1, edgeStates.filter((e) => e.carsCount + e.trucksCount > 0).length)
-        )
-      : 0;
-
   const badgeDotStyles: Record<TrafficMapCanvasProps["badgeTone"], string> = projectorMode
     ? {
         neutral: "bg-slate-500",
@@ -1413,12 +1438,6 @@ export function TrafficMapCanvas({
           <span className={`truncate text-[11px] font-semibold ${badgeTextStyles[badgeTone]}`}>
             {badgeText}
           </span>
-          <span
-            className={`h-3.5 w-px shrink-0 ${projectorMode ? "bg-slate-300" : "bg-[#2B3038]"}`}
-          />
-          <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums">
-            {avgSpeed} km/h
-          </span>
           {hasWorkzone && (
             <>
               <span
@@ -1430,7 +1449,7 @@ export function TrafficMapCanvas({
                 }`}
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                Faena
+                Obra en curso
               </span>
             </>
           )}
