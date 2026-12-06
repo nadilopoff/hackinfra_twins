@@ -86,6 +86,28 @@ def _months(m: float) -> str:
     return "no se recupera" if m >= 999 else "menos de 1 mes" if m < 1 else f"{str(round(m, 1)).replace('.', ',')} meses"
 
 
+def _scenario_url(req: dict | None) -> str:
+    """Link que abre exactamente el escenario del juez (mismos parámetros que frontend/src/lib/reproUrl.ts)."""
+    if not req:
+        return SITE
+    d, i, c = req.get("demandProfile", {}), req.get("intervention", {}), req.get("construction", {})
+    b = lambda x: "1" if x else "0"
+    q = {"seed": req.get("seed", 42), "ph": "post_construction", "cars": round(d.get("carsPerHour", 2400)),
+         "trucks": round(d.get("trucksPerHour", 380)), "hor": round(d.get("horizonSec", 3600)),
+         "ramp": b(i.get("directAccessRamp")), "decel": b(i.get("decelerationLane")), "sig": b(i.get("adaptiveSignals")),
+         "bay": b(i.get("dedicatedTruckBay")), "dur": c.get("durationMonths", 8), "lanes": c.get("closedLanes", 1),
+         "night": b(c.get("nightWorkOnly")), "shift": round(c.get("truckOffPeakShiftPct", 0)),
+         "detour": b(c.get("tempDetourActive")), "tsig": b(c.get("tempSignalsActive"))}
+    if d.get("peakMultiplier"):
+        q["peak"] = d["peakMultiplier"]
+    return SITE + "/?" + "&".join(f"{k}={v}" for k, v in q.items())
+
+
+def _thousands(text: str) -> str:
+    """Velum a veces escribe 2530; en es-CL va 2.530 (solo números de 4+ cifras sin separador)."""
+    return re.sub(r"(?<![\d.,])(\d{1,3})(\d{3})(?![\d.,])", r"\1.\2", text)
+
+
 def compose(st: dict) -> str:
     sid, s, opt = st["sessionId"], st.get("summary") or {}, st.get("optimizer")
     L = [f"*nud0 · Nudo Vespucio Norte / El Cortijo* (sesión {sid})", ""]
@@ -100,7 +122,7 @@ def compose(st: dict) -> str:
               "• ¿Mueve el taco a otra calle? *NO*",
               f"• Costo estimado: {_n(w['totalCostMClp'])} MM CLP (por validar con Patagónica)"]
         if opt.get("narrative"):
-            L += ["", f"_{opt['narrative']}_" + (" (redactado por Velum)" if opt.get("narrativeSource") == "velum" else "")]
+            L += ["", f"_{_thousands(opt['narrative'])}_" + (" (redactado por Velum)" if opt.get("narrativeSource") == "velum" else "")]
     elif st.get("label"):
         L += [f"*Escenario:* {st['label']}"]
     if s:
@@ -109,9 +131,17 @@ def compose(st: dict) -> str:
               f"• Demora media: {round(s.get('baseAvgDelaySec', 0))} s → {round(s.get('avgDelaySec', 0))} s por vehículo",
               ("• Sin obra vial: no hay horas perdidas en obra que recuperar"
                if (opt and opt.get("winner") and not opt["winner"].get("roadWorks")) or s.get("constructionLostHoursReinforced", 1) <= 0
-               else f"• Recupera las horas perdidas en la obra en {_months(s.get('paybackMonthsReinforced', 999))}"),
-              f"• ¿Mueve el taco? {'SÍ' if s.get('movedCongestion') else 'NO'}"]
-    L += ["", f"Escenario reproducible: {str(s.get('reproducibleHash', ''))[:12]}", f"Ver el gemelo: {SITE}",
+               else f"• Recupera las horas perdidas en la obra en {_months(s.get('paybackMonthsReinforced', 999))}")]
+        w = (opt or {}).get("winner") or {}
+        social, cost = s.get("socialBenefitAnnualMClp") or 0, w.get("totalCostMClp")
+        if cost and social > 0:
+            L.append(f"• El valor social del tiempo ahorrado compensa el costo estimado en {_months(cost / (social / 12))}")
+        L.append(f"• ¿Mueve el taco? {'SÍ' if s.get('movedCongestion') else 'NO'}")
+    L += ["", "*Próximos pasos*",
+          "1. Validar geometría, costos y plazos con Patagónica y la concesionaria.",
+          "2. Si es mitigación del mall: IMIV (Ley 20.958, DS 30 MTT).",
+          "3. Quién paga: precedente DS MOP 133 (Walmart en Autopista Central)."]
+    L += ["", f"Escenario reproducible: {str(s.get('reproducibleHash', ''))[:12]}", f"Abrir tu escenario: {_scenario_url(st.get('request'))}",
           "", "_Cifras del gemelo digital con la misma demanda y semilla. Costos y plazos: estimaciones por validar._"]
     return "\n".join(L)
 
