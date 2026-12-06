@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "nud0 — Gemelo digital anti-spillback · El Cortijo / Vespucio Norte",
     description:
-      "No elijas una obra, elige una secuencia. Simulación CTM multiclase sobre 23 arcos reales de OSM: baja demora de 51,1s a 15,2s y payback de 35,9m a 0,7m.",
+      "No elijas una obra, elige una secuencia. Gemelo digital del nudo Vespucio Norte / El Cortijo: compara alternativas con la misma demanda, incluido el costo durante la obra.",
     url: "https://nudocero.vercel.app",
     siteName: "nud0",
     locale: "es_CL",
