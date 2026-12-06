@@ -324,10 +324,10 @@ export function PerksStatusBar({
           aria-haspopup="dialog"
           aria-controls="nudocero-perks-popover"
           title={`Estado de conexión (${activeUrl}) y 5 perks`}
-          className={`pressable projector-surface inline-flex h-8 items-center gap-2 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
+          className={`pressable inline-flex h-8 items-center gap-2 rounded-[7px] border px-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] transition-colors ${
             isOpen
-              ? "border-[#303640] bg-[#171A1F] text-[#F3F4F6]"
-              : "border-[#22262C] bg-[#121417] text-[#E5E7EB] hover:border-[#303640] hover:bg-[#171A1F]"
+              ? "border-[var(--indigo-light)] bg-[var(--side-lane)] text-[var(--ink)]"
+              : "border-[var(--hairline-mid)] bg-[var(--side-lane)] text-[var(--ink-body)] hover:border-[var(--hairline-strong)] hover:text-[var(--ink)]"
           }`}
         >
           {isChecking ? (
@@ -348,7 +348,7 @@ export function PerksStatusBar({
             id="nudocero-perks-popover"
             role="dialog"
             aria-label="Conexión FastAPI y estado de integraciones"
-            className="animate-surface-enter projector-surface absolute right-0 top-[calc(100%+6px)] z-50 w-[348px] max-w-[calc(100vw-24px)] origin-top-right rounded-xl border border-[#22262C] bg-[#121417] shadow-[0_18px_48px_rgba(0,0,0,0.58)]"
+            className="animate-surface-enter absolute right-0 top-[calc(100%+8px)] z-50 w-[348px] max-w-[calc(100vw-24px)] origin-top-right rounded-[10px] border border-[#2a2a34] bg-[#0e0e12] text-[#f7f7f9] shadow-[0_20px_54px_rgba(0,0,0,0.62)]"
           >
             {/* Section 1: Engine & connection telemetry */}
             <div className="flex items-center justify-between gap-2 border-b border-[#22262C] px-3.5 py-2.5">
