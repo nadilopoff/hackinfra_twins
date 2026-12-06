@@ -49,6 +49,16 @@ def main():
     res, _ = optimize(OptimizeRequest(demandProfile=tpl.demandProfile), tpl)
     w("optimize_fallback.json", res)
 
+    # Modo juez (control remoto): las 192 combinaciones con demanda de hoy y con el mall abierto (+25%)
+    from backend.app.engine.optimize import table
+
+    tables = {}
+    for mult in (1.0, 1.25):
+        t = tpl.model_copy(update={"demandProfile": tpl.demandProfile.model_copy(update={"peakMultiplier": mult})})
+        tables[str(mult)] = table(t)
+    (CACHE / "optimize_table.json").write_text(json.dumps(tables, ensure_ascii=False, separators=(",", ":")))
+    print("ok optimize_table.json")
+
     from backend.app.engine.sensitivity import run_sensitivity
 
     (CACHE / "sensitivity.json").write_text(json.dumps(run_sensitivity(), ensure_ascii=False, indent=1))

@@ -69,7 +69,7 @@ def build_phase(req: SimulationRequest, phase: str) -> PhaseParams:
     # interna a El Cortijo y los semáforos adaptativos se instalan sin cerrar pistas en punta.
     road_works = req.intervention.directAccessRamp or req.intervention.decelerationLane
     works = phase.startswith("construction") and road_works
-    reinforced = phase == "construction_reinforced"
+    reinforced = phase == "construction_reinforced" and road_works  # sin obra vial no hay plan de refuerzo que aplicar
     c, i = req.construction, req.intervention
     night = reinforced and c.nightWorkOnly
     ramp = post and i.directAccessRamp

@@ -125,3 +125,59 @@ def optimize(body: OptimizeRequest, template: SimulationRequest) -> tuple[Optimi
         f"costo total {n(best['totalCost'])} MM CLP."
     )
     return OptimizeResponse(evaluatedCount=len(rows), bestConfig=best["req"], paretoCandidates=cands, reasoning=reasoning), rows
+
+
+# ---------- Modo juez: el juez dice qué le importa y el optimizador elige entre las 192 combinaciones ----------
+OBJECTIVES = {
+    "taco": "Menos taco",
+    "plata": "Menos plata",
+    "obra": "Menos molestia durante la obra",
+}
+
+
+def table(template: SimulationRequest) -> list[dict]:
+    """Las 192 combinaciones evaluadas, serializables (para precalcular y para el control remoto)."""
+    from ..contract import dump
+
+    out = []
+    for r in (evaluate(c) for c in candidates(template)):
+        i = r["req"].intervention
+        out.append({
+            "label": _label(i, r["req"].construction),
+            "request": dump(r["req"]),
+            "access": bool(i.directAccessRamp),
+            "roadWorks": bool(i.directAccessRamp or i.decelerationLane),
+            "postDelayDeltaPct": r["postDelayDeltaPct"], "worksDelayDeltaPct": r["worksDelayDeltaPct"],
+            "moved": r["moved"], "paybackMonths": r["payback"], "capexMClp": r["capex"],
+            "totalCostMClp": r["totalCost"], "socialMClp": r["social"],
+        })
+    return out
+
+
+def _has_reinforcement(row: dict) -> bool:
+    c = row["request"]["construction"]
+    return bool(c.get("nightWorkOnly") or c.get("truckOffPeakShiftPct") or c.get("tempDetourActive") or c.get("tempSignalsActive"))
+
+
+def pick(rows: list[dict], objective: str = "taco", need_access: bool = False) -> dict:
+    """Elige la mejor combinación para el objetivo del juez. Nunca elige una que mueva el taco."""
+    pool = [r for r in rows if r["access"]] if need_access else rows
+    moved = [r for r in pool if r["moved"]]
+    # sin obra vial el plan de refuerzo no aplica: esas variantes son la misma solución, más cara
+    ok = [r for r in pool if not r["moved"] and r["postDelayDeltaPct"] < 0 and (r["roadWorks"] or not _has_reinforcement(r))]
+    keys = {
+        "taco": lambda r: (r["postDelayDeltaPct"], r["worksDelayDeltaPct"], r["totalCostMClp"]),
+        "plata": lambda r: (r["totalCostMClp"], r["postDelayDeltaPct"], r["worksDelayDeltaPct"]),
+        "obra": lambda r: (r["worksDelayDeltaPct"], r["postDelayDeltaPct"], r["totalCostMClp"]),
+    }
+    key = keys.get(objective, keys["taco"])
+    winner = min(ok, key=key) if ok else None
+    # contraste honesto: lo mejor del otro lado (con acceso si no se exigió, sin acceso si se exigió)
+    other = [r for r in rows if r["access"] != need_access and not r["moved"] and r["postDelayDeltaPct"] < 0
+             and (r["roadWorks"] or not _has_reinforcement(r))]
+    alt = min(other, key=key) if other else None
+    return {
+        "objective": objective, "objectiveLabel": OBJECTIVES.get(objective, OBJECTIVES["taco"]), "needAccess": need_access,
+        "evaluated": len(rows), "consideredCount": len(pool), "discardedMoved": len(moved), "feasibleCount": len(ok),
+        "winner": winner, "alternative": alt,
+    }

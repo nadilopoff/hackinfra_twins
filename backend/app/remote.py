@@ -14,12 +14,16 @@ import json
 import os
 import secrets
 import string
+import re
 import time
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import httpx
 
 from . import contract as C
+from .config import A
 from .presets import preset_request
 
 TTL_SEC = 6 * 3600
@@ -35,6 +39,19 @@ CHOICES: dict[str, dict[str, Any]] = {
     "mall25": {"label": "Mall abierto: +25% de demanda", "preset": "preset3_nudocero_refuerzo", "focus": "post_construction", "peakMultiplier": 1.25},
 }
 STEPS = {"A": "hoy", "B": "obra_con_plan", "C": "nudocero"}
+TABLE_FILE = Path(__file__).resolve().parents[1] / "data" / "cache" / "optimize_table.json"
+
+# Palabras del juez → objetivo/condiciones del optimizador (determinista; el LLM no decide esto)
+_KW = {
+    "plata": r"plata|barat|cost|presupuest|econ[oó]m|dinero|luca|inversi[oó]n",
+    "obra": r"obra|molest|vecin|durante|construcci[oó]n|faena|desv[ií]o",
+    "taco": r"taco|demora|fila|r[aá]pid|congesti[oó]n|tiempo|espera",
+}
+_ACCESS = r"acceso|rampa|salida directa|entrada directa|desde vespucio|patag[oó]nica"
+_NO_ACCESS = r"sin acceso|sin obra|no.{0,12}acceso|sin rampa"
+_MALL = r"mall|25 ?%|m[aá]s demanda|m[aá]s autos|crec"
+# solo es un "deseo" para el optimizador si expresa preferencia; un escenario concreto va al what-if
+_WISH = r"menos|m[aá]s barat|lo m[aá]s|prefier|importa|priori|quiero|optimi|mejor|conviene|ojal[aá]"
 
 
 def _redis() -> tuple[str, str] | None:
@@ -93,12 +110,68 @@ def _summary(res: C.CompareSimulationResponse, focus: str) -> dict:
         "paybackMonthsRaw": pb.paybackMonthsRaw,
         "paybackMonthsReinforced": pb.paybackMonthsReinforced,
         "monthlySavedHoursPost": pb.monthlySavedHoursPost,
+        "socialBenefitAnnualMClp": pb.socialBenefitAnnualMClp,
+        "capexMClp": pb.capexMClp,
+        "reinforcementCostMClp": pb.reinforcementCostMClp,
+        "busesPerHourCaletera": A().demand.busesPerHourCaleteraEb,
     }
+
+
+@lru_cache(maxsize=4)
+def _table(mult: float) -> list[dict]:
+    """Las 192 combinaciones ya evaluadas (precalculadas en optimize_table.json; si falta, se calculan)."""
+    if TABLE_FILE.exists():
+        data = json.loads(TABLE_FILE.read_text())
+        if str(mult) in data:
+            return data[str(mult)]
+    from .engine.optimize import table
+    req = preset_request("preset3_nudocero_refuerzo")
+    return table(req.model_copy(update={"demandProfile": req.demandProfile.model_copy(update={"peakMultiplier": mult})}))
+
+
+def parse_wish(text: str) -> dict | None:
+    """Traduce la idea del juez a objetivo + condiciones. None si no reconoce nada (se usa el what-if libre)."""
+    t = text.lower()
+    if not re.search(_WISH, t):
+        return None
+    # el primer tema que nombra es el que más le importa ("más el taco que la plata" → taco)
+    hits = sorted((m.start(), k) for k in ("plata", "obra", "taco") if (m := re.search(_KW[k], t)))
+    obj = hits[0][1] if hits else None
+    access = bool(re.search(_ACCESS, t)) and not re.search(_NO_ACCESS, t)
+    mall = bool(re.search(_MALL, t))
+    if obj is None and not access and not mall:
+        return None
+    return {"objective": obj or "taco", "needAccess": access, "mall": mall}
+
+
+def _fmt_row(r: dict | None) -> dict | None:
+    if not r:
+        return None
+    return {k: r[k] for k in ("label", "postDelayDeltaPct", "worksDelayDeltaPct", "totalCostMClp", "paybackMonths", "socialMClp", "access", "roadWorks")}
+
+
+def optimize_for(st: dict, objective: str, need_access: bool, mall: bool, compare_fn) -> None:
+    from .engine.optimize import pick
+    mult = 1.25 if mall else 1.0
+    res = pick(_table(mult), objective, need_access)
+    w = res["winner"]
+    if w is None:
+        st.update({"optimizer": {**{k: v for k, v in res.items() if k not in ("winner", "alternative")}, "mall": mall,
+                                 "winner": None, "alternative": _fmt_row(res["alternative"])}, "seq": st.get("seq", 0) + 1})
+        return
+    req = C.SimulationRequest.model_validate(w["request"])
+    _apply(st, "optimizer", compare_fn, req=req, focus="post_construction")
+    st.update({
+        "label": "Optimizador: " + res["objectiveLabel"].lower(),
+        "stage": "ingenieria",
+        "optimizer": {**{k: v for k, v in res.items() if k not in ("winner", "alternative")}, "mall": mall,
+                      "winner": _fmt_row(w), "alternative": _fmt_row(res["alternative"])},
+    })
 
 
 def create(compare_fn) -> dict:
     sid = "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
-    st = {"sessionId": sid, "createdAt": time.time(), "seq": 0, "step": "A", "choice": "hoy", "source": "preset"}
+    st = {"sessionId": sid, "createdAt": time.time(), "seq": 0, "step": "A", "stage": "hoy", "choice": "hoy", "source": "preset"}
     _apply(st, "hoy", compare_fn)
     _put(sid, st)
     return st
@@ -132,6 +205,19 @@ def act(sid: str, action: dict, compare_fn, what_if_fn=None) -> dict | None:
         _apply(st, STEPS[action["step"]], compare_fn)
     elif kind == "choose" and action.get("choice") in CHOICES:
         _apply(st, action["choice"], compare_fn)
+    elif kind == "optimize":
+        optimize_for(st, action.get("objective", "taco"), bool(action.get("needAccess")), bool(action.get("mall")), compare_fn)
+    elif kind == "stage" and action.get("stage") in ("hoy", "ingenieria", "social"):
+        if action["stage"] == "hoy":
+            st.pop("optimizer", None)
+            st.pop("question", None)
+            _apply(st, "hoy", compare_fn)
+        st["stage"] = action["stage"]
+        st["seq"] = st.get("seq", 0) + 1
+    elif kind == "ask" and (action.get("text") or "").strip() and parse_wish(action["text"]):
+        w = parse_wish(action["text"][:300])
+        optimize_for(st, w["objective"], w["needAccess"], w["mall"], compare_fn)
+        st.update({"question": action["text"][:300], "source": "optimizer"})
     elif kind == "ask" and what_if_fn and (action.get("text") or "").strip():
         req, explanation, src = what_if_fn(action["text"][:300])
         _apply(st, "custom", compare_fn, req=req, focus="post_construction")
