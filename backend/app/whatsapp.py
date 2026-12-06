@@ -110,7 +110,7 @@ def _thousands(text: str) -> str:
 
 def compose(st: dict) -> str:
     sid, s, opt = st["sessionId"], st.get("summary") or {}, st.get("optimizer")
-    L = [f"*nud0 · Nudo Vespucio Norte / El Cortijo* (sesión {sid})", ""]
+    L = [f"*nud0 · gemelo digital para nudos con congestión*", f"Caso piloto: Vespucio Norte / El Cortijo (sesión {sid})", ""]
     if opt and opt.get("winner"):
         w = opt["winner"]
         cond = [c for c, on in (("con acceso directo", opt.get("needAccess")), ("con el mall abierto (+25 %)", opt.get("mall"))) if on]
@@ -146,7 +146,8 @@ def compose(st: dict) -> str:
     return "\n".join(L)
 
 
-HELP = ("Hola, soy *nud0*, el gemelo digital del nudo Vespucio Norte / El Cortijo.\n\n"
+HELP = ("Hola, soy *nud0*: un gemelo digital que prueba obras viales antes de construirlas, en cualquier nudo con "
+        "congestión. Nuestro caso piloto es Vespucio Norte / El Cortijo.\n\n"
         "Escríbeme *nud0* y el código de 6 letras que aparece junto al QR de la pantalla (por ejemplo: nud0 ABC123) "
         f"y te mando la decisión con sus cifras.\n\nVer el gemelo: {SITE}")
 
