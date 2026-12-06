@@ -457,6 +457,109 @@ export function PorQueNoBasta() {
   );
 }
 
+/* ─────────────────────────── CÓMO SE SOSTIENE (hipótesis) ─────────────────────────── */
+/* Hipótesis de modelo de negocio, NO validada. Sin precios ni tamaño de mercado inventados. */
+
+const PAYERS: { who: string; examples: string; offer: string; why: string; refs: Ref[]; tone: "indigo" | "green" | "ink" }[] = [
+  {
+    who: "Desarrolladores",
+    examples: "Malls, logística, inmobiliarias. Ej.: Patagónica en El Cortijo",
+    offer: "Ficha nud0 por nudo, antes de encargar el IMIV",
+    why: "Llegar al IMIV con la mitigación correcta. Hoy: IMIV Intermedio de 45 a 60 días de consultora, más hasta 60 días de revisión. En Vitacura el IMIV de Cenco se invalidó; Walmart tardó unos 5 años del oficio al decreto.",
+    refs: [
+      { label: "bimodal.cl", href: "https://bimodal.cl/servicios/imiv/" },
+      { label: "DS 30 art. 4.3.1 · bcn.cl", href: BCN("1131679") },
+      { label: "DS 133 · bcn.cl", href: BCN("1146557") },
+    ],
+    tone: "indigo",
+  },
+  {
+    who: "Concesionarias",
+    examples: "Ej.: Vespucio Norte, concesión hasta 2033",
+    offer: "Suscripción para evaluar obras y desvíos y monitorear el nivel de servicio",
+    why: "Cada obra en la faja cierra pistas, y el MOP ya cobra tarifa de saturación donde el tramo se congestiona (P10, de 8 a 9). Proteger el nivel de servicio es su negocio.",
+    refs: [{ label: "Díptico VNE 2026-08 · MOP", href: "https://concesiones.mop.gob.cl/uploads/sites/4/2026/10/Diptico_VNE_2026_08.pdf" }],
+    tone: "indigo",
+  },
+  {
+    who: "Consultoras de tránsito",
+    examples: "Las que elaboran IMIV y estudios de tránsito",
+    offer: "Licencia de la herramienta: primera respuesta antes de la microsimulación",
+    why: "Descartar en minutos las alternativas que mueven el taco y llevar a Aimsun o Vissim solo las que sirven. Referencia: Aimsun Next cuesta €2.000 a €7.500 por puesto al año.",
+    refs: [{ label: "aimsun.com", href: "https://www.aimsun.com/aimsun-next-editions-prices/" }],
+    tone: "indigo",
+  },
+  {
+    who: "Municipios y MOP",
+    examples: "SEREMITT, DOM, Tránsito municipal, UOCT, DGC-MOP",
+    offer: "Acceso gratuito o de bajo costo para revisar IMIV",
+    why: "No es ingreso: es adopción. Si el revisor usa la misma herramienta, el titular tiene un motivo más para llegar con la ficha, y los datos de cada revisión mejoran el gemelo.",
+    refs: [{ label: "DS 30 MTT · bcn.cl", href: BCN("1131679") }],
+    tone: "green",
+  },
+];
+
+export function ComoSeSostiene() {
+  return (
+    <Slide id="negocio">
+      <Eyebrow>Cómo se sostiene</Eyebrow>
+      <Title>
+        Lo paga quien hoy <span className="text-indigoBrand-light">arriesga el error.</span>
+      </Title>
+      <Body>
+        Hipótesis de modelo de negocio, todavía no validada con clientes: por nudo o por suscripción, según quién decide.
+      </Body>
+      <div className="mt-10 grid gap-3 sm:grid-cols-2">
+        {PAYERS.map((p, i) => (
+          <BlurFade key={p.who} delay={0.05 * i} className="h-full">
+            <SpotlightCard
+              className={cn(
+                "h-full p-5",
+                p.tone === "green" ? "border-[color-mix(in_srgb,var(--green)_40%,transparent)]" : "border-[color-mix(in_srgb,var(--indigo)_35%,transparent)]",
+              )}
+            >
+              <div className="flex h-full flex-col">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">{p.examples}</p>
+                <h3 className="mt-2 text-lg font-semibold tracking-[-0.015em] text-ink">{p.who}</h3>
+                <p className="mt-3 text-sm leading-snug text-ink">
+                  <span
+                    className={cn(
+                      "font-mono text-[10px] uppercase tracking-[0.16em]",
+                      p.tone === "green" ? "text-greenSignal" : "text-indigoBrand-light",
+                    )}
+                  >
+                    Qué compra ·{" "}
+                  </span>
+                  {p.offer}
+                </p>
+                <p className="mt-2 text-sm leading-snug text-ink-body">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-amberSignal">Por qué · </span>
+                  {p.why}
+                </p>
+                <div className="mt-auto">
+                  <Refs refs={p.refs} />
+                </div>
+              </div>
+            </SpotlightCard>
+          </BlurFade>
+        ))}
+      </div>
+      <BlurFade delay={0.3} className="mt-6">
+        <div className="grid gap-4 rounded-2xl border border-[color-mix(in_srgb,var(--indigo)_45%,transparent)] bg-[color-mix(in_srgb,var(--side-lane)_70%,transparent)] p-5 sm:p-6 md:grid-cols-[1fr_auto] md:items-center md:gap-8">
+          <p className="text-base leading-relaxed text-ink sm:text-lg">
+            «Lo paga quien hoy arriesga el error: el desarrollador que debe mitigar y la concesionaria que protege su nivel de servicio.»
+          </p>
+          <div className="rounded-xl border border-dashed border-hairline-strong px-4 py-3">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">Precio</p>
+            <p className="mt-1 text-sm leading-snug text-ink-body">A validar con el primer cliente (Patagónica)</p>
+          </div>
+        </div>
+      </BlurFade>
+      <Source>Hipótesis del equipo, no validada · Plazos y casos: DS 30 MTT, DS 133 MOP (bcn.cl), consultoras IMIV, prensa · Precio de referencia: aimsun.com</Source>
+    </Slide>
+  );
+}
+
 /* ─────────────────────────── CÓMO FUNCIONA POR DENTRO ─────────────────────────── */
 
 const PIPELINE: { title: string; detail: string; tone: "ink" | "indigo" | "vermilion" | "green" }[] = [
