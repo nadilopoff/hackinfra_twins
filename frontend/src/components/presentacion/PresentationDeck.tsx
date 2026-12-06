@@ -1,0 +1,846 @@
+"use client";
+
+import { motion } from "motion/react";
+import { useHydratedReducedMotion } from "./useHydratedReducedMotion";
+import { ArrowDown, Check, Moon, Truck, TrafficCone, Waypoints } from "lucide-react";
+import { AmbientBackground } from "@/components/presentacion/AmbientBackground";
+import { LogoSwarm } from "@/components/presentacion/LogoSwarm";
+import { GraciasMosaic } from "@/components/presentacion/GraciasMosaic";
+import { SmoothScroll } from "./SmoothScroll";
+import { PresentationChrome, type SlideMeta } from "./PresentationChrome";
+import { BlurFade } from "./ui/BlurFade";
+import { ScrollWordReveal } from "./ui/ScrollWordReveal";
+import { ScrollSteps } from "./ui/ScrollSteps";
+import { Timeline } from "./ui/Timeline";
+import { LogoMarquee } from "./ui/LogoMarquee";
+import { SpotlightCard } from "./ui/SpotlightCard";
+import { KnotDiagram } from "./KnotDiagram";
+import { Body, CarQueue, Chip, CompareBars, Eyebrow, N, Slide, Source, StatCard, Title } from "./primitives";
+import { cn } from "./cn";
+
+const TEAM = "Nahum Díaz · Matías Ugarte · Sebastián Vargas";
+
+const SLIDES: SlideMeta[] = [
+  { id: "portada", label: "Portada" },
+  { id: "problema", label: "El problema" },
+  { id: "piloto", label: "Caso piloto" },
+  { id: "trampa", label: "La trampa" },
+  { id: "obra", label: "La obra" },
+  { id: "terminado", label: "Obra terminada" },
+  { id: "gemelo", label: "El gemelo" },
+  { id: "secuencia", label: "La secuencia" },
+  { id: "gente", label: "Para la gente" },
+  { id: "costos", label: "Costos" },
+  { id: "nudos", label: "Cualquier nudo" },
+  { id: "mesa", label: "En la mesa" },
+  { id: "gracias", label: "Gracias" },
+];
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+const SERIF = { fontFamily: "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif" };
+
+export function PresentationDeck() {
+  return (
+    <div className="relative min-h-screen overflow-x-clip bg-canvas text-ink">
+      <SmoothScroll />
+      <AmbientBackground />
+      <PresentationChrome slides={SLIDES} />
+      <main className="relative z-10">
+        <Portada />
+        <Problema />
+        <Piloto />
+        <Trampa />
+        <Obra />
+        <Terminado />
+        <Gemelo />
+        <Secuencia />
+        <Gente />
+        <Costos />
+        <Nudos />
+        <Mesa />
+        <Gracias />
+      </main>
+    </div>
+  );
+}
+
+/* 01 · PORTADA */
+function Portada() {
+  const reduce = useHydratedReducedMotion();
+  return (
+    <section id="portada" data-slide className="relative flex min-h-screen items-center overflow-hidden pb-20 pt-24">
+      <div className="mx-auto grid w-full max-w-[1440px] items-center gap-6 px-4 sm:px-8 md:pr-20 lg:grid-cols-[1.08fr_1fr] lg:gap-4 xl:px-16">
+        <div className="order-2 lg:order-1">
+          <BlurFade delay={0.1} yOffset={8}>
+            <p className="font-mono text-[11px] uppercase tracking-[0.42em] text-indigoBrand-light sm:text-sm">Gemelo digital de tránsito</p>
+          </BlurFade>
+          <BlurFade delay={0.25} yOffset={22} blur="14px" duration={1}>
+            <h1 className="mt-4 select-none font-sans text-[clamp(5.5rem,17vw,14.5rem)] font-extrabold leading-[0.86] tracking-[-0.075em] text-ink">
+              nud<span className="text-indigoBrand-light">0</span>
+            </h1>
+          </BlurFade>
+          <BlurFade delay={0.45}>
+            <p className="mt-6 text-balance text-[clamp(1.45rem,2.9vw,2.6rem)] leading-[1.15] tracking-[-0.02em] text-ink">
+              No elijas una obra,{" "}
+              <em className="italic text-indigoBrand-light" style={SERIF}>
+                elige una secuencia.
+              </em>
+            </p>
+          </BlurFade>
+          <BlurFade delay={0.58}>
+            <p className="mt-5 max-w-xl text-pretty text-[clamp(0.98rem,1.25vw,1.12rem)] leading-relaxed text-ink-body">
+              Un gemelo digital que dice qué intervención conviene en cualquier nudo con congestión, cuánto cuesta mientras se construye
+              y cuándo empieza a rendir. <span className="text-ink">Caso piloto: El Cortijo, Conchalí.</span>
+            </p>
+          </BlurFade>
+          <BlurFade delay={0.72} yOffset={6}>
+            <p className="mt-9 font-mono text-[10px] uppercase tracking-[0.32em] text-ink-muted sm:text-xs">
+              Hack Infra Futuro 2026 · Track 02 · Patagónica
+            </p>
+          </BlurFade>
+          <BlurFade delay={0.82} yOffset={6}>
+            <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.32em] text-ink-body sm:text-xs">
+              {TEAM}
+            </p>
+          </BlurFade>
+        </div>
+        <div className="order-1 mx-auto w-[min(78vw,42vh,560px)] lg:order-2 lg:w-[min(44vw,72vh,640px)]">
+          <motion.div
+            initial={{ opacity: 0, scale: reduce ? 1 : 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.4, ease: EASE }}
+          >
+            <LogoSwarm />
+          </motion.div>
+        </div>
+      </div>
+      <motion.div
+        aria-hidden="true"
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-ink-muted sm:flex"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.6, duration: 0.8 }}
+      >
+        <motion.span animate={reduce ? undefined : { y: [0, 5, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}>
+          <ArrowDown className="h-3.5 w-3.5" />
+        </motion.span>
+        Desliza o usa ↓ para avanzar
+      </motion.div>
+    </section>
+  );
+}
+
+/* 02 · EL PROBLEMA */
+function Problema() {
+  return (
+    <ScrollWordReveal
+      id="problema"
+      kicker="El problema"
+      header={
+        <BlurFade>
+          <h2 className="mb-8 max-w-3xl text-[clamp(1.1rem,1.8vw,1.5rem)] font-medium tracking-[-0.01em] text-ink-body">
+            Santiago pierde horas en cada nudo.
+          </h2>
+        </BlurFade>
+      }
+      text="Cada acceso nuevo o mitigación promete aliviar el taco. La pregunta del reto es otra: ¿alivia el nudo o traslada la fila?"
+      highlight={{ taco: "text-vermilion", alivia: "text-indigoBrand-light", nudo: "text-indigoBrand-light", traslada: "text-vermilion", fila: "text-vermilion" }}
+      footer={
+        <>
+          <div className="mt-10 grid max-w-3xl gap-4 sm:grid-cols-2">
+            <StatCard value={<N v={52.4} d={1} />} unit="%" label="nivel de congestión de Santiago en 2025" tone="vermilion" />
+            <StatCard value={<N v={125} />} unit="h" label="perdidas en hora punta por conductor en 2025" tone="vermilion" delay={0.1} />
+          </div>
+          <Source>Fuente: TomTom Traffic Index 2025</Source>
+        </>
+      }
+    />
+  );
+}
+
+/* 03 · CASO PILOTO */
+function Piloto() {
+  return (
+    <Slide id="piloto">
+      <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div>
+          <Eyebrow>Caso piloto · El Cortijo, Conchalí</Eyebrow>
+          <Title>Hoy la fila se come la caletera.</Title>
+          <Body>
+            Vespucio Norte con El Cortijo, en hora punta. La fila para entrar al predio ocupa la caletera y frena a toda la red.
+          </Body>
+          <BlurFade delay={0.25} className="mt-10">
+            <div className="rounded-2xl border border-hairline-mid bg-[color-mix(in_srgb,var(--diagram-bg)_80%,transparent)] p-5">
+              <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">
+                <span>Caletera Vespucio Norte</span>
+                <span className="text-vermilion">fila 1,1 km</span>
+              </div>
+              <CarQueue count={42} />
+              <div className="mt-3 h-px w-full bg-hairline-mid" />
+              <div className="mt-2 flex justify-between font-mono text-[10px] text-ink-muted">
+                <span>acceso al predio</span>
+                <span>← la fila crece hacia atrás</span>
+              </div>
+            </div>
+          </BlurFade>
+        </div>
+        <div className="grid content-center gap-4">
+          <StatCard value={<N v={1.1} d={1} />} unit="km" label="fila en la caletera" tone="vermilion" big />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            <StatCard
+              value={
+                <>
+                  <N v={3} />
+                  <span className="text-[0.55em] text-ink-muted"> min </span>
+                  <N v={53} />
+                  <span className="text-[0.55em] text-ink-muted"> s</span>
+                </>
+              }
+              label="demora por auto, solo en la caletera"
+              tone="vermilion"
+              delay={0.1}
+            />
+            <StatCard value={<N v={49} />} unit="s" label="demora media de la red por vehículo" delay={0.2} />
+          </div>
+        </div>
+      </div>
+      <Source>Fuente: gemelo nud0, demanda de punta (preset 3, semilla 42)</Source>
+    </Slide>
+  );
+}
+
+/* 04 · LA TRAMPA */
+function Trampa() {
+  return (
+    <Slide id="trampa">
+      <Eyebrow>La trampa</Eyebrow>
+      <Title>
+        La respuesta obvia <span className="text-vermilion">muda el taco</span> a la autopista.
+      </Title>
+      <Body>
+        Un acceso directo sin pista de desaceleración libera la caletera, pero el frenazo pasa a la troncal. Es justo lo que el reto pide
+        evitar.
+      </Body>
+      <div className="mt-12 grid items-center gap-10 lg:grid-cols-[1fr_1.2fr]">
+        <BlurFade delay={0.2}>
+          <div className="flex flex-wrap items-baseline gap-x-4 font-mono tabular-nums">
+            <span className="text-[clamp(3rem,8vw,6.5rem)] font-semibold leading-none tracking-[-0.05em] text-ink-muted">
+              <N v={25} />
+            </span>
+            <span className="text-[clamp(2rem,5vw,4rem)] text-ink-muted">→</span>
+            <span className="text-[clamp(3rem,8vw,6.5rem)] font-semibold leading-none tracking-[-0.05em] text-vermilion">
+              <N v={290} delay={0.4} />
+            </span>
+            <span className="text-base text-ink-muted">s por vehículo</span>
+          </div>
+          <p className="mt-3 text-sm text-ink-body">demora en la troncal de Vespucio, acceso sin pista de desaceleración</p>
+        </BlurFade>
+        <BlurFade delay={0.3}>
+          <div className="rounded-2xl border border-hairline-mid bg-[color-mix(in_srgb,var(--side-lane)_70%,transparent)] p-6">
+            <CompareBars
+              max={290}
+              rows={[
+                { label: "Troncal de Vespucio hoy", value: 25, display: "25 s", tone: "indigo" },
+                { label: "Con acceso directo sin pista de desaceleración", value: 290, display: "290 s", tone: "vermilion" },
+              ]}
+            />
+            <p className="mt-6 border-t border-hairline pt-4 text-sm text-ink-body">
+              La caletera se vacía, pero <span className="text-vermilion">el taco se muda a la autopista</span>.
+            </p>
+          </div>
+        </BlurFade>
+      </div>
+      <Source>Fuente: gemelo nud0, preset 1 (misma demanda)</Source>
+    </Slide>
+  );
+}
+
+/* 05 · LA OBRA TAMBIÉN CUESTA */
+function Obra() {
+  const plan = [
+    { icon: Moon, text: "Faena pesada nocturna" },
+    { icon: Truck, text: "35% de los camiones fuera de punta" },
+    { icon: Waypoints, text: "Desvío temporal" },
+    { icon: TrafficCone, text: "Semáforos de contingencia" },
+  ];
+  return (
+    <Slide id="obra">
+      <Eyebrow>Mientras se construye</Eyebrow>
+      <Title>La obra también le cuesta a la gente.</Title>
+      <Body>
+        Una obra de día y sin plan cierra pistas en punta. El Plan de Refuerzo nud0 mueve la faena pesada a la noche, saca 35% de los
+        camiones de la punta y suma desvío temporal y semáforos de contingencia.
+      </Body>
+      <div className="mt-10 grid gap-4 md:grid-cols-2">
+        <BlurFade delay={0.15} className="h-full">
+          <SpotlightCard className="h-full border-[color-mix(in_srgb,var(--vermilion)_35%,transparent)] p-6" color="rgba(232,69,44,0.16)">
+            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-vermilion">Obra sin plan</p>
+            <p className="mt-4 font-mono text-[clamp(2.2rem,4.6vw,3.6rem)] font-semibold leading-none tracking-[-0.04em] text-vermilion tabular-nums">
+              <N v={481796} />
+            </p>
+            <p className="mt-2 text-sm text-ink-body">horas-persona perdidas en la obra</p>
+            <p className="mt-6 font-mono text-2xl text-ink tabular-nums">
+              <N v={33} /> <span className="text-sm text-ink-muted">meses</span>
+            </p>
+            <p className="mt-1 text-sm text-ink-body">para recuperar las horas perdidas</p>
+          </SpotlightCard>
+        </BlurFade>
+        <BlurFade delay={0.25} className="h-full">
+          <SpotlightCard className="h-full border-[color-mix(in_srgb,var(--indigo)_45%,transparent)] p-6">
+            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-indigoBrand-light">Con Plan de Refuerzo nud0</p>
+            <p className="mt-4 font-mono text-[clamp(2.2rem,4.6vw,3.6rem)] font-semibold leading-none tracking-[-0.04em] text-greenSignal tabular-nums">
+              <N v={12096} />
+            </p>
+            <p className="mt-2 text-sm text-ink-body">horas-persona perdidas en la obra</p>
+            <p className="mt-6 font-mono text-2xl text-ink tabular-nums">
+              &lt; 1 <span className="text-sm text-ink-muted">mes</span>
+            </p>
+            <p className="mt-1 text-sm text-ink-body">para recuperar las horas perdidas</p>
+          </SpotlightCard>
+        </BlurFade>
+      </div>
+      <BlurFade delay={0.3} className="mt-6">
+        <CompareBars
+          max={481796}
+          rows={[
+            { label: "Sin plan", value: 481796, display: "481.796 h-p", tone: "vermilion" },
+            { label: "Con Plan de Refuerzo", value: 12096, display: "12.096 h-p", tone: "green" },
+          ]}
+        />
+      </BlurFade>
+      <div className="mt-8 flex flex-wrap gap-2">
+        {plan.map((p, i) => (
+          <BlurFade key={p.text} delay={0.35 + i * 0.07} as="span">
+            <span className="inline-flex items-center gap-2 rounded-full border border-hairline-mid bg-[color-mix(in_srgb,var(--side-lane)_70%,transparent)] px-3 py-1.5 text-xs text-ink-body sm:text-sm">
+              <p.icon className="h-3.5 w-3.5 text-indigoBrand-light" />
+              {p.text}
+            </span>
+          </BlurFade>
+        ))}
+      </div>
+      <Source>Fuente: gemelo nud0, cuatro fases con la misma demanda (preset 3, semilla 42) · horas-persona = vehículos × ocupación</Source>
+    </Slide>
+  );
+}
+
+/* 06 · NUD0 TERMINADO */
+function Terminado() {
+  const parts = ["Acceso", "Pista de desaceleración", "Bahía de camiones", "Semáforos adaptativos"];
+  return (
+    <Slide id="terminado">
+      <div className="grid items-center gap-12 lg:grid-cols-[1fr_1fr]">
+        <div>
+          <Eyebrow>Obra terminada</Eyebrow>
+          <Title>
+            Menos demora, <span className="text-indigoBrand-light">sin mover el taco.</span>
+          </Title>
+          <Body>
+            Acceso, pista de desaceleración, bahía de camiones y semáforos adaptativos. Con la misma demanda, la demora de la red baja a menos de
+            la mitad sin trasladar el taco a otra calle.
+          </Body>
+          <div className="mt-8 flex flex-wrap gap-2">
+            {parts.map((p, i) => (
+              <BlurFade key={p} delay={0.25 + i * 0.07} as="span">
+                <Chip tone="indigo">{p}</Chip>
+              </BlurFade>
+            ))}
+          </div>
+        </div>
+        <div>
+          <BlurFade delay={0.2}>
+            <div className="flex flex-wrap items-baseline gap-x-4 font-mono tabular-nums">
+              <span className="text-[clamp(3.5rem,9vw,7.5rem)] font-semibold leading-none tracking-[-0.05em] text-ink-muted">
+                <N v={49} />
+              </span>
+              <span className="text-[clamp(2rem,5vw,4rem)] text-ink-muted">→</span>
+              <span className="text-[clamp(3.5rem,9vw,7.5rem)] font-semibold leading-none tracking-[-0.05em] text-greenSignal">
+                <N v={20} delay={0.3} />
+              </span>
+              <span className="text-base text-ink-muted">s</span>
+            </div>
+            <p className="mt-3 text-sm text-ink-body">demora media de la red por vehículo, misma demanda</p>
+          </BlurFade>
+          <BlurFade delay={0.3} className="mt-8">
+            <CompareBars
+              max={49}
+              rows={[
+                { label: "Hoy", value: 49, display: "49 s", tone: "vermilion" },
+                { label: "Con nud0 terminado", value: 20, display: "20 s", tone: "green" },
+              ]}
+            />
+          </BlurFade>
+          <BlurFade delay={0.4} className="mt-8">
+            <div className="flex items-start gap-3 rounded-2xl border border-[color-mix(in_srgb,var(--green)_40%,transparent)] bg-[color-mix(in_srgb,var(--side-lane)_70%,transparent)] p-4">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--green)_20%,transparent)] text-greenSignal">
+                <Check className="h-4 w-4" />
+              </span>
+              <p className="text-sm text-ink-body">
+                <span className="font-semibold text-ink">Sin taco trasladado a otra calle.</span> Lo confirma la auditoría anti-spillback
+                arco por arco.
+              </p>
+            </div>
+          </BlurFade>
+        </div>
+      </div>
+      <Source>Fuente: gemelo nud0, misma demanda (preset 3, semilla 42)</Source>
+    </Slide>
+  );
+}
+
+/* 07 · EL GEMELO */
+function Gemelo() {
+  return (
+    <section id="gemelo" data-slide className="relative">
+      <Slide id="gemelo-intro" className="min-h-[90vh]">
+        <Eyebrow>Cómo funciona</Eyebrow>
+        <Title>Un modelo de tránsito, no una opinión.</Title>
+        <Body>
+          Motor de transmisión celular (CTM) propio sobre la red de OpenStreetMap. Cuatro fases con la misma demanda (hoy, obra sin plan,
+          obra con refuerzo y obra terminada), y cada combinación pasa por una auditoría anti-spillback.
+        </Body>
+        <div className="mt-10 grid gap-4 sm:grid-cols-3">
+          <StatCard value={<N v={192} />} unit="combinaciones" label="evaluadas con la misma demanda" tone="indigo" />
+          <StatCard value={<N v={96} />} unit="descartadas" label="porque mueven el taco a otra calle" tone="vermilion" delay={0.1} />
+          <StatCard
+            value={<N v={5} />}
+            unit="semillas"
+            label="veredicto estable · además se probaron 5 niveles de demanda (con +10% el acceso empieza a cargar la troncal)"
+            tone="green"
+            delay={0.2}
+          />
+        </div>
+        <Source>Fuente: optimizador nud0 (192 combinaciones) · análisis de sensibilidad (5 semillas, 5 niveles de demanda)</Source>
+      </Slide>
+      <ScrollSteps
+        header={
+          <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.3em] text-ink-muted">Cuatro fases · la misma demanda</p>
+        }
+        items={[
+          {
+            title: "Hoy",
+            description: "La red actual en hora punta, con la fila de la caletera tal como la estima el gemelo.",
+            visual: (a: boolean) => <KnotDiagram state="hoy" active={a} />,
+          },
+          {
+            title: "Obra sin plan",
+            description: "Faena de día que cierra pistas en punta. La demora sube mientras se construye.",
+            visual: (a: boolean) => <KnotDiagram state="obra" active={a} />,
+          },
+          {
+            title: "Obra con refuerzo",
+            description: "Faena pesada de noche, camiones fuera de punta, desvío temporal y semáforos de contingencia.",
+            visual: (a: boolean) => <KnotDiagram state="refuerzo" active={a} />,
+          },
+          {
+            title: "Obra terminada",
+            description: "Acceso, pista, bahía y semáforos operando. La auditoría revisa que el taco no se traslade a otra calle.",
+            visual: (a: boolean) => <KnotDiagram state="terminada" active={a} />,
+          },
+        ]}
+      />
+    </section>
+  );
+}
+
+/* 08 · ELIGE UNA SECUENCIA */
+function Secuencia() {
+  return (
+    <section id="secuencia" data-slide className="relative py-24 sm:py-28">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-8 md:pr-20">
+        <Eyebrow>Elige una secuencia</Eyebrow>
+        <Title>
+          Bahía primero, <span className="text-indigoBrand-light">acceso después.</span>
+        </Title>
+        <Body>
+          Sin condiciones, gana la bahía de camiones sola: saca la fila de la caletera sin cerrar una pista. Si se exige el acceso directo,
+          ahorrarse el refuerzo sale caro.
+        </Body>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard
+            value={
+              <>
+                −<N v={69} />
+              </>
+            }
+            unit="%"
+            label="demora de la red con la bahía de camiones sola, sin obra vial"
+            tone="green"
+          />
+          <StatCard
+            value={
+              <>
+                ~<N v={260} />
+              </>
+            }
+            unit="MM CLP"
+            label="costo estimado de la bahía"
+            delay={0.08}
+          />
+          <StatCard
+            value={
+              <>
+                +<N v={18} />
+              </>
+            }
+            unit="%"
+            label="demora en obra · «menos molestia»: acceso + pista + bahía con refuerzo (−60% red)"
+            tone="amber"
+            delay={0.16}
+          />
+          <StatCard
+            value={
+              <>
+                +<N v={271} />
+              </>
+            }
+            unit="%"
+            label="demora en obra · «menos plata»: el mismo paquete sin refuerzo"
+            tone="vermilion"
+            delay={0.24}
+          />
+        </div>
+      </div>
+
+      <div className="mx-auto mt-6 w-full max-w-6xl px-4 sm:px-8 md:pr-20">
+        <Timeline
+          data={[
+            {
+              title: "Hoy",
+              tone: "vermilion",
+              content: (
+                <TimelineCard>
+                  La fila de 1,1 km ocupa la caletera. Cualquier obra que cierre pistas en punta la empeora antes de mejorarla.
+                </TimelineCard>
+              ),
+            },
+            {
+              title: "Primero",
+              tone: "indigo",
+              content: (
+                <TimelineCard title="Bahía de camiones">
+                  Saca la fila de la caletera sin cerrar una pista: −69% de demora en la red, sin obra vial, por ~260 MM CLP.
+                </TimelineCard>
+              ),
+            },
+            {
+              title: "Mes 3",
+              tone: "green",
+              content: (
+                <TimelineCard title="Bahía primero ya rinde" accent>
+                  Primer mes con ahorro acumulado positivo de horas-persona.
+                </TimelineCard>
+              ),
+            },
+            {
+              title: "Después",
+              tone: "indigo",
+              content: (
+                <TimelineCard title="Acceso + pista, con refuerzo">
+                  Si se exige el acceso directo: con refuerzo la demora en obra sube 18% y la red baja 60%; sin refuerzo, la demora sube 271% mientras se construye.
+                </TimelineCard>
+              ),
+            },
+            {
+              title: "Mes 11",
+              tone: "vermilion",
+              content: (
+                <TimelineCard title="Todo junto, recién aquí">
+                  Hacer todo a la vez retrasa hasta el mes 11 el primer mes con ahorro acumulado positivo de horas-persona.
+                </TimelineCard>
+              ),
+            },
+          ]}
+        />
+        <Source className="mt-2">
+          Fuente: optimizador nud0 (192 combinaciones, misma demanda) · secuencia mensual del gemelo · costos en docs/COSTOS_REFERENCIA.md ·
+          ahorro en horas-persona, no en plata
+        </Source>
+      </div>
+    </section>
+  );
+}
+
+function TimelineCard({ title, children, accent }: { title?: string; children: React.ReactNode; accent?: boolean }) {
+  return (
+    <div
+      className={cn(
+        "max-w-xl rounded-2xl border bg-[color-mix(in_srgb,var(--side-lane)_70%,transparent)] p-5",
+        accent ? "border-[color-mix(in_srgb,var(--green)_40%,transparent)]" : "border-hairline-mid",
+      )}
+    >
+      {title ? <p className={cn("mb-1.5 text-lg font-semibold tracking-[-0.01em]", accent ? "text-greenSignal" : "text-ink")}>{title}</p> : null}
+      <p className="text-sm leading-relaxed text-ink-body sm:text-base">{children}</p>
+    </div>
+  );
+}
+
+/* 09 · ¿Y PARA LA GENTE? */
+function Gente() {
+  return (
+    <Slide id="gente">
+      <Eyebrow>Solución social</Eyebrow>
+      <Title>¿Y para la gente?</Title>
+      <Body>
+        El ahorro se mide en horas de personas, no solo de vehículos. Y el problema crece: un mall proyectado en el frontis empeora todo si
+        no se decide ahora.
+      </Body>
+      <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <StatCard value={<N v={14600} />} unit="horas-persona/mes" label="ahorradas con nud0" tone="green" big className="md:col-span-1" />
+        <StatCard
+          value={
+            <>
+              ≈ <N v={797} />
+            </>
+          }
+          unit="MM CLP/año"
+          label="valor social del tiempo (no es caja) · precio social MDSF 2026: $3.338/h"
+          tone="indigo"
+          delay={0.1}
+        />
+        <StatCard value={<N v={20} />} unit="buses/h" label="en punta frente a El Cortijo, atrapados en la fila (paradero PB503)" delay={0.2} />
+      </div>
+      <BlurFade delay={0.2} className="mt-6">
+        <div className="rounded-2xl border border-[color-mix(in_srgb,var(--vermilion)_30%,transparent)] bg-[color-mix(in_srgb,var(--side-lane)_70%,transparent)] p-6">
+          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-vermilion">Si llega el mall proyectado</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">supuesto +25% autos · sin IMIV público</p>
+          </div>
+          <div className="grid gap-8 md:grid-cols-2">
+            <CompareBars
+              max={265}
+              rows={[
+                { label: "Demora de la red hoy", value: 49, display: "49 s", tone: "indigo" },
+                { label: "Demora de la red con el mall", value: 265, display: "265 s", tone: "vermilion" },
+              ]}
+            />
+            <CompareBars
+              max={2.9}
+              rows={[
+                { label: "Fila en la caletera hoy", value: 1.1, display: "1,1 km", tone: "indigo" },
+                { label: "Fila en la caletera con el mall", value: 2.9, display: "2,9 km", tone: "vermilion" },
+              ]}
+            />
+          </div>
+        </div>
+      </BlurFade>
+      <Source>Fuentes: gemelo nud0 · precio social del tiempo MDSF 2026 · Red Movilidad vía Croma (paradero PB503)</Source>
+    </Slide>
+  );
+}
+
+/* 10 · COSTOS CON FUENTE */
+const COSTS: { label: string; min: number; max: number; display: string; source: string; approx?: boolean }[] = [
+  { label: "Acceso directo", min: 738, max: 1850, display: "738–1.850", source: "MOP terceras pistas 2024 + estimación del equipo" },
+  { label: "Pista de desaceleración", min: 200, max: 420, display: "200–420", source: "Mercado Público, Pirque 2026" },
+  { label: "Semáforos, 2 intersecciones", min: 124, max: 255, display: "124–255", source: "4 licitaciones Mercado Público 2024–2026" },
+  { label: "Bahía de camiones (estimación)", min: 260, max: 260, display: "~260", source: "SERVIU 2025 / MOP", approx: true },
+];
+const SCALE = 2000;
+
+function Costos() {
+  const reduce = useHydratedReducedMotion();
+  return (
+    <Slide id="costos">
+      <Eyebrow>Costos</Eyebrow>
+      <Title>Rangos con fuente, no un presupuesto.</Title>
+      <Body>Obras parecidas, públicas y con link, buscadas con Croma. Por validar con Patagónica.</Body>
+      <BlurFade delay={0.2} className="mt-10">
+        <div className="rounded-2xl border border-hairline-mid bg-[color-mix(in_srgb,var(--side-lane)_70%,transparent)] p-5 sm:p-7">
+          <div className="space-y-6">
+            {COSTS.map((c, i) => (
+              <div key={c.label} className="grid gap-2 md:grid-cols-[minmax(0,15rem)_1fr_auto] md:items-center md:gap-6">
+                <div>
+                  <p className="text-sm font-medium text-ink">{c.label}</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">{c.source}</p>
+                </div>
+                <div className="relative h-3 rounded-full bg-hairline">
+                  <motion.div
+                    className={cn("absolute top-0 h-full rounded-full", c.approx ? "bg-indigoBrand-light" : "bg-indigoBrand")}
+                    style={{
+                      left: `${(c.min / SCALE) * 100}%`,
+                      width: c.approx ? "12px" : `${((c.max - c.min) / SCALE) * 100}%`,
+                      marginLeft: c.approx ? "-6px" : undefined,
+                      transformOrigin: "left",
+                    }}
+                    initial={{ scaleX: reduce ? 1 : 0, opacity: reduce ? 1 : 0 }}
+                    whileInView={{ scaleX: 1, opacity: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 1.1, delay: 0.25 + i * 0.12, ease: EASE }}
+                  />
+                </div>
+                <p className="font-mono text-sm tabular-nums text-ink md:min-w-[9rem] md:text-right">
+                  {c.display} <span className="text-ink-muted">MM CLP</span>
+                </p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 hidden grid-cols-[minmax(0,15rem)_1fr_auto] gap-6 md:grid">
+            <span />
+            <div className="flex justify-between font-mono text-[10px] text-ink-muted">
+              {[0, 500, 1000, 1500, 2000].map((t) => (
+                <span key={t}>{new Intl.NumberFormat("es-CL").format(t)}</span>
+              ))}
+            </div>
+            <span className="min-w-[9rem]" />
+          </div>
+          <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-hairline pt-5">
+            <span className="font-mono text-xl tabular-nums text-amberSignal">+10% a +25%</span>
+            <span className="text-sm text-ink-body">sobrecosto sobre la parte de la obra hecha de noche</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">Illinois DOT; sin recargo legal en Chile</span>
+          </div>
+        </div>
+      </BlurFade>
+      <Source>Fuentes: Mercado Público · MOP · SERVIU · Ley Chile, vía Croma · docs/COSTOS_REFERENCIA.md</Source>
+    </Slide>
+  );
+}
+
+/* 11 · CUALQUIER NUDO */
+const NUDOS: { name: string; place: string; text: string; featured?: boolean }[] = [
+  { name: "Mallplaza Trébol", place: "Talcahuano", text: "Acceso nuevo desde la caletera. ¿Alivia la entrada al mall o traslada la fila a la autopista?" },
+  { name: "Cruce Chicureo", place: "Colina", text: "La mitigación del mall sigue con congestión. ¿Movió el taco a la caletera?" },
+  { name: "Nudo Quilicura / Túnel Lo Ruiz", place: "Quilicura y Renca", text: "Obra MOP de US$ 450 millones con cortes totales mientras se construye." },
+  {
+    name: "Enlace Los Batros, Ruta 160",
+    place: "San Pedro de la Paz",
+    text: "El MOP postergó los ramales hasta que opere el Puente Industrial, para no cerrar pistas en la Ruta 160. Eso es elegir una secuencia.",
+    featured: true,
+  },
+  { name: "Cenco Malls Vitacura", place: "Vitacura", text: "IMIV invalidado; se le criticó modelar sin datos de calibración. nud0 deja cada supuesto a la vista." },
+  { name: "AVO II, Vespucio Oriente", place: "La Reina y Peñalolén", text: "Desvío de 58 meses. ¿Cuántas horas-persona cuesta cada fase?" },
+  { name: "Enea + conexión Ruta 78–68", place: "Pudahuel y Maipú", text: "¿Descarga Vespucio Norte o traslada camiones a los accesos?" },
+];
+
+function Nudos() {
+  return (
+    <Slide id="nudos">
+      <Eyebrow>Más allá del piloto</Eyebrow>
+      <Title>El Cortijo es solo el piloto.</Title>
+      <Body>El motor, las cuatro fases, el optimizador y la auditoría no dependen de El Cortijo. Cambian la red, los aforos y los costos.</Body>
+      <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-flow-dense lg:grid-cols-3">
+        {NUDOS.map((n, i) => (
+          <BlurFade key={n.name} delay={0.05 * i} className={cn("h-full", n.featured && "sm:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-span-3 lg:row-start-1")}>
+            <SpotlightCard
+              className={cn(
+                "h-full p-5",
+                n.featured && "border-[var(--indigo)] bg-[color-mix(in_srgb,var(--indigo)_12%,var(--side-lane))]",
+              )}
+              color={n.featured ? "rgba(136,147,232,0.28)" : undefined}
+            >
+              <div className="flex h-full flex-col">
+                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">{n.place}</p>
+                  {n.featured ? (
+                    <span className="shrink-0 whitespace-nowrap rounded-full bg-indigoBrand px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-white">
+                      Elige una secuencia
+                    </span>
+                  ) : null}
+                </div>
+                <h3 className={cn("mt-2 font-semibold tracking-[-0.015em] text-ink", n.featured ? "text-2xl" : "text-lg")}>{n.name}</h3>
+                <p className={cn("mt-2 leading-relaxed text-ink-body", n.featured ? "text-base" : "text-sm")}>{n.text}</p>
+                {n.featured ? (
+                  <div className="mt-auto pt-6">
+                    <svg viewBox="0 0 24 24" className="h-16 w-16" aria-hidden="true">
+                      <path d="M2 12C8 12 10 8 12 2" stroke="var(--indigo-light)" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+                      <path
+                        d="M12 22C14 16 16 12 22 12"
+                        stroke="var(--hairline-strong)"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeDasharray="2 3"
+                        fill="none"
+                      />
+                      <circle cx="12" cy="12" r="2.35" fill="var(--indigo-light)" />
+                    </svg>
+                  </div>
+                ) : null}
+              </div>
+            </SpotlightCard>
+          </BlurFade>
+        ))}
+      </div>
+      <Source>Fuente: docs/OTROS_NUDOS.md (fuentes públicas vía Croma)</Source>
+    </Slide>
+  );
+}
+
+/* 12 · EN LA MESA */
+const PIECES: { name: string; text: string }[] = [
+  { name: "Motor CTM propio", text: "Python/NumPy sobre OpenStreetMap" },
+  { name: "QR", text: "El juez elige: menos taco, menos plata o menos molestia en la obra" },
+  { name: "Velum", text: "Narrativa del optimizador, solo con cifras del gemelo" },
+  { name: "Mistral", text: "Lenguaje natural con red de seguridad" },
+  { name: "ElevenLabs", text: "Voz chilena" },
+  { name: "Kapso", text: "WhatsApp con nota de voz y botones" },
+  { name: "Croma", text: "Datos públicos con fuente: MOP, MDSF, Red Movilidad, Ley Chile" },
+];
+
+function Mesa() {
+  return (
+    <Slide id="mesa" inner="max-w-none px-0 sm:px-0 md:pr-0">
+      <div className="mx-auto max-w-6xl px-4 sm:px-8 md:pr-20">
+        <Eyebrow>En la mesa</Eyebrow>
+        <Title>El juez decide en su celular.</Title>
+        <Body>Escanea el QR, elige qué le importa más y el gemelo responde con lo ya simulado. La decisión llega a su WhatsApp.</Body>
+      </div>
+      <BlurFade delay={0.2} className="mt-10">
+        <LogoMarquee
+          label="Tecnología y sponsors"
+          speed={30}
+          items={[
+            { id: "ctm", label: "Motor CTM" },
+            { id: "osm", label: "OpenStreetMap" },
+            { id: "numpy", label: "Python · NumPy" },
+            { id: "velum", label: "Velum" },
+            { id: "mistral", label: "Mistral" },
+            { id: "eleven", label: "ElevenLabs" },
+            { id: "kapso", label: "Kapso" },
+            { id: "croma", label: "Croma" },
+            { id: "patagonica", label: "Patagónica · Track 02" },
+          ]}
+        />
+      </BlurFade>
+      <div className="mx-auto mt-10 max-w-6xl px-4 sm:px-8 md:pr-20">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {PIECES.map((p, i) => (
+            <BlurFade key={p.name} delay={0.05 * i} className="h-full">
+              <SpotlightCard className="h-full p-4">
+                <p className="font-mono text-xs uppercase tracking-[0.18em] text-indigoBrand-light">{p.name}</p>
+                <p className="mt-2 text-sm leading-snug text-ink-body">{p.text}</p>
+              </SpotlightCard>
+            </BlurFade>
+          ))}
+          <BlurFade delay={0.4} className="h-full">
+            <div className="flex h-full items-center rounded-2xl border border-dashed border-hairline-strong p-4">
+              <p className="text-sm leading-snug text-ink-body">
+                <span className="text-ink">El LLM no pone cifras propias:</span> si inventa una o tarda más de 6 s, sale la plantilla determinista.
+              </p>
+            </div>
+          </BlurFade>
+        </div>
+      </div>
+    </Slide>
+  );
+}
+
+/* 13 · GRACIAS */
+function Gracias() {
+  return (
+    <section id="gracias" data-slide className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden py-24">
+      <div className="w-full max-w-[1280px] px-4 sm:px-8 md:pr-20">
+        <GraciasMosaic credits="nud0 · Hack Infra Futuro 2026 · Track 02 · Patagónica" />
+        <BlurFade delay={0.6}>
+          <p className="mt-10 text-center text-[clamp(1.2rem,2.4vw,2rem)] tracking-[-0.02em] text-ink">
+            No elijas una obra,{" "}
+            <em className="italic text-indigoBrand-light" style={SERIF}>
+              elige una secuencia.
+            </em>
+          </p>
+        </BlurFade>
+        <BlurFade delay={0.75} yOffset={6}>
+          <p className="mt-6 text-center font-mono text-[10px] uppercase tracking-[0.32em] text-ink-muted sm:text-xs">{TEAM}</p>
+        </BlurFade>
+      </div>
+    </section>
+  );
+}
