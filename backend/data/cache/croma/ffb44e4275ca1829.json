@@ -1,0 +1,21 @@
+{
+ "cachedAt": "2026-12-06T07:26:49.912749+00:00",
+ "payload": {
+  "path": "/global/extract/markdown/v1",
+  "payload": {
+   "url": "https://www.telefericobicentenario.cl/importante-restriccion-vehicular-en-huechuraba/",
+   "effort": "standard",
+   "include_metadata": true
+  }
+ },
+ "value": {
+  "url": "https://www.telefericobicentenario.cl/importante-restriccion-vehicular-en-huechuraba/",
+  "markdown": "¡IMPORTANTE!: Restricción vehicular en Huechuraba – Teleférico Bicentenario\n\n# ¡IMPORTANTE!: Restricción vehicular en Huechuraba\n\n- 2 marzo, 2026 \n\n \n\n Debido a obras del Teleférico Bicentenario, se cerrará un tramo de la Av. Santa Clara en Ciudad Empresarial. \n\n- 2 marzo, 2026 \n\nDebido a obras del Teleférico Bicentenario, se cerrará un tramo de la Av. Santa Clara en Ciudad Empresarial.\n\nPor obras de las futuras torres 16 y 17 del Teleférico Bicentenario, informamos restricción vehicular en Av. Santa Clara entre Av. Del Cóndor, Av. Del Valle y La Rinconada en Ciudad Empresarial, comuna de Huechuraba. \n\nEsto tendrá vigencia hasta el 30 de marzo 2026.\n\nPara su seguridad, sugerimos conducir con cuidado y tomar todas las precauciones pertinentes.\n\n###### Contacto\n\n- informaciones@telefericobicentenario.cl \n- @Teleferico_TB \n- Canal de Denuncias",
+  "metadata": {
+   "title": "¡IMPORTANTE!: Restricción vehicular en Huechuraba – Teleférico Bicentenario",
+   "author": null,
+   "published_at": "2026-03-02T00:00:00.000Z",
+   "image": "https://www.telefericobicentenario.cl/wp-content/uploads/2023/12/logo-768x300.png"
+  }
+ }
+}
