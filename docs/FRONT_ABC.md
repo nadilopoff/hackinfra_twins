@@ -33,11 +33,12 @@ Todas las cifras de abajo salen del motor (`/api/simulate/compare` con los prese
 - **Mapa:** fase `post_construction`.
 - **Número grande:** **15.700 horas-persona ahorradas al mes** (`payback.monthlySavedHoursPost`).
 - **Apoyo:**
-  - Demora media de la red: **51 s → 20 s** por vehículo.
-  - Gráfico de 3 curvas de `/api/sequence`: **bahía de camiones primero rinde desde el mes 3**; todo junto, desde el mes 11.
+  - Demora media de la red: **51 s → 20 s** por vehículo, sin mover el taco a otra calle (`movedCongestion: false`).
+  - La secuencia es: acceso con pista de desaceleración **+ cómo se construye** (faena nocturna, camiones fuera de punta,
+    desvío y semáforos de contingencia). Con eso la obra se paga en **menos de 1 mes** en vez de 30.
   - Quién paga: precedente real **DS MOP 133** (Walmart pagó obras dentro de Autopista Central). Patagónica ya planea un
     mall de US$ 25 M en El Cortijo → su mitigación vial puede financiar esto.
-- **Frase:** "Primero ordenamos la entrada de camiones (sin cerrar pistas), después construimos el acceso con plan."
+- **Frase:** "La misma obra, construida con plan, se paga en semanas y no mueve el taco."
 
 ---
 
@@ -57,7 +58,6 @@ y en la Ficha Breve. La Ficha es donde va la profundidad, no la pantalla.
 | DS MOP 133 (Walmart), DS 270, IMIV 60 días | dato duro, con link a bcn.cl | Verificado |
 | CAPEX 2.690 MM CLP, costo del refuerzo | **no ponerlo en grande**; "estimación por validar con Patagónica" | Supuesto |
 | "Ahorro de 856 MM CLP/año" | solo como "valor social del tiempo", nunca como plata que alguien recibe | Es valor social, no caja |
-| Bahía de camiones | "si la recepción interna es el cuello de botella (por confirmar con Patagónica)" | Supuesto clave no verificado |
 
 ## Demo en vivo (lo que más pega)
 
