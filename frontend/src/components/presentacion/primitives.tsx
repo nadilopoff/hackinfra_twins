@@ -149,16 +149,22 @@ export function CompareBars({ rows, max, className }: { rows: BarRow[]; max: num
             <span className="min-w-0 text-sm text-ink-body">{r.label}</span>
             <span className={cn("shrink-0 whitespace-nowrap font-mono text-sm tabular-nums sm:text-base", TONE_TEXT[r.tone])}>{r.display}</span>
           </div>
-          <div className="h-3 w-full overflow-hidden rounded-full bg-hairline">
+          {/* El disparo va en la pista (ancho real); con scaleX 0 la barra no siempre entra al IntersectionObserver. */}
+          <motion.div
+            className="h-3 w-full overflow-hidden rounded-full bg-hairline"
+            initial="hide"
+            whileInView="show"
+            viewport={{ once: true, margin: "-60px" }}
+          >
             <motion.div
               className={cn("h-full origin-left rounded-full", TONE_BG[r.tone])}
               style={{ width: `${Math.max(3, (r.value / max) * 100)}%` }}
-              initial={{ scaleX: reduce ? 1 : 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 1.4, delay: 0.2 + i * 0.18, ease: [0.22, 1, 0.36, 1] }}
+              variants={{
+                hide: { scaleX: reduce ? 1 : 0 },
+                show: { scaleX: 1, transition: { duration: 1.4, delay: 0.2 + i * 0.18, ease: [0.22, 1, 0.36, 1] } },
+              }}
             />
-          </div>
+          </motion.div>
         </div>
       ))}
     </div>

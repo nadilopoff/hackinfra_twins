@@ -5517,8 +5517,8 @@
  },
  "computeTimeMs": 902,
  "intervention": {
-  "name": null,
-  "note": null
+  "name": "Mitigación del mall (interpretación del equipo): cruce semaforizado nuevo al oriente + semáforos en la caletera poniente + 1 pista en la caletera poniente",
+  "note": "Según el gemelo, con la obra terminada la fila de Av. Chicureo no baja: el semáforo nuevo del cruce oriente pasa a ser el cuello de botella y la fila se corre unos 140 m al oriente (no se traslada a otro corredor). Demanda y giros supuestos, sin aforos; la fila sale del área modelada hacia Algarrobal."
  },
  "construction": {
   "durationMonths": 6,

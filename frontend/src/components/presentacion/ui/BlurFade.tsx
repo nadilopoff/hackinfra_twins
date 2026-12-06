@@ -33,7 +33,7 @@ export function BlurFade({
   const isInView = useInView(ref, { once: true, margin: inViewMargin });
   const reduce = useHydratedReducedMotion();
   const variants: Variants = reduce
-    ? { hidden: { opacity: 0 }, visible: { opacity: 1 } }
+    ? { hidden: { opacity: 0, y: 0, filter: "blur(0px)" }, visible: { opacity: 1, y: 0, filter: "blur(0px)" } }
     : {
         hidden: { y: yOffset, opacity: 0, filter: `blur(${blur})` },
         visible: { y: 0, opacity: 1, filter: "blur(0px)" },

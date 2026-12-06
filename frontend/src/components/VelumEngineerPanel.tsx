@@ -412,7 +412,7 @@ function TwinMetrics({ m }: { m: AgentMetrics }) {
     <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
       <Metric label="Atraso final / veh" value={fmtPct(m.postDelayDeltaPct)} tone={m.postDelayDeltaPct < 0 ? "good" : "bad"} />
       <Metric
-        label="Atraso en obra"
+        label="Durante la obra (vs hoy, punta)"
         value={fmtPct(m.worksDelayDeltaPct)}
         tone={m.worksDelayDeltaPct <= 0 ? "good" : m.worksDelayDeltaPct > 50 ? "bad" : "warn"}
       />
@@ -422,7 +422,7 @@ function TwinMetrics({ m }: { m: AgentMetrics }) {
   );
 }
 
-function PlanCard({ p, index, isBest }: { p: AgentPlan; index: number; isBest: boolean }) {
+function PlanCard({ p, index, isBest, sameAs }: { p: AgentPlan; index: number; isBest: boolean; sameAs?: string }) {
   return (
     <article
       className={`animate-surface-enter rounded-xl border p-4 ${
@@ -458,6 +458,11 @@ function PlanCard({ p, index, isBest }: { p: AgentPlan; index: number; isBest: b
           Evaluación del gemelo
         </div>
         <TwinMetrics m={p.metrics} />
+        {sameAs && (
+          <p className="mt-1.5 font-mono text-[10px] leading-relaxed text-[#8a8a96]">
+            Mismas cifras que {sameAs}: según el gemelo, este cambio de plan no mueve la demora ni el costo.
+          </p>
+        )}
       </div>
     </article>
   );
@@ -475,6 +480,7 @@ export function VelumEngineerPanel() {
   const [lightTheme, setLightTheme] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
+  const verdictRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -532,11 +538,12 @@ export function VelumEngineerPanel() {
     setRevealed(0);
     const body = JSON.stringify({ objective, needAccess, mall });
     try {
-      const r = await fetchJson<AgentResult>(`${getApiBaseUrl()}/api/agent/engineer`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body,
-      });
+      // 12 s: si la API está colgada (wifi que no responde), cae rápido al respaldo local.
+      const r = await fetchJson<AgentResult>(
+        `${getApiBaseUrl()}/api/agent/engineer`,
+        { method: "POST", headers: { "Content-Type": "application/json" }, body },
+        12000,
+      );
       setResult(r);
       setOrigin(r.fromCache ? "cache" : "api");
     } catch {
@@ -562,6 +569,28 @@ export function VelumEngineerPanel() {
     return { header, plans };
   });
   const verdictStep = step;
+
+  // Planes con cifras idénticas a uno anterior (p. ej. solo cambia el plazo): se rotulan, no parecen vueltas en círculo.
+  const sameAs: Record<string, string> = {};
+  {
+    const seen: Record<string, string> = {};
+    const key = (m: AgentMetrics) => `${m.postDelayDeltaPct}|${m.worksDelayDeltaPct}|${m.moved}|${m.totalCostMClp}`;
+    if (result?.grid) seen[key(result.grid.metrics)] = "la grilla";
+    for (const r of result?.rounds ?? []) {
+      r.plans.forEach((p, pi) => {
+        const k = key(p.metrics);
+        if (seen[k]) sameAs[`${r.round}-${pi}`] = seen[k];
+        else seen[k] = `R${r.round} · Plan ${pi + 1}`;
+      });
+    }
+  }
+
+  useEffect(() => {
+    if (done && result?.grid && result?.best) {
+      const id = setTimeout(() => verdictRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+      return () => clearTimeout(id);
+    }
+  }, [done, result]);
 
   return (
     <div className="min-h-[100dvh] bg-[var(--canvas)] text-[var(--ink)]">
@@ -720,6 +749,11 @@ export function VelumEngineerPanel() {
                 ))}
               </div>
             </div>
+            <p className="font-mono text-[10px] leading-relaxed text-[var(--ink-muted)]">
+              Espacio permitido: diseño fijo; Velum solo cambia el plan de obra (faena nocturna, % de camiones fuera de punta
+              0–60, desvío, semáforos de contingencia, 1 o 2 pistas cerradas, 4 a 12 meses). Lo inválido o repetido se descarta.
+              La grilla de 192 solo probó 0 % o 35 % de camiones, 1 pista y 8 meses: Velum busca más allá.
+            </p>
           </section>
 
           {/* Resultado */}
@@ -800,7 +834,9 @@ export function VelumEngineerPanel() {
                     <h3 className="mt-1 text-[15px] font-bold leading-snug text-[var(--ink)]">
                       {result.design?.label ?? result.grid.fullLabel}
                     </h3>
-                    <p className="mt-0.5 text-[12.5px] text-[var(--ink-body)]">Plan base: {result.grid.label}</p>
+                    <p className="mt-0.5 text-[12.5px] text-[var(--ink-body)]">
+                      {result.status === "no_works" ? "Sin obra vial: no cierra pistas de Vespucio" : `Plan de obra: ${result.grid.label}`}
+                    </p>
                     <div className="mt-3">
                       <TwinMetrics m={result.grid.metrics} />
                     </div>
@@ -838,12 +874,8 @@ export function VelumEngineerPanel() {
                             key={pi}
                             p={p}
                             index={pi + 1}
-                            isBest={
-                              !!result.best &&
-                              result.best.source === "velum" &&
-                              result.best.round === r.round &&
-                              result.best.label === p.label
-                            }
+                            isBest={!!result.best && result.best.source === "velum" && result.best.round === r.round && result.best.label === p.label}
+                            sameAs={sameAs[`${r.round}-${pi}`]}
                           />
                         ) : null
                       )}
@@ -853,7 +885,8 @@ export function VelumEngineerPanel() {
 
                 {result.grid && result.best && revealed >= verdictStep && (
                   <article
-                    className={`animate-surface-enter rounded-2xl border p-5 ${
+                    ref={verdictRef}
+                    className={`animate-surface-enter scroll-mt-20 rounded-2xl border p-5 ${
                       result.improved
                         ? "border-[rgb(var(--green-rgb)/0.6)] bg-[rgb(var(--green-rgb)/0.07)]"
                         : "border-[var(--hairline-strong)] bg-[var(--side-lane)]"
@@ -881,6 +914,7 @@ export function VelumEngineerPanel() {
                           ({fmtPts(result.improvement.delta)} {result.improvement.unit} mejor)
                         </strong>
                         , sin mover el taco.
+                        {Number(result.best.construction?.truckOffPeakShiftPct ?? 0) > 35 ? " Usó un valor que la grilla no probó." : ""}
                       </p>
                     ) : (
                       <p className="mt-2 text-[14px] text-[var(--ink-body)]">
@@ -895,13 +929,23 @@ export function VelumEngineerPanel() {
                           Plan ganador · {result.best.label}
                         </div>
                         <TwinMetrics m={result.best.metrics} />
+                        {Number(result.best.construction?.truckOffPeakShiftPct ?? 0) > 0 && (
+                          <p className="mt-2 text-[12.5px] leading-snug text-[#a8a8b2]">
+                            Baja porque el plan saca de la hora punta el {Number(result.best.construction.truckOffPeakShiftPct)} % de los
+                            camiones mientras dura la obra: la demanda del día es la misma, la de la punta no.
+                          </p>
+                        )}
                       </div>
                     )}
                     <p className="mt-4 border-t border-[var(--hairline)] pt-3 text-[13.5px] leading-[1.55] text-[var(--ink-body)]">
                       {result.conclusion}
                     </p>
                     <div className="mt-2 font-mono text-[10px] text-[var(--ink-muted)]">
-                      {result.conclusionSource === "velum" ? "Texto Velum · cifras del gemelo." : "Plantilla determinista."} {result.evaluatedByTwin} planes evaluados.
+                      {result.conclusionSource === "velum"
+                        ? "Conclusión redactada por Velum; cifras verificadas contra el gemelo."
+                        : "Conclusión de plantilla (sin LLM)."}{" "}
+                      {result.evaluatedByTwin} planes evaluados por el gemelo. Según el gemelo, con la misma demanda diaria; costos por
+                      validar.
                     </div>
                   </article>
                 )}

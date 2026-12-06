@@ -165,11 +165,12 @@ function WhatsappShare({ sid, number, st }: { sid: string; number: string | null
     w ? `Demora de la red ${fmtPct(w.postDelayDeltaPct)} vs hoy${w.roadWorks ? ` · durante la obra ${fmtPct(w.worksDelayDeltaPct)}` : " · sin obra vial"} · no mueve el taco` : "",
     w ? `Costo estimado ${fmtInt(w.totalCostMClp)} MM CLP (por validar)` : "",
     s
-      ? `${fmtInt(s.monthlySavedHoursPost)} horas-persona ahorradas al mes${
-          worksRecovery(s, w ? w.roadWorks : undefined).noWorks
-            ? " · sin obra vial"
-            : ` · recupera las horas perdidas en la obra en ${fmtMonths(s.paybackMonthsReinforced)}`
-        }`
+      ? `${fmtInt(s.monthlySavedHoursPost)} horas-persona ahorradas al mes${(() => {
+          const r = worksRecovery(s, w ? w.roadWorks : undefined);
+          if (!r.noWorks) return ` · recupera las horas perdidas en la obra en ${fmtMonths(s.paybackMonthsReinforced)}`;
+          // «sin obra vial» ya va en la línea de la demora; no repetirlo.
+          return w && w.roadWorks === false ? "" : ` · ${r.label}`;
+        })()}`
       : "",
     "Según el gemelo, con la misma demanda; costos por validar.",
     `Ver el gemelo: ${siteUrl()}`,
@@ -216,6 +217,7 @@ export default function JudgePage() {
   const [mall, setMall] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [busyKind, setBusyKind] = useState<"optimize" | "stage">("optimize");
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [waNumber, setWaNumber] = useState<string | null>(null);
@@ -260,6 +262,7 @@ export default function JudgePage() {
   const send = useCallback(
     async (action: Parameters<typeof sendRemoteAction>[1], revealDelayMs = 0) => {
       if (!sid) return;
+      setBusyKind(action.type === "stage" ? "stage" : "optimize");
       setBusy(true);
       setError(null);
       try {
@@ -443,7 +446,9 @@ export default function JudgePage() {
               Mira la pantalla grande
             </h2>
             <p className="mt-2 max-w-[280px] text-[13.5px] leading-relaxed text-[#a8a8b2]">
-              El gemelo revisa 192 combinaciones y descarta las que mueven el taco.
+              {busyKind === "optimize"
+                ? "El gemelo revisa 192 combinaciones y descarta las que mueven el taco."
+                : "Actualizando la pantalla…"}
             </p>
           </section>
         )}
@@ -501,7 +506,7 @@ export default function JudgePage() {
                           </span>
                           <span
                             className={`mt-0.5 block text-[12.5px] leading-snug ${
-                              selected ? "text-[#c4c7f2]" : "text-[#a8a8b2]"
+                              selected ? "text-[#e3e5fb]" : "text-[#a8a8b2]"
                             }`}
                           >
                             {o.hint}
@@ -735,17 +740,35 @@ export default function JudgePage() {
         {/* STAGE 2 FALLBACK (ask without optimizer) */}
         {stage === "ingenieria" && !busy && !opt && st?.explanation && (
           <section className="animate-surface-enter flex-1 space-y-4 bg-[#0a0a0e] px-5 py-7">
-            <p className="rounded-[8px] border border-[#2a2a34] bg-[#17171c] p-4 text-sm leading-relaxed text-[#f7f7f9]">
-              {st.explanation}
-            </p>
-            <button
-              type="button"
-              onClick={() => send({ type: "stage", stage: "social" })}
-              className="pressable flex h-[52px] w-full items-center justify-center gap-2 rounded-[8px] bg-[#4c5cc8] font-mono text-[12.5px] font-bold uppercase tracking-[0.06em] text-white hover:bg-[#3a48b8]"
-            >
-              <span>¿Y para la gente?</span>
-              <ArrowRight size={16} />
-            </button>
+            {st.explanation.startsWith("No reconocí") ? (
+              <>
+                <p className="rounded-[8px] border border-[#2a2a34] bg-[#17171c] p-4 text-sm leading-relaxed text-[#f7f7f9]">
+                  No reconocí un cambio concreto; prueba con «menos taco», «menos plata» o «menos molestia en la obra».
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setEditing(true)}
+                  className="pressable flex h-[52px] w-full items-center justify-center gap-2 rounded-[8px] bg-[#4c5cc8] font-mono text-[12.5px] font-bold uppercase tracking-[0.06em] text-white hover:bg-[#3a48b8]"
+                >
+                  <RotateCcw size={16} />
+                  <span>Cambiar mi prioridad</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="rounded-[8px] border border-[#2a2a34] bg-[#17171c] p-4 text-sm leading-relaxed text-[#f7f7f9]">
+                  {st.explanation}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => send({ type: "stage", stage: "social" })}
+                  className="pressable flex h-[52px] w-full items-center justify-center gap-2 rounded-[8px] bg-[#4c5cc8] font-mono text-[12.5px] font-bold uppercase tracking-[0.06em] text-white hover:bg-[#3a48b8]"
+                >
+                  <span>¿Y para la gente?</span>
+                  <ArrowRight size={16} />
+                </button>
+              </>
+            )}
           </section>
         )}
 
@@ -806,14 +829,14 @@ export default function JudgePage() {
                 <div className="rounded-[8px] border border-[#2a2a34] bg-[#17171c] px-4 py-3.5">
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-mono text-[10.5px] font-semibold uppercase text-[#a8a8b2]">
-                      Costo compensado en valor social del tiempo
+                      Costo estimado (obra + refuerzo)
                     </span>
                     <span className="shrink-0 text-[15px] font-extrabold tabular-nums text-[#f7f7f9]">
-                      {fmtMonths(invest.months)}
+                      {`${fmtInt(invest.investMClp)} MM CLP`}
                     </span>
                   </div>
-                  <div className="mt-1 font-mono text-[10px] text-[#9494a8]">
-                    Costo estimado {fmtInt(invest.investMClp)} MM CLP, por validar
+                  <div className="mt-1 font-mono text-[10px] text-[#a8a8b2]">
+                    Por validar con Patagónica y la concesionaria
                   </div>
                 </div>
               )}

@@ -141,8 +141,11 @@ type RecoverySummary = {
  * Sin obra vial no hay horas perdidas que recuperar.
  */
 export function worksRecovery(s: RecoverySummary, roadWorks?: boolean): { value: string; label: string; noWorks: boolean } {
-  if (roadWorks === false || s.constructionLostHoursReinforced <= 0) {
+  if (roadWorks === false) {
     return { value: "sin obra vial", label: "no hay horas perdidas en obra que recuperar", noWorks: true };
+  }
+  if (s.constructionLostHoursReinforced <= 0) {
+    return { value: "nada que recuperar", label: "según el gemelo, la obra reforzada no suma demora", noWorks: true };
   }
   return { value: fmtMonths(s.paybackMonthsReinforced), label: "recupera las horas perdidas en la obra", noWorks: false };
 }

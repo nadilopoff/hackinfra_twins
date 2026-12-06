@@ -7,7 +7,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Sparkles, Users, Volume2, VolumeX, X, XCircle } from "lucide-react";
 import { requestVoiceAudio, type RemoteSessionState } from "@/lib/api";
-import { fmtInt, fmtMonths, fmtPct, fmtSec, investmentRecovery, worksRecovery } from "@/lib/remote";
+import { fmtInt, fmtPct, fmtSec, investmentRecovery, worksRecovery } from "@/lib/remote";
 
 const SCAN_MS = 3200;
 type Cell = "moved" | "ok" | "none" | "winner";
@@ -103,7 +103,19 @@ export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onC
     if (!text) return;
     let cancelled = false;
     void requestVoiceAudio(text).then(({ audioUrl }) => {
-      if (cancelled || !audioUrl) return;
+      if (cancelled) return;
+      if (!audioUrl) {
+        // Respaldo: voz del navegador (es-CL) si ElevenLabs no responde.
+        if (typeof window !== "undefined" && "speechSynthesis" in window) {
+          spokenSeq.current = state.seq;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "es-CL";
+          u.rate = 1.04;
+          window.speechSynthesis.speak(u);
+        }
+        return;
+      }
       // Solo cuenta como "dicha" si llegó el audio (un efecto cancelado no la consume).
       spokenSeq.current = state.seq;
       audioRef.current?.pause();
@@ -116,7 +128,13 @@ export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onC
     };
   }, [phase, revealedSeq, state.seq, state.stage, state.summary, opt?.narrative, muted]);
 
-  useEffect(() => () => audioRef.current?.pause(), []);
+  useEffect(
+    () => () => {
+      audioRef.current?.pause();
+      if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    },
+    []
+  );
 
   const cells = useMemo(
     () => (opt ? buildCells(opt.evaluated, opt.discardedMoved, opt.feasibleCount) : []),
@@ -225,6 +243,7 @@ export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onC
                   return !m;
                 });
                 audioRef.current?.pause();
+                if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
               }}
               aria-label={muted ? "Activar voz" : "Silenciar voz"}
               title="Voz ElevenLabs"
@@ -238,6 +257,7 @@ export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onC
                 setClosedSeq(state.seq);
                 onClose?.(state.seq);
                 audioRef.current?.pause();
+                if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
               }}
               aria-label="Cerrar"
               className="text-[#62626e] hover:text-[#f7f7f9]"
@@ -265,7 +285,7 @@ export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onC
             </div>
             {w ? (
               <>
-                <div className="relative mt-4 overflow-hidden rounded-[8px] border border-[#8893e8] bg-[#17171c] p-4">
+                <div className="relative mt-4 shrink-0 overflow-hidden rounded-[8px] border border-[#8893e8] bg-[#17171c] p-4">
                   <div className="absolute inset-x-0 top-0 h-[3px] bg-[#4c5cc8]" />
                   <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#8893e8]">
                     <CheckCircle2 size={15} /> Gana
@@ -308,7 +328,7 @@ export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onC
             <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase text-[#a8a8b2]">
               <Users size={15} /> Según el gemelo, con la misma demanda
             </div>
-            <div className="relative mt-3 overflow-hidden rounded-[8px] border border-[#8893e8] bg-[#17171c] p-4">
+            <div className="relative mt-3 shrink-0 overflow-hidden rounded-[8px] border border-[#8893e8] bg-[#17171c] p-4">
               <div className="absolute inset-x-0 top-0 h-[3px] bg-[#4c5cc8]" />
               <div className="font-sans text-[clamp(52px,5.5vw,92px)] font-extrabold leading-none tracking-[-0.045em] tabular-nums text-[#35c98a]">
                 {fmtInt(s.monthlySavedHoursPost)}
@@ -335,8 +355,8 @@ export function JudgeMoment({ state, onClose }: { state: RemoteSessionState; onC
               </div>
               {invest && (
                 <Big
-                  value={fmtMonths(invest.months)}
-                  label={`compensación del costo estimado (${fmtInt(invest.investMClp)} MM CLP, por validar) en valor social`}
+                  value={`${fmtInt(invest.investMClp)} MM CLP`}
+                  label="costo estimado de obra + refuerzo, por validar"
                   tone="text-[#f7f7f9]"
                 />
               )}
