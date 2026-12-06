@@ -8,3 +8,5 @@ src
 backend/tests
 backend/data/cache/osm_raw.json
 .env
+frontend
+.agents
