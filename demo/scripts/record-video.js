@@ -43,9 +43,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   await phone.screenshot({ path: D + "/shots/phone-social.png" });
   t("phoneEnd");
   await main.goto(U + "/nud0/presentacion", { waitUntil: "networkidle" }); t("pres");
-  await sleep(4500);
-  for (let i = 0; i < 6; i++) { await main.mouse.wheel(0, 260); await sleep(900); }
-  await sleep(1000); t("end");
+  // Termina en la portada: el logo en mosaico se arma (~5 s) y queda quieto ~1,5 s. Sin scroll: no entra a «Problema».
+  await sleep(5200); t("logoReady"); await main.screenshot({ path: D + "/shots/pres-logo.png" });
+  await sleep(1700); t("end");
   const mv = main.video(), pv = phone.video();
   await pctx.close(); await mctx.close();
   require("fs").writeFileSync(D + "/marks.json", JSON.stringify({ mark, main: await mv.path(), phone: await pv.path(), errs }, null, 1));
