@@ -151,6 +151,10 @@ def answer_button(kind: str, st: dict) -> str:
     return HELP
 
 
+TIP = ("💬 También puedes escribirme lo que quieras, por ejemplo: «¿qué conviene si no quiero gastar más de 1.000 millones?», "
+       "«¿y si me importa más el taco que la plata?» o «¿qué es la bahía de camiones?». Te responde Velum con cifras del gemelo.")
+
+
 def voice_text(st: dict) -> str | None:
     """Guion corto de la nota de voz (≈20 s): la frase de Velum + lo que gana la gente. Solo cifras del gemelo."""
     opt, s = st.get("optimizer") or {}, st.get("summary") or {}
@@ -243,6 +247,34 @@ HELP = ("Hola, soy *nud0*: un gemelo digital que prueba obras viales antes de co
         f"y te mando la decisión con sus cifras.\n\nVer el gemelo: {SITE}")
 
 
+def _phone_key(to: str) -> str:
+    return "nud0:wa:last:" + hashlib.sha256(to.encode()).hexdigest()[:16]  # sin guardar el número en claro
+
+
+_LAST: dict[str, str] = {}
+
+
+def _remember(to: str, sid: str) -> None:
+    r = remote._redis()
+    if r:
+        try:
+            httpx.post(r[0], headers={"Authorization": f"Bearer {r[1]}"}, json=["SET", _phone_key(to), sid, "EX", "21600"], timeout=3)
+            return
+        except httpx.HTTPError:
+            pass
+    _LAST[_phone_key(to)] = sid
+
+
+def _recall(to: str) -> str | None:
+    r = remote._redis()
+    if r:
+        try:
+            return httpx.post(r[0], headers={"Authorization": f"Bearer {r[1]}"}, json=["GET", _phone_key(to)], timeout=3).json().get("result")
+        except (httpx.HTTPError, ValueError):
+            pass
+    return _LAST.get(_phone_key(to))
+
+
 def handle(event: dict) -> str:
     """Procesa un whatsapp.message.received. Devuelve qué hizo (sin datos personales)."""
     msg = event.get("message") or {}
@@ -262,9 +294,23 @@ def handle(event: dict) -> str:
         bst = remote.get(bsid)
         ok = send_text(to, answer_button(kind, bst) if bst else HELP)
         return ("boton-" + kind) if ok else "error-envio"
-    text = ((msg.get("text") or {}).get("body") or (msg.get("kapso") or {}).get("content") or "").upper()
-    m = CODE.search(text.replace("NUD0", " ").replace("NUDO", " "))
-    st = remote.get(m.group(1)) if m else None
+    raw = (msg.get("text") or {}).get("body") or (msg.get("kapso") or {}).get("content") or ""
+    text = raw.upper()
+    # el código es el primer token de 6 caracteres que corresponde a una sesión real ("QUIERO" no es un código)
+    st = None
+    for tok in CODE.findall(text.replace("NUD0", " ").replace("NUDO", " ")):
+        st = remote.get(tok)
+        if st:
+            break
+    if not st:
+        prev = _recall(to)
+        if prev and raw.strip():
+            from .ai import velum_whatsapp
+            answer, src = velum_whatsapp(raw, remote.get(prev))
+            ok = send_text(to, answer + ("\n\n_Respuesta redactada por Velum con cifras del gemelo._" if src == "velum" else ""))
+            return ("conversa-" + src) if ok else "error-envio"
+    if st:
+        _remember(to, st["sessionId"])
     ok = send_text(to, compose(st) if st else HELP)
     voice = ""
     if ok and st:
@@ -275,4 +321,5 @@ def handle(event: dict) -> str:
             voice = "+voz" if send_voice(to, audio) else "+voz-error"
         if st.get("optimizer"):
             voice += "+botones" if send_buttons(to, st["sessionId"]) else "+botones-error"
+        send_text(to, TIP)
     return ("enviado" if ok else "error-envio") + ("" if st else "-ayuda") + voice

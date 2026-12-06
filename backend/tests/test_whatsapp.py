@@ -57,3 +57,26 @@ def test_buttons(monkeypatch):
         assert r.json()["results"] == [f"boton-{kind}"]
     assert "sin acceso directo" in sent[0] and "mall" in sent[1] and "encargado" in sent[2]
     assert client.get(f"/api/remote/{sid}").json()["seq"] == before  # la pantalla de la mesa no cambia
+
+
+def test_conversa_con_velum(monkeypatch):
+    monkeypatch.setenv("KAPSO_WEBHOOK_SECRET", "test_secret")
+    monkeypatch.setenv("KAPSO_PHONE_NUMBER_ID", "999")
+    sent = []
+    monkeypatch.setattr(whatsapp, "send_text", lambda to, body: sent.append(body) or True)
+    monkeypatch.setattr(whatsapp, "send_voice", lambda to, audio: True)
+    monkeypatch.setattr(whatsapp, "send_buttons", lambda to, sid: True)
+    from backend.app import ai
+    monkeypatch.setattr(ai, "velum_whatsapp", lambda q, st: ("respuesta de prueba", "velum"))
+    sid = client.post("/api/remote/session").json()["sessionId"]
+    client.post(f"/api/remote/{sid}/action", json={"type": "optimize", "objective": "taco"})
+
+    def post(mid, body):
+        ev = {"message": {"id": mid, "type": "text", "from": "56911111111", "text": {"body": body}, "kapso": {"direction": "inbound"}},
+              "phone_number_id": "999"}
+        raw = json.dumps(ev).encode()
+        return client.post("/api/whatsapp/webhook", content=raw, headers={"X-Webhook-Signature": _sign(raw, "test_secret")}).json()["results"][0]
+
+    assert post("wamid.C1", f"nud0 {sid}").startswith("enviado")
+    assert post("wamid.C2", "QUIERO saber qué pasa si abre el mall") == "conversa-velum"  # "QUIERO" no es un código
+    assert "respuesta de prueba" in sent[-1]
