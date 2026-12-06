@@ -725,7 +725,7 @@ export function TrafficMapCanvas({
           const maxLon = Math.max(...pts.map((p) => p[0]));
           const cy = (Math.min(...pts.map((p) => p[1])) + Math.max(...pts.map((p) => p[1]))) / 2;
           const el = document.createElement("div");
-          el.textContent = "Mall proyectado (aprox.)";
+          el.textContent = compact ? "Mall (aprox.)" : "Mall proyectado (aprox.)";
           el.style.cssText = "font:600 10px/1.2 system-ui;color:#fde68a;background:rgba(11,12,14,.85);border:1px solid rgba(245,158,11,.6);border-radius:4px;padding:2px 5px;white-space:nowrap;cursor:pointer";
           el.addEventListener("click", (ev) => {
             ev.stopPropagation();
@@ -1026,13 +1026,18 @@ export function TrafficMapCanvas({
         const hits = map.getLayer("roads-hit")
           ? map.queryRenderedFeatures(e.point, { layers: ["roads-hit"] })
           : [];
-        const feat = hits[0];
-        const edgeId = feat?.properties?.id ? String(feat.properties.id) : null;
         // Ficha: accesos de El Cortijo → intervenciones; mall; sector
         const cardFor: Record<string, string[]> = {
           acc_direct_ramp: ["ramp_no_decel", "ramp_decel"],
           acc_yard: ["truck_bay"],
         };
+        // La rampa propuesta es delgada y corre pegada a la troncal y la caletera: si el clic la toca, gana ella
+        const feat =
+          hits.find((f) => {
+            const id = String(f.properties?.id ?? "");
+            return Boolean(cardFor[id]) || id.startsWith("acc_");
+          }) ?? hits[0];
+        const edgeId = feat?.properties?.id ? String(feat.properties.id) : null;
         const layerHit = (id: string) => (map.getLayer(id) ? map.queryRenderedFeatures(e.point, { layers: [id] }).length > 0 : false);
         // Los tramos que abren ficha no se fijan: el tooltip taparía costo y plazo
         const opensCard = Boolean(edgeId && (cardFor[edgeId] || edgeId.startsWith("acc_")));
