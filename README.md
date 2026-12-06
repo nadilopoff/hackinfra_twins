@@ -34,7 +34,7 @@ Compara alternativas con **la misma demanda** en 4 fases: hoy, obra sin plan, ob
 | La trampa | Un acceso directo sin pista de desaceleración libera la caletera, pero la troncal de Vespucio pasa de **25 a 290 s** |
 | La obra con plan | Las horas-persona perdidas durante la obra bajan **−97 %** (481.796 → 12.096), con faena nocturna, camiones fuera de punta y desvío |
 | La sorpresa | Una **bahía interna de camiones**, sin obra vial (~260 MM CLP), baja **−69 %** la demora de la red |
-| Con acceso directo | «Menos molestia» da **+18 %** de demora durante la obra (2.687 MM); «menos plata» da **+271 %** (2.530 MM). Ambas terminan en −60 % |
+| Con acceso directo | «Menos molestia» da **+18 %** de demora durante la obra (≈ 2.687 MM con el techo del rango de costos, por validar); «menos plata» da **+271 %** (≈ 2.530 MM, por validar). Ambas terminan en −60 % |
 | Para la gente | **14.600 horas-persona ahorradas al mes**; la demora media baja de **49 a 20 s** por vehículo |
 
 Todas salen de `POST /api/simulate/compare` y de la tabla del optimizador (`backend/data/cache/optimize_table.json`). El hash reproducible del preset nud0 es `0dfe08c46a7d3579fb47beff6048a7b4ced814bb46ae47299e939f31dfd866cf`.
@@ -112,7 +112,8 @@ cp .env.example .env            # opcional: sin keys todo funciona con respaldos
 cd frontend && npm install
 NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev      # http://localhost:3000
 
-# Todo de una vez (plan B de la mesa): bash scripts/mesa_local.sh
+# Todo de una vez (plan B de la mesa): REBUILD=1 bash scripts/mesa_local.sh  (una vez, tras el congelamiento y con internet)
+# En la mesa, si cae todo: bash scripts/mesa_local.sh  (reutiliza ese build)
 ```
 
 - **Tests:** `.venv/bin/python -m pytest -q backend/tests` da **59 tests en verde**.

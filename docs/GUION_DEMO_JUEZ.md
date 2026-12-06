@@ -3,6 +3,10 @@
 > **«No elijas una obra, elige una secuencia.»**
 > Orden: primero la solución de ingeniería, después la social. El juez decide en su celular.
 
+> **Orden oficial:** los 3 min abren con `https://nudocero.vercel.app/nud0/presentacion?escenario` (portada 10 s · problema 15 ·
+> hoy vs nud0 15 · trampa y obra 25). En «Demo en vivo» (70 s) se cambia a la pestaña del gemelo y se sigue desde el Acto A
+> de este guion. Luego se vuelve a «Por qué es complejo» (30 s). Los tiempos [m:ss] de abajo son de referencia dentro de esa sección.
+
 **Cifras:** todas salen de la API de `feat/backend-sim` (commit 7764421, semilla 42) o de sus JSON:
 - `POST /api/simulate/compare` con el preset 3 (`preset3_nudocero_refuerzo`); la trampa de la troncal sale del preset 1.
 - El optimizador: `backend/data/cache/optimize_table.json` con `pick()`.
@@ -14,7 +18,7 @@
 
 ## 0. Antes de que llegue el juez (checklist de 30 s)
 
-- [ ] Pantalla grande en `https://nudocero.vercel.app`, paso **A · Hoy**, con el QR visible.
+- [ ] Pestaña 1: presentación `?escenario` en pantalla completa; pestaña 2: gemelo `https://nudocero.vercel.app` en **A · Hoy**.
 - [ ] `https://nudocero-api.vercel.app/api/health` responde. `/api/whatsapp/info` dice `enabled: true` y muestra el número de Kapso.
 - [ ] Volumen arriba: la voz de Velum sale por ElevenLabs y, si falla, por la voz del navegador en `es-CL`.
 - [ ] Celular de respaldo del equipo con `/juez` abierto, por si el juez no quiere sacar el suyo.
@@ -83,8 +87,8 @@
 | Elige | Gana | Demora de la red | Demora en obra | Costo estimado |
 | --- | --- | ---: | ---: | ---: |
 | Cualquier prioridad, **sin** exigir acceso | Bahía de camiones sola, sin obra vial | **−69%** | sin obra vial | 260 MM CLP |
-| *Menos taco* o *Menos molestia* **con** acceso | Acceso + pista + bahía, con Plan de Refuerzo | −60% | **+18%** | 2.687 MM CLP |
-| *Menos plata* **con** acceso | Acceso + pista + bahía, **sin** refuerzo | −60% | **+271%** | 2.530 MM CLP |
+| *Menos taco* o *Menos molestia* **con** acceso | Acceso + pista + bahía, con Plan de Refuerzo | −60% | **+18%** | ≈ 2.687 MM CLP (por validar) |
+| *Menos plata* **con** acceso | Acceso + pista + bahía, **sin** refuerzo | −60% | **+271%** | ≈ 2.530 MM CLP (por validar) |
 
 > Remate: «Fíjese en que la combinación más barata con acceso es la que más castiga a la gente durante la obra: +271%.
 > Ahorrarse el plan de refuerzo sale caro.»
@@ -96,8 +100,9 @@ Con el mall abierto (+25% de autos) la bahía sigue ganando con −25%. Con acce
 
 El juez aprieta **«¿Y para la gente?»** en su celular.
 
-> «Con nud0, la gente ahorra **14.600 horas-persona al mes**. A precio social del tiempo (MDSF 2026: $3.338 por hora) son
-> unos **797 millones de pesos al año**.»
+> «Con nud0, la gente ahorra **14.600 horas-persona al mes**. Según el gemelo, en valor social (tiempo de
+> pasajeros a $3.338/h y de la carga, MDSF 2026, más un supuesto de combustible) son unos **797 millones de pesos al año**:
+> no es plata que alguien recibe.»
 >
 > «En la caletera frente a El Cortijo pasan **20 buses por hora** en punta (Red Movilidad, paradero PB503). Hoy quedan
 > atrapados en esa fila.»
@@ -213,8 +218,8 @@ Desde ahí puede reenviarla al encargado de la obra.
 **Plan C: sin internet.**
 - Correr local: backend en `uvicorn backend.app.main:app --port 8000` y front en `localhost:3000`. El front cae solo a
   `MOTOR LOCAL DEMO` si no encuentra la API.
-- No hay QR. El juez decide en el mismo notebook con los controles del gemelo (presets y optimizador → «Aplicar»), o
-  abriendo `localhost:3000/juez` en una segunda ventana.
+- No hay QR. El juez decide en el mismo notebook con los controles del gemelo (presets, optimizador → «Aplicar» o
+  «Prueba rápida»). `/juez` no funciona sin internet.
 - Último recurso: el front de respaldo `demo/` (rama `feat/demo-fallback`) funciona sin backend ni internet, con
   `?tour=1&proyector=1` (tour de 6 pasos con ← →).
 - Si tampoco funciona, mostrar el video `demo/screenshots/tour.mp4` (1:47).

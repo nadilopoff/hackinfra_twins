@@ -7,17 +7,18 @@
 
 | Hora | Qué |
 | --- | --- |
-| ~8:00–9:00 | Publicar el post de LinkedIn (`docs/POST_LINKEDIN.md`): video `demo/screenshots/tour.mp4` subido nativo, links en el primer comentario y etiquetas al equipo, Hack Infra Futuro, Patagónica y los sponsors (Velum, Mistral, ElevenLabs, Kapso, Croma). |
+| ~8:00–9:00 | Publicar el post de LinkedIn (`docs/POST_LINKEDIN.md`): video `demo/screenshots/nud0_resumen_demo_linkedin.mp4` (57 s) subido nativo, links en el primer comentario y etiquetas al equipo, Hack Infra Futuro, Patagónica y los sponsors (Velum, Mistral, ElevenLabs, Kapso, Croma). |
+| ~11:00 | Ensayo completo de 3 min con el QR real y prueba de los planes B y C (abajo). |
 | **12:00** | **Congelamiento:** no más merges ni deploys a producción. Lo que esté en `nudocero.vercel.app` es lo que se muestra. |
-| 12:00–12:30 | Ensayo completo de 3 min con el QR real y prueba de los planes B y C (abajo). |
-| **antes de 13:00** | **Entrega en platform.hackinfrafuturo.cl**: repo, demo `https://nudocero.vercel.app`, presentación `/nud0/presentacion`, video y **link del post de LinkedIn** (es la evidencia online que se exige). No dejarla para las 12:55. |
+| 12:05 | Reconstruir el plan B local (`REBUILD=1 bash scripts/mesa_local.sh`) y abrir `localhost:3000` para confirmar que muestra lo mismo que producción. Con internet: `cd demo && npm ci && npm run build` (respaldo `demo/`). |
+| **antes de 13:00** | **Entrega en platform.hackinfrafuturo.cl**: repo, demo `https://nudocero.vercel.app`, presentación `https://nudocero.vercel.app/nud0/presentacion?escenario` (link público del pitch; la versión completa de 18 secciones es `/nud0/presentacion`), video y **link del post de LinkedIn** (es la evidencia online que se exige). No dejarla para las 12:55. |
 | 13:45–15:45 | Mesas: el juez evalúa con el software corriendo. |
 
 ## Qué abrir y en qué orden (pestañas del notebook)
 
-1. `https://nudocero.vercel.app`, en pantalla completa, en el paso **A · Hoy** (tecla `A`). Es la pestaña principal.
-2. `https://nudocero-api.vercel.app/api/health` debe decir `ok`. `/api/whatsapp/info` debe decir `enabled: true`.
-3. `https://nudocero.vercel.app/nud0/presentacion`, por si el juez pide «la historia en 1 minuto».
+1. `https://nudocero.vercel.app/nud0/presentacion?escenario`, en pantalla completa (tecla `F`). Abre los 3 min (pitch con presentación de apoyo).
+2. `https://nudocero.vercel.app`, en el paso **A · Hoy** (tecla `A`). Se cambia a esta pestaña en la sección «Demo en vivo» de la presentación.
+3. `https://nudocero-api.vercel.app/api/health` debe decir `ok`. `/api/whatsapp/info` debe decir `enabled: true`.
 4. `demo/screenshots/tour.mp4` abierto en el reproductor y en pausa (plan C).
 5. Celular de respaldo del equipo con `https://nudocero.vercel.app/juez` abierto y con datos móviles.
 6. Volumen al ~85 %, «No molestar» activado y cargador conectado.
@@ -28,7 +29,7 @@ Teclas del gemelo: `A`/`B`/`C` o `1`/`2`/`3` cambian de acto, `Espacio` pausa, `
 
 1. Al minuto ~1:25 del guion, apretar **«QR Juez»** (botón morado arriba a la derecha).
 2. El juez escanea el QR. Si no puede, abre `nudocero.vercel.app/juez` y escribe el **código de 6 letras** que muestra el modal.
-3. Cuando el celular se conecta, cerrar el modal (`Esc`). El botón queda verde con `QR <código>`.
+3. Apenas el juez tenga la página abierta en su celular, cerrar el modal con `Esc` (el modal no avisa la conexión; el botón verde `QR <código>` solo indica que la sesión existe). Si se olvida, el modal se cierra solo con la primera elección del juez.
 4. El juez elige qué le importa, activa opcionalmente el acceso o el mall y aprieta **APLICAR**. La pantalla grande muestra el suspenso con las 192 combinaciones y el resultado.
 
 ## Si algo falla
@@ -43,8 +44,8 @@ Teclas del gemelo: `A`/`B`/`C` o `1`/`2`/`3` cambian de acto, `Espacio` pausa, `
 
 ## Plan C: sin internet
 
-1. **Local:** backend con `.venv/bin/uvicorn backend.app.main:app --port 8000` y front con `cd frontend && npm run build && npm start`, en `localhost:3000`. **El build se hace antes, con internet.** Si no encuentra la API, cae solo a `MOTOR LOCAL DEMO`. Sin QR, el juez decide en el notebook o en `localhost:3000/juez`, en otra ventana.
-2. **Front de respaldo `demo/`:** `cd demo && npm run build && npx next start -p 3100` y abrir `localhost:3100/?tour=1&proyector=1`. Funciona sin backend ni internet; ← → mueve el tour.
+1. **Local:** `REBUILD=1 bash scripts/mesa_local.sh` una vez, después del congelamiento de las 12:00 y con internet. En la mesa, si cae todo: `bash scripts/mesa_local.sh`, que reutiliza ese build y abre `localhost:3000`. Si no encuentra la API, cae solo a `MOTOR LOCAL DEMO`. Sin internet no hay QR ni `/juez` (la sesión del control remoto vive en la API pública): el juez decide en el mismo notebook con los presets, el optimizador → «Aplicar» o el panel «Prueba rápida».
+2. **Front de respaldo `demo/`:** **antes, con internet:** `cd demo && npm ci && npm run build`. **Sin conexión:** `cd demo && npx next start -p 3100` y abrir `localhost:3100/?tour=1&proyector=1`. Funciona sin backend ni internet; ← → mueve el tour. Si no se hizo el build antes, ir directo al video.
 3. **Último recurso:** el video `demo/screenshots/tour.mp4` (1:47, sin audio), narrado en vivo con el guion.
 
 ## Si preguntan «¿está calibrado?»
