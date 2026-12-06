@@ -186,6 +186,47 @@ def what_if(body: C.WhatIfRequest):
     return C.WhatIfResponse(request=req, explanation=explanation, source=src)
 
 
+# ---------- Control remoto por QR (el juez guía el flujo desde su celular) ----------
+def _remote_what_if(text: str):
+    rb = _rule_based_what_if(text)
+    return ai.what_if(text, preset_request("preset3_nudocero_refuerzo"), rb)
+
+
+@app.post("/api/remote/session")
+def remote_create():
+    from . import remote
+
+    st = remote.create(_compare)
+    return {**st, "store": remote.backend_name()}
+
+
+@app.get("/api/remote/{sid}")
+def remote_get(sid: str):
+    from . import remote
+
+    st = remote.get(sid)
+    if st is None:
+        raise HTTPException(404, "sesión no encontrada o expirada")
+    return st
+
+
+@app.post("/api/remote/{sid}/action")
+def remote_action(sid: str, action: dict):
+    from . import remote
+
+    st = remote.act(sid, action, _compare, _remote_what_if)
+    if st is None:
+        raise HTTPException(404, "sesión no encontrada o expirada")
+    return st
+
+
+@app.get("/api/remote-choices")
+def remote_choices():
+    from . import remote
+
+    return {"steps": remote.STEPS, "choices": {k: v["label"] for k, v in remote.CHOICES.items()}}
+
+
 @app.post("/api/sequence")
 def sequence(req: C.SimulationRequest):
     """'No elijas una obra, elige una secuencia': curvas acumuladas de 3 caminos (no es parte del contrato 6.2)."""
