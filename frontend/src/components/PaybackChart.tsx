@@ -31,7 +31,7 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
 
   const keyFinding =
     payback.paybackMonthsReinforced < 999 && payback.paybackMonthsRaw >= 999
-      ? `Con refuerzo el proyecto se paga en ${formatPaybackMonths(payback.paybackMonthsReinforced)}; sin refuerzo supera los 60 meses.`
+      ? `Con refuerzo las horas perdidas en la obra se devuelven en ${formatPaybackMonths(payback.paybackMonthsReinforced)}; sin refuerzo supera los 60 meses.`
       : payback.paybackMonthsReinforced < payback.paybackMonthsRaw
         ? `El plan de refuerzo reduce el retorno de ${formatPaybackMonths(payback.paybackMonthsRaw)} a ${formatPaybackMonths(payback.paybackMonthsReinforced)}.`
         : `Retorno acumulado estimado en ${formatPaybackMonths(payback.paybackMonthsReinforced)} tras terminar la obra.`;
@@ -39,7 +39,7 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
   return (
     <div className="rounded-lg border border-[#22262C] bg-[#121417] p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold text-slate-100">Balance vial acumulado y payback</h3>
+        <h3 className="text-sm font-semibold text-slate-100">Balance vial acumulado y mes de recuperación</h3>
         <div className="flex items-center gap-3 text-[11px] text-slate-400">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />

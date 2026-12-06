@@ -307,7 +307,7 @@ export function RobustnessPanel({
       <div className="overflow-x-auto rounded-md border border-[#22262C] bg-[#0B0C0E]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#22262C] px-3 py-2">
           <div className="text-xs font-medium text-slate-200">
-            Sensibilidad por demanda (cambio de demora post-obra y payback)
+            Sensibilidad por demanda (cambio de demora post-obra y recuperación)
           </div>
           <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
             <span className="inline-flex items-center gap-1.5">

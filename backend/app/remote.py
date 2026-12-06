@@ -67,6 +67,32 @@ def _redis() -> tuple[str, str] | None:
     return (url.rstrip("/"), tok) if url and tok else None
 
 
+def _next_seq(sid: str, st: dict) -> int:
+    """seq atómico en Redis: dos acciones simultáneas (dos jueces con el mismo QR) nunca comparten seq."""
+    r = _redis()
+    if not r:
+        return st.get("seq", 0)  # memoria: un solo proceso, ya incrementado
+    try:
+        h = {"Authorization": f"Bearer {r[1]}"}
+        key = f"nudocero:remote:{sid}:seq"
+        n = httpx.post(f"{r[0]}/incr/{key}", headers=h, timeout=3).json().get("result")
+        httpx.post(f"{r[0]}/expire/{key}/{TTL_SEC}", headers=h, timeout=3)
+        return max(int(n or 0), st.get("seq", 0))
+    except Exception:  # noqa: BLE001 — si Redis falla, el seq local sigue sirviendo
+        return st.get("seq", 0)
+
+
+def _seed_seq(sid: str, seq: int) -> None:
+    r = _redis()
+    if not r:
+        return
+    try:
+        httpx.post(f"{r[0]}/set/nudocero:remote:{sid}:seq/{seq}?EX={TTL_SEC}",
+                   headers={"Authorization": f"Bearer {r[1]}"}, timeout=3)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def backend_name() -> str:
     return "redis" if _redis() else "memory"
 
@@ -164,7 +190,8 @@ def optimize_for(st: dict, objective: str, need_access: bool, mall: bool, compar
     w = res["winner"]
     if w is None:
         st.update({"optimizer": {**{k: v for k, v in res.items() if k not in ("winner", "alternative")}, "mall": mall,
-                                 "winner": None, "alternative": _fmt_row(res["alternative"])}, "seq": st.get("seq", 0) + 1})
+                                 "winner": None, "alternative": _fmt_row(res["alternative"])}, "seq": st.get("seq", 0) + 1,
+                   "stage": "ingenieria"})
         return
     req = C.SimulationRequest.model_validate(w["request"])
     _apply(st, "optimizer", compare_fn, req=req, focus="post_construction")
@@ -180,6 +207,7 @@ def create(compare_fn) -> dict:
     st = {"sessionId": sid, "createdAt": time.time(), "seq": 0, "step": "A", "stage": "hoy", "choice": "hoy", "source": "preset"}
     _apply(st, "hoy", compare_fn)
     _put(sid, st)
+    _seed_seq(sid, st["seq"])
     return st
 
 
@@ -226,9 +254,16 @@ def act(sid: str, action: dict, compare_fn, what_if_fn=None) -> dict | None:
         st.update({"question": action["text"][:300], "source": "optimizer"})
     elif kind == "ask" and what_if_fn and (action.get("text") or "").strip():
         req, explanation, src = what_if_fn(action["text"][:300])
+        if C.dump(req.model_copy(update={"phase": None})) == C.dump(_request_for("hoy").model_copy(update={"phase": None})):
+            explanation = ("No reconocí un cambio concreto; prueba con «menos taco», «menos plata» o «menos molestia en la obra». "
+                           + explanation)
+        st.pop("optimizer", None)
         _apply(st, "custom", compare_fn, req=req, focus="post_construction")
-        st.update({"label": "Escenario del juez", "question": action["text"][:300], "explanation": explanation, "source": src})
+        # stage "ingenieria" sin optimizer: el celular muestra la explicación y la pantalla no repite un momento juez viejo
+        st.update({"label": "Escenario del juez", "question": action["text"][:300], "explanation": explanation, "source": src,
+                   "stage": "ingenieria"})
     else:
         return st
+    st["seq"] = _next_seq(st["sessionId"], st)
     _put(st["sessionId"], st)
     return st

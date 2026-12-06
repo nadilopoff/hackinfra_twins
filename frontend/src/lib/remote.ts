@@ -115,3 +115,34 @@ export const fmtSec = (s: number) => {
 };
 export const fmtMonths = (m: number) =>
   m >= 999 ? "no se recupera" : m < 1 ? "menos de 1 mes" : `${m.toLocaleString("es-CL", { maximumFractionDigits: 1 })} meses`;
+
+type RecoverySummary = {
+  constructionLostHoursReinforced: number;
+  paybackMonthsReinforced: number;
+  capexMClp?: number;
+  reinforcementCostMClp?: number;
+  socialBenefitAnnualMClp?: number;
+};
+
+/**
+ * Meses para devolver las horas-persona que se pierden DURANTE la obra (no es plata).
+ * Sin obra vial no hay horas perdidas que recuperar.
+ */
+export function worksRecovery(s: RecoverySummary, roadWorks?: boolean): { value: string; label: string; noWorks: boolean } {
+  if (roadWorks === false || s.constructionLostHoursReinforced <= 0) {
+    return { value: "sin obra vial", label: "no hay horas perdidas en obra que recuperar", noWorks: true };
+  }
+  return { value: fmtMonths(s.paybackMonthsReinforced), label: "recupera las horas perdidas en la obra en", noWorks: false };
+}
+
+/**
+ * Meses en que el costo estimado (obra + refuerzo) se compensa con valor social del tiempo (no es caja).
+ * Todo viene de la API; null si falta el dato.
+ */
+export function investmentRecovery(s: RecoverySummary): { investMClp: number; months: number } | null {
+  if (s.capexMClp === undefined) return null;
+  const invest = s.capexMClp + (s.reinforcementCostMClp ?? 0);
+  if (invest <= 0) return null;
+  const perMonth = (s.socialBenefitAnnualMClp ?? 0) / 12;
+  return { investMClp: invest, months: perMonth > 0 ? invest / perMonth : 999 };
+}

@@ -90,9 +90,9 @@ export default function OpenGraphImage() {
               padding: "18px 22px",
             }}
           >
-            <span style={{ fontSize: "16px", color: "#9CA3AF" }}>Solo bahía de camiones</span>
+            <span style={{ fontSize: "16px", color: "#9CA3AF" }}>Compara alternativas</span>
             <span style={{ fontSize: "34px", fontWeight: 700, color: "#22C55E", marginTop: "4px" }}>
-              51,1 s → 15,2 s
+              Misma demanda
             </span>
           </div>
 
@@ -107,9 +107,9 @@ export default function OpenGraphImage() {
               padding: "18px 22px",
             }}
           >
-            <span style={{ fontSize: "16px", color: "#9CA3AF" }}>Payback vial con refuerzo</span>
+            <span style={{ fontSize: "16px", color: "#9CA3AF" }}>Cuenta lo que cuesta</span>
             <span style={{ fontSize: "34px", fontWeight: 700, color: "#F3F4F6", marginTop: "4px" }}>
-              35,9 m → 0,7 m
+              Los meses de obra
             </span>
           </div>
 

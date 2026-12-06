@@ -11,7 +11,9 @@ import {
   fmtSec,
   getRemoteSession,
   getWhatsappInfo,
+  investmentRecovery,
   sendRemoteAction,
+  worksRecovery,
   type RemoteObjective,
   type RemoteState,
 } from "@/lib/remote";
@@ -98,7 +100,14 @@ function WhatsappShare({ sid, number, st }: { sid: string; number: string | null
     w ? `Recomendación: ${w.label}` : st.label ? `Escenario: ${st.label}` : "",
     w ? `Demora de la red ${fmtPct(w.postDelayDeltaPct)} vs hoy${w.roadWorks ? ` · durante la obra ${fmtPct(w.worksDelayDeltaPct)}` : " · sin obra vial"} · no mueve el taco` : "",
     w ? `Costo estimado ${fmtInt(w.totalCostMClp)} MM CLP (por validar)` : "",
-    s ? `${fmtInt(s.monthlySavedHoursPost)} horas-persona ahorradas al mes · se paga en ${fmtMonths(s.paybackMonthsReinforced)}` : "",
+    s
+      ? `${fmtInt(s.monthlySavedHoursPost)} horas-persona ahorradas al mes${
+          worksRecovery(s, w ? w.roadWorks : undefined).noWorks
+            ? " · sin obra vial"
+            : ` · recupera las horas perdidas en la obra en ${fmtMonths(s.paybackMonthsReinforced)}`
+        }`
+      : "",
+    "Según el gemelo, con la misma demanda; costos por validar.",
     "Ver el gemelo: https://nudocero.vercel.app",
   ].filter(Boolean).join("\n");
   return (
@@ -138,6 +147,8 @@ export default function JudgePage() {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [waNumber, setWaNumber] = useState<string | null>(null);
+  const [codeErr, setCodeErr] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
     const s = new URLSearchParams(window.location.search).get("s");
@@ -146,18 +157,46 @@ export default function JudgePage() {
     getWhatsappInfo()
       .then((i) => setWaNumber(i.enabled && i.number ? i.number : null))
       .catch(() => setWaNumber(null));
-    getRemoteSession(s)
-      .then(setSt)
-      .catch(() => setError("No encontramos la sesión. Escanea de nuevo el QR de la pantalla."));
+    // Carga con reintento: un 404 es una sesión vencida; cualquier otro error es la red (se reintenta solo).
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const load = () =>
+      getRemoteSession(s)
+        .then((r) => {
+          if (!alive) return;
+          setSt((prev) => prev ?? r);
+          setError(null);
+          setNotFound(false);
+        })
+        .catch((e: unknown) => {
+          if (!alive) return;
+          if (e instanceof Error && e.message === "HTTP 404") {
+            setNotFound(true);
+            setError("No encontramos esa sesión (puede haber vencido). Pide en la mesa que muestren un QR nuevo.");
+          } else {
+            setError("Sin conexión con el gemelo. Reintentando…");
+            timer = setTimeout(load, 2500);
+          }
+        });
+    void load();
+    return () => {
+      alive = false;
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   const send = useCallback(
-    async (action: Parameters<typeof sendRemoteAction>[1], minMs = 0) => {
+    async (action: Parameters<typeof sendRemoteAction>[1], revealDelayMs = 0) => {
       if (!sid) return;
       setBusy(true);
       setError(null);
       try {
-        const [res] = await Promise.all([sendRemoteAction(sid, action), new Promise((r) => setTimeout(r, minMs))]);
+        const res = await sendRemoteAction(sid, action);
+        // La pantalla grande ve el seq nuevo en su próximo poll y recién ahí corre el suspenso.
+        // Se mantiene "Mira la pantalla grande" hasta que la pantalla revele, para no adelantarle la respuesta al juez.
+        if (revealDelayMs && res.stage === "ingenieria" && res.optimizer) {
+          await new Promise((r) => setTimeout(r, revealDelayMs));
+        }
         setSt(res);
         setEditing(false);
         vibrate([30, 60, 30]);
@@ -170,10 +209,17 @@ export default function JudgePage() {
     [sid]
   );
 
-  // ~3,6 s: lo que dura el suspenso en la pantalla grande
+  // Poll de la pantalla (≤0,6 s) + suspenso (3,2 s) + revelado (0,45 s) + margen de red
+  const SCREEN_REVEAL_MS = 4800;
   const apply = () => {
     vibrate(20);
-    return text.trim() ? send({ type: "ask", text: text.trim() }, 3600) : send({ type: "optimize", objective, needAccess, mall }, 3600);
+    const t = text.trim();
+    if (t) {
+      // El texto libre se usa una vez: después mandan la prioridad y los interruptores
+      setText("");
+      return send({ type: "ask", text: t }, SCREEN_REVEAL_MS);
+    }
+    return send({ type: "optimize", objective, needAccess, mall }, SCREEN_REVEAL_MS);
   };
 
   if (!sid) {
@@ -187,6 +233,7 @@ export default function JudgePage() {
             e.preventDefault();
             const code = ((new FormData(e.currentTarget).get("code") as string) || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
             if (code.length === 6) window.location.search = `?s=${code}`;
+            else setCodeErr("El código tiene 6 letras o números.");
           }}
           className="flex gap-2"
         >
@@ -199,6 +246,7 @@ export default function JudgePage() {
           />
           <button className="rounded-2xl bg-amber-400 px-5 font-bold text-slate-900">Entrar</button>
         </form>
+        {codeErr && <p className="text-sm text-red-300">{codeErr}</p>}
       </main>
     );
   }
@@ -207,9 +255,13 @@ export default function JudgePage() {
   const opt = st?.optimizer;
   const w = opt?.winner;
   const s = st?.summary;
+  const countBase = opt ? (opt.needAccess ? opt.consideredCount : opt.evaluated) : 0;
+  const countRest = opt ? Math.max(0, countBase - opt.discardedMoved - opt.feasibleCount) : 0;
+  const recovery = s ? worksRecovery(s, w ? w.roadWorks : undefined) : null;
+  const invest = s ? investmentRecovery(s) : null;
 
   return (
-    <main className="mx-auto min-h-[100dvh] max-w-md bg-[#07090c] px-4 pb-10 pt-5 font-sans text-slate-100">
+    <main className="mx-auto min-h-[100dvh] max-w-md bg-[#07090c] px-4 pb-4 pt-5 font-sans text-slate-100">
       <header className="mb-5 flex items-center justify-between">
         <div>
           <div className="text-[11px] uppercase tracking-[0.3em] text-amber-300">nud0 · El Cortijo</div>
@@ -218,7 +270,21 @@ export default function JudgePage() {
         <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-xs text-slate-300">{sid}</span>
       </header>
 
-      {error && <div className="mb-3 rounded-2xl bg-red-500/15 p-3 text-sm text-red-300">{error}</div>}
+      {error && (
+        <div className="mb-3 rounded-2xl bg-red-500/15 p-3 text-sm text-red-300">
+          {error}
+          {!st && (
+            <div className="mt-2.5 flex gap-2">
+              <button onClick={() => window.location.reload()} className="rounded-xl border border-red-300/40 px-3 py-1.5 text-xs font-semibold text-red-200">
+                Reintentar
+              </button>
+              <a href="/juez" className="rounded-xl border border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-200">
+                Escribir otro código
+              </a>
+            </div>
+          )}
+        </div>
+      )}
 
       {busy && (
         <div className="mb-4 rounded-2xl border border-amber-300/30 bg-amber-300/10 p-6 text-center">
@@ -228,7 +294,7 @@ export default function JudgePage() {
         </div>
       )}
 
-      {stage === "hoy" && !busy && (
+      {stage === "hoy" && !busy && !(notFound && !st) && (
         <section className="space-y-5">
           <p className="text-[15px] leading-snug text-slate-300">
             Hoy la fila para entrar al sector El Cortijo bloquea la caletera de Vespucio Norte. <b className="text-white">¿Qué te importa más?</b>
@@ -242,6 +308,7 @@ export default function JudgePage() {
                   key={o.id}
                   onClick={() => {
                     setObjective(o.id);
+                    setText("");
                     vibrate(10);
                   }}
                   className={`flex w-full items-center gap-4 rounded-2xl border bg-gradient-to-r p-4 text-left transition active:scale-[0.99] ${
@@ -261,8 +328,26 @@ export default function JudgePage() {
           </div>
           <div className="space-y-2.5">
             <div className="text-[11px] uppercase tracking-widest text-slate-500">Condiciones</div>
-            <Toggle on={needAccess} onChange={setNeedAccess} icon={Building2} title="Quiero el acceso directo desde Vespucio" hint="¿Alivia el nudo o traslada la fila?" />
-            <Toggle on={mall} onChange={setMall} icon={ShoppingBag} title="Con el mall abierto" hint="25 % más autos en punta" />
+            <Toggle
+              on={needAccess}
+              onChange={(v) => {
+                setNeedAccess(v);
+                setText("");
+              }}
+              icon={Building2}
+              title="Quiero el acceso directo desde Vespucio"
+              hint="¿Alivia el nudo o traslada la fila?"
+            />
+            <Toggle
+              on={mall}
+              onChange={(v) => {
+                setMall(v);
+                setText("");
+              }}
+              icon={ShoppingBag}
+              title="Con el mall abierto"
+              hint="25 % más autos en punta"
+            />
           </div>
           <textarea
             value={text}
@@ -272,13 +357,15 @@ export default function JudgePage() {
             placeholder="O dilo con tus palabras: «me importa más el taco que la plata»"
             className="w-full rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-sm placeholder:text-slate-500"
           />
+          <div className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-[#07090c] via-[#07090c] to-transparent px-4 pb-3 pt-3">
           <button
             onClick={apply}
-            disabled={busy || !st}
-            className="w-full rounded-3xl bg-gradient-to-r from-amber-300 to-amber-500 py-6 text-2xl font-black uppercase tracking-[0.2em] text-slate-900 shadow-[0_10px_40px_rgba(251,191,36,0.35)] active:scale-[0.97] disabled:opacity-50"
+            disabled={busy}
+            className="w-full rounded-3xl bg-gradient-to-r from-amber-300 to-amber-500 py-5 text-2xl font-black uppercase tracking-[0.2em] text-slate-900 shadow-[0_10px_40px_rgba(251,191,36,0.35)] active:scale-[0.97] disabled:opacity-50"
           >
             Aplicar
           </button>
+          </div>
         </section>
       )}
 
@@ -288,8 +375,8 @@ export default function JudgePage() {
           <div className="text-[11px] uppercase tracking-widest text-slate-400">Solución de ingeniería · {opt.objectiveLabel.toLowerCase()}</div>
           <div className="flex justify-between rounded-2xl bg-white/[0.04] px-4 py-3 text-center">
             <div>
-              <div className="text-2xl font-black">{fmtInt(opt.evaluated)}</div>
-              <div className="text-[11px] text-slate-400">evaluadas</div>
+              <div className="text-2xl font-black">{fmtInt(countBase)}</div>
+              <div className="text-[11px] text-slate-400">{opt.needAccess ? "con acceso" : "evaluadas"}</div>
             </div>
             <div>
               <div className="text-2xl font-black text-red-400">{fmtInt(opt.discardedMoved)}</div>
@@ -299,6 +386,12 @@ export default function JudgePage() {
               <div className="text-2xl font-black text-emerald-400">{fmtInt(opt.feasibleCount)}</div>
               <div className="text-[11px] text-slate-400">sirven</div>
             </div>
+            {countRest > 0 && (
+              <div>
+                <div className="text-2xl font-black text-slate-400">{fmtInt(countRest)}</div>
+                <div className="text-[11px] text-slate-400">no mejoran o repiten</div>
+              </div>
+            )}
           </div>
           {w ? (
             <>
@@ -326,8 +419,7 @@ export default function JudgePage() {
               )}
               {opt.alternative && (
                 <p className="rounded-2xl bg-white/[0.04] p-3.5 text-sm text-slate-300">
-                  {w.access ? "Sin acceso directo" : "Con acceso directo"}, lo mejor sería <b>{opt.alternative.label}</b> (
-                  {fmtPct(opt.alternative.postDelayDeltaPct)} de demora, {fmtInt(opt.alternative.totalCostMClp)} MM CLP).
+                  Mejor alternativa: <b>{opt.alternative.label}</b> ({fmtPct(opt.alternative.postDelayDeltaPct)} de demora, {fmtInt(opt.alternative.totalCostMClp)} MM CLP).
                 </p>
               )}
             </>
@@ -364,9 +456,15 @@ export default function JudgePage() {
           </div>
           <Stat value={`${fmtSec(s.baseAvgDelaySec)} → ${fmtSec(s.avgDelaySec)}`} label="demora media por vehículo" />
           <div className="grid grid-cols-2 gap-2.5">
-            <Stat value={fmtInt(s.busesPerHourCaletera ?? 20)} label="buses/h que hoy quedan atrapados" />
-            <Stat value={fmtMonths(s.paybackMonthsReinforced)} label="la obra se paga en" tone="text-emerald-400" />
+            {s.busesPerHourCaletera !== undefined && <Stat value={fmtInt(s.busesPerHourCaletera)} label="buses/h que hoy quedan atrapados" />}
+            {recovery && <Stat value={recovery.value} label={recovery.label} tone="text-emerald-400" />}
           </div>
+          {invest && (
+            <Stat
+              value={fmtMonths(invest.months)}
+              label={`el costo estimado (${fmtInt(invest.investMClp)} MM CLP, por validar) se compensa en valor social del tiempo en`}
+            />
+          )}
           <p className="text-xs leading-snug text-slate-500">
             Según el gemelo, con la misma demanda. Valor social del tiempo 3.338 CLP/h-persona (MDSF 2026): es tiempo de la gente, no plata que
             alguien recibe. Costos por validar con Patagónica.

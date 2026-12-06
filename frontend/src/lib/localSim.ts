@@ -384,7 +384,7 @@ function runSinglePhase(
       baseStats.enlace_ruta5.delaySec * 0.18
     ) : avgDelaySec)) {
       verdict =
-        "APROBADO ANTI-SPILLBACK: reduce la demora total del nudo sin trasladar congestión a calles ni autopistas adyacentes.";
+        "Aproximación local (sin conexión al gemelo): baja la demora total sin trasladar la fila.";
     } else {
       verdict = "Sin alivio neto suficiente sobre el escenario actual; activar mejoras complementarias.";
     }
@@ -423,20 +423,19 @@ function computePayback(
   const iv = req.intervention;
   const cn = req.construction;
 
-  // Realistic Chilean urban infrastructure CAPEX estimates (millions CLP)
-  let capexMClp = 180; // base engineering & markings
-  if (iv.directAccessRamp) capexMClp += 1150;
-  if (iv.decelerationLane) capexMClp += 460;
-  if (iv.adaptiveSignals) capexMClp += 145;
-  if (iv.dedicatedTruckBay) capexMClp += 290;
+  // CAPEX (MM CLP): mismos supuestos que backend/data/assumptions.yaml (estimaciones por validar)
+  let capexMClp = 0;
+  if (iv.directAccessRamp) capexMClp += 1850;
+  if (iv.decelerationLane) capexMClp += 420;
+  if (iv.adaptiveSignals) capexMClp += 160;
+  if (iv.dedicatedTruckBay) capexMClp += 260;
 
-  // Construction Reinforcement Plan OPEX/CAPEX (millions CLP)
-  let reinforcementCostMClp = 25;
-  if (cn.nightWorkOnly) reinforcementCostMClp += cn.durationMonths * 14;
-  if (cn.truckOffPeakShiftPct > 0)
-    reinforcementCostMClp += Math.round(cn.durationMonths * (cn.truckOffPeakShiftPct / 10) * 3.2);
-  if (cn.tempDetourActive) reinforcementCostMClp += 55;
-  if (cn.tempSignalsActive) reinforcementCostMClp += 38;
+  // Plan de refuerzo en obra (MM CLP): mismos supuestos que assumptions.yaml
+  let reinforcementCostMClp = 0;
+  if (cn.nightWorkOnly) reinforcementCostMClp += 70;
+  if (cn.truckOffPeakShiftPct > 0) reinforcementCostMClp += Math.round(cn.truckOffPeakShiftPct * 1.2);
+  if (cn.tempDetourActive) reinforcementCostMClp += 45;
+  if (cn.tempSignalsActive) reinforcementCostMClp += 25;
 
   // Daily affected peak-equivalent hours (approx 4.2 peak-equivalent hours/day * 22 workdays/month)
   const baseH = phases.base.kpis.totalHoursLostPeak;
@@ -457,8 +456,8 @@ function computePayback(
   const paybackMonthsRaw = capPayback(constructionLostHoursRaw / monthlySavedPost);
   const paybackMonthsReinforced = capPayback(constructionLostHoursReinforced / monthlySavedPost);
 
-  // Social value of time Chile (~$7.200 CLP/hr-person MDS reference)
-  const socialBenefitAnnualMClp = Math.round((monthlySavedPost * 12 * 7200) / 1_000_000);
+  // Valor social del tiempo MDSF 2026: 3.338 CLP/h-persona (assumptions.yaml)
+  const socialBenefitAnnualMClp = Math.round((monthlySavedPost * 12 * 3338) / 1_000_000);
 
   // Concession TAG P8 revenue impact (additional completed trips * avg peak/off-peak TAG ~$980 CLP)
   const completedDeltaPeak =
@@ -467,9 +466,10 @@ function computePayback(
     (completedDeltaPeak * 0.55 * 980 * 4.2 * 260) / 1_000_000
   );
 
-  const patagonicaPct = iv.directAccessRamp ? 45 : 35;
-  const concessionairePct = tagRevenueDeltaAnnualMClp > 120 ? 35 : 25;
-  const publicImivPct = 100 - patagonicaPct - concessionairePct;
+  // Reparto fijo igual al de la API (50/30/20)
+  const patagonicaPct = 50;
+  const concessionairePct = 30;
+  const publicImivPct = 20;
 
   // 24-month cumulative net hours curve ("Valle de la Muerte")
   const monthlyCurve: PaybackAnalysis["monthlyCurve"] = [];
@@ -766,7 +766,7 @@ function buildVoiceScript(sim: CompareSimulationResponse, delayPct: number, move
     (isPaybackUnrecovered(paybackMonthsRaw) && isPaybackUnrecovered(paybackMonthsReinforced));
 
   if (noReinforcement) {
-    return `Diseño final aprobado: la solución ${delayPhrase} sin mover el taco a otra calle. Pero esta obra se ejecuta sin plan de refuerzo: ${paybackPhrase(paybackMonthsRaw)}. Con el Plan de Refuerzo nud0 ese plazo se acorta drásticamente.`;
+    return `Aproximación local (sin conexión al gemelo): la solución ${delayPhrase} sin mover el taco a otra calle. Pero esta obra se ejecuta sin plan de refuerzo: ${paybackPhrase(paybackMonthsRaw)}. Con el Plan de Refuerzo nud0 ese plazo se acorta drásticamente.`;
   }
-  return `Veredicto nud0 aprobado. La solución ${delayPhrase} sin mover el taco a otra calle. Con nuestro plan de refuerzo en obra, ${paybackPhrase(paybackMonthsReinforced)}, y la solución genera ${benefit} millones de pesos anuales en beneficio social.`;
+  return `Aproximación local (sin conexión al gemelo). La solución ${delayPhrase} sin mover el taco a otra calle. Con nuestro plan de refuerzo en obra, ${paybackPhrase(paybackMonthsReinforced)}, y la solución genera ${benefit} millones de pesos anuales en beneficio social.`;
 }

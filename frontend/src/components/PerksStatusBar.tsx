@@ -54,7 +54,7 @@ const PERK_DEFINITIONS: PerkMeta[] = [
   {
     id: "velum",
     label: "Velum Labs",
-    role: "Optimizador Pareto",
+    role: "Optimizador (192 combinaciones)",
     endpoint: "/api/optimize",
     fallbackLabel: "Local",
     icon: Layers,
@@ -296,17 +296,15 @@ export function PerksStatusBar({
   const engineShortName =
     mode === "fastapi_live"
       ? engineInfo?.compare === "mock"
-        ? "Mock Live"
-        : "CTM Live"
+        ? "Datos de prueba"
+        : "Gemelo en vivo"
       : "Demo local";
 
   const triggerStatusText = isChecking
     ? "Probando conexión…"
     : mode === "fastapi_live"
-      ? `${engineShortName} · ${livePerksCount}/5 perks`
-      : livePerksCount > 0
-        ? `Demo local · ${livePerksCount}/5 perks`
-        : "Demo local";
+      ? engineShortName
+      : "Demo local";
 
   const statusDotClass = isChecking
     ? "bg-[#38BDF8]"
@@ -380,7 +378,7 @@ export function PerksStatusBar({
                 htmlFor="nudocero-api-url-input"
                 className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]"
               >
-                Servidor FastAPI (LAN de Seba o local)
+                Servidor del gemelo (red local o nube)
               </label>
               <form onSubmit={handleTestSubmit} className="flex items-center gap-1.5">
                 <div className="flex h-8 min-w-0 flex-1 items-center rounded-lg border border-[#22262C] bg-[#0B0C0E] pl-2.5 pr-1 transition-colors focus-within:border-[#38BDF8]/60">

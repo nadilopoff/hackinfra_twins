@@ -21,41 +21,42 @@ interface GuidePresetStep {
   bullets: readonly [string, string, string];
 }
 
+// Sin cifras escritas a mano: los números se leen de la pantalla (según el gemelo, con la misma demanda).
 const GUIDE_STEPS: readonly GuidePresetStep[] = [
   {
     presetId: "trap_spillback",
-    title: "1. Trampa spillback (acceso sin desaceleración)",
+    title: "1. Trampa: la fila se traslada (acceso sin desaceleración)",
     timing: "0:15 – 0:38",
     dotColor: "bg-[#EF4444]",
     activeBorder: "border-l-[#EF4444]",
     bullets: [
-      "El Cortijo y la caletera bajan 99%, pero Vespucio Troncal salta a 290 s (3.173 m de cola, índice 0,91).",
-      "La red empeora 290% (de 51,1 s a 199,4 s), caen 1.209 viajes/h y el payback supera 60 meses (no recupera).",
-      "Vespucio Norte pierde $867M CLP/año en TAG: el taco se traslada y la concesionaria bloquea el acceso.",
+      "El acceso sin pista de desaceleración vacía El Cortijo y la caletera, pero carga la troncal de Vespucio: el taco se traslada (ver panel).",
+      "La red completa empeora y la obra no se recupera: mostrar la demora media y la fila de la troncal en el panel.",
+      "Mensaje: la concesionaria no aceptaría un acceso que le tira el taco a la autopista.",
     ],
   },
   {
     presetId: "construction_valley",
-    title: "2. Valle de la muerte (35,9 meses de payback)",
+    title: "2. Valle de la muerte (la obra sin plan)",
     timing: "0:38 – 1:00",
     dotColor: "bg-[#F59E0B]",
     activeBorder: "border-l-[#F59E0B]",
     bullets: [
-      "Post-obra funciona (19,6 s y cero spillback), pero 8 meses de faena diurna con 2 pistas cerradas saturan el nudo.",
-      "La demora en obra llega a 202,5 s (+296%), con 3.181 m de fila (afecta 20 buses Red/h) y 563.569 h perdidas.",
-      "El payback vial sube a 35,9 meses: casi 3 años solo para devolver el tiempo perdido durante la construcción.",
+      "Después de la obra funciona, pero la faena diurna con pistas cerradas satura el nudo durante meses.",
+      "Mostrar en el panel la demora en obra, la fila y las horas-persona perdidas durante la construcción.",
+      "Las horas perdidas en la obra tardan años en devolverse: el costo que nadie mide.",
     ],
   },
   {
     presetId: "nudocero_optimal",
-    title: "3. Óptimo nud0 (0,7 meses) y secuencia",
+    title: "3. Óptimo nud0 y secuencia",
     timing: "1:00 – 1:50",
     dotColor: "bg-[#22C55E]",
     activeBorder: "border-l-[#22C55E]",
     bullets: [
-      "Plan de refuerzo ($182M, 6,8% del CAPEX): fila en obra cae 83% (480 m) y el payback baja de 30,1 a 0,7 meses.",
-      "Secuencia (192 combinaciones): solo bahía ($260M) baja de 51,1 s a 15,2 s sin obra vial frente a 5 años del DS 133 Walmart (UF 98.483).",
-      "Cierre con terreno Croma (MDSF 2026 $856M/año, Metro a 333 m, Mall US$ 25,2M, reparto 50/30/20), Veredicto de voz y Ficha PDF.",
+      "El plan de refuerzo (faena nocturna, camiones fuera de punta, desvío) baja la fila en obra y el plazo para devolver las horas perdidas.",
+      "La bahía de camiones sola da casi todo el beneficio sin obra vial: cifras en pantalla, según el gemelo con la misma demanda.",
+      "Cierre: el juez decide con el QR, voz con la frase de Velum, ficha y WhatsApp. Costos y plazos: estimaciones por validar.",
     ],
   },
 ];
@@ -95,21 +96,9 @@ export function DemoGuideOverlay({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  // Cerrada no muestra nada: la guía es del presentador (tecla G), no se deja a la vista del juez
   if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className={`no-print fixed bottom-3 right-3 z-40 inline-flex items-center gap-2 rounded-lg border border-[#22262C] bg-[#121417]/95 px-2.5 py-1.5 text-xs text-[#9CA3AF] hover:border-[#303640] hover:text-[#F3F4F6] ${className}`}
-        title="Mostrar guía de presentador (tecla G)"
-        aria-expanded={false}
-      >
-        <span>Guía de mesa</span>
-        <kbd className="rounded border border-[#22262C] bg-[#171A1F] px-1.5 py-0.5 font-mono text-[10px] text-[#9CA3AF]">
-          G
-        </kbd>
-      </button>
-    );
+    return null;
   }
 
   return (

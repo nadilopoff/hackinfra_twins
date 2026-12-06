@@ -86,8 +86,10 @@ def sector_info() -> dict:
         ("ramp_no_decel", "Acceso directo SIN pista de desaceleración", ["acc_direct_ramp"],
          "Rampa desde la troncal de Vespucio Norte directo al sector. Sin pista de desaceleración, los autos frenan en la autopista.",
          _row(rows, True, False, False), dur, "Supuesto del equipo (preset): 8 meses de obra"),
-        ("ramp_decel", "Acceso directo + pista de desaceleración", ["acc_direct_ramp"],
-         "La misma rampa con una pista para frenar fuera de la troncal. Con la bahía y un plan de obra, no traslada el taco.",
+        ("ramp_decel", "Acceso directo + pista de desaceleración + bahía de camiones (con plan de obra)", ["acc_direct_ramp"],
+         "Paquete: la misma rampa con una pista para frenar fuera de la troncal, más la bahía de camiones (incluida en el costo) "
+         "y plan de obra (faena nocturna, camiones fuera de punta, desvío). Según el gemelo, con la misma demanda, no traslada el taco; "
+         "la rampa suma acceso para el mall, no más alivio que la bahía sola.",
          _row(rows, True, True, True, reinforced="best"), dur, "Supuesto del equipo (preset): 8 meses, faena nocturna + camiones fuera de punta + desvío"),
     ]
     for args in pairs:

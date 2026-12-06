@@ -12,6 +12,8 @@ export interface QrRemoteModalProps {
   lastActionLabel?: string;
   seq?: number;
   loading?: boolean;
+  /** No se pudo crear la sesión (API caída) */
+  error?: boolean;
   onCreateNew?: () => void;
 }
 
@@ -23,6 +25,7 @@ export function QrRemoteModal({
   lastActionLabel,
   seq,
   loading = false,
+  error = false,
   onCreateNew,
 }: QrRemoteModalProps) {
   const [qrSvg, setQrSvg] = useState<string>("");
@@ -122,7 +125,7 @@ export function QrRemoteModal({
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
               <Smartphone className="h-3.5 w-3.5 text-sky-400" />
-              Control remoto en mesa
+              Tú decides
             </div>
             <h2 id="qr-remote-title" className="mt-0.5 text-base font-semibold text-slate-50">
               Escanea desde tu celular
@@ -139,7 +142,8 @@ export function QrRemoteModal({
         </div>
 
         <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-          El juez elige el escenario en su teléfono y esta pantalla recalcula en vivo con la misma demanda.
+          Escanea y elige qué te importa más: menos taco, menos plata o menos molestia en la obra. El gemelo ya probó 192
+          combinaciones con la misma demanda y te muestra aquí la ganadora.
         </p>
 
         {/* Crisp offline SVG QR on clean white background */}
@@ -155,7 +159,11 @@ export function QrRemoteModal({
               />
             ) : (
               <span className="px-3 text-center text-xs text-slate-500">
-                {qrError ? "No se pudo generar el QR" : "Sin enlace de sesión"}
+                {qrError
+                  ? "No se pudo generar el QR"
+                  : error
+                  ? "No hay conexión con el servidor del control remoto"
+                  : "Sin enlace de sesión"}
               </span>
             )}
           </div>
@@ -168,6 +176,14 @@ export function QrRemoteModal({
             </div>
           </div>
         </div>
+
+        {error && !loading && (
+          <p className="mt-2.5 text-xs leading-snug text-amber-300">
+            {sessionId
+              ? "No se pudo crear una nueva; sigue valiendo el código actual."
+              : "Plan B: usa el panel «Prueba rápida del presentador» de la pantalla."}
+          </p>
+        )}
 
         {/* URL & Actions */}
         {remoteUrl && (
@@ -205,10 +221,14 @@ export function QrRemoteModal({
               onClick={onCreateNew}
               disabled={loading}
               title="Generar un nuevo código de sesión"
-              className={`inline-flex items-center justify-center gap-1.5 rounded-md border border-[#22262C] bg-[#0B0C0E] px-3 py-2 text-xs font-medium text-slate-300 hover:border-[#3A414B] hover:text-slate-100 disabled:opacity-40 ${motionClass}`}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium disabled:opacity-40 ${
+                error && !sessionId
+                  ? "border-sky-500 bg-sky-500 text-white hover:bg-sky-400"
+                  : "border-[#22262C] bg-[#0B0C0E] text-slate-300 hover:border-[#3A414B] hover:text-slate-100"
+              } ${motionClass}`}
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-              Nueva
+              {error && !sessionId ? "Reintentar" : "Nueva"}
             </button>
           )}
         </div>
@@ -218,7 +238,7 @@ export function QrRemoteModal({
           <div className="flex min-w-0 items-center gap-2">
             <span
               className={`h-2 w-2 shrink-0 rounded-full ${
-                hasJudgeAction ? "bg-emerald-500" : "animate-pulse bg-sky-400"
+                hasJudgeAction ? "bg-emerald-500" : sessionId ? "animate-pulse bg-sky-400" : "bg-slate-500"
               }`}
             />
             <div className="min-w-0 truncate">
@@ -228,7 +248,7 @@ export function QrRemoteModal({
                   <span className="font-medium text-slate-100">{lastActionLabel}</span>
                 </>
               ) : (
-                <span className="text-slate-300">Esperando acción del juez…</span>
+                <span className="text-slate-300">{sessionId ? "Esperando acción del juez…" : "Sin sesión activa"}</span>
               )}
             </div>
           </div>

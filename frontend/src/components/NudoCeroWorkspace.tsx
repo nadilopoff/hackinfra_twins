@@ -38,6 +38,7 @@ import {
   requestVoiceAudio,
   runOptimizer,
   runWhatIf,
+  type SimSource,
 } from "@/lib/api";
 import { buildLocalFicha, runLocalComparison } from "@/lib/localSim";
 import { buildShareableScenarioUrl, decodeScenarioFromSearchParams } from "@/lib/reproUrl";
@@ -123,7 +124,13 @@ export function NudoCeroWorkspace() {
 
   // Live simulation data (hydrated immediately with deterministic local engine, upgraded live by FastAPI)
   const [sim, setSim] = useState<CompareSimulationResponse>(() => runLocalComparison(optimalRequest));
-  const [isSimulating, setIsSimulating] = useState(false);
+  const simRef = useRef(sim);
+  simRef.current = sim;
+  // Hasta que llega la primera respuesta (gemelo, precalculado o aproximación) las cifras grandes muestran "—"
+  const [hasFirstSim, setHasFirstSim] = useState(false);
+  const [simSource, setSimSource] = useState<SimSource>("approx");
+  const [isSimulating, setIsSimulating] = useState(true);
+  const networkIsOsmRef = useRef(false);
 
   // Playback state
   const [frameIdx, setFrameIdx] = useState<number>(28);
@@ -155,6 +162,8 @@ export function NudoCeroWorkspace() {
   const [remoteSession, setRemoteSession] = useState<RemoteSessionState | null>(null);
   const [remoteLoading, setRemoteLoading] = useState(false);
   const [remoteBanner, setRemoteBanner] = useState<string | null>(null);
+  const [remoteOffline, setRemoteOffline] = useState(false);
+  const [remoteError, setRemoteError] = useState(false);
   const lastSeqRef = useRef<number>(0);
 
   // Reflect projector mode on <html>
@@ -201,7 +210,11 @@ export function NudoCeroWorkspace() {
         getSensitivity(),
       ]);
       if (!mounted) return;
-      setNetwork(netRes.data);
+      // Si el compare ya llegó como aproximación local, la red dibujada a mano es la que calza con sus ids
+      if (netRes.osm || !networkIsOsmRef.current) {
+        networkIsOsmRef.current = netRes.osm;
+        setNetwork(netRes.data);
+      }
       setGroundTruth(gtRes.data);
       setSensitivityData(sensRes.data);
     })();
@@ -219,7 +232,21 @@ export function NudoCeroWorkspace() {
       if (cancelled) return;
       setSim(res.data);
       setBackendMode(res.mode);
+      setSimSource(res.source);
       setIsSimulating(false);
+      setHasFirstSim(true);
+      // La red del mapa debe venir de la misma fuente que los resultados (ids de arcos)
+      if (res.source === "approx") {
+        networkIsOsmRef.current = false;
+        setNetwork(EL_CORTIJO_NETWORK);
+      } else if (!networkIsOsmRef.current) {
+        void getNetworkGraph().then((n) => {
+          if (!cancelled && n.osm) {
+            networkIsOsmRef.current = true;
+            setNetwork(n.data);
+          }
+        });
+      }
 
       const seqRes = await getSequence(request);
       if (!cancelled) {
@@ -232,21 +259,42 @@ export function NudoCeroWorkspace() {
     };
   }, [request]);
 
-  // Poll QR Remote session every 1.2s while active so judge's phone drives the big screen live
+  // Poll del control remoto (QR) cada 0,6 s, encadenado: nunca hay más de un poll en vuelo
   useEffect(() => {
     const sid = remoteSession?.sessionId;
     if (!sid) return;
     let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let fails = 0;
 
-    const poll = setInterval(async () => {
+    const tick = async () => {
       try {
         const next = await getRemoteSession(sid);
         if (cancelled || !next) return;
-        if (next.seq > lastSeqRef.current) {
+        fails = 0;
+        setRemoteOffline(false);
+        if (next.seq !== lastSeqRef.current) {
           lastSeqRef.current = next.seq;
           setRemoteSession(next);
           setRequest(next.request);
-          setFrameIdx(28);
+          if (next.choice === "optimizer" || next.stage === "social") {
+            // Momento juez: congela el reloj en la fila máxima de "hoy" para que se vea el antes / después
+            const fr = simRef.current.phases.base.frames;
+            let peak = 28;
+            let best = -1;
+            fr.forEach((f, idx) => {
+              const q = f.edges.reduce((acc, e) => acc + (e.queueMeters || 0), 0);
+              if (q > best) {
+                best = q;
+                peak = idx;
+              }
+            });
+            setIsPlaying(false);
+            setFrameIdx(peak); // el presentador retoma con ▶ o espacio
+          } else {
+            setIsPlaying(true);
+            setFrameIdx(28);
+          }
 
           const focus = next.summary?.focus;
           if (next.choice === "hoy" || focus === "base") {
@@ -290,13 +338,19 @@ export function NudoCeroWorkspace() {
           );
         }
       } catch {
-        // Ignore transient poll errors
+        if (cancelled) return;
+        fails += 1;
+        if (fails >= 3) setRemoteOffline(true);
+      } finally {
+        if (!cancelled) timer = setTimeout(tick, 600);
       }
-    }, 1200);
+    };
+    timer = setTimeout(tick, 600);
 
     return () => {
       cancelled = true;
-      clearInterval(poll);
+      if (timer) clearTimeout(timer);
+      setRemoteOffline(false);
     };
   }, [remoteSession?.sessionId]);
 
@@ -388,12 +442,14 @@ export function NudoCeroWorkspace() {
     setQrOpen(true);
     if (!remoteSession) {
       setRemoteLoading(true);
+      setRemoteError(false);
       try {
         const created = await createRemoteSession();
         lastSeqRef.current = created.seq;
         setRemoteSession(created);
       } catch {
         setRemoteSession(null);
+        setRemoteError(true);
       } finally {
         setRemoteLoading(false);
       }
@@ -402,13 +458,14 @@ export function NudoCeroWorkspace() {
 
   const handleCreateNewQr = async () => {
     setRemoteLoading(true);
+    setRemoteError(false);
     try {
       const created = await createRemoteSession();
       lastSeqRef.current = created.seq;
       setRemoteSession(created);
       setRemoteBanner(null);
     } catch {
-      // Ignore if backend unreachable
+      setRemoteError(true); // se mantiene la sesión anterior si existía
     } finally {
       setRemoteLoading(false);
     }
@@ -514,6 +571,8 @@ export function NudoCeroWorkspace() {
   const reinfLost = Math.round(sim.payback.constructionLostHoursReinforced);
   const workSavedPct = rawLost > 0 ? Math.round(((rawLost - reinfLost) / rawLost) * 100) : 0;
   const movedPost = postPhase.spillback.movedCongestion;
+  const noRoadWork = !request.intervention.directAccessRamp && !request.intervention.decelerationLane;
+  const optWinner = judgeChoice === "custom" ? remoteSession?.optimizer?.winner ?? null : null;
 
   const demandCars = Math.round(request.demandProfile.carsPerHour * (request.demandProfile.peakMultiplier ?? 1));
   const demandTrucks = Math.round(request.demandProfile.trucksPerHour * (request.demandProfile.peakMultiplier ?? 1));
@@ -538,7 +597,10 @@ export function NudoCeroWorkspace() {
           {/* Brand */}
           <div className="flex items-baseline gap-2.5">
             <h1 className="font-display text-base font-bold tracking-tight">nud0</h1>
-            <span className={`hidden text-xs sm:inline ${mutedCls}`}>El Cortijo / Vespucio Norte</span>
+            <span className={`hidden text-xs sm:inline ${mutedCls}`}>
+              <span className="hidden lg:inline">Gemelo digital que prueba obras viales antes de construirlas · </span>
+              Caso: Sector El Cortijo, Conchalí
+            </span>
           </div>
 
           {/* 3-ACT STORY NAVIGATION (A · B · C) */}
@@ -588,7 +650,10 @@ export function NudoCeroWorkspace() {
                 if (mode === "fastapi_live") {
                   Promise.all([getNetworkGraph(), getGroundTruth(), getSensitivity()]).then(
                     ([netRes, gtRes, sensRes]) => {
-                      setNetwork(netRes.data);
+                      if (netRes.osm) {
+                        networkIsOsmRef.current = true;
+                        setNetwork(netRes.data);
+                      }
                       setGroundTruth(gtRes.data);
                       setSensitivityData(sensRes.data);
                     }
@@ -775,8 +840,8 @@ export function NudoCeroWorkspace() {
                 <span>
                   Misma demanda: {demandCars.toLocaleString("es-CL")} autos/h · {demandTrucks} camiones/h
                 </span>
-                <span title={`Hash SHA-256 reproducible: ${sim.reproducibleHash}`}>
-                  Semilla {request.seed} · {sim.reproducibleHash.slice(0, 8)}
+                <span title={`Hash SHA-256 reproducible: ${sim.reproducibleHash}`} suppressHydrationWarning>
+                  Reproducible · semilla {request.seed} · {sim.reproducibleHash.slice(0, 8)}
                   {isSimulating ? " · calculando" : ` · ${Math.round(sim.computeTimeMs)} ms`}
                 </span>
                 <button
@@ -810,6 +875,11 @@ export function NudoCeroWorkspace() {
           {/* RIGHT 4 COLS: ONE BIG NUMBER + TWO SUPPORTS + ONE SENTENCE + "EL JUEZ DECIDE" */}
           <aside className={`flex flex-col justify-between rounded-lg border p-5 lg:col-span-4 ${borderCls} ${surfaceCls}`}>
             <div className="space-y-5">
+              {remoteSession && remoteOffline && (
+                <div role="status" className="rounded-md border border-amber-500/40 bg-amber-500/[0.08] px-3 py-2 text-xs text-amber-300">
+                  Control remoto sin conexión, reintentando · usa los botones de «Prueba rápida del presentador»
+                </div>
+              )}
               {/* Live Remote Judge Notification (only appears when judge triggers from phone) */}
               {remoteBanner && (
                 <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-500/35 bg-emerald-500/[0.08] px-3 py-2 text-xs text-emerald-300">
@@ -839,7 +909,7 @@ export function NudoCeroWorkspace() {
 
                   <div className={`border-y py-4 ${borderCls}`}>
                     <div className="font-display text-5xl font-bold tracking-tight tabular-nums text-red-400">
-                      {formatKmOrM(basePhase.kpis.maxQueueMeters)}
+                      {hasFirstSim ? formatKmOrM(basePhase.kpis.maxQueueMeters) : <span className="animate-pulse text-zinc-500">—</span>}
                     </div>
                     <div className={`mt-1 text-sm ${mutedCls}`}>
                       de fila frente a El Cortijo en hora punta
@@ -850,7 +920,7 @@ export function NudoCeroWorkspace() {
                     <li className="flex items-baseline justify-between gap-3">
                       <span className={mutedCls}>Demora en la caletera</span>
                       <span className="font-mono font-semibold tabular-nums">
-                        {formatMinSec(caleteraBase?.baseDelaySec ?? basePhase.kpis.avgDelaySec)} / veh
+                        {hasFirstSim ? `${formatMinSec(caleteraBase?.baseDelaySec ?? basePhase.kpis.avgDelaySec)} / veh` : "—"}
                       </span>
                     </li>
                     <li className="flex items-baseline justify-between gap-3">
@@ -908,7 +978,9 @@ export function NudoCeroWorkspace() {
                   <div className={`border-y py-4 ${borderCls}`}>
                     <div className="flex items-baseline gap-2.5">
                       <span className="font-display text-4xl font-bold tracking-tight tabular-nums">
-                        {actBWithPlan
+                        {!hasFirstSim
+                          ? "—"
+                          : actBWithPlan
                           ? `${reinfLost.toLocaleString("es-CL")} h`
                           : `${rawLost.toLocaleString("es-CL")} h`}
                       </span>
@@ -989,7 +1061,7 @@ export function NudoCeroWorkspace() {
                     ) : (
                       <>
                         <div className="font-display text-5xl font-bold tracking-tight tabular-nums text-emerald-400">
-                          {Math.round(sim.payback.monthlySavedHoursPost).toLocaleString("es-CL")}
+                          {hasFirstSim ? Math.round(sim.payback.monthlySavedHoursPost).toLocaleString("es-CL") : <span className="animate-pulse text-zinc-500">—</span>}
                         </div>
                         <div className={`mt-1 text-sm ${mutedCls}`}>
                           horas-persona ahorradas al mes tras la obra
@@ -1002,7 +1074,7 @@ export function NudoCeroWorkspace() {
                     <li className="flex items-baseline justify-between gap-3">
                       <span className={mutedCls}>Demora media de la red</span>
                       <span className="font-mono font-semibold tabular-nums">
-                        {Math.round(basePhase.kpis.avgDelaySec)} s → {Math.round(postPhase.kpis.avgDelaySec)} s / veh
+                        {hasFirstSim ? `${Math.round(basePhase.kpis.avgDelaySec)} s → ${Math.round(postPhase.kpis.avgDelaySec)} s / veh` : "—"}
                       </span>
                     </li>
                     <li className="flex items-center justify-between gap-3">
@@ -1018,26 +1090,47 @@ export function NudoCeroWorkspace() {
                         {movedPost ? "SÍ" : "NO"}
                       </span>
                     </li>
-                    <li className="flex items-baseline justify-between gap-3">
-                      <span className={mutedCls}>Precedente cofinanciamiento</span>
-                      <span className="font-mono text-xs font-semibold">
-                        DS MOP 133 · Walmart (UF 98.483)
-                      </span>
-                    </li>
+                    {!movedPost && !noRoadWork && (
+                      <li className="flex items-baseline justify-between gap-3">
+                        <span className={mutedCls}>Precedente cofinanciamiento</span>
+                        <span className="font-mono text-xs font-semibold">
+                          DS MOP 133 · Walmart (UF 98.483)
+                        </span>
+                      </li>
+                    )}
                   </ul>
 
                   <p className={`text-sm leading-relaxed ${mutedCls}`}>
                     {movedPost
                       ? "Sin pista de desaceleración el frenazo rebalsa la autopista y la obra nunca se recupera."
-                      : "Construida con plan, la misma obra se paga en semanas, no mueve el taco y puede financiarse con la mitigación del Mall El Cortijo (US$ 25,2 M)."}
+                      : noRoadWork
+                      ? hasFirstSim
+                        ? `Sin cerrar pistas, ${optWinner ? `la combinación elegida (${optWinner.label})` : "esta opción"} baja la demora de ${Math.round(basePhase.kpis.avgDelaySec)} s a ${Math.round(postPhase.kpis.avgDelaySec)} s por vehículo, según el gemelo con la misma demanda.`
+                        : "Sin cerrar pistas de Vespucio."
+                      : "Construida con plan, la obra no mueve el taco. Podría cofinanciarse vía mitigación vial (IMIV) del proyecto de mall en El Cortijo (inversión anunciada US$ 25,2 M), por validar."}
                   </p>
                 </div>
               )}
 
-              {/* INTERACTIVE MOMENT: "¿QUÉ CAMBIARÍAS?" (LIVE JUDGE TEST) */}
+              <button
+                type="button"
+                onClick={handleOpenQr}
+                className={`pressable flex w-full items-center justify-center gap-2 rounded-md border px-3 py-3 text-sm font-semibold ${
+                  remoteSession
+                    ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-400"
+                    : projectorMode
+                    ? "border-slate-900 bg-slate-900 text-white"
+                    : "border-[#F3F4F6] bg-[#F3F4F6] text-[#0B0C0E]"
+                }`}
+              >
+                <QrCode className="h-4 w-4" />
+                {remoteSession ? `Juez conectado · ${remoteSession.sessionId}` : "Decide tú: escanea el QR"}
+              </button>
+
+              {/* INTERACTIVE MOMENT: prueba rápida del presentador (respaldo si falla el celular o el wifi) */}
               <div className={`space-y-2.5 border-t pt-4 ${borderCls}`}>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold">El juez decide · ¿Qué cambiarías?</span>
+                  <span className="text-xs font-semibold">Prueba rápida del presentador</span>
                   {judgeChoice !== "none" && (
                     <button
                       type="button"
@@ -1091,7 +1184,7 @@ export function NudoCeroWorkspace() {
                     type="text"
                     value={whatIfInput}
                     onChange={(e) => setWhatIfInput(e.target.value)}
-                    placeholder="O escribe tu pregunta (Mistral)…"
+                    placeholder="O escribe una pregunta…"
                     className={`flex-1 rounded-md border px-2.5 py-1.5 text-xs focus:outline-none ${
                       projectorMode
                         ? "border-[#CBD5E1] bg-white text-slate-900"
@@ -1117,7 +1210,13 @@ export function NudoCeroWorkspace() {
             {/* FOOTER: HONEST DISCLOSURE + VOICE + "VER DETALLE" */}
             <div className={`mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3 ${borderCls}`}>
               <span className={`text-[11px] ${mutedCls}`}>
-                Según el gemelo CTM, con la misma demanda.
+                {simSource === "live"
+                  ? "Según el gemelo, con la misma demanda."
+                  : simSource === "snapshot"
+                  ? "Resultados precalculados del gemelo (sin conexión), misma demanda."
+                  : hasFirstSim
+                  ? "Aproximación local sin conexión: cifras de referencia, no del gemelo."
+                  : "Conectando con el gemelo…"}
               </span>
               <div className="flex items-center gap-1.5">
                 <button
@@ -1158,7 +1257,7 @@ export function NudoCeroWorkspace() {
             <div className={`flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 ${borderCls}`}>
               <div className="flex flex-wrap items-center gap-1">
                 {[
-                  { id: "sequence" as DetailTab, label: "Secuencia y payback" },
+                  { id: "sequence" as DetailTab, label: "Secuencia y recuperación" },
                   { id: "kpis" as DetailTab, label: "4 KPIs y corredores" },
                   { id: "terreno" as DetailTab, label: "Terreno, permisos y Croma" },
                   { id: "optimizer" as DetailTab, label: "Optimizador 192 comb. y robustez" },
@@ -1365,6 +1464,7 @@ export function NudoCeroWorkspace() {
         lastActionLabel={remoteSession?.label}
         seq={remoteSession?.seq}
         loading={remoteLoading}
+        error={remoteError}
         onCreateNew={handleCreateNewQr}
       />
 

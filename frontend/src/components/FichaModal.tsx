@@ -48,6 +48,13 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
   const post = sim.phases.post_construction.kpis;
   const postSpillback = sim.phases.post_construction.spillback;
   const moved = postSpillback.movedCongestion;
+  // Durante la obra con refuerzo puede haber derrame aunque al terminar no: se avisa en ámbar (datos del contrato)
+  const reinfSpill = sim.phases.construction_reinforced.spillback;
+  const reinfRisk = reinfSpill.byCorridor?.find((c) => c.status === "spillback_risk");
+  const obraSpill = !moved && (reinfSpill.spillbackScore > 0 || Boolean(reinfRisk));
+  // Hash "NC-…" = aproximación local sin conexión (no es el gemelo)
+  const isApprox = sim.reproducibleHash.startsWith("NC-") || ficha.reproducibleHash.startsWith("NC-");
+  const twinSays = isApprox ? "Aproximación local sin conexión (no es el gemelo)" : "Según el gemelo";
 
   const mult = sim.request.demandProfile.peakMultiplier ?? 1;
   const totalCars = Math.round(sim.request.demandProfile.carsPerHour * mult);
@@ -194,17 +201,27 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
               className={`flex items-start gap-2.5 rounded-lg border border-[#22262C] border-l-[3px] bg-[#171A1F] px-3.5 py-2.5 text-xs leading-relaxed print:border-slate-200 print:px-3 print:py-2 print:text-[11px] ${
                 moved
                   ? "border-l-[#EF4444] text-[#E5E7EB] print:border-l-red-700 print:bg-red-50/70 print:text-red-950"
+                  : obraSpill
+                  ? "border-l-[#F59E0B] text-[#E5E7EB] print:border-l-amber-700 print:bg-amber-50/70 print:text-amber-950"
                   : "border-l-[#22C55E] text-[#E5E7EB] print:border-l-emerald-700 print:bg-emerald-50/70 print:text-emerald-950"
               }`}
             >
               {moved ? (
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#EF4444] print:text-red-700" />
+              ) : obraSpill ? (
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B] print:text-amber-700" />
               ) : (
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#22C55E] print:text-emerald-700" />
               )}
               <p className="m-0">
                 <strong className="font-semibold text-[#F3F4F6] print:text-slate-950">
-                  {moved ? "Derrame detectado:" : "Sin traslado de fila:"}
+                  {moved
+                    ? "Derrame detectado:"
+                    : obraSpill
+                    ? reinfRisk
+                      ? `Sin traslado al terminar; durante la obra sube ${reinfRisk.name} (${Math.round(reinfRisk.baseDelaySec)}→${Math.round(reinfRisk.phaseDelaySec)} s/veh):`
+                      : "Sin traslado al terminar; durante la obra sí carga la troncal:"
+                    : "Sin traslado de fila:"}
                 </strong>{" "}
                 {ficha.antiSpillbackVerdict}
               </p>
@@ -235,7 +252,7 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
                 </span>
               </div>
               <div className="mt-1.5 text-[11px] tabular-nums text-[#6B7280] print:text-[9px] print:text-slate-600">
-                Según el gemelo CTM, con la misma demanda (base hoy: {formatInt(base.avgDelaySec)} s)
+                {twinSays}, con la misma demanda (base hoy: {formatInt(base.avgDelaySec)} s)
               </div>
             </div>
 
@@ -253,7 +270,7 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
                 {paybackReinfLabel}
               </div>
               <div className="mt-1.5 text-[11px] tabular-nums text-[#6B7280] print:text-[9px] print:text-slate-600">
-                Según el gemelo CTM (sin plan: {paybackRawLabel})
+                {twinSays} (sin plan: {paybackRawLabel})
               </div>
             </div>
 
@@ -274,7 +291,7 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
           <section className="print-avoid-break">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-sm font-semibold text-[#F3F4F6] print:text-xs print:text-slate-950">
-                Comparación de 4 fases según el gemelo CTM, con la misma demanda
+                Comparación de 4 fases · {twinSays.toLowerCase()}, con la misma demanda
               </h3>
               <span className="text-xs tabular-nums text-[#6B7280] print:text-[10px] print:text-slate-500">
                 Obra de {Math.round(sim.request.construction.durationMonths)} meses, semilla {Math.round(sim.request.seed)}
@@ -339,7 +356,9 @@ export function FichaModal({ open, onClose, sim, ficha, groundTruth }: FichaModa
               </h3>
 
               <p className="text-xs leading-relaxed text-[#9CA3AF] print:text-[11px] print:text-slate-700">
-                Según el gemelo CTM, con la misma demanda, habilitar primero la bahía interna de camiones baja la demora de 49,1 s a 15,2 s desde el mes 3 (14.600 h-persona/mes ahorradas en régimen post-obra con la solución completa).
+                {twinSays}, con la misma demanda: la solución completa baja la demora media de {formatInt(base.avgDelaySec)} s a{" "}
+                {formatInt(post.avgDelaySec)} s ({formatInt(sim.payback.monthlySavedHoursPost)} h-persona/mes ahorradas en régimen post-obra). La
+                secuencia recomendada habilita primero la bahía interna de camiones, que no requiere obra vial.
               </p>
 
               <div className="rounded-lg border border-[#22262C] bg-[#171A1F]/70 p-3 text-xs print:border-slate-200 print:bg-slate-50 print:p-2.5 print:text-[11px]">

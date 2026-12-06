@@ -85,7 +85,11 @@ function Intervention({ c }: { c: InterventionCard }) {
           tone={c.postDelayDeltaPct < 0 ? "text-emerald-400" : "text-red-400"}
         />
         <Row k="¿Mueve el taco a otra calle?" v={c.movesCongestion ? "SÍ" : "NO"} tone={c.movesCongestion ? "text-red-400" : "text-emerald-400"} />
-        <Row k="Se paga en" v={months(c.paybackMonths)} tone={c.paybackMonths >= 999 ? "text-red-400" : "text-emerald-400"} />
+        <Row
+          k="Horas perdidas en obra, devueltas en"
+          v={c.worksDelayDeltaPct === null ? "sin obra vial" : months(c.paybackMonths)}
+          tone={c.paybackMonths >= 999 ? "text-red-400" : "text-emerald-400"}
+        />
       </div>
       {c.costSources && c.costSources.length > 0 && (
         <details className="mt-1.5 text-[10px] leading-snug text-slate-500">
@@ -119,7 +123,7 @@ export function SectorInfoCard({ data, target, onClose }: { data: SectorData; ta
           <div className="text-[15px] font-bold text-white">{data.sector.name}</div>
           <div className="text-[11px] text-slate-400">{data.sector.address}</div>
           <p className="mt-1.5 text-[12px] leading-snug text-slate-300">{data.sector.description}</p>
-          <p className="mt-2 text-[11px] text-slate-400">Toca el acceso, la rampa propuesta o la bahía para ver costo, plazo y efecto.</p>
+          <p className="mt-2 text-[11px] text-slate-400">Toca la bahía de camiones para ver costo, plazo y efecto. La rampa propuesta aparece en el mapa «con la solución» (acto C) y también se puede tocar ahí.</p>
         </>
       )}
 
