@@ -3,13 +3,14 @@
 // Celular del juez: escanea el QR de la mesa, dice qué le importa y aprieta APLICAR.
 // El optimizador elige entre las 192 combinaciones evaluadas en el gemelo y la pantalla grande cambia frente a él.
 import { useCallback, useEffect, useState } from "react";
-import { Building2, Car, ChevronRight, Coins, HardHat, RotateCcw, ShoppingBag, Sparkles, Users, type LucideIcon } from "lucide-react";
+import { Building2, Car, ChevronRight, Coins, HardHat, MessageCircle, RotateCcw, Send, ShoppingBag, Sparkles, Users, type LucideIcon } from "lucide-react";
 import {
   fmtInt,
   fmtMonths,
   fmtPct,
   fmtSec,
   getRemoteSession,
+  getWhatsappInfo,
   sendRemoteAction,
   type RemoteObjective,
   type RemoteState,
@@ -88,6 +89,44 @@ function Stat({ value, label, tone = "text-white" }: { value: string; label: str
   );
 }
 
+/** Recibir la decisión por WhatsApp (Kapso responde) y reenviarla al encargado de la obra. */
+function WhatsappShare({ sid, number, st }: { sid: string; number: string | null; st: RemoteState }) {
+  const w = st.optimizer?.winner;
+  const s = st.summary;
+  const summary = [
+    `nud0 · Nudo Vespucio Norte / El Cortijo (sesión ${sid})`,
+    w ? `Recomendación: ${w.label}` : st.label ? `Escenario: ${st.label}` : "",
+    w ? `Demora de la red ${fmtPct(w.postDelayDeltaPct)} vs hoy${w.roadWorks ? ` · durante la obra ${fmtPct(w.worksDelayDeltaPct)}` : " · sin obra vial"} · no mueve el taco` : "",
+    w ? `Costo estimado ${fmtInt(w.totalCostMClp)} MM CLP (por validar)` : "",
+    s ? `${fmtInt(s.monthlySavedHoursPost)} horas-persona ahorradas al mes · se paga en ${fmtMonths(s.paybackMonthsReinforced)}` : "",
+    "Ver el gemelo: https://nudocero.vercel.app",
+  ].filter(Boolean).join("\n");
+  return (
+    <div className="space-y-2.5 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.04] p-3.5">
+      <div className="text-[11px] uppercase tracking-widest text-emerald-300">Llévatelo</div>
+      {number && (
+        <a
+          href={`https://wa.me/${number}?text=${encodeURIComponent(`nud0 ${sid}`)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] py-4 text-lg font-black text-slate-900 active:scale-[0.98]"
+        >
+          <MessageCircle size={22} /> Recibe la ficha en tu WhatsApp
+        </a>
+      )}
+      <a
+        href={`https://wa.me/?text=${encodeURIComponent(summary)}`}
+        target="_blank"
+        rel="noreferrer"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 py-3 text-sm font-semibold"
+      >
+        <Send size={16} /> Mándasela al encargado de la obra
+      </a>
+      {number && <p className="text-[10px] leading-snug text-slate-500">Solo envías el código de la sesión; no guardamos tu número.</p>}
+    </div>
+  );
+}
+
 export default function JudgePage() {
   const [sid, setSid] = useState<string | null>(null);
   const [st, setSt] = useState<RemoteState | null>(null);
@@ -98,11 +137,15 @@ export default function JudgePage() {
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [waNumber, setWaNumber] = useState<string | null>(null);
 
   useEffect(() => {
     const s = new URLSearchParams(window.location.search).get("s");
     setSid(s ? s.toUpperCase() : null);
     if (!s) return;
+    getWhatsappInfo()
+      .then((i) => setWaNumber(i.enabled && i.number ? i.number : null))
+      .catch(() => setWaNumber(null));
     getRemoteSession(s)
       .then(setSt)
       .catch(() => setError("No encontramos la sesión. Escanea de nuevo el QR de la pantalla."));
@@ -328,6 +371,7 @@ export default function JudgePage() {
             Según el gemelo, con la misma demanda. Valor social del tiempo 3.338 CLP/h-persona (MDSF 2026): es tiempo de la gente, no plata que
             alguien recibe. Costos por validar con Patagónica.
           </p>
+          {st && <WhatsappShare sid={sid} number={waNumber} st={st} />}
           <button onClick={() => send({ type: "stage", stage: "hoy" })} className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 py-3 text-sm">
             <RotateCcw size={15} /> Probar otra prioridad
           </button>

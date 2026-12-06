@@ -7,7 +7,7 @@ import re
 import time
 from functools import lru_cache
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import ai
@@ -234,6 +234,28 @@ def sequence(req: C.SimulationRequest):
     from .engine.sequence import run_sequence
 
     return run_sequence(req)
+
+
+@app.get("/api/whatsapp/info")
+def whatsapp_info():
+    """Número público de WhatsApp (Kapso) para el botón "Recibe la ficha en tu WhatsApp"."""
+    from . import whatsapp
+    return {"enabled": whatsapp.enabled(), "number": whatsapp.public_number()}
+
+
+@app.post("/api/whatsapp/webhook")
+async def whatsapp_webhook(request: Request):
+    """Webhook de Kapso (whatsapp.message.received). Firma HMAC-SHA256 en X-Webhook-Signature."""
+    from . import whatsapp
+    raw = await request.body()
+    if not whatsapp.verify(raw, request.headers.get("X-Webhook-Signature")):
+        raise HTTPException(status_code=401, detail="firma inválida")
+    try:
+        body = json.loads(raw)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="JSON inválido")
+    events = body.get("data") if isinstance(body.get("data"), list) else [body]  # con buffer llegan en lote
+    return {"results": [whatsapp.handle(e) for e in events]}
 
 
 @app.get("/api/sector")
