@@ -30,6 +30,8 @@ interface TrafficMapCanvasProps {
   onCameraMove?: (cam: CameraState) => void;
   compact?: boolean;
   projectorMode?: boolean;
+  showLegend?: boolean;
+  showControls?: boolean;
 }
 
 interface HoveredRoadState {
@@ -93,8 +95,8 @@ const CORRIDOR_LABELS: Record<CorridorId, string> = {
 const LANDMARK_COMPACT_LABELS: Record<string, string> = {
   el_cortijo_hub: "El Cortijo",
   nudo_quilicura: "Nudo Quilicura",
-  portico_p8: "Pórtico TAG P8",
-  metro_libertadores: "Metro Los Libertadores",
+  portico_p8: "TAG P8",
+  metro_libertadores: "Metro Libertadores",
 };
 
 const LANDMARK_ACCENTS: Record<
@@ -105,31 +107,31 @@ const LANDMARK_ACCENTS: Record<
     dotDark: "#38bdf8",
     dotLight: "#0284c7",
     anchor: "top",
-    offset: [0, 10],
+    offset: [0, 8],
   },
   junction: {
     dotDark: "#94a3b8",
     dotLight: "#334155",
     anchor: "bottom",
-    offset: [0, -10],
+    offset: [0, -8],
   },
   gantry: {
     dotDark: "#f59e0b",
     dotLight: "#b45309",
     anchor: "bottom",
-    offset: [0, -10],
+    offset: [0, -8],
   },
   metro: {
     dotDark: "#a78bfa",
     dotLight: "#6d28d9",
     anchor: "top",
-    offset: [0, 10],
+    offset: [0, 8],
   },
   workzone: {
     dotDark: "#f59e0b",
     dotLight: "#b45309",
     anchor: "bottom",
-    offset: [0, -10],
+    offset: [0, -8],
   },
 };
 
@@ -143,54 +145,37 @@ function createLandmarkMarkerElement(
   const wrapper = document.createElement("div");
   wrapper.style.pointerEvents = "none";
   wrapper.style.userSelect = "none";
-  wrapper.style.display = "flex";
-  wrapper.style.flexDirection = "column";
-  wrapper.style.gap = "1px";
-  wrapper.style.padding = compact ? "2px 6px" : "4px 8px";
-  wrapper.style.borderRadius = "5px";
-  wrapper.style.background = projectorMode ? "rgba(255, 255, 255, 0.96)" : "rgba(18, 20, 23, 0.92)";
-  wrapper.style.border = projectorMode ? "1px solid #cbd5e1" : "1px solid #22262c";
+  wrapper.style.display = "inline-flex";
+  wrapper.style.alignItems = "center";
+  wrapper.style.gap = "4px";
+  wrapper.style.padding = compact ? "1.5px 5px" : "2px 6px";
+  wrapper.style.borderRadius = "4px";
+  wrapper.style.background = projectorMode ? "rgba(255, 255, 255, 0.9)" : "rgba(18, 20, 23, 0.84)";
+  wrapper.style.border = projectorMode ? "1px solid rgba(203, 213, 225, 0.9)" : "1px solid rgba(34, 38, 44, 0.95)";
   wrapper.style.boxShadow = projectorMode
-    ? "0 2px 8px rgba(15, 23, 42, 0.14)"
-    : "0 2px 10px rgba(0, 0, 0, 0.45)";
-  wrapper.style.backdropFilter = "blur(4px)";
+    ? "0 1px 4px rgba(15, 23, 42, 0.1)"
+    : "0 1px 6px rgba(0, 0, 0, 0.35)";
+  wrapper.style.backdropFilter = "blur(3px)";
   wrapper.style.fontFamily =
     'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   wrapper.style.whiteSpace = "nowrap";
-  wrapper.style.lineHeight = "1.22";
-
-  const titleRow = document.createElement("div");
-  titleRow.style.display = "flex";
-  titleRow.style.alignItems = "center";
-  titleRow.style.gap = "5px";
+  wrapper.style.lineHeight = "1.15";
 
   const dot = document.createElement("span");
-  dot.style.width = compact ? "5px" : "6px";
-  dot.style.height = compact ? "5px" : "6px";
+  dot.style.width = "4.5px";
+  dot.style.height = "4.5px";
   dot.style.borderRadius = "9999px";
   dot.style.backgroundColor = projectorMode ? accent.dotLight : accent.dotDark;
   dot.style.flexShrink = "0";
 
   const label = document.createElement("span");
-  label.textContent = compact
-    ? (LANDMARK_COMPACT_LABELS[landmark.id] ?? landmark.label)
-    : landmark.label;
-  label.style.fontSize = compact ? "10px" : "11px";
-  label.style.fontWeight = "600";
-  label.style.color = projectorMode ? "#0f172a" : "#f3f4f6";
+  label.textContent = LANDMARK_COMPACT_LABELS[landmark.id] ?? landmark.label;
+  label.style.fontSize = compact ? "9px" : "9.5px";
+  label.style.fontWeight = "500";
+  label.style.color = projectorMode ? "#0f172a" : "#e5e7eb";
 
-  titleRow.appendChild(dot);
-  titleRow.appendChild(label);
-  wrapper.appendChild(titleRow);
-
-  if (!compact && landmark.sublabel) {
-    const sub = document.createElement("div");
-    sub.textContent = landmark.sublabel;
-    sub.style.fontSize = "9.5px";
-    sub.style.color = projectorMode ? "#475569" : "#9ca3af";
-    sub.style.paddingLeft = "11px";
-    wrapper.appendChild(sub);
-  }
+  wrapper.appendChild(dot);
+  wrapper.appendChild(label);
 
   return wrapper;
 }
@@ -499,9 +484,12 @@ export function TrafficMapCanvas({
   onCameraMove,
   compact = false,
   projectorMode = false,
+  showLegend = true,
+  showControls = true,
 }: TrafficMapCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const navControlRef = useRef<maplibregl.NavigationControl | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const readyRef = useRef(false);
   const syncingRef = useRef(false);
@@ -557,7 +545,6 @@ export function TrafficMapCanvas({
       attributionControl: { compact: true },
     });
 
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
     mapRef.current = map;
 
     map.on("load", () => {
@@ -920,6 +907,7 @@ export function TrafficMapCanvas({
 
     return () => {
       readyRef.current = false;
+      navControlRef.current = null;
       for (const m of markersRef.current) m.remove();
       markersRef.current = [];
       map.remove();
@@ -927,6 +915,21 @@ export function TrafficMapCanvas({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Mount or remove MapLibre zoom controls alongside showControls
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (showControls && !navControlRef.current) {
+      const ctrl = new maplibregl.NavigationControl({ showCompass: false });
+      map.addControl(ctrl, "bottom-right");
+      navControlRef.current = ctrl;
+    } else if (!showControls && navControlRef.current) {
+      map.removeControl(navControlRef.current);
+      navControlRef.current = null;
+    }
+  }, [showControls]);
 
   // Switch Carto Dark / Carto Positron projector styling live without reloading sources
   useEffect(() => {
@@ -1189,20 +1192,36 @@ export function TrafficMapCanvas({
         )
       : 0;
 
-  const badgeStyles: Record<TrafficMapCanvasProps["badgeTone"], string> = projectorMode
+  const badgeDotStyles: Record<TrafficMapCanvasProps["badgeTone"], string> = projectorMode
     ? {
-        neutral: "border-slate-300 bg-slate-100 text-slate-800",
-        red: "border-red-300 bg-red-50 text-red-800",
-        amber: "border-amber-300 bg-amber-50 text-amber-900",
-        emerald: "border-emerald-300 bg-emerald-50 text-emerald-800",
-        cyan: "border-sky-300 bg-sky-50 text-sky-900",
+        neutral: "bg-slate-500",
+        red: "bg-red-600",
+        amber: "bg-amber-600",
+        emerald: "bg-emerald-600",
+        cyan: "bg-sky-600",
       }
     : {
-        neutral: "border-[#2B3038] bg-[#181B20] text-slate-200",
-        red: "border-red-500/40 bg-red-950/60 text-red-200",
-        amber: "border-amber-500/40 bg-amber-950/60 text-amber-200",
-        emerald: "border-emerald-500/40 bg-emerald-950/60 text-emerald-200",
-        cyan: "border-sky-500/40 bg-sky-950/60 text-sky-200",
+        neutral: "bg-slate-400",
+        red: "bg-red-500",
+        amber: "bg-amber-500",
+        emerald: "bg-emerald-500",
+        cyan: "bg-sky-400",
+      };
+
+  const badgeTextStyles: Record<TrafficMapCanvasProps["badgeTone"], string> = projectorMode
+    ? {
+        neutral: "text-slate-800",
+        red: "text-red-800",
+        amber: "text-amber-900",
+        emerald: "text-emerald-800",
+        cyan: "text-sky-900",
+      }
+    : {
+        neutral: "text-slate-100",
+        red: "text-red-200",
+        amber: "text-amber-200",
+        emerald: "text-emerald-200",
+        cyan: "text-sky-200",
       };
 
   const hudSurface = projectorMode
@@ -1225,44 +1244,41 @@ export function TrafficMapCanvas({
     >
       <div ref={containerRef} className="h-full w-full" />
 
-      {/* Top HUD overlay */}
-      <div className="pointer-events-none absolute top-3 left-3 right-3 z-10 flex items-start justify-between gap-2">
-        <div className={`rounded-md border px-2.5 py-2 backdrop-blur-sm ${hudSurface}`}>
-          <div className={`text-[11px] font-medium ${projectorMode ? "text-slate-600" : "text-slate-400"}`}>
-            {title}
-          </div>
-          <div className="mt-1 flex flex-wrap items-center gap-1.5">
-            <span
-              className={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-medium ${badgeStyles[badgeTone]}`}
-            >
-              {badgeText}
-            </span>
-            {hasWorkzone && (
+      {/* Minimalist Felt-style Top HUD: unified left pill + optional right micro-controls */}
+      <div className="pointer-events-none absolute top-2.5 left-2.5 right-2.5 z-10 flex items-center justify-between gap-2">
+        <div
+          title={title}
+          className={`inline-flex max-w-[78%] items-center gap-2 rounded-md border px-2.5 py-1.5 backdrop-blur-sm ${hudSurface}`}
+        >
+          <span className={`h-2 w-2 shrink-0 rounded-full ${badgeDotStyles[badgeTone]}`} />
+          <span className={`truncate text-[11px] font-semibold ${badgeTextStyles[badgeTone]}`}>
+            {badgeText}
+          </span>
+          <span
+            className={`h-3.5 w-px shrink-0 ${projectorMode ? "bg-slate-300" : "bg-[#2B3038]"}`}
+          />
+          <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums">
+            {avgSpeed} km/h
+          </span>
+          {hasWorkzone && (
+            <>
               <span
-                className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] font-medium ${
-                  projectorMode
-                    ? "border-amber-300 bg-amber-50 text-amber-900"
-                    : "border-amber-500/35 bg-amber-950/50 text-amber-200"
+                className={`h-3.5 w-px shrink-0 ${projectorMode ? "bg-slate-300" : "bg-[#2B3038]"}`}
+              />
+              <span
+                className={`inline-flex shrink-0 items-center gap-1 text-[10px] font-medium ${
+                  projectorMode ? "text-amber-800" : "text-amber-300"
                 }`}
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                Faena activa
+                Faena
               </span>
-            )}
-          </div>
+            </>
+          )}
         </div>
 
-        <div className="flex flex-col items-end gap-1.5">
-          <div className={`rounded-md border px-2.5 py-1.5 text-right backdrop-blur-sm ${hudSurface}`}>
-            <div className={`text-[10px] ${projectorMode ? "text-slate-500" : "text-slate-400"}`}>
-              Velocidad red
-            </div>
-            <div className="font-mono text-sm font-semibold tabular-nums">
-              {avgSpeed} km/h
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5">
+        {showControls && (
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={handleTogglePitch}
@@ -1273,7 +1289,7 @@ export function TrafficMapCanvas({
               }
               aria-label="Alternar vista 2D y 3D"
               aria-pressed={is3DView}
-              className={`pointer-events-auto inline-flex items-center gap-1 rounded-md border px-2 py-1 font-mono text-[11px] backdrop-blur-sm ${hudButtonBase} ${motionClass}`}
+              className={`pointer-events-auto inline-flex items-center gap-1 rounded-md border px-2 py-1 font-mono text-[10.5px] backdrop-blur-sm ${hudButtonBase} ${motionClass}`}
             >
               <span
                 className={
@@ -1309,13 +1325,13 @@ export function TrafficMapCanvas({
               onClick={handleRecenter}
               title="Centrar vista en el nudo El Cortijo"
               aria-label="Centrar mapa"
-              className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium backdrop-blur-sm ${hudButtonBase} ${motionClass}`}
+              className={`pointer-events-auto inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10.5px] font-medium backdrop-blur-sm ${hudButtonBase} ${motionClass}`}
             >
               <Crosshair className={`h-3 w-3 ${projectorMode ? "text-sky-700" : "text-sky-400"}`} />
               Centrar
             </button>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Interactive Road Segment Hover / Pinned Tooltip */}
@@ -1512,34 +1528,36 @@ export function TrafficMapCanvas({
       )}
 
       {/* Sober Minimalist Bottom Legend */}
-      <div
-        className={`pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-3 rounded-md border px-2.5 py-1.5 text-[11px] backdrop-blur-sm ${hudSurface}`}
-      >
-        <span className="inline-flex items-center gap-1.5">
-          <span className={`h-2 w-2 rounded-full ${projectorMode ? "bg-emerald-600" : "bg-emerald-500"}`} />
-          Fluido
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className={`h-2 w-2 rounded-full ${projectorMode ? "bg-amber-600" : "bg-amber-500"}`} />
-          Denso
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className={`h-2 w-2 rounded-full ${projectorMode ? "bg-red-600" : "bg-red-500"}`} />
-          Cola
-        </span>
-        <span
-          className={`inline-flex items-center gap-1.5 border-l pl-2.5 ${
-            projectorMode ? "border-slate-300" : "border-[#22262C]"
-          }`}
+      {showLegend && (
+        <div
+          className={`pointer-events-none absolute bottom-2.5 left-2.5 z-10 flex flex-wrap items-center gap-2.5 rounded-md border px-2 py-1 text-[10px] backdrop-blur-sm ${hudSurface}`}
         >
-          <span className={`h-2 w-2 rounded-full ${projectorMode ? "bg-slate-900" : "bg-slate-200"}`} />
-          Autos
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className={`h-2.5 w-2.5 rounded-full ${projectorMode ? "bg-amber-700" : "bg-amber-500"}`} />
-          Camiones
-        </span>
-      </div>
+          <span className="inline-flex items-center gap-1.5">
+            <span className={`h-1.5 w-1.5 rounded-full ${projectorMode ? "bg-emerald-600" : "bg-emerald-500"}`} />
+            Fluido
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className={`h-1.5 w-1.5 rounded-full ${projectorMode ? "bg-amber-600" : "bg-amber-500"}`} />
+            Denso
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className={`h-1.5 w-1.5 rounded-full ${projectorMode ? "bg-red-600" : "bg-red-500"}`} />
+            Cola
+          </span>
+          <span
+            className={`inline-flex items-center gap-1.5 border-l pl-2 ${
+              projectorMode ? "border-slate-300" : "border-[#22262C]"
+            }`}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${projectorMode ? "bg-slate-900" : "bg-slate-200"}`} />
+            Autos
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className={`h-2 w-2 rounded-full ${projectorMode ? "bg-amber-700" : "bg-amber-500"}`} />
+            Camiones
+          </span>
+        </div>
+      )}
     </div>
   );
 }
