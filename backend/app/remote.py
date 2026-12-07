@@ -25,8 +25,10 @@ import httpx
 from . import contract as C
 from .config import A
 from .presets import preset_request
+from .security import log_event, normalize_sid
 
 TTL_SEC = 6 * 3600
+MAX_MEM_SESSIONS = 500
 _MEM: dict[str, dict] = {}
 
 # Escenarios que el juez puede disparar (todos con la misma demanda y semilla)
@@ -58,39 +60,62 @@ def _redis() -> tuple[str, str] | None:
     url = os.getenv("UPSTASH_REDIS_REST_URL") or os.getenv("KV_REST_API_URL")
     tok = os.getenv("UPSTASH_REDIS_REST_TOKEN") or os.getenv("KV_REST_API_TOKEN")
     if not (url and tok):  # integración de Vercel con prefijo propio (p. ej. STORAGE_KV_REST_API_URL)
-        for k, v in os.environ.items():
+        for k in sorted(os.environ):
+            v = os.environ[k]
             if k.endswith(("_KV_REST_API_URL", "_REDIS_REST_URL")) and v.startswith("https://"):
                 t = os.getenv(k.replace("_URL", "_TOKEN"))
                 if t:
                     url, tok = v, t
                     break
-    return (url.rstrip("/"), tok) if url and tok else None
+    return (url.rstrip("/"), tok) if url and tok and url.startswith("https://") else None
+
+
+def _redis_cmd(cmd: list[Any]) -> Any:
+    """Ejecuta un comando Upstash REST como arreglo JSON (inmune a inyección en ruta/query)."""
+    r = _redis()
+    if not r:
+        return None
+    resp = httpx.post(r[0], headers={"Authorization": f"Bearer {r[1]}"}, json=cmd, timeout=3.0)
+    resp.raise_for_status()
+    data = resp.json()
+    if isinstance(data, dict) and data.get("error"):
+        raise RuntimeError(str(data["error"]))
+    return data.get("result") if isinstance(data, dict) else None
+
+
+def _prune_mem() -> None:
+    now = time.time()
+    expired = [k for k, v in _MEM.items() if now - v.get("createdAt", 0) >= TTL_SEC]
+    for k in expired:
+        _MEM.pop(k, None)
+    while len(_MEM) >= MAX_MEM_SESSIONS:
+        oldest = min(_MEM, key=lambda k: _MEM[k].get("updatedAt", _MEM[k].get("createdAt", 0)))
+        _MEM.pop(oldest, None)
 
 
 def _next_seq(sid: str, st: dict) -> int:
     """seq atómico en Redis: dos acciones simultáneas (dos jueces con el mismo QR) nunca comparten seq."""
-    r = _redis()
-    if not r:
+    clean = normalize_sid(sid)
+    if not clean or not _redis():
         return st.get("seq", 0)  # memoria: un solo proceso, ya incrementado
     try:
-        h = {"Authorization": f"Bearer {r[1]}"}
-        key = f"nudocero:remote:{sid}:seq"
-        n = httpx.post(f"{r[0]}/incr/{key}", headers=h, timeout=3).json().get("result")
-        httpx.post(f"{r[0]}/expire/{key}/{TTL_SEC}", headers=h, timeout=3)
+        key = f"nudocero:remote:{clean}:seq"
+        n = _redis_cmd(["INCR", key])
+        _redis_cmd(["EXPIRE", key, str(TTL_SEC)])
         return max(int(n or 0), st.get("seq", 0))
-    except Exception:  # noqa: BLE001 — si Redis falla, el seq local sigue sirviendo
+    except (httpx.HTTPError, ValueError, RuntimeError) as e:
+        log_event("warn", "redis_seq_fallback", errorType=type(e).__name__)
         return st.get("seq", 0)
 
 
 def _seed_seq(sid: str, seq: int) -> None:
-    r = _redis()
-    if not r:
+    clean = normalize_sid(sid)
+    if not clean or not _redis():
         return
     try:
-        httpx.post(f"{r[0]}/set/nudocero:remote:{sid}:seq/{seq}?EX={TTL_SEC}",
-                   headers={"Authorization": f"Bearer {r[1]}"}, timeout=3)
-    except Exception:  # noqa: BLE001
-        pass
+        _redis_cmd(["SET", f"nudocero:remote:{clean}:seq", str(int(seq)), "EX", str(TTL_SEC)])
+    except (httpx.HTTPError, ValueError, RuntimeError) as e:
+        log_event("warn", "redis_seed_seq_failed", errorType=type(e).__name__)
 
 
 def backend_name() -> str:
@@ -98,22 +123,32 @@ def backend_name() -> str:
 
 
 def _get(sid: str) -> dict | None:
-    r = _redis()
-    if not r:
-        st = _MEM.get(sid)
+    clean = normalize_sid(sid)
+    if not clean:
+        return None
+    if not _redis():
+        st = _MEM.get(clean)
         return st if st and time.time() - st.get("createdAt", 0) < TTL_SEC else None
-    resp = httpx.get(f"{r[0]}/get/nudocero:remote:{sid}", headers={"Authorization": f"Bearer {r[1]}"}, timeout=3)
-    val = resp.json().get("result")
-    return json.loads(val) if val else None
+    try:
+        val = _redis_cmd(["GET", f"nudocero:remote:{clean}"])
+        return json.loads(val) if val else None
+    except (httpx.HTTPError, ValueError, RuntimeError) as e:
+        log_event("error", "redis_get_failed", errorType=type(e).__name__)
+        return None
 
 
 def _put(sid: str, st: dict) -> None:
-    r = _redis()
-    if not r:
-        _MEM[sid] = st
+    clean = normalize_sid(sid)
+    if not clean:
         return
-    httpx.post(f"{r[0]}/set/nudocero:remote:{sid}?EX={TTL_SEC}", headers={"Authorization": f"Bearer {r[1]}"},
-               content=json.dumps(st, ensure_ascii=False), timeout=3)
+    if not _redis():
+        _prune_mem()
+        _MEM[clean] = st
+        return
+    try:
+        _redis_cmd(["SET", f"nudocero:remote:{clean}", json.dumps(st, ensure_ascii=False), "EX", str(TTL_SEC)])
+    except (httpx.HTTPError, ValueError, RuntimeError) as e:
+        log_event("error", "redis_put_failed", errorType=type(e).__name__)
 
 
 def _request_for(choice: str) -> C.SimulationRequest:
@@ -154,7 +189,7 @@ def _summary(res: C.CompareSimulationResponse, focus: str) -> dict:
 def _table(mult: float) -> list[dict]:
     """Las 192 combinaciones ya evaluadas (precalculadas en optimize_table.json; si falta, se calculan)."""
     if TABLE_FILE.exists():
-        data = json.loads(TABLE_FILE.read_text())
+        data = json.loads(TABLE_FILE.read_text(encoding="utf-8"))
         if str(mult) in data:
             return data[str(mult)]
     from .engine.optimize import table
@@ -212,7 +247,8 @@ def create(compare_fn) -> dict:
 
 
 def get(sid: str) -> dict | None:
-    return _get(sid.upper())
+    clean = normalize_sid(sid)
+    return _get(clean) if clean else None
 
 
 def _apply(st: dict, choice: str, compare_fn, req: C.SimulationRequest | None = None, focus: str | None = None) -> None:
@@ -230,7 +266,8 @@ def _apply(st: dict, choice: str, compare_fn, req: C.SimulationRequest | None = 
 
 
 def act(sid: str, action: dict, compare_fn, what_if_fn=None) -> dict | None:
-    st = _get(sid.upper())
+    clean = normalize_sid(sid)
+    st = _get(clean) if clean else None
     if st is None:
         return None
     kind = action.get("type")

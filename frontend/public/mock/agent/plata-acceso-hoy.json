@@ -153,9 +153,9 @@
      "label": "faena diurna · 60% camiones fuera de punta · 1 pista cerrada · 8 meses",
      "metrics": {
       "postDelayDeltaPct": -60.1,
-      "worksDelayDeltaPct": 85.3,
+      "worksDelayDeltaPct": 218.5,
       "moved": false,
-      "paybackMonths": 13.1,
+      "paybackMonths": 27.1,
       "totalCostMClp": 2602.0
      },
      "reason": "Camiones fuera de punta al máximo para bajar demora de la obra.",
@@ -174,9 +174,9 @@
      "label": "faena diurna · 30% camiones fuera de punta · 1 pista cerrada · 6 meses",
      "metrics": {
       "postDelayDeltaPct": -60.1,
-      "worksDelayDeltaPct": 169.5,
+      "worksDelayDeltaPct": 245.2,
       "moved": false,
-      "paybackMonths": 16.6,
+      "paybackMonths": 22.6,
       "totalCostMClp": 2566.0
      },
      "reason": "Desplazamiento parcial de camiones fuera de punta, equilibrio costo-demora.",
@@ -377,7 +377,7 @@
  "improved": false,
  "evaluatedByTwin": 12,
  "improvement": null,
- "conclusion": "Según el gemelo, recomiendo faena diurna con una pista cerrada por 8 meses: la demora en la red baja 60 % respecto de hoy, aunque durante la obra sube 271 %, con costo estimado de 2.530 millones de pesos, por validar. No superó a la mejor de las 192 combinaciones de la grilla: quedó igual a ella.",
- "conclusionSource": "velum",
+ "conclusion": "Según el gemelo, ningún plan propuesto por Velum superó a la mejor de las 192 combinaciones para esta prioridad: la grilla ya estaba en el óptimo. Velum lo reconoce.",
+ "conclusionSource": "plantilla",
  "elapsedSec": 3.7
 }

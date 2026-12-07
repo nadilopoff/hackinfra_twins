@@ -37,10 +37,10 @@ class Model(BaseModel):
 
 
 class DemandProfile(Model):
-    carsPerHour: float = 2400
-    trucksPerHour: float = 380
-    horizonSec: float = 3600
-    peakMultiplier: Optional[float] = None
+    carsPerHour: float = Field(default=2400, ge=0, le=12000)
+    trucksPerHour: float = Field(default=380, ge=0, le=4000)
+    horizonSec: float = Field(default=3600, ge=300, le=14400)
+    peakMultiplier: Optional[float] = Field(default=None, ge=0.2, le=3.0)
 
 
 class InterventionConfig(Model):
@@ -51,7 +51,7 @@ class InterventionConfig(Model):
 
 
 class ConstructionConfig(Model):
-    durationMonths: float
+    durationMonths: float = Field(ge=1, le=60)
     closedLanes: Literal[1, 2]
     nightWorkOnly: bool
     truckOffPeakShiftPct: float = Field(ge=0, le=60)
@@ -60,7 +60,7 @@ class ConstructionConfig(Model):
 
 
 class SimulationRequest(Model):
-    seed: int = 42
+    seed: int = Field(default=42, ge=0, le=2_147_483_647)
     scenarioId: Literal["el_cortijo_vespucio"] = "el_cortijo_vespucio"
     phase: Optional[SimulationPhase] = None
     demandProfile: DemandProfile
@@ -168,8 +168,8 @@ class CompareSimulationResponse(Model):
 # ---------- 6.3: /api/optimize ----------
 class OptimizeRequest(Model):
     demandProfile: DemandProfile
-    maxBudgetMClp: Optional[float] = None
-    maxConstructionDelayPct: Optional[float] = None
+    maxBudgetMClp: Optional[float] = Field(default=None, ge=0, le=500_000)
+    maxConstructionDelayPct: Optional[float] = Field(default=None, ge=-100, le=1000)
 
 
 class ParetoCandidate(Model):
@@ -229,7 +229,24 @@ class GroundTruthResponse(Model):
 
 # ---------- extras no tipados en el brief (forma provisoria, avisar en #dev-contrato) ----------
 class WhatIfRequest(Model):
-    text: str
+    text: str = Field(min_length=1, max_length=500)
+
+
+class RemoteActionRequest(Model):
+    type: Literal["goto", "choose", "optimize", "stage", "ask"]
+    step: Optional[Literal["A", "B", "C"]] = None
+    choice: Optional[Literal["hoy", "obra_sin_plan", "obra_con_plan", "sin_pista", "nudocero", "mall25"]] = None
+    objective: Optional[Literal["taco", "plata", "obra"]] = None
+    needAccess: Optional[bool] = None
+    mall: Optional[bool] = None
+    stage: Optional[Literal["hoy", "ingenieria", "social"]] = None
+    text: Optional[str] = Field(default=None, min_length=1, max_length=300)
+
+
+class AgentEngineerRequest(Model):
+    objective: Literal["taco", "plata", "obra"] = "taco"
+    needAccess: bool = False
+    mall: bool = False
 
 
 class WhatIfResponse(Model):

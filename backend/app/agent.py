@@ -157,7 +157,7 @@ def cache_path(objective: str, need_access: bool, mall: bool) -> Path:
 def load_cached(objective: str, need_access: bool, mall: bool) -> dict | None:
     p = cache_path(objective, need_access, mall)
     try:
-        return json.loads(p.read_text()) if p.exists() else None
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
     except (OSError, ValueError):
         return None
 
@@ -166,7 +166,7 @@ def list_cached() -> list[dict]:
     out = []
     for p in sorted(AGENT_CACHE.glob("*.json")) if AGENT_CACHE.exists() else []:
         try:
-            d = json.loads(p.read_text())
+            d = json.loads(p.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
         out.append({"key": p.stem, "objective": d.get("objective"), "objectiveLabel": d.get("objectiveLabel"),
@@ -179,7 +179,7 @@ def _save(res: dict) -> None:
     p = cache_path(res["objective"], res["needAccess"], res["mall"])
     try:  # en Vercel el disco es de solo lectura: el caché es optimización, nunca punto de falla
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps(res, ensure_ascii=False, indent=1))
+        p.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     except OSError:
         pass
 

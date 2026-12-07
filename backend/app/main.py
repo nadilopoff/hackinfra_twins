@@ -1,13 +1,16 @@
 """API nud0. Correr: uvicorn backend.app.main:app --reload --port 8000"""
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 import hashlib
 import json
+import os
 import re
 import time
 from functools import lru_cache
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import ai
@@ -15,21 +18,42 @@ from . import contract as C
 from .config import CACHE, ENGINE_VERSION, MOCK, network
 from .integrations import croma, elevenlabs, firecrawl, mistral, velum
 from .presets import PRESETS, closest_preset, preset_request
-
-app = FastAPI(title="nud0 API", version=ENGINE_VERSION)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
-    allow_origin_regex=r"(https://.*\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)",
-    allow_methods=["*"],
-    allow_headers=["*"],
+from .security import (
+    MAX_BODY_BYTES,
+    SecurityAndObservabilityMiddleware,
+    allowed_origins,
+    log_event,
+    normalize_sid,
+    rate_limit,
+    require_api_key,
 )
-@app.on_event("startup")
-def _warm():
-    """Precalcula los 3 presets para que el primer clic en la mesa sea instantáneo."""
-    if CTM_COMPARE:
+
+MAX_WEBHOOK_EVENTS = 20
+
+RL_SIM = Depends(rate_limit("simulate", 60, 60))
+RL_LLM = Depends(rate_limit("llm", 20, 60))
+RL_REMOTE_CREATE = Depends(rate_limit("remote_create", 15, 60))
+RL_REMOTE_ACT = Depends(rate_limit("remote_act", 60, 60))
+API_KEY_GUARD = Depends(require_api_key)
+
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    """Precalcula presets en entorno local; en Vercel serverless evita latencia en cold-start."""
+    if CTM_COMPARE and not os.getenv("VERCEL"):
         for k in PRESETS:
             _engine().compare(preset_request(k))
+    yield
+
+
+app = FastAPI(title="nud0 API", version=ENGINE_VERSION, lifespan=_lifespan)
+app.add_middleware(SecurityAndObservabilityMiddleware)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins(),
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "X-API-Key", "X-Request-ID"],
+)
 
 
 INTEGRATIONS = (velum.client, croma.client, firecrawl.client, mistral.client, elevenlabs.client)
@@ -42,7 +66,7 @@ def canonical_hash(req: C.SimulationRequest) -> str:
 
 @lru_cache
 def _mock(key: str) -> C.CompareSimulationResponse:
-    return C.CompareSimulationResponse.model_validate_json((MOCK / f"{key}.json").read_text())
+    return C.CompareSimulationResponse.model_validate_json((MOCK / f"{key}.json").read_text(encoding="utf-8"))
 
 
 # Fases servidas por el CTM real. Si el motor fallara, poner CTM_COMPARE=False devuelve el mock del preset más cercano.
@@ -58,14 +82,11 @@ def _engine():
 
 @app.get("/api/health")
 def health():
-    caches = sorted(p.name for p in CACHE.glob("*.json"))
     return {
         "status": "ok",
         "engineVersion": ENGINE_VERSION,
         "engine": {"simulatePhasesCtm": sorted(CTM_PHASES), "compare": "ctm" if CTM_COMPARE else "mock"},
-        "keys": {i.name: i.key_status() for i in INTEGRATIONS},
-        "remoteStore": __import__("backend.app.remote", fromlist=["backend_name"]).backend_name(),
-        "cache": {"files": caches, "mocks": sorted(p.stem for p in MOCK.glob("*.json"))},
+        "keys": {i.name: i.configured for i in INTEGRATIONS},
     }
 
 
@@ -112,7 +133,7 @@ def _compare(req: C.SimulationRequest) -> C.CompareSimulationResponse:
     })
 
 
-@app.post("/api/simulate", response_model=C.SinglePhaseResult, response_model_exclude_none=True)
+@app.post("/api/simulate", response_model=C.SinglePhaseResult, response_model_exclude_none=True, dependencies=[RL_SIM])
 def simulate(req: C.SimulationRequest):
     if req.phase is None:
         raise HTTPException(422, "phase es requerido en /api/simulate")
@@ -121,7 +142,7 @@ def simulate(req: C.SimulationRequest):
     return getattr(_mock(closest_preset(req)).phases, req.phase)
 
 
-@app.post("/api/simulate/compare", response_model=C.CompareSimulationResponse, response_model_exclude_none=True)
+@app.post("/api/simulate/compare", response_model=C.CompareSimulationResponse, response_model_exclude_none=True, dependencies=[RL_SIM])
 def simulate_compare(req: C.SimulationRequest):
     return _compare(req)
 
@@ -135,17 +156,18 @@ def _optimize_cached(body_json: str) -> C.OptimizeResponse:
     return res
 
 
-@app.post("/api/optimize", response_model=C.OptimizeResponse, response_model_exclude_none=True)
+@app.post("/api/optimize", response_model=C.OptimizeResponse, response_model_exclude_none=True, dependencies=[RL_LLM, API_KEY_GUARD])
 def optimize(body: C.OptimizeRequest):
     """Barrido determinista (192 combinaciones) contra el CTM. Velum, cuando esté disponible, redacta el razonamiento."""
     default = C.OptimizeRequest(demandProfile=preset_request("preset3_nudocero_refuerzo").demandProfile)
     snap = CACHE / "optimize_fallback.json"
     if C.dump(body) == C.dump(default) and snap.exists():  # caso por defecto: precalculado (instantáneo en la mesa y en Vercel)
-        return ai.optimize_reasoning(C.OptimizeResponse.model_validate_json(snap.read_text()))
+        return ai.optimize_reasoning(C.OptimizeResponse.model_validate_json(snap.read_text(encoding="utf-8")))
     try:
         det = _optimize_cached(json.dumps(C.dump(body), sort_keys=True))
-    except Exception:  # noqa: BLE001 — la mesa nunca se cae: último recurso, snapshot
-        det = C.OptimizeResponse.model_validate_json((CACHE / "optimize_fallback.json").read_text())
+    except Exception as e:  # noqa: BLE001 — nunca devolver datos de otra demanda como HTTP 200
+        log_event("error", "optimize_failed", errorType=type(e).__name__)
+        raise HTTPException(status_code=503, detail="No se pudo completar la optimización para la demanda solicitada.") from e
     return ai.optimize_reasoning(det)
 
 
@@ -180,7 +202,7 @@ def _rule_based_what_if(text: str) -> C.SimulationRequest:
     return C.SimulationRequest(seed=base.seed, demandProfile=d, intervention=i, construction=c)
 
 
-@app.post("/api/what-if", response_model=C.WhatIfResponse, response_model_exclude_none=True)
+@app.post("/api/what-if", response_model=C.WhatIfResponse, response_model_exclude_none=True, dependencies=[RL_LLM, API_KEY_GUARD])
 def what_if(body: C.WhatIfRequest):
     rb = _rule_based_what_if(body.text)
     req, explanation, src = ai.what_if(body.text, preset_request("preset3_nudocero_refuerzo"), rb)
@@ -193,7 +215,7 @@ def _remote_what_if(text: str):
     return ai.what_if(text, preset_request("preset3_nudocero_refuerzo"), rb)
 
 
-@app.post("/api/remote/session")
+@app.post("/api/remote/session", dependencies=[RL_REMOTE_CREATE, API_KEY_GUARD])
 def remote_create():
     from . import remote
 
@@ -205,17 +227,23 @@ def remote_create():
 def remote_get(sid: str):
     from . import remote
 
-    st = remote.get(sid)
+    clean = normalize_sid(sid)
+    if not clean:
+        raise HTTPException(404, "sesión no encontrada o expirada")
+    st = remote.get(clean)
     if st is None:
         raise HTTPException(404, "sesión no encontrada o expirada")
     return st
 
 
-@app.post("/api/remote/{sid}/action")
-def remote_action(sid: str, action: dict):
+@app.post("/api/remote/{sid}/action", dependencies=[RL_REMOTE_ACT, API_KEY_GUARD])
+def remote_action(sid: str, action: C.RemoteActionRequest):
     from . import remote
 
-    st = remote.act(sid, action, _compare, _remote_what_if)
+    clean = normalize_sid(sid)
+    if not clean:
+        raise HTTPException(404, "sesión no encontrada o expirada")
+    st = remote.act(clean, C.dump(action), _compare, _remote_what_if)
     if st is None:
         raise HTTPException(404, "sesión no encontrada o expirada")
     return st
@@ -236,22 +264,22 @@ def agent_engineer_cached():
     return {"items": agent.list_cached()}
 
 
-@app.post("/api/agent/engineer")
-def agent_engineer(body: dict):
+@app.post("/api/agent/engineer", dependencies=[RL_LLM, API_KEY_GUARD])
+def agent_engineer(body: C.AgentEngineerRequest):
     """Velum propone planes de obra, el gemelo los evalúa (CLAUDE.md 7.2). Ninguna cifra la inventa el LLM.
 
     Body: {objective: taco|plata|obra, needAccess: bool, mall: bool}. Si está en caché, sale al instante.
     """
     from . import agent
 
-    objective = body.get("objective") if body.get("objective") in ("taco", "plata", "obra") else "taco"
     try:
-        return agent.run_engineer(objective, bool(body.get("needAccess")), bool(body.get("mall")), deadline_sec=50.0)
+        return agent.run_engineer(body.objective, body.needAccess, body.mall, deadline_sec=50.0)
     except Exception as e:  # noqa: BLE001 — la mesa nunca ve un 500 crudo
-        raise HTTPException(status_code=503, detail=f"El agente no pudo correr: {type(e).__name__}") from e
+        log_event("error", "agent_engineer_failed", errorType=type(e).__name__)
+        raise HTTPException(status_code=503, detail="El agente no pudo completar la evaluación.") from e
 
 
-@app.post("/api/sequence")
+@app.post("/api/sequence", dependencies=[RL_SIM])
 def sequence(req: C.SimulationRequest):
     """'No elijas una obra, elige una secuencia': curvas acumuladas de 3 caminos (no es parte del contrato 6.2)."""
     from .engine.sequence import run_sequence
@@ -271,14 +299,22 @@ async def whatsapp_webhook(request: Request):
     """Webhook de Kapso (whatsapp.message.received). Firma HMAC-SHA256 en X-Webhook-Signature."""
     from . import whatsapp
     raw = await request.body()
+    if len(raw) > MAX_BODY_BYTES:
+        raise HTTPException(status_code=413, detail="payload demasiado grande")
     if not whatsapp.verify(raw, request.headers.get("X-Webhook-Signature")):
+        log_event("warn", "whatsapp_invalid_signature")
         raise HTTPException(status_code=401, detail="firma inválida")
     try:
         body = json.loads(raw)
     except ValueError:
         raise HTTPException(status_code=400, detail="JSON inválido")
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="JSON inválido")
     events = body.get("data") if isinstance(body.get("data"), list) else [body]  # con buffer llegan en lote
-    return {"results": [whatsapp.handle(e) for e in events]}
+    if len(events) > MAX_WEBHOOK_EVENTS:
+        raise HTTPException(status_code=400, detail="demasiados eventos en el lote")
+    results = [await run_in_threadpool(whatsapp.handle, e) for e in events if isinstance(e, dict)]
+    return {"results": results}
 
 
 @app.get("/api/sector")
@@ -293,7 +329,7 @@ def sensitivity():
     """Robustez: veredictos de los 3 presets con 5 semillas y 5 niveles de demanda (precalculado; no es parte del contrato 6.2)."""
     f = CACHE / "sensitivity.json"
     if f.exists():
-        return json.loads(f.read_text())
+        return json.loads(f.read_text(encoding="utf-8"))
     from .engine.sensitivity import run_sensitivity
 
     return run_sensitivity()
@@ -301,10 +337,10 @@ def sensitivity():
 
 @app.get("/api/ground-truth", response_model=C.GroundTruthResponse, response_model_exclude_none=True)
 def ground_truth():
-    return C.GroundTruthResponse.model_validate_json((CACHE / "ground_truth_snapshot.json").read_text())
+    return C.GroundTruthResponse.model_validate_json((CACHE / "ground_truth_snapshot.json").read_text(encoding="utf-8"))
 
 
-@app.post("/api/ficha", response_model=C.FichaResponse, response_model_exclude_none=True)
+@app.post("/api/ficha", response_model=C.FichaResponse, response_model_exclude_none=True, dependencies=[RL_LLM, API_KEY_GUARD])
 def ficha(req: C.SimulationRequest):
     from .ficha import build_template_ficha
 

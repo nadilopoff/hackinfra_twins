@@ -33,7 +33,7 @@ class Integration:
 
     def cache_get(self, payload: Any) -> Any | None:
         p = self._cache_path(payload)
-        return json.loads(p.read_text()) if p.exists() else None
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
     def cache_put(self, payload: Any, value: Any) -> None:
         p = self._cache_path(payload)
@@ -42,10 +42,10 @@ class Integration:
         except OSError:
             return
         try:
-            p.write_text(json.dumps({"cachedAt": datetime.now(timezone.utc).isoformat(), "payload": payload, "value": value}, ensure_ascii=False, indent=1))
+            p.write_text(json.dumps({"cachedAt": datetime.now(timezone.utc).isoformat(), "payload": payload, "value": value}, ensure_ascii=False, indent=1), encoding="utf-8")
         except OSError:
             pass
 
     def snapshot(self, filename: str) -> Any | None:
         p = CACHE / filename
-        return json.loads(p.read_text()) if p.exists() else None
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None

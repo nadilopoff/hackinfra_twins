@@ -78,7 +78,11 @@
   "concession.troncalShareThroughGantry: Supuesto: todo el flujo troncal pasa por un pórtico tarifado",
   "concession.coFunding: Propuesta del equipo (beneficiario directo paga más; IMIV Ley 20.958). Supuesto",
   "sequence.truckBayImplementationMonths: Bahía de pre-acumulación interna de El Cortijo (obra dentro del predio, sin cerrar pistas). Supuesto",
-  "sequence.rampStartMonthAfterBay: La obra del acceso parte en el mes 6 (tramitación de la modificación del contrato ≈ 8 meses según el precedente DS 270, en paralelo a la bahía). Supuesto"
+  "sequence.rampStartMonthAfterBay: La obra del acceso parte en el mes 6 (tramitación de la modificación del contrato ≈ 8 meses según el precedente DS 270, en paralelo a la bahía). Supuesto",
+  "costRanges.accessMClp: Piso: rampa a nivel de 506 m × UF 33.034/pista-km (terceras pistas MOP Gral. Velásquez 2024) + 6,6% ingeniería (DS MOP 270). Techo: valor del equipo sin fuente. Si requiere estructura pasa a 'enlace' (UF 322 mil–1,22 M)",
+  "costRanges.decelLaneMClp: Piso: pista de desaceleración adjudicada en Pirque 2026 (Mercado Público 2719-47-B226, $199 M). 420 ≈ 307 m de pista de autopista a UF 33.034/pista-km",
+  "costRanges.truckBayNote: docs/COSTOS_REFERENCIA.md",
+  "costRanges.nightWorkPct: Illinois DOT (+10% a +25%); en Chile no hay recargo legal nocturno (Andersen, Costo Laboral 2026)"
  ],
  "source": "template"
 }

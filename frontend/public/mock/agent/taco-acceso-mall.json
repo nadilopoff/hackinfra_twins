@@ -31,9 +31,9 @@
      "label": "faena nocturna · 50% camiones fuera de punta · desvío temporal · 1 pista cerrada · 8 meses",
      "metrics": {
       "postDelayDeltaPct": -21.8,
-      "worksDelayDeltaPct": -33.1,
+      "worksDelayDeltaPct": 31.3,
       "moved": false,
-      "paybackMonths": 0.0,
+      "paybackMonths": 8.5,
       "totalCostMClp": 2705.0
      },
      "reason": "Más camiones fuera de punta para reducir demoras de obra sin tocar el diseño.",
@@ -52,9 +52,9 @@
      "label": "faena nocturna · 45% camiones fuera de punta · desvío temporal · semáforos de contingencia · 1 pista cerrada · 6 meses",
      "metrics": {
       "postDelayDeltaPct": -21.8,
-      "worksDelayDeltaPct": -26.7,
+      "worksDelayDeltaPct": 33.4,
       "moved": false,
-      "paybackMonths": 0.0,
+      "paybackMonths": 6.8,
       "totalCostMClp": 2724.0
      },
      "reason": "Semáforos de contingencia y obra más corta para acotar la demora durante la faena.",
@@ -73,9 +73,9 @@
      "label": "faena nocturna · 35% camiones fuera de punta · desvío temporal · semáforos de contingencia · 1 pista cerrada · 8 meses",
      "metrics": {
       "postDelayDeltaPct": -21.8,
-      "worksDelayDeltaPct": -10.2,
+      "worksDelayDeltaPct": 37.4,
       "moved": false,
-      "paybackMonths": 0.0,
+      "paybackMonths": 10.4,
       "totalCostMClp": 2712.0
      },
      "reason": "Semáforos de contingencia para ordenar flujos de desvío y mejorar la red tras la obra.",
@@ -94,9 +94,9 @@
      "label": "faena nocturna · 60% camiones fuera de punta · desvío temporal · 1 pista cerrada · 6 meses",
      "metrics": {
       "postDelayDeltaPct": -21.8,
-      "worksDelayDeltaPct": -44.7,
+      "worksDelayDeltaPct": 27.3,
       "moved": false,
-      "paybackMonths": 0.0,
+      "paybackMonths": 5.4,
       "totalCostMClp": 2717.0
      },
      "reason": "Máximo traslado de camiones fuera de punta con duración reducida para acortar la faena.",
@@ -109,9 +109,9 @@
     "label": "faena nocturna · 60% camiones fuera de punta · desvío temporal · 1 pista cerrada · 6 meses",
     "metrics": {
      "postDelayDeltaPct": -21.8,
-     "worksDelayDeltaPct": -44.7,
+     "worksDelayDeltaPct": 27.3,
      "moved": false,
-     "paybackMonths": 0.0,
+     "paybackMonths": 5.4,
      "totalCostMClp": 2717.0
     },
     "source": "velum"
@@ -132,9 +132,9 @@
      "label": "faena nocturna · 60% camiones fuera de punta · desvío temporal · 1 pista cerrada · 4 meses",
      "metrics": {
       "postDelayDeltaPct": -21.8,
-      "worksDelayDeltaPct": -44.7,
+      "worksDelayDeltaPct": 27.3,
       "moved": false,
-      "paybackMonths": 0.0,
+      "paybackMonths": 3.6,
       "totalCostMClp": 2717.0
      },
      "reason": "Obra más corta de noche, camiones fuera de punta, una pista cerrada y desvío activo.",
@@ -153,9 +153,9 @@
      "label": "faena nocturna · 60% camiones fuera de punta · desvío temporal · 1 pista cerrada · 5 meses",
      "metrics": {
       "postDelayDeltaPct": -21.8,
-      "worksDelayDeltaPct": -44.7,
+      "worksDelayDeltaPct": 27.3,
       "moved": false,
-      "paybackMonths": 0.0,
+      "paybackMonths": 4.5,
       "totalCostMClp": 2717.0
      },
      "reason": "Duración intermedia de cinco meses con faena nocturna y camiones fuera de punta.",
@@ -174,9 +174,9 @@
      "label": "faena nocturna · 60% camiones fuera de punta · desvío temporal · 2 pistas cerradas · 6 meses",
      "metrics": {
       "postDelayDeltaPct": -21.8,
-      "worksDelayDeltaPct": -44.7,
+      "worksDelayDeltaPct": 27.3,
       "moved": false,
-      "paybackMonths": 0.0,
+      "paybackMonths": 5.4,
       "totalCostMClp": 2717.0
      },
      "reason": "Cierre de dos pistas con faena nocturna para acelerar la construcción.",
@@ -195,9 +195,9 @@
      "label": "faena diurna · 60% camiones fuera de punta · desvío temporal · 1 pista cerrada · 6 meses",
      "metrics": {
       "postDelayDeltaPct": -21.8,
-      "worksDelayDeltaPct": -37.5,
+      "worksDelayDeltaPct": 33.6,
       "moved": false,
-      "paybackMonths": 0.0,
+      "paybackMonths": 7.3,
       "totalCostMClp": 2647.0
      },
      "reason": "Faena diurna y nocturna con camiones fuera de punta y desvío activo.",
@@ -210,9 +210,9 @@
     "label": "faena nocturna · 60% camiones fuera de punta · desvío temporal · 1 pista cerrada · 6 meses",
     "metrics": {
      "postDelayDeltaPct": -21.8,
-     "worksDelayDeltaPct": -44.7,
+     "worksDelayDeltaPct": 27.3,
      "moved": false,
-     "paybackMonths": 0.0,
+     "paybackMonths": 5.4,
      "totalCostMClp": 2717.0
     },
     "source": "velum"
@@ -233,9 +233,9 @@
      "label": "faena nocturna · 55% camiones fuera de punta · desvío temporal · 1 pista cerrada · 6 meses",
      "metrics": {
       "postDelayDeltaPct": -21.8,
-      "worksDelayDeltaPct": -39.0,
+      "worksDelayDeltaPct": 29.3,
       "moved": false,
-      "paybackMonths": 0.0,
+      "paybackMonths": 5.9,
       "totalCostMClp": 2711.0
      },
      "reason": "Ajuste intermedio de camiones fuera de punta para equilibrar demora sin mover el taco.",
@@ -254,9 +254,9 @@
      "label": "faena nocturna · 60% camiones fuera de punta · desvío temporal · 1 pista cerrada · 7 meses",
      "metrics": {
       "postDelayDeltaPct": -21.8,
-      "worksDelayDeltaPct": -44.7,
+      "worksDelayDeltaPct": 27.3,
       "moved": false,
-      "paybackMonths": 0.0,
+      "paybackMonths": 6.3,
       "totalCostMClp": 2717.0
      },
      "reason": "Extensión moderada de obra para sostener faena nocturna y reducir interrupciones.",
@@ -275,13 +275,13 @@
      "label": "faena nocturna · 60% camiones fuera de punta · 1 pista cerrada · 6 meses",
      "metrics": {
       "postDelayDeltaPct": -21.8,
-      "worksDelayDeltaPct": -44.7,
+      "worksDelayDeltaPct": 27.4,
       "moved": false,
-      "paybackMonths": 0.0,
+      "paybackMonths": 5.4,
       "totalCostMClp": 2672.0
      },
      "reason": "Desvío temporal desactivado para simplificar obras y mantener pista principal.",
-     "improvesBest": true,
+     "improvesBest": false,
      "beatsGrid": true
     },
     {
@@ -296,9 +296,9 @@
      "label": "faena nocturna · 60% camiones fuera de punta · desvío temporal · 2 pistas cerradas · 4 meses",
      "metrics": {
       "postDelayDeltaPct": -21.8,
-      "worksDelayDeltaPct": -44.7,
+      "worksDelayDeltaPct": 27.3,
       "moved": false,
-      "paybackMonths": 0.0,
+      "paybackMonths": 3.6,
       "totalCostMClp": 2717.0
      },
      "reason": "Dos pistas cerradas con obra corta para acortar ventana de faena.",
@@ -308,13 +308,13 @@
    ],
    "discarded": [],
    "bestAfterRound": {
-    "label": "faena nocturna · 60% camiones fuera de punta · 1 pista cerrada · 6 meses",
+    "label": "faena nocturna · 60% camiones fuera de punta · desvío temporal · 1 pista cerrada · 6 meses",
     "metrics": {
      "postDelayDeltaPct": -21.8,
-     "worksDelayDeltaPct": -44.7,
+     "worksDelayDeltaPct": 27.3,
      "moved": false,
-     "paybackMonths": 0.0,
-     "totalCostMClp": 2672.0
+     "paybackMonths": 5.4,
+     "totalCostMClp": 2717.0
     },
     "source": "velum"
    }
@@ -342,9 +342,9 @@
   "label": "faena nocturna · 35% camiones fuera de punta · desvío temporal · 1 pista cerrada · 8 meses",
   "metrics": {
    "postDelayDeltaPct": -21.8,
-   "worksDelayDeltaPct": -10.2,
+   "worksDelayDeltaPct": 37.4,
    "moved": false,
-   "paybackMonths": 0.0,
+   "paybackMonths": 10.4,
    "totalCostMClp": 2687.0
   },
   "fullLabel": "Acceso directo + pista de desaceleración + bahía de camiones · Refuerzo: faena nocturna, 35% camiones fuera de punta, desvío temporal",
@@ -358,19 +358,19 @@
    "closedLanes": 1,
    "nightWorkOnly": true,
    "truckOffPeakShiftPct": 60.0,
-   "tempDetourActive": false,
+   "tempDetourActive": true,
    "tempSignalsActive": false
   },
-  "label": "faena nocturna · 60% camiones fuera de punta · 1 pista cerrada · 6 meses",
+  "label": "faena nocturna · 60% camiones fuera de punta · desvío temporal · 1 pista cerrada · 6 meses",
   "metrics": {
    "postDelayDeltaPct": -21.8,
-   "worksDelayDeltaPct": -44.7,
+   "worksDelayDeltaPct": 27.3,
    "moved": false,
-   "paybackMonths": 0.0,
-   "totalCostMClp": 2672.0
+   "paybackMonths": 5.4,
+   "totalCostMClp": 2717.0
   },
-  "reason": "Desvío temporal desactivado para simplificar obras y mantener pista principal.",
-  "round": 3,
+  "reason": "Máximo traslado de camiones fuera de punta con duración reducida para acortar la faena.",
+  "round": 1,
   "source": "velum"
  },
  "improved": true,
@@ -379,11 +379,11 @@
   "metric": "worksDelayDeltaPct",
   "label": "demora durante la obra",
   "unit": "puntos %",
-  "grid": -10.2,
-  "agent": -44.7,
-  "delta": 34.5
+  "grid": 37.4,
+  "agent": 27.3,
+  "delta": 10.1
  },
- "conclusion": "Según el gemelo, el plan de Velum (faena nocturna · 60% camiones fuera de punta · 1 pista cerrada · 6 meses) supera a la mejor de las 192 combinaciones en demora durante la obra: -10,2 → -44,7 (34,5 puntos % mejor). Costos por validar.",
+ "conclusion": "Según el gemelo, el plan de Velum (faena nocturna · 60% camiones fuera de punta · desvío temporal · 1 pista cerrada · 6 meses) supera a la mejor de las 192 combinaciones en demora durante la obra: 37,4 → 27,3 (10,1 puntos % mejor). Costos por validar.",
  "conclusionSource": "plantilla",
  "elapsedSec": 17.6
 }

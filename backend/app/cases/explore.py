@@ -836,7 +836,7 @@ def _assumptions(spec: dict, net: dict) -> list[dict]:
 # ---------------------------------------------------------------- API principal
 def load_spec(path) -> dict:
     p = Path(path)
-    text = p.read_text()
+    text = p.read_text(encoding="utf-8")
     if p.suffix in (".yaml", ".yml"):
         import yaml
         return yaml.safe_load(text)
@@ -906,7 +906,8 @@ def run_case(spec: dict, osm_path=None) -> dict:
     duration = float(c_spec.get("durationMonths", DEFAULTS["durationMonths"]))
     hours = _person_hours({p: phases[p]["kpis"]["avgDelaySec"] for p in PHASES}, base, duration,
                           int(spec.get("horizonMonths", DEFAULTS["horizonMonths"])))
-    canon = json.dumps(spec, sort_keys=True, ensure_ascii=False, default=str) + hashlib.sha256(osm.read_bytes()).hexdigest()
+    osm_norm = osm.read_bytes().replace(b"\r\n", b"\n")
+    canon = json.dumps(spec, sort_keys=True, ensure_ascii=False, default=str) + hashlib.sha256(osm_norm).hexdigest()
     return {
         "case": {
             "id": spec.get("id", slug(spec.get("name", "caso"))), "name": spec.get("name", "Caso exploratorio"),

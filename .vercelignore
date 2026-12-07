@@ -7,7 +7,9 @@ src
 .playwright-mcp
 backend/tests
 backend/data/cache/osm_raw.json
-.env
+.env*
+!.env.example
+!.env.template
 frontend
 .agents
 .claude

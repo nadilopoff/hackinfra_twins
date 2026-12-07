@@ -18,10 +18,15 @@ import time
 import httpx
 
 from . import remote
+from .security import hash_phone, log_event, normalize_sid
 
 CODE = re.compile(r"\b([A-Z0-9]{6})\b")
 SITE = os.getenv("NUD0_SITE_URL", "https://nudocero.vercel.app")
 _SEEN: dict[str, float] = {}
+_SEEN_MAX = 5000
+_SEEN_TTL_SEC = 86400
+_LAST_MAX = 2000
+_MAX_CODE_LOOKUPS = 5
 
 
 def enabled() -> bool:
@@ -54,7 +59,13 @@ def _first_time(message_id: str) -> bool:
         except httpx.HTTPError:
             pass
     now = time.time()
-    if message_id in _SEEN:
+    if len(_SEEN) >= _SEEN_MAX:
+        stale = [k for k, ts in _SEEN.items() if now - ts >= _SEEN_TTL_SEC]
+        for k in stale:
+            _SEEN.pop(k, None)
+        while len(_SEEN) >= _SEEN_MAX:
+            _SEEN.pop(next(iter(_SEEN)), None)
+    if message_id in _SEEN and now - _SEEN[message_id] < _SEEN_TTL_SEC:
         return False
     _SEEN[message_id] = now
     return True
@@ -250,7 +261,7 @@ HELP = ("Hola, soy *nud0*: un gemelo digital que prueba obras viales antes de co
 
 
 def _phone_key(to: str) -> str:
-    return "nud0:wa:last:" + hashlib.sha256(to.encode()).hexdigest()[:16]  # sin guardar el número en claro
+    return "nud0:wa:last:" + hash_phone(to)  # HMAC-SHA256 con pepper de servidor (sin número en claro)
 
 
 _LAST: dict[str, str] = {}
@@ -264,6 +275,8 @@ def _remember(to: str, sid: str) -> None:
             return
         except httpx.HTTPError:
             pass
+    if len(_LAST) >= _LAST_MAX:
+        _LAST.pop(next(iter(_LAST)), None)
     _LAST[_phone_key(to)] = sid
 
 
@@ -280,7 +293,10 @@ def _recall(to: str) -> str | None:
 def handle(event: dict) -> str:
     """Procesa un whatsapp.message.received. Devuelve qué hizo (sin datos personales)."""
     msg = event.get("message") or {}
-    if (event.get("phone_number_id") or (event.get("conversation") or {}).get("phone_number_id")) not in (None, os.getenv("KAPSO_PHONE_NUMBER_ID")):
+    expected_pid = os.getenv("KAPSO_PHONE_NUMBER_ID")
+    actual_pid = event.get("phone_number_id") or (event.get("conversation") or {}).get("phone_number_id")
+    if expected_pid and str(actual_pid or "") != str(expected_pid):
+        log_event("warn", "whatsapp_wrong_phone_number_id")
         return "otro-numero"
     to = msg.get("from") or (event.get("conversation") or {}).get("phone_number")
     mid = msg.get("id") or ""
@@ -292,15 +308,19 @@ def handle(event: dict) -> str:
     inter = msg.get("interactive") or {}
     reply = inter.get("button_reply") or {}
     if msg.get("type") == "interactive" and ":" in (reply.get("id") or ""):
-        kind, bsid = reply["id"].split(":", 1)
-        bst = remote.get(bsid)
+        kind, raw_bsid = reply["id"].split(":", 1)
+        bsid = normalize_sid(raw_bsid)
+        bst = remote.get(bsid) if bsid else None
         ok = send_text(to, answer_button(kind, bst) if bst else HELP)
-        return ("boton-" + kind) if ok else "error-envio"
+        res = ("boton-" + kind) if ok else "error-envio"
+        log_event("info", "whatsapp_handled", outcome=res)
+        return res
     raw = (msg.get("text") or {}).get("body") or (msg.get("kapso") or {}).get("content") or ""
     text = raw.upper()
     # el código es el primer token de 6 caracteres que corresponde a una sesión real ("QUIERO" no es un código)
     st = None
-    for tok in CODE.findall(text.replace("NUD0", " ").replace("NUDO", " ")):
+    candidates = list(dict.fromkeys(CODE.findall(text.replace("NUD0", " ").replace("NUDO", " "))))[:_MAX_CODE_LOOKUPS]
+    for tok in candidates:
         st = remote.get(tok)
         if st:
             break
@@ -310,7 +330,9 @@ def handle(event: dict) -> str:
             from .ai import velum_whatsapp
             answer, src = velum_whatsapp(raw, remote.get(prev))
             ok = send_text(to, answer + ("\n\n_Respuesta redactada por Velum con cifras del gemelo._" if src == "velum" else ""))
-            return ("conversa-" + src) if ok else "error-envio"
+            res = ("conversa-" + src) if ok else "error-envio"
+            log_event("info", "whatsapp_handled", outcome=res)
+            return res
     if st:
         _remember(to, st["sessionId"])
     ok = send_text(to, compose(st) if st else HELP)
@@ -324,4 +346,6 @@ def handle(event: dict) -> str:
         if st.get("optimizer"):
             voice += "+botones" if send_buttons(to, st["sessionId"]) else "+botones-error"
         send_text(to, TIP)
-    return ("enviado" if ok else "error-envio") + ("" if st else "-ayuda") + voice
+    outcome = ("enviado" if ok else "error-envio") + ("" if st else "-ayuda") + voice
+    log_event("info", "whatsapp_handled", outcome=outcome)
+    return outcome

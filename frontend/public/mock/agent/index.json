@@ -11,9 +11,9 @@
    "metric": "worksDelayDeltaPct",
    "label": "demora durante la obra",
    "unit": "puntos %",
-   "grid": 17.7,
-   "agent": -60.5,
-   "delta": 78.2
+   "grid": 110.8,
+   "agent": 81.7,
+   "delta": 29.1
   },
   "generatedAt": "2026-12-06T09:55:54+00:00"
  },
@@ -46,15 +46,8 @@
   "needAccess": false,
   "mall": true,
   "status": "ok",
-  "improved": true,
-  "improvement": {
-   "metric": "worksDelayDeltaPct",
-   "label": "demora durante la obra",
-   "unit": "puntos %",
-   "grid": -10.2,
-   "agent": -44.7,
-   "delta": 34.5
-  },
+  "improved": false,
+  "improvement": null,
   "generatedAt": "2026-12-06T09:57:02+00:00"
  },
  {
@@ -124,9 +117,9 @@
    "metric": "worksDelayDeltaPct",
    "label": "demora durante la obra",
    "unit": "puntos %",
-   "grid": -10.2,
-   "agent": -44.7,
-   "delta": 34.5
+   "grid": 37.4,
+   "agent": 27.3,
+   "delta": 10.1
   },
   "generatedAt": "2026-12-06T09:58:10+00:00"
  },
@@ -142,9 +135,9 @@
    "metric": "worksDelayDeltaPct",
    "label": "demora durante la obra",
    "unit": "puntos %",
-   "grid": -10.2,
-   "agent": -44.7,
-   "delta": 34.5
+   "grid": 37.4,
+   "agent": 27.3,
+   "delta": 10.1
   },
   "generatedAt": "2026-12-06T09:57:06+00:00"
  },
@@ -160,9 +153,9 @@
    "metric": "worksDelayDeltaPct",
    "label": "demora durante la obra",
    "unit": "puntos %",
-   "grid": 17.7,
-   "agent": -60.5,
-   "delta": 78.2
+   "grid": 110.8,
+   "agent": 81.7,
+   "delta": 29.1
   },
   "generatedAt": "2026-12-06T09:55:41+00:00"
  }

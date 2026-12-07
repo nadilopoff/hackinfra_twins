@@ -74,7 +74,7 @@ def sector_info() -> dict:
     from .remote import _table  # 192 combinaciones precalculadas
     from .engine.simulate import _kpis, _run
 
-    sec = json.loads(SECTOR_FILE.read_text()) if SECTOR_FILE.exists() else {}
+    sec = json.loads(SECTOR_FILE.read_text(encoding="utf-8")) if SECTOR_FILE.exists() else {}
     rows = _table(1.0)
     dur = preset_request("preset3_nudocero_refuerzo").construction.durationMonths
     bay_m = A().sequence.truckBayImplementationMonths

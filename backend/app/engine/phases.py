@@ -142,14 +142,15 @@ def build_phase(req: SimulationRequest, phase: str) -> PhaseParams:
             s = sum(turn[up].values())
             if s > 0:
                 turn[up] = {k: v / s for k, v in turn[up].items()}
+    # Tráfico de paso (autopistas/arteriales externas): igual en las 4 fases (assumptions.yaml).
+    # truckOffPeakShiftPct aplica SOLO a la logística propia del polo (trucks_h), nunca a backgroundTrucksPerHour.
     bg_c, bg_t = dm.backgroundCarsPerHour, dm.backgroundTrucksPerHour
-    truck_keep = (1 - c.truckOffPeakShiftPct / 100.0) if reinforced else 1.0
     cars = {k: v * cars_h + bg_c.get(k, 0.0) * mult for k, v in sc.items()}
-    trucks = {k: v * trucks_h + bg_t.get(k, 0.0) * mult * truck_keep for k, v in st.items()}
+    trucks = {k: v * trucks_h + bg_t.get(k, 0.0) * mult for k, v in st.items()}
     for k in set(bg_c) - set(cars):
         cars[k] = bg_c[k] * mult
     for k in set(bg_t) - set(trucks):
-        trucks[k] = bg_t[k] * mult * truck_keep
+        trucks[k] = bg_t[k] * mult
     return PhaseParams(
         edges=edges,
         cars_per_hour=cars,

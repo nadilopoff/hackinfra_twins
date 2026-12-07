@@ -16,7 +16,7 @@ ENGINE_VERSION = "0.1.0"
 
 @lru_cache
 def assumptions_raw() -> dict:
-    return yaml.safe_load((DATA / "assumptions.yaml").read_text())
+    return yaml.safe_load((DATA / "assumptions.yaml").read_text(encoding="utf-8"))
 
 
 class _A:
@@ -48,4 +48,4 @@ def unverified_assumptions() -> list[str]:
 
 @lru_cache
 def network() -> dict:
-    return json.loads((DATA / "el_cortijo_network.json").read_text())
+    return json.loads((DATA / "el_cortijo_network.json").read_text(encoding="utf-8"))

@@ -17,7 +17,7 @@ def _pb(m: float) -> str:
 
 def _facts() -> dict:
     f = CACHE / "croma_snapshot.json"
-    return json.loads(f.read_text()) if f.exists() else {}
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
 
 
 def build_template_ficha(r: CompareSimulationResponse) -> FichaResponse:

@@ -73,9 +73,9 @@
      "label": "faena diurna · 40% camiones fuera de punta · 1 pista cerrada · 6 meses",
      "metrics": {
       "postDelayDeltaPct": -21.8,
-      "worksDelayDeltaPct": 5.9,
+      "worksDelayDeltaPct": 60.5,
       "moved": false,
-      "paybackMonths": 2.8,
+      "paybackMonths": 14.7,
       "totalCostMClp": 2578.0
      },
      "reason": "Desplazar camiones fuera de punta y acortar obra sin desvíos ni semáforos.",
@@ -275,9 +275,9 @@
      "label": "faena nocturna · 20% camiones fuera de punta · 1 pista cerrada · 6 meses",
      "metrics": {
       "postDelayDeltaPct": -21.8,
-      "worksDelayDeltaPct": 15.6,
+      "worksDelayDeltaPct": 43.7,
       "moved": false,
-      "paybackMonths": 3.1,
+      "paybackMonths": 9.3,
       "totalCostMClp": 2624.0
      },
      "reason": "Nocturna con camiones fuera de punta para bajar demora en obra",
@@ -377,7 +377,7 @@
  "improved": false,
  "evaluatedByTwin": 12,
  "improvement": null,
- "conclusion": "Según el gemelo, recomiendo faena diurna con una pista cerrada durante 8 meses: baja 22 % la demora respecto de hoy, aunque la demora durante la obra sube 74 %. El costo estimado es de 2.530 millones de pesos chilenos, cifra por validar. No superó a la mejor de las 192 combinaciones de la grilla: quedó igual, sin mejorarla.",
- "conclusionSource": "velum",
+ "conclusion": "Según el gemelo, ningún plan propuesto por Velum superó a la mejor de las 192 combinaciones para esta prioridad: la grilla ya estaba en el óptimo. Velum lo reconoce.",
+ "conclusionSource": "plantilla",
  "elapsedSec": 36.0
 }
