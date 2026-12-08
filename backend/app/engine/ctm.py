@@ -60,11 +60,12 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
     eid = {e.id: k for k, e in enumerate(E)}
     # ---- celdas ----
     start, ncell = [], []
-    L, V, Q, NMAX, WV = [], [], [], [], []
+    L, V, VB, Q, NMAX, WV = [], [], [], [], [], []
     for e in E:
         vb = e.vfree_base_kmh / 3.6
         n = max(1, int(e.length_m // (vb * dt)))
         lc = e.length_m / n
+        vb_eff = min(vb, lc / dt)
         v = min(e.vfree_kmh / 3.6, lc / dt)
         q = e.lanes * q_lane * e.cap_factor + e.extra_cap_pce_s
         start.append(len(L))
@@ -72,10 +73,11 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
         for _ in range(n):
             L.append(lc)
             V.append(v)
+            VB.append(vb_eff)
             Q.append(q)
             NMAX.append(kj * e.lanes * lc + (e.extra_cap_pce_s / q_lane) * kj * lc)
             WV.append(min(w, lc / dt))
-    L, V, Q, NMAX, WV = map(lambda x: np.array(x, dtype=np.float64), (L, V, Q, NMAX, WV))
+    L, V, VB, Q, NMAX, WV = map(lambda x: np.array(x, dtype=np.float64), (L, V, VB, Q, NMAX, WV))
     C = len(L)
     first = np.array(start)
     last = first + np.array(ncell) - 1
@@ -150,11 +152,13 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
 
     out_l = [0.0] * len(E)  # vehículos salidos de cada arco
     served = {c: 0.0 for c in corr_names}
-    veh_s_corr = {c: 0.0 for c in corr_names}
+    excess_corr = {c: 0.0 for c in corr_names}
     qmax_corr = {c: 0.0 for c in corr_names}
     qmax_edge = np.zeros(len(E))
     vm_out = vm_tot = 0.0
     veh_s = 0.0
+    total_delay_s = 0.0
+    veh_km_acc = 0.0
     done_c = done_t = 0.0
     gen = 0.0
     sink_l = [0.0] * len(E)
@@ -164,13 +168,12 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
     corr_of_edge = np.array([corr_names.index(c) for c in corr])
     corr_idx = {c: np.array([k for k in range(len(E)) if corr[k] == c]) for c in corr_names}
 
-    def edge_state(F_cell_out):
-        """Cola (m) y velocidad (m/s) por celda a partir del flujo saliente del paso."""
-        N = nc + pce_t * nt
-        dens = np.where(N > 1e-9, N / L, 0.0)
+    def edge_state(N_pre, F_cell_out):
+        """Cola (m) y velocidad (m/s) por celda usando densidad pre-actualización consistente con F_cell_out."""
+        dens = np.where(N_pre > 1e-9, N_pre / L, 0.0)
         spd = np.where(dens > 1e-9, np.minimum(V, (F_cell_out / dt) / np.maximum(dens, 1e-12)), V)
-        queued = np.where(spd < vq, N, 0.0)
-        return N, spd, queued
+        queued = np.where(spd < vq, N_pre, 0.0)
+        return N_pre, spd, queued
 
     for s in range(steps):
         # arribos
@@ -286,18 +289,24 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
         dnt += np.array(bd_t)
         F_out += np.array(bF)
 
+        # métricas pre-actualización (consistentes con F_out del mismo paso; definición exacta de Edie/CTM)
+        Nn, spd, queued = edge_state(N, F_out)
+        veh_pre = nc + nt
+        F_veh_out = F_out * (share_c + share_t)
+        cell_delay_s = np.maximum(0.0, veh_pre * dt - F_veh_out * (L / VB))
+        veh_km_acc += float((F_veh_out * L).sum()) / 1000.0
+
         nc = np.maximum(nc + dnc, 0.0)
         nt = np.maximum(nt + dnt, 0.0)
 
-        # métricas
-        Nn, spd, queued = edge_state(F_out)
-        veh_cell = nc + nt
         qca, qta = np.array(qc), np.array(qt)
-        veh_edge = np.bincount(cell_edge, weights=veh_cell, minlength=len(E)) + qca + qta
+        veh_edge = np.bincount(cell_edge, weights=veh_pre, minlength=len(E)) + qca + qta
         veh_s += float(veh_edge.sum()) * dt
-        vsc = np.bincount(corr_of_edge, weights=veh_edge, minlength=len(corr_names)) * dt
+        edge_delay_s = np.bincount(cell_edge, weights=cell_delay_s, minlength=len(E)) + (qca + qta) * dt
+        total_delay_s += float(edge_delay_s.sum())
+        dcorr = np.bincount(corr_of_edge, weights=edge_delay_s, minlength=len(corr_names))
         for ci_, c in enumerate(corr_names):
-            veh_s_corr[c] += vsc[ci_]
+            excess_corr[c] += float(dcorr[ci_])
         q_pce_edge = np.bincount(cell_edge, weights=queued, minlength=len(E)) + (qca + pce_t * qta)
         q_m_edge = q_pce_edge / lanes_e * qm
         qmax_edge = np.maximum(qmax_edge, q_m_edge)
@@ -315,11 +324,10 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
     out_e = np.array(out_l)
     for c in corr_names:
         qmax_corr[c] = float(qmax_edge[corr_idx[c]].max())
-    excess = {c: veh_s_corr[c] - float((out_e[corr_idx[c]] * tff_e[corr_idx[c]]).sum()) for c in corr_names}
     pending = float((nc + nt).sum() + sum(qc) + sum(qt))
     return RunOutput(
         frames=frames, completed_cars=done_c, completed_trucks=done_t, pending=pending, veh_seconds=veh_s,
-        tff_seconds=float((out_e * tff_e).sum()), veh_km=float((out_e * len_e).sum() / 1000), corridor_excess_s=excess,
+        tff_seconds=max(0.0, veh_s - total_delay_s), veh_km=veh_km_acc, corridor_excess_s=excess_corr,
         corridor_served=served, corridor_queue_max_m=qmax_corr, edge_queue_max_m={E[k].id: float(qmax_edge[k]) for k in range(len(E))},
         queue_vm_outside=vm_out, queue_vm_total=vm_tot, max_queue_m=float(qmax_edge.max()),
         sink_out={E[k].id: float(sink_l[k]) for k in sinks}, generated=gen,

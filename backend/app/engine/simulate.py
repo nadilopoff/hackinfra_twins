@@ -68,10 +68,15 @@ def _corridor_delay(o: RunOutput) -> dict[str, float]:
 def _kpis(o: RunOutput) -> BriefKPIs:
     dm = A().demand
     done = o.completed_cars + o.completed_trucks
+    total_veh = max(done + o.pending, 1.0)
     excess = max(0.0, o.veh_seconds - o.tff_seconds)
-    occ = (o.completed_cars * dm.occupancyPersonsPerCar + o.completed_trucks * dm.occupancyPersonsPerTruck) / max(done, 1e-9)
+    occ = (
+        (o.completed_cars * dm.occupancyPersonsPerCar + o.completed_trucks * dm.occupancyPersonsPerTruck) / done
+        if done > 1e-9
+        else dm.occupancyPersonsPerCar
+    )
     return BriefKPIs(
-        avgDelaySec=round(excess / max(done, 1.0), 1),
+        avgDelaySec=round(excess / total_veh, 1),
         maxQueueMeters=round(o.max_queue_m, 1),
         completedTrips=round(done),
         pendingTrips=round(o.pending),
