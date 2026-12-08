@@ -5257,18 +5257,18 @@
   },
   "construction_raw": {
    "kpis": {
-    "avgDelaySec": 14.0,
-    "maxQueueMeters": 227.9,
-    "completedTrips": 9430.0,
-    "pendingTrips": 241.0,
-    "avgSpeedKmh": 57.8,
-    "totalHoursLostPeak": 51.3,
+    "avgDelaySec": 11.9,
+    "maxQueueMeters": 197.4,
+    "completedTrips": 9431.0,
+    "pendingTrips": 240.0,
+    "avgSpeedKmh": 58.8,
+    "totalHoursLostPeak": 43.6,
     "generated": 9670.9
    },
    "corridorDelaySec": {
     "ruta_68": 10.0,
-    "caletera_ruta_68": 13.0,
-    "avenida_lo_aguirre_sur": 98.1,
+    "caletera_ruta_68": 12.2,
+    "avenida_lo_aguirre_sur": 63.6,
     "avenida_los_valles": 0.0,
     "rotonda_los_valles": 0.0,
     "avenida_del_canal": 0.0,
@@ -5277,8 +5277,8 @@
    },
    "corridorMaxQueueM": {
     "ruta_68": 197.4,
-    "caletera_ruta_68": 17.2,
-    "avenida_lo_aguirre_sur": 227.9,
+    "caletera_ruta_68": 0.0,
+    "avenida_lo_aguirre_sur": 100.0,
     "avenida_los_valles": 0.0,
     "rotonda_los_valles": 0.0,
     "avenida_del_canal": 0.0,
@@ -5287,8 +5287,8 @@
    },
    "spillback": {
     "movedCongestion": false,
-    "spillbackScore": 0.554,
-    "verdict": "La obra derrama fila hacia: Caletera Ruta 68 (demora +260%, 0→13 s/veh), Avenida Lo Aguirre Sur (demora +1962%, 0→98 s/veh, fila 228 m vs 0 m hoy).",
+    "spillbackScore": 0.336,
+    "verdict": "La obra derrama fila hacia: Caletera Ruta 68 (demora +243%, 0→12 s/veh), Avenida Lo Aguirre Sur (demora +1272%, 0→64 s/veh).",
     "targetsImproved": false,
     "byCorridor": [
      {
@@ -5308,9 +5308,9 @@
       "name": "Caletera Ruta 68",
       "targeted": true,
       "baseDelaySec": 0.0,
-      "phaseDelaySec": 13.0,
-      "deltaDelayPct": 260.4,
-      "maxQueueM": 17.2,
+      "phaseDelaySec": 12.2,
+      "deltaDelayPct": 243.0,
+      "maxQueueM": 0.0,
       "baseMaxQueueM": 0.0,
       "queueThresholdM": 200.0,
       "status": "spillback_risk"
@@ -5320,9 +5320,9 @@
       "name": "Avenida Lo Aguirre Sur",
       "targeted": false,
       "baseDelaySec": 0.0,
-      "phaseDelaySec": 98.1,
-      "deltaDelayPct": 1961.6,
-      "maxQueueM": 227.9,
+      "phaseDelaySec": 63.6,
+      "deltaDelayPct": 1272.3,
+      "maxQueueM": 100.0,
       "baseMaxQueueM": 0.0,
       "queueThresholdM": 200.0,
       "status": "spillback_risk"
@@ -5381,7 +5381,7 @@
       "targeted": false,
       "baseDelaySec": 0.0,
       "phaseDelaySec": 0.0,
-      "deltaDelayPct": 0.2,
+      "deltaDelayPct": 0.1,
       "maxQueueM": 0.0,
       "baseMaxQueueM": 0.0,
       "queueThresholdM": 300.0,
@@ -5473,9 +5473,9 @@
     },
     "e0009": {
      "maxQueueM": 0.0,
-     "peakOccupancy": 0.086,
+     "peakOccupancy": 0.087,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 917.7,
+     "throughputVehH": 917.9,
      "loadVc": 0.255,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5511,7 +5511,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.167,
      "minSpeedKmh": 40.0,
-     "throughputVehH": 707.9,
+     "throughputVehH": 708.0,
      "loadVc": 0.393,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5520,7 +5520,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.096,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 499.0,
+     "throughputVehH": 499.1,
      "loadVc": 0.277,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5538,7 +5538,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.093,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 955.8,
+     "throughputVehH": 955.9,
      "loadVc": 0.266,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5547,7 +5547,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.067,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 709.5,
+     "throughputVehH": 709.7,
      "loadVc": 0.197,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5556,7 +5556,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.084,
      "minSpeedKmh": 40.0,
-     "throughputVehH": 710.5,
+     "throughputVehH": 710.7,
      "loadVc": 0.197,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5565,16 +5565,16 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.084,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 898.5,
+     "throughputVehH": 898.7,
      "loadVc": 0.25,
      "underConstruction": false,
      "deltaQueueM": 0.0
     },
     "e0020": {
      "maxQueueM": 0.0,
-     "peakOccupancy": 0.067,
+     "peakOccupancy": 0.068,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 715.1,
+     "throughputVehH": 715.4,
      "loadVc": 0.199,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5628,7 +5628,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.056,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 591.3,
+     "throughputVehH": 591.6,
      "loadVc": 0.164,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5646,7 +5646,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.081,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 850.2,
+     "throughputVehH": 850.4,
      "loadVc": 0.236,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5661,17 +5661,17 @@
      "deltaQueueM": 0.0
     },
     "e0030": {
-     "maxQueueM": 227.9,
-     "peakOccupancy": 0.324,
-     "minSpeedKmh": 3.8,
+     "maxQueueM": 100.0,
+     "peakOccupancy": 0.182,
+     "minSpeedKmh": 8.2,
      "throughputVehH": 191.4,
      "loadVc": 0.354,
      "underConstruction": true,
-     "deltaQueueM": 227.9
+     "deltaQueueM": 100.0
     },
     "e0031": {
      "maxQueueM": 49.0,
-     "peakOccupancy": 0.9,
+     "peakOccupancy": 0.899,
      "minSpeedKmh": 2.0,
      "throughputVehH": 273.7,
      "loadVc": 0.507,
@@ -5691,7 +5691,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.069,
      "minSpeedKmh": 40.0,
-     "throughputVehH": 581.1,
+     "throughputVehH": 581.3,
      "loadVc": 0.161,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5709,16 +5709,16 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.05,
      "minSpeedKmh": 40.0,
-     "throughputVehH": 211.3,
+     "throughputVehH": 211.4,
      "loadVc": 0.117,
      "underConstruction": false,
      "deltaQueueM": 0.0
     },
     "e0036": {
      "maxQueueM": 0.0,
-     "peakOccupancy": 0.148,
+     "peakOccupancy": 0.149,
      "minSpeedKmh": 40.0,
-     "throughputVehH": 1281.6,
+     "throughputVehH": 1281.8,
      "loadVc": 0.356,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5727,17 +5727,17 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.139,
      "minSpeedKmh": 40.0,
-     "throughputVehH": 1198.3,
+     "throughputVehH": 1198.6,
      "loadVc": 0.333,
      "underConstruction": false,
      "deltaQueueM": 0.0
     },
     "e0038": {
      "maxQueueM": 0.0,
-     "peakOccupancy": 0.119,
+     "peakOccupancy": 0.12,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 638.0,
-     "loadVc": 0.354,
+     "throughputVehH": 638.2,
+     "loadVc": 0.355,
      "underConstruction": false,
      "deltaQueueM": 0.0
     },
@@ -5745,7 +5745,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.083,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 880.4,
+     "throughputVehH": 880.6,
      "loadVc": 0.245,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5754,7 +5754,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.09,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 958.2,
+     "throughputVehH": 958.4,
      "loadVc": 0.266,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5763,8 +5763,8 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.06,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 635.3,
-     "loadVc": 0.176,
+     "throughputVehH": 635.5,
+     "loadVc": 0.177,
      "underConstruction": false,
      "deltaQueueM": 0.0
     },
@@ -5787,19 +5787,19 @@
      "deltaQueueM": 0.0
     },
     "e0044": {
-     "maxQueueM": 17.2,
-     "peakOccupancy": 0.306,
-     "minSpeedKmh": 9.9,
+     "maxQueueM": 0.0,
+     "peakOccupancy": 0.147,
+     "minSpeedKmh": 21.0,
      "throughputVehH": 331.5,
      "loadVc": 0.368,
      "underConstruction": true,
-     "deltaQueueM": 17.2
+     "deltaQueueM": 0.0
     },
     "e0045": {
      "maxQueueM": 0.0,
      "peakOccupancy": 0.077,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 806.2,
+     "throughputVehH": 806.3,
      "loadVc": 0.224,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5808,7 +5808,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.09,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 945.3,
+     "throughputVehH": 945.7,
      "loadVc": 0.263,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5817,7 +5817,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.073,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 764.4,
+     "throughputVehH": 764.5,
      "loadVc": 0.212,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5826,7 +5826,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.06,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 317.8,
+     "throughputVehH": 317.9,
      "loadVc": 0.177,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5835,7 +5835,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.101,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 526.3,
+     "throughputVehH": 526.4,
      "loadVc": 0.292,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5862,7 +5862,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.079,
      "minSpeedKmh": 30.0,
-     "throughputVehH": 256.0,
+     "throughputVehH": 256.1,
      "loadVc": 0.142,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5923,10 +5923,10 @@
     },
     "e0059": {
      "maxQueueM": 0.0,
-     "peakOccupancy": 0.221,
+     "peakOccupancy": 0.222,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 3528.5,
-     "loadVc": 0.653,
+     "throughputVehH": 3529.2,
+     "loadVc": 0.654,
      "underConstruction": false,
      "deltaQueueM": 0.0
     },
@@ -5934,8 +5934,8 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.166,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 2643.1,
-     "loadVc": 0.489,
+     "throughputVehH": 2643.6,
+     "loadVc": 0.49,
      "underConstruction": false,
      "deltaQueueM": 0.0
     },
@@ -5943,25 +5943,25 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.173,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 2753.0,
+     "throughputVehH": 2753.6,
      "loadVc": 0.51,
      "underConstruction": false,
      "deltaQueueM": 0.0
     },
     "e0062": {
      "maxQueueM": 0.0,
-     "peakOccupancy": 0.239,
+     "peakOccupancy": 0.24,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 3836.4,
-     "loadVc": 0.71,
+     "throughputVehH": 3837.2,
+     "loadVc": 0.711,
      "underConstruction": false,
      "deltaQueueM": 0.0
     },
     "e0063": {
      "maxQueueM": 0.0,
-     "peakOccupancy": 0.179,
+     "peakOccupancy": 0.18,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 2873.7,
+     "throughputVehH": 2874.4,
      "loadVc": 0.532,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5970,7 +5970,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.231,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 3675.3,
+     "throughputVehH": 3676.1,
      "loadVc": 0.681,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -5988,7 +5988,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.098,
      "minSpeedKmh": 120.0,
-     "throughputVehH": 2420.2,
+     "throughputVehH": 2420.3,
      "loadVc": 0.672,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -6006,7 +6006,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.066,
      "minSpeedKmh": 120.0,
-     "throughputVehH": 2427.1,
+     "throughputVehH": 2427.2,
      "loadVc": 0.449,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -6033,7 +6033,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.086,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 914.3,
+     "throughputVehH": 914.6,
      "loadVc": 0.254,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -6049,9 +6049,9 @@
     },
     "snk0073": {
      "maxQueueM": 0.0,
-     "peakOccupancy": 0.067,
+     "peakOccupancy": 0.068,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 712.5,
+     "throughputVehH": 712.7,
      "loadVc": 0.198,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -6060,7 +6060,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.081,
      "minSpeedKmh": 50.0,
-     "throughputVehH": 847.1,
+     "throughputVehH": 847.3,
      "loadVc": 0.235,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -6078,7 +6078,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.098,
      "minSpeedKmh": 120.0,
-     "throughputVehH": 2416.8,
+     "throughputVehH": 2416.9,
      "loadVc": 0.671,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -6087,7 +6087,7 @@
      "maxQueueM": 0.0,
      "peakOccupancy": 0.08,
      "minSpeedKmh": 120.0,
-     "throughputVehH": 3162.1,
+     "throughputVehH": 3162.3,
      "loadVc": 0.586,
      "underConstruction": false,
      "deltaQueueM": 0.0
@@ -6104,7 +6104,7 @@
     "pole_out": {
      "maxQueueM": 0.0,
      "peakOccupancy": 0.122,
-     "minSpeedKmh": 29.5,
+     "minSpeedKmh": 29.8,
      "throughputVehH": 247.9,
      "loadVc": 0.138,
      "underConstruction": false,
@@ -7857,10 +7857,10 @@
  "personHours": {
   "personTripsPeakHour": 12876.7,
   "durationMonths": 3.0,
-  "monthlyLossHoursRaw": 731.8,
+  "monthlyLossHoursRaw": 236.1,
   "monthlyLossHoursReinforced": 0.0,
   "monthlySavedHoursPost": 0.0,
-  "constructionLostHoursRaw": 2195.5,
+  "constructionLostHoursRaw": 708.2,
   "constructionLostHoursReinforced": 0.0,
   "paybackMonthsRaw": 999.0,
   "paybackMonthsReinforced": 999.0,
@@ -7872,127 +7872,127 @@
    },
    {
     "month": 1,
-    "netHoursRaw": -731.8,
+    "netHoursRaw": -236.1,
     "netHoursReinforced": 0.0
    },
    {
     "month": 2,
-    "netHoursRaw": -1463.6,
+    "netHoursRaw": -472.1,
     "netHoursReinforced": 0.0
    },
    {
     "month": 3,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 4,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 5,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 6,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 7,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 8,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 9,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 10,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 11,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 12,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 13,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 14,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 15,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 16,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 17,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 18,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 19,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 20,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 21,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 22,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 23,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    },
    {
     "month": 24,
-    "netHoursRaw": -2195.5,
+    "netHoursRaw": -708.2,
     "netHoursReinforced": 0.0
    }
   ]
  },
- "computeTimeMs": 3712,
+ "computeTimeMs": 1062,
  "intervention": {
   "name": "Paquete de mitigación comprometido (interpretación del equipo)",
   "note": "La fuente lista las mitigaciones pero no su diseño. Se modela la intervención genérica más cercana a cada una. El semáforo de Av. Del Canal / Av. Las Flores NO se modela: el constructor no agrega semáforos nuevos y está «sujeto a estudio y aprobación de UOCT»."
@@ -8380,8 +8380,8 @@
    "queuesWithinBbox": true
   },
   "allPass": true,
-  "maxAvgDelaySec": 14.0,
-  "maxQueueM": 227.9,
+  "maxAvgDelaySec": 11.9,
+  "maxQueueM": 197.4,
   "bboxDiagonalM": 2102.3
  },
  "seedCheck": {
@@ -8401,11 +8401,11 @@
     12.3
    ],
    "construction_raw": [
-    11.1,
-    12.2,
-    14.0,
-    10.2,
-    13.9
+    9.6,
+    10.5,
+    11.9,
+    8.3,
+    13.0
    ],
    "post_construction": [
     8.8,
@@ -8432,15 +8432,15 @@
   "pairedDiffVsBase": {
    "construction_raw": {
     "values": [
-     2.3,
-     2.3,
-     3.1,
-     2.7,
-     1.6
+     0.8,
+     0.6,
+     1.0,
+     0.8,
+     0.7
     ],
-    "mean": 2.4,
-    "min": 1.6,
-    "max": 3.1,
+    "mean": 0.8,
+    "min": 0.6,
+    "max": 1.0,
     "sameSignAllSeeds": true
    },
    "post_construction": {

@@ -131,8 +131,17 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
 
     # ---- semáforos ----
     sig_edges = [k for k, e in enumerate(E) if e.signal]
+    sig_by_node: dict[str, list[int]] = {}
+    for k in sig_edges:
+        sig_by_node.setdefault(E[k].to_node, []).append(k)
     g0 = float(ph.signalGreenShareDefault) + pp.green_boost
     green = {k: g0 for k in sig_edges}
+    for ks in sig_by_node.values():
+        if len(ks) >= 2:
+            tot_g = sum(green[k] for k in ks)
+            if tot_g > 1.0:
+                for k in ks:
+                    green[k] /= tot_g
     cycle_steps = max(1, int(round(ph.signalCycleSec / dt)))
 
     # ---- estado ----
@@ -184,13 +193,19 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
             qc[k] += ac
             qt[k] += at
             gen += ac + at
-        # semáforos adaptativos (cada ciclo)
+        # semáforos adaptativos (cada ciclo) con conservación de ciclo en nodos compartidos (Σ green ≤ 1.0)
         if pp.adaptive_signals and s % cycle_steps == 0:
             for k in sig_edges:
                 cells = slice(first[k], last[k] + 1)
                 qin = float((nc[cells] + pce_t * nt[cells]).sum())
                 g = qin / (qin + float(ph.adaptiveCrossQueuePce)) if qin > 0 else g0
                 green[k] = min(float(ph.adaptiveGreenMax), max(float(ph.adaptiveGreenMin), g0, g + pp.green_boost))  # adaptativo nunca da menos verde que el plan fijo
+            for ks in sig_by_node.values():
+                if len(ks) >= 2:
+                    tot_g = sum(green[k] for k in ks)
+                    if tot_g > 1.0:
+                        for k in ks:
+                            green[k] /= tot_g
 
         N = nc + pce_t * nt
         Qs = Q.copy()
@@ -231,15 +246,32 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
                     D += Si[i] * beta[i][j]
                 if D <= Rj[j] + 1e-12:
                     continue
-                qs = 0.0
-                for i in range(ni):
-                    if beta[i][j] > 1e-12:
-                        qs += qi[i]
-                for i in range(ni):
-                    if beta[i][j] > 1e-12:
+                # Water-filling iterativo (Tampère 2011): idéntico a Daganzo para ni=2 y aprovecha 100% de Rj para ni>=3
+                active = [i for i in range(ni) if beta[i][j] > 1e-12 and Si[i] > 1e-12]
+                rem_r = Rj[j]
+                alloc = [0.0] * ni
+                while active and rem_r > 1e-12:
+                    qs = sum(qi[i] for i in active)
+                    if qs <= 1e-12:
+                        break
+                    unconstrained = []
+                    for i in active:
                         want = Si[i] * beta[i][j]
-                        allowed = max(qi[i] / qs * Rj[j], Rj[j] - (D - want))
-                        r_ = allowed / want
+                        share = (qi[i] / qs) * rem_r
+                        if want <= share + 1e-12:
+                            alloc[i] = want
+                            rem_r -= want
+                            unconstrained.append(i)
+                    if not unconstrained:
+                        for i in active:
+                            alloc[i] = (qi[i] / qs) * rem_r
+                        rem_r = 0.0
+                        break
+                    active = [i for i in active if i not in unconstrained]
+                for i in range(ni):
+                    want = Si[i] * beta[i][j]
+                    if want > 1e-12:
+                        r_ = min(1.0, alloc[i] / want)
                         if r_ < phi[i]:
                             phi[i] = r_
             for i in range(ni):

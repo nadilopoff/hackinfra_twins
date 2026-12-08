@@ -102,3 +102,54 @@ def test_severe_gridlock_denominator_stability():
     assert out.pending > 100
     assert kpis.avgDelaySec == round(excess / (done + out.pending), 1)
     assert kpis.avgDelaySec < (excess / max(done, 1.0))
+
+
+def test_three_branch_merge_uses_full_receiving_capacity():
+    """Merge de 3 ramas (1 liviana + 2 saturadas) debe usar ~100% de la capacidad receptora (Tampère 2011), sin desperdicio."""
+    edges = [
+        EdgeParams(id="in1", corridor="m", in_nudo=True, from_node="s1", to_node="j", length_m=300.0, lanes=1, vfree_kmh=50.0, vfree_base_kmh=50.0),
+        EdgeParams(id="in2", corridor="m", in_nudo=True, from_node="s2", to_node="j", length_m=300.0, lanes=1, vfree_kmh=50.0, vfree_base_kmh=50.0),
+        EdgeParams(id="in3", corridor="m", in_nudo=True, from_node="s3", to_node="j", length_m=300.0, lanes=1, vfree_kmh=50.0, vfree_base_kmh=50.0),
+        EdgeParams(id="out", corridor="m", in_nudo=True, from_node="j", to_node="sk", length_m=300.0, lanes=1, vfree_kmh=50.0, vfree_base_kmh=50.0),
+    ]
+    # Capacidad de 1 pista ≈ 0.50 PCE/s (1800 veh/h). in1 pide solo 180 veh/h (0.05/s << 1/3); in2 e in3 piden 1600 veh/h c/u.
+    # Con la fórmula vieja de 2 ramas, in2 e in3 se frenaban a 1/3 c/u (~1380 veh/h total); con water-filling debe saturar ~1800 veh/h.
+    pp = PhaseParams(
+        edges=edges,
+        cars_per_hour={"in1": 180.0, "in2": 1600.0, "in3": 1600.0},
+        trucks_per_hour={"in1": 0.0, "in2": 0.0, "in3": 0.0},
+        turn_cars={"in1": {"out": 1.0}, "in2": {"out": 1.0}, "in3": {"out": 1.0}},
+        turn_trucks={"in1": {"out": 1.0}, "in2": {"out": 1.0}, "in3": {"out": 1.0}},
+    )
+    out = run(pp, seed=42, horizon_sec=3600)
+    assert abs(out.generated - (out.completed_cars + out.completed_trucks + out.pending)) < 1e-6
+    # El flujo descargado en 1 hora (descontando llenado inicial de 300 m) debe superar ampliamente 1600 veh/h (cerca de 1800 veh/h).
+    assert out.sink_out["out"] > 1650.0
+    # Y la rama liviana (in1) debe pasar íntegra (sin cola artificial)
+    assert out.edge_queue_max_m["in1"] < 1.0
+
+
+def test_adaptive_signals_conserve_cycle_budget_at_shared_node():
+    """Dos aproximaciones semaforizadas que convergen al mismo nodo deben respetar Σ green <= 1.0 bajo control adaptativo."""
+    edges = [
+        EdgeParams(id="a1", corridor="ns", in_nudo=True, from_node="s1", to_node="x", length_m=400.0, lanes=1, vfree_kmh=50.0, vfree_base_kmh=50.0, signal=True),
+        EdgeParams(id="a2", corridor="ew", in_nudo=True, from_node="s2", to_node="x", length_m=400.0, lanes=1, vfree_kmh=50.0, vfree_base_kmh=50.0, signal=True),
+        EdgeParams(id="o1", corridor="ns", in_nudo=True, from_node="x", to_node="t1", length_m=400.0, lanes=2, vfree_kmh=50.0, vfree_base_kmh=50.0),
+        EdgeParams(id="o2", corridor="ew", in_nudo=True, from_node="x", to_node="t2", length_m=400.0, lanes=2, vfree_kmh=50.0, vfree_base_kmh=50.0),
+    ]
+    # Ambas ramas saturadas (1800 veh/h c/u) con salidas amplias (2 pistas c/u) para aislar el tope semafórico del nodo x.
+    # Sin conservación de ciclo, cada una tomaba green=0.70 (suma 1.40 -> ~2500 veh/h). Con Σ green <= 1.0, suma <= 1800 veh/h.
+    pp = PhaseParams(
+        edges=edges,
+        cars_per_hour={"a1": 1800.0, "a2": 1800.0},
+        trucks_per_hour={"a1": 0.0, "a2": 0.0},
+        turn_cars={"a1": {"o1": 1.0, "o2": 0.0}, "a2": {"o1": 0.0, "o2": 1.0}},
+        turn_trucks={"a1": {"o1": 1.0, "o2": 0.0}, "a2": {"o1": 0.0, "o2": 1.0}},
+        adaptive_signals=True,
+        green_boost=0.10,
+    )
+    out = run(pp, seed=42, horizon_sec=3600)
+    combined_discharge = out.edge_out["a1"] + out.edge_out["a2"]
+    # 1 pista = 0.50 PCE/s = 1800 veh/h de presupuesto total de ciclo compartido en el nodo x (+ tolerancia numérica pequeña)
+    assert combined_discharge <= 1850.0
+    assert abs(out.generated - (out.completed_cars + out.completed_trucks + out.pending)) < 1e-6
