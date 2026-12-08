@@ -14,7 +14,7 @@ from ..config import A
 from ..contract import SimulationRequest
 from .ctm import run
 from .phases import build_phase
-from .simulate import _kpis, _run
+from .simulate import _corridor_delay, _kpis, _run
 
 
 def _delay(pp, req) -> float:
@@ -41,39 +41,46 @@ def run_sequence(req: SimulationRequest) -> dict:
     bay_only = full.model_copy(update={"intervention": full.intervention.model_copy(update={
         "directAccessRamp": False, "decelerationLane": False, "adaptiveSignals": False})})
 
-    base = _run(full, "base")
-    d_base = _kpis(base).avgDelaySec
-    d_full_post = _kpis(_run(full, "post_construction")).avgDelaySec
-    d_works = _kpis(_run(full, "construction_reinforced")).avgDelaySec
-    d_bay = _kpis(_run(bay_only, "post_construction")).avgDelaySec
-    d_works_bay = _delay(_with_bay(build_phase(full, "construction_reinforced")), full)
+    o_base = _run(full, "base")
+    o_full_post = _run(full, "post_construction")
+    o_works = _run(full, "construction_reinforced")
+    o_bay = _run(bay_only, "post_construction")
+    o_works_bay = run(_with_bay(build_phase(full, "construction_reinforced")), full.seed, full.demandProfile.horizonSec)
 
-    persons = base.completed_cars * dm.occupancyPersonsPerCar + base.completed_trucks * dm.occupancyPersonsPerTruck
+    d_base, c_base = _kpis(o_base).avgDelaySec, _corridor_delay(o_base)["caletera"]
+    d_full_post, c_full_post = _kpis(o_full_post).avgDelaySec, _corridor_delay(o_full_post)["caletera"]
+    d_works, c_works = _kpis(o_works).avgDelaySec, _corridor_delay(o_works)["caletera"]
+    d_bay, c_bay = _kpis(o_bay).avgDelaySec, _corridor_delay(o_bay)["caletera"]
+    d_works_bay, c_works_bay = _kpis(o_works_bay).avgDelaySec, _corridor_delay(o_works_bay)["caletera"]
+
+    persons = o_base.completed_cars * dm.occupancyPersonsPerCar + o_base.completed_trucks * dm.occupancyPersonsPerTruck
     k = persons * dm.peakHoursPerDay * dm.workingDaysPerMonth / 3600.0  # h-persona/mes por segundo de demora
+    bus_k = dm.busesPerHourCaleteraEb * dm.busOccupancyPax * dm.peakHoursPerDay * dm.workingDaysPerMonth / 3600.0
     D = int(round(req.construction.durationMonths))
     bay_m, ramp_start = int(sq.truckBayImplementationMonths), int(sq.rampStartMonthAfterBay)
     H = int(a.economics.maxHorizonMonths)
 
-    def curve(monthly):  # monthly(m) -> demora del mes m
+    def curve(monthly):  # monthly(m) -> (demora red, demora caletera) del mes m
         cum, out = 0.0, [{"month": 0, "netHours": 0.0}]
         for m in range(1, H + 1):
-            cum += (d_base - monthly(m)) * k
+            net_d, cal_d = monthly(m)
+            cum += (d_base - net_d) * k + (c_base - cal_d) * bus_k
             out.append({"month": m, "netHours": round(cum, 1)})
         return out
 
-    a_curve = curve(lambda m: d_works if m <= D else d_full_post)
+    a_curve = curve(lambda m: (d_works, c_works) if m <= D else (d_full_post, c_full_post))
 
     def seq(m):
         if m <= bay_m:
-            return d_base
+            return (d_base, c_base)
         if m <= ramp_start:
-            return d_bay
+            return (d_bay, c_bay)
         if m <= ramp_start + D:
-            return d_works_bay
-        return d_full_post
+            return (d_works_bay, c_works_bay)
+        return (d_full_post, c_full_post)
 
     b_curve = curve(seq)
-    c_curve = curve(lambda m: d_base if m <= bay_m else d_bay)
+    c_curve = curve(lambda m: (d_base, c_base) if m <= bay_m else (d_bay, c_bay))
 
     def first_positive(c):
         return next((p["month"] for p in c if p["month"] > 0 and p["netHours"] > 0), None)

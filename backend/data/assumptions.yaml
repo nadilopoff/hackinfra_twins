@@ -123,6 +123,7 @@ economics:
   reinforcementDetourMClp: {value: 45, unit: MM CLP, source: "Pista auxiliar + señalética. Supuesto", verified: false}
   reinforcementTempSignalsMClp: {value: 25, unit: MM CLP, source: "Programación contingencia. Supuesto", verified: false}
   reinforcementTruckShiftMClpPerPct: {value: 1.2, unit: MM CLP / pct, source: "Incentivo a operadores logísticos por mover camiones fuera de punta. Supuesto", verified: false}
+  referenceDurationMonths: {value: 8, unit: meses, source: "Duración base de obra (preset3) para prorratear costos operacionales mensuales del Plan de Refuerzo. Supuesto", verified: false}
   socialValueTimeClpPerHour: {value: 3338, unit: CLP/hora-pasajero, source: "MDSF Precios Sociales 2026, Tabla 2.1 VST urbano viaje en vehículo (https://sni.gob.cl/wp-content/uploads/Precios-Sociales-2026.pdf) vía Croma", verified: true}
   socialValueTimeTruckClpPerHour: {value: 12954, unit: CLP/hora-camión, source: "MDSF Precios Sociales 2026, Tabla 2.6 VST de la carga (https://sni.gob.cl/wp-content/uploads/Precios-Sociales-2026.pdf) vía Croma", verified: true}
   fuelSavingsFactor: {value: 0.15, unit: x, source: "Ahorro de combustible ≈ 15% del ahorro de tiempo monetizado. Supuesto", verified: false}

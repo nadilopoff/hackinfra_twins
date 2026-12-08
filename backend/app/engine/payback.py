@@ -30,14 +30,15 @@ def capex_mclp(req: SimulationRequest) -> float:
 def reinforcement_mclp(req: SimulationRequest) -> float:
     e, c = A().economics, req.construction
     cost = 0.0
+    dur_scale = float(c.durationMonths) / float(e.referenceDurationMonths)
     if c.nightWorkOnly:
-        cost += e.reinforcementNightWorkMClp
+        cost += e.reinforcementNightWorkMClp * dur_scale
     if c.tempDetourActive:
         cost += e.reinforcementDetourMClp
     if c.tempSignalsActive:
         cost += e.reinforcementTempSignalsMClp
-    cost += c.truckOffPeakShiftPct * e.reinforcementTruckShiftMClpPerPct
-    return cost
+    cost += c.truckOffPeakShiftPct * e.reinforcementTruckShiftMClpPerPct * dur_scale
+    return round(cost, 4)
 
 
 def _payback_after_works(lost: float, saved: float, duration: float, max_h: int, sentinel: float) -> float:
