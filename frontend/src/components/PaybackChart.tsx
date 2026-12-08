@@ -42,11 +42,11 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
         <h3 className="text-sm font-bold text-[var(--ink)]">Balance vial acumulado y mes de recuperación</h3>
         <div className="flex items-center gap-3 font-mono text-[10.5px] uppercase text-[var(--ink-body)]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#35c98a]" />
+            <span className="h-2 w-2 rounded-full bg-[var(--green)]" />
             Con refuerzo
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#e8452c]" />
+            <span className="h-2 w-2 rounded-full bg-[var(--vermilion)]" />
             Sin refuerzo
           </span>
         </div>
@@ -59,25 +59,25 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
           <AreaChart data={payback.monthlyCurve} margin={{ top: 14, right: 16, left: 4, bottom: 4 }}>
             <defs>
               <linearGradient id={reinfGradId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#35c98a" stopOpacity={0.18} />
-                <stop offset="95%" stopColor="#35c98a" stopOpacity={0.01} />
+                <stop offset="5%" stopColor="var(--green)" stopOpacity={0.18} />
+                <stop offset="95%" stopColor="var(--green)" stopOpacity={0.01} />
               </linearGradient>
               <linearGradient id={rawGradId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#e8452c" stopOpacity={0.14} />
-                <stop offset="95%" stopColor="#e8452c" stopOpacity={0.01} />
+                <stop offset="5%" stopColor="var(--vermilion)" stopOpacity={0.14} />
+                <stop offset="95%" stopColor="var(--vermilion)" stopOpacity={0.01} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} strokeDasharray="2 3" stroke="#22222c" />
+            <CartesianGrid vertical={false} strokeDasharray="2 3" stroke="var(--hairline)" />
             <XAxis
               dataKey="month"
-              stroke="#3a3a48"
-              tick={{ fill: "#a8a8b2", fontSize: 10 }}
+              stroke="var(--hairline-strong)"
+              tick={{ fill: "var(--ink-muted)", fontSize: 10 }}
               tickLine={false}
               tickFormatter={(v) => `M${v}`}
             />
             <YAxis
-              stroke="#3a3a48"
-              tick={{ fill: "#a8a8b2", fontSize: 10 }}
+              stroke="var(--hairline-strong)"
+              tick={{ fill: "var(--ink-muted)", fontSize: 10 }}
               tickLine={false}
               axisLine={false}
               tickFormatter={(v) => `${Math.round(Number(v) / 1000)}k h`}
@@ -85,13 +85,14 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#0e0e12",
-                borderColor: "#2a2a34",
+                backgroundColor: "var(--side-lane)",
+                borderColor: "var(--hairline-mid)",
+                color: "var(--ink)",
                 borderRadius: "6px",
                 fontSize: "11px",
                 fontVariantNumeric: "tabular-nums",
               }}
-              labelStyle={{ color: "#f7f7f9", marginBottom: "2px", fontWeight: 600 }}
+              labelStyle={{ color: "var(--ink)", marginBottom: "2px", fontWeight: 600 }}
               labelFormatter={(m) =>
                 Number(m) <= durationMonths ? `Mes ${m} (en obra)` : `Mes ${m} (post-obra)`
               }
@@ -100,22 +101,22 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
                 name === "netHoursReinforced" ? "Con refuerzo" : "Sin refuerzo",
               ]}
             />
-            <ReferenceLine y={0} stroke="#3a3a48" strokeWidth={1.25} />
+            <ReferenceLine y={0} stroke="var(--hairline-strong)" strokeWidth={1.25} />
             <ReferenceLine
               x={durationMonths}
-              stroke="#f5a623"
+              stroke="var(--amber)"
               strokeDasharray="3 3"
               label={{
                 value: `Fin obra (M${durationMonths})`,
                 position: "insideTopRight",
-                fill: "#f5a623",
+                fill: "var(--amber)",
                 fontSize: 10,
               }}
             />
             <Area
               type="monotone"
               dataKey="netHoursRaw"
-              stroke="#e8452c"
+              stroke="var(--vermilion)"
               strokeWidth={1.8}
               strokeDasharray="4 3"
               fill={`url(#${rawGradId})`}
@@ -123,7 +124,7 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
             <Area
               type="monotone"
               dataKey="netHoursReinforced"
-              stroke="#35c98a"
+              stroke="var(--green)"
               strokeWidth={2.2}
               fill={`url(#${reinfGradId})`}
             />
@@ -135,7 +136,7 @@ export function PaybackChart({ payback, durationMonths }: PaybackChartProps) {
       <div className="mt-3 grid grid-cols-3 gap-3 border-t border-[var(--hairline-mid)] pt-3 tabular-nums">
         <div>
           <div className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">Recuperación con plan</div>
-          <div className="mt-0.5 font-mono text-sm font-bold text-[#35c98a]">
+          <div className="mt-0.5 font-mono text-sm font-bold text-[var(--green)]">
             {formatPaybackMonths(payback.paybackMonthsReinforced)}
           </div>
         </div>

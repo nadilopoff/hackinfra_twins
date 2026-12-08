@@ -117,15 +117,15 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
         </h3>
         <div className="flex flex-wrap items-center gap-3 font-mono text-[10.5px] uppercase text-[var(--ink-body)]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#35c98a]" />
+            <span className="h-2 w-2 rounded-full bg-[var(--green)]" />
             Solo bahía
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#8893e8]" />
+            <span className="h-2 w-2 rounded-full bg-[var(--indigo-light)]" />
             Bahía + acceso
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#f5a623]" />
+            <span className="h-2 w-2 rounded-full bg-[var(--amber)]" />
             Todo junto
           </span>
         </div>
@@ -142,29 +142,29 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
           <AreaChart data={chartData} margin={{ top: 14, right: 16, left: 4, bottom: 4 }}>
             <defs>
               <linearGradient id={gradBayId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#35c98a" stopOpacity={0.18} />
-                <stop offset="95%" stopColor="#35c98a" stopOpacity={0.01} />
+                <stop offset="5%" stopColor="var(--green)" stopOpacity={0.18} />
+                <stop offset="95%" stopColor="var(--green)" stopOpacity={0.01} />
               </linearGradient>
               <linearGradient id={gradSeqId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#8893e8" stopOpacity={0.16} />
-                <stop offset="95%" stopColor="#8893e8" stopOpacity={0.01} />
+                <stop offset="5%" stopColor="var(--indigo-light)" stopOpacity={0.16} />
+                <stop offset="95%" stopColor="var(--indigo-light)" stopOpacity={0.01} />
               </linearGradient>
               <linearGradient id={gradAllId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#f5a623" stopOpacity={0.12} />
-                <stop offset="95%" stopColor="#f5a623" stopOpacity={0.01} />
+                <stop offset="5%" stopColor="var(--amber)" stopOpacity={0.12} />
+                <stop offset="95%" stopColor="var(--amber)" stopOpacity={0.01} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} strokeDasharray="2 3" stroke="#22222c" />
+            <CartesianGrid vertical={false} strokeDasharray="2 3" stroke="var(--hairline)" />
             <XAxis
               dataKey="month"
-              stroke="#3a3a48"
-              tick={{ fill: "#a8a8b2", fontSize: 10 }}
+              stroke="var(--hairline-strong)"
+              tick={{ fill: "var(--ink-muted)", fontSize: 10 }}
               tickLine={false}
               tickFormatter={(v) => `M${v}`}
             />
             <YAxis
-              stroke="#3a3a48"
-              tick={{ fill: "#a8a8b2", fontSize: 10 }}
+              stroke="var(--hairline-strong)"
+              tick={{ fill: "var(--ink-muted)", fontSize: 10 }}
               tickLine={false}
               axisLine={false}
               tickFormatter={(v) => `${Math.round(Number(v) / 1000)}k h`}
@@ -172,13 +172,14 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#0e0e12",
-                borderColor: "#2a2a34",
+                backgroundColor: "var(--side-lane)",
+                borderColor: "var(--hairline-mid)",
+                color: "var(--ink)",
                 borderRadius: "6px",
                 fontSize: "11px",
                 fontVariantNumeric: "tabular-nums",
               }}
-              labelStyle={{ color: "#f7f7f9", marginBottom: "2px", fontWeight: 600 }}
+              labelStyle={{ color: "var(--ink)", marginBottom: "2px", fontWeight: 600 }}
               labelFormatter={(m) => {
                 const monthNum = Number(m);
                 if (monthNum <= assumptions.truckBayImplementationMonths) {
@@ -204,33 +205,33 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
                 ];
               }}
             />
-            <ReferenceLine y={0} stroke="#3a3a48" strokeWidth={1.25} />
+            <ReferenceLine y={0} stroke="var(--hairline-strong)" strokeWidth={1.25} />
             <ReferenceLine
               x={assumptions.truckBayImplementationMonths}
-              stroke="#35c98a"
+              stroke="var(--green)"
               strokeDasharray="3 3"
               label={{
                 value: `M${assumptions.truckBayImplementationMonths} Bahía`,
                 position: "insideTopLeft",
-                fill: "#35c98a",
+                fill: "var(--green)",
                 fontSize: 10,
               }}
             />
             <ReferenceLine
               x={assumptions.rampStartMonth}
-              stroke="#8893e8"
+              stroke="var(--indigo-light)"
               strokeDasharray="3 3"
               label={{
                 value: `M${assumptions.rampStartMonth} Acceso`,
                 position: "insideTopRight",
-                fill: "#8893e8",
+                fill: "var(--indigo-light)",
                 fontSize: 10,
               }}
             />
             <Area
               type="monotone"
               dataKey="allAtOnce"
-              stroke="#f5a623"
+              stroke="var(--amber)"
               strokeWidth={1.8}
               strokeDasharray="4 3"
               fill={`url(#${gradAllId})`}
@@ -238,14 +239,14 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
             <Area
               type="monotone"
               dataKey="nudoceroSequence"
-              stroke="#8893e8"
+              stroke="var(--indigo-light)"
               strokeWidth={2.1}
               fill={`url(#${gradSeqId})`}
             />
             <Area
               type="monotone"
               dataKey="truckBayOnly"
-              stroke="#35c98a"
+              stroke="var(--green)"
               strokeWidth={2.3}
               fill={`url(#${gradBayId})`}
             />
@@ -257,7 +258,7 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
       <div className="mt-3 grid grid-cols-3 gap-3 border-t border-[var(--hairline-mid)] pt-3 tabular-nums">
         <div>
           <div className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">Solo bahía (60m)</div>
-          <div className="mt-0.5 font-mono text-sm font-bold text-[#35c98a]">
+          <div className="mt-0.5 font-mono text-sm font-bold text-[var(--green)]">
             {formatKHours(paths.truckBayOnly.cumulativeHours60)}
           </div>
           <div className="text-[10.5px] text-[var(--ink-muted)]">
@@ -266,7 +267,7 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
         </div>
         <div>
           <div className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">Bahía + acceso (60m)</div>
-          <div className="mt-0.5 font-mono text-sm font-bold text-[#8893e8]">
+          <div className="mt-0.5 font-mono text-sm font-bold text-[var(--indigo-light)]">
             {formatKHours(paths.nudoceroSequence.cumulativeHours60)}
           </div>
           <div className="text-[10.5px] text-[var(--ink-muted)]">
@@ -275,7 +276,7 @@ export function SequenceChart({ data, loading = false, compact = false }: Sequen
         </div>
         <div>
           <div className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">Todo junto (60m)</div>
-          <div className="mt-0.5 font-mono text-sm font-bold text-[#f5a623]">
+          <div className="mt-0.5 font-mono text-sm font-bold text-[var(--amber)]">
             {formatKHours(paths.allAtOnce.cumulativeHours60)}
           </div>
           <div className="text-[10.5px] text-[var(--ink-muted)]">
