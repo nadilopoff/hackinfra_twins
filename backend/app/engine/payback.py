@@ -18,8 +18,8 @@ def capex_mclp(req: SimulationRequest) -> float:
     c = 0.0
     if i.directAccessRamp:
         c += e.capexAccessMClp
-    if i.decelerationLane:
-        c += e.capexDecelLaneMClp
+        if i.decelerationLane:
+            c += e.capexDecelLaneMClp
     if i.adaptiveSignals:
         c += e.capexAdaptiveSignalsMClp
     if i.dedicatedTruckBay:
