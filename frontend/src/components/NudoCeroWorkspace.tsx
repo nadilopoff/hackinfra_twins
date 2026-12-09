@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "motion/react";
 import {
   AlertTriangle,
@@ -61,8 +62,6 @@ import {
   SimulationPhase,
   SimulationRequest,
 } from "@/types/contract";
-import { DemoGuideOverlay } from "@/components/DemoGuideOverlay";
-import { FichaModal } from "@/components/FichaModal";
 import { JudgeMoment } from "@/components/JudgeMoment";
 import {
   ActColumnVisual,
@@ -71,16 +70,37 @@ import {
   SocialVisualBand,
 } from "@/components/LandingVisuals";
 import { Nud0Logo } from "@/components/Nud0Logo";
-import { PaybackChart } from "@/components/PaybackChart";
 import { PerksStatusBar } from "@/components/PerksStatusBar";
-import { QrRemoteModal } from "@/components/QrRemoteModal";
-import { RobustnessPanel } from "@/components/RobustnessPanel";
-import { SequenceChart } from "@/components/SequenceChart";
 import { CameraSyncBus, TrafficMapCanvas, type CameraState } from "@/components/TrafficMapCanvas";
 import { BlurFade } from "@/components/presentacion/ui/BlurFade";
 import { ScrollProgress } from "@/components/presentacion/ui/ScrollProgress";
 import { SpotlightCard } from "@/components/presentacion/ui/SpotlightCard";
 import { useHydratedReducedMotion } from "@/components/presentacion/useHydratedReducedMotion";
+
+const DemoGuideOverlay = dynamic(
+  () => import("@/components/DemoGuideOverlay").then((m) => m.DemoGuideOverlay),
+  { ssr: false },
+);
+const FichaModal = dynamic(
+  () => import("@/components/FichaModal").then((m) => m.FichaModal),
+  { ssr: false },
+);
+const QrRemoteModal = dynamic(
+  () => import("@/components/QrRemoteModal").then((m) => m.QrRemoteModal),
+  { ssr: false },
+);
+const PaybackChart = dynamic(
+  () => import("@/components/PaybackChart").then((m) => m.PaybackChart),
+  { ssr: false },
+);
+const RobustnessPanel = dynamic(
+  () => import("@/components/RobustnessPanel").then((m) => m.RobustnessPanel),
+  { ssr: false },
+);
+const SequenceChart = dynamic(
+  () => import("@/components/SequenceChart").then((m) => m.SequenceChart),
+  { ssr: false },
+);
 
 type StoryAct = "A" | "B" | "C";
 type DetailTab = "sequence" | "kpis" | "terreno" | "optimizer";
