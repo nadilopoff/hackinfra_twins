@@ -5,6 +5,7 @@
 // obra punteada y partículas. Los JSON exploratorios no traen vehículos por cuadro: las partículas
 // son ilustrativas (densidad según el v/c del arco y velocidad según su velocidad mínima en la punta).
 import maplibregl from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { CaseEdgeState, CaseNetworkEdge } from "@/lib/cases";
 

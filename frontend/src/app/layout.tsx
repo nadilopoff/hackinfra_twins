@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 
 // Dominio público: NEXT_PUBLIC_SITE_URL, o el de producción del proyecto Vercel donde se despliegue.

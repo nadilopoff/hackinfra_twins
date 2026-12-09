@@ -1,6 +1,7 @@
 "use client";
 
 import maplibregl from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, CornerDownLeft, ExternalLink, Layers, MapPin } from "lucide-react";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Nud0Logo } from "@/components/Nud0Logo";

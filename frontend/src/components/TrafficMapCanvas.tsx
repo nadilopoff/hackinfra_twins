@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import { CameraSyncBus, type CameraState } from "@/lib/cameraSyncBus";
 import { SectorInfoCard, type InfoTarget, type SectorData } from "@/components/SectorInfoCard";
 import { getApiBaseUrl } from "@/lib/api";
 import { Crosshair, Pin, X } from "lucide-react";
@@ -13,26 +15,7 @@ import {
   NetworkLandmark,
 } from "@/types/contract";
 
-export interface CameraState {
-  center: [number, number];
-  zoom: number;
-  bearing: number;
-  pitch: number;
-}
-
-/** Imperative camera sync bus between split-screen maps (zero React re-renders during drag/zoom). */
-export class CameraSyncBus {
-  private listeners = new Set<(cam: CameraState, sender: symbol) => void>();
-  subscribe(fn: (cam: CameraState, sender: symbol) => void): () => void {
-    this.listeners.add(fn);
-    return () => {
-      this.listeners.delete(fn);
-    };
-  }
-  emit(cam: CameraState, sender: symbol): void {
-    this.listeners.forEach((fn) => fn(cam, sender));
-  }
-}
+export { CameraSyncBus, type CameraState };
 
 interface TrafficMapCanvasProps {
   title: string;
