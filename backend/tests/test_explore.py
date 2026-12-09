@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from backend.app.cases import EXPLORATORY_LABEL, build_network, build_phase_params, run_case
-from backend.app.cases.explore import _base_demand, _divert, _propagate, spillback_generic
+from backend.app.cases.explore import _base_demand, _contract, _divert, _propagate, short_edge_stats, spillback_generic
 from backend.app.contract import PHASES
 from backend.app.engine.ctm import run
 from backend.app.engine.phases import EdgeParams
@@ -169,3 +169,42 @@ def test_spillback_generic_detects_moved_and_clean_improvement():
     clean = spillback_generic("post_construction", corridors, base_d, {"c_target": 30.0, "c_other": 20.0}, {"c_target": 50.0, "c_other": 50.0}, base_q)
     assert clean["movedCongestion"] is False
     assert "No movió el taco" in clean["verdict"]
+
+
+def test_contract_merges_degree2_nodes_and_preserves_lane_changes():
+    """_contract fusiona nodos grado 2 compatibles y preserva cambios de pistas."""
+    base_edge = {
+        "corridor": "c1", "corridorName": "C1", "highway": "primary",
+        "freeFlowKmh": 50.0, "signal": False, "role": "road", "proposedOnly": False,
+    }
+    e1 = {**base_edge, "from": "A", "to": "B", "coordinates": [(0.0, 0.0), (0.001, 0.0)], "realLengthM": 100.0, "lanes": 2, "osmWayIds": [1]}
+    e2 = {**base_edge, "from": "B", "to": "C", "coordinates": [(0.001, 0.0), (0.002, 0.0)], "realLengthM": 80.0, "lanes": 2, "osmWayIds": [2]}
+    merged = _contract([e1, e2])
+    assert len(merged) == 1
+    assert merged[0]["from"] == "A" and merged[0]["to"] == "C"
+    assert merged[0]["realLengthM"] == pytest.approx(180.0)
+
+    x1 = {**base_edge, "from": "X", "to": "Y", "coordinates": [(0.0, 0.0), (0.001, 0.0)], "realLengthM": 100.0, "lanes": 1, "osmWayIds": [3]}
+    x2 = {**base_edge, "from": "Y", "to": "Z", "coordinates": [(0.001, 0.0), (0.002, 0.0)], "realLengthM": 80.0, "lanes": 2, "osmWayIds": [4]}
+    kept = _contract([x1, x2])
+    assert len(kept) == 2
+
+
+def test_short_edge_stats_reports_cfl_padding_accurately(result):
+    """short_edge_stats mide con precisión arcos cortos ajustados por CFL y se expone en run_case."""
+    syn_net = {
+        "edges": [
+            {"role": "road", "proposedOnly": False, "realLengthM": 200.0, "freeFlowKmh": 50.0},
+            {"role": "road", "proposedOnly": False, "realLengthM": 20.0, "freeFlowKmh": 50.0},
+            {"role": "source", "proposedOnly": False, "realLengthM": 200.0, "freeFlowKmh": 50.0},
+        ]
+    }
+    stats = short_edge_stats(syn_net)
+    assert stats["totalRoadEdges"] == 2
+    assert stats["shortEdgeCount"] == 1
+    assert stats["cflPaddingM"] > 45.0
+    assert stats["cflPaddingPct"] > 0.0
+
+    pad = result["network"]["cflPadding"]
+    assert pad["shortEdgeCount"] >= 0
+    assert pad["cflPaddingPct"] >= 0.0

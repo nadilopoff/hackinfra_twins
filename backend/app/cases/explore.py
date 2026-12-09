@@ -480,6 +480,32 @@ def _edge_params(raw: list[dict]) -> dict[str, EdgeParams]:
     return eps
 
 
+def short_edge_stats(net: dict) -> dict:
+    """Reporta estadísticas de arcos cortos ajustados al mínimo CFL (v_free * dt)."""
+    dt = float(A().physics.dtSec)
+    road_edges = [e for e in net.get("edges", []) if e.get("role") in ("road", "pole_in") and not e.get("proposedOnly")]
+    short_count = 0
+    real_total = 0.0
+    eff_total = 0.0
+    for e in road_edges:
+        real_l = float(e["realLengthM"])
+        cfl_min = float(e["freeFlowKmh"]) / 3.6 * dt
+        eff_l = max(real_l, cfl_min)
+        if real_l < cfl_min:
+            short_count += 1
+        real_total += real_l
+        eff_total += eff_l
+    return {
+        "dtSec": dt,
+        "totalRoadEdges": len(road_edges),
+        "shortEdgeCount": short_count,
+        "realLengthTotalM": round(real_total, 1),
+        "effectiveCflLengthTotalM": round(eff_total, 1),
+        "cflPaddingM": round(eff_total - real_total, 1),
+        "cflPaddingPct": round((eff_total - real_total) / max(real_total, 1e-9) * 100.0, 2),
+    }
+
+
 def _base_demand(net: dict, spec: dict) -> dict:
     """Demanda supuesta por arco fuente (veh/h), igual en las 4 fases.
 
@@ -922,6 +948,7 @@ def run_case(spec: dict, osm_path=None) -> dict:
             "corridors": [{**c, "audited": c["id"] in cids, "targeted": any(x["id"] == c["id"] and x["targeted"] for x in corridors)} for c in net["corridors"]],
             "edges": [{k: e[k] for k in ("id", "corridor", "corridorName", "highway", "role", "lanes", "freeFlowKmh", "realLengthM",
                                           "signal", "proposedOnly", "osmWayIds", "coordinates")} for e in net["edges"]],
+            "cflPadding": short_edge_stats(net),
         },
         "assumptions": _assumptions(spec, net),
         "phases": phases,
