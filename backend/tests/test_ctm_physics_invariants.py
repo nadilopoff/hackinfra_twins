@@ -153,3 +153,25 @@ def test_adaptive_signals_conserve_cycle_budget_at_shared_node():
     # 1 pista = 0.50 PCE/s = 1800 veh/h de presupuesto total de ciclo compartido en el nodo x (+ tolerancia numérica pequeña)
     assert combined_discharge <= 1850.0
     assert abs(out.generated - (out.completed_cars + out.completed_trucks + out.pending)) < 1e-6
+
+
+def test_ctm_optimized_matches_preset_kpis_and_conservation():
+    """Pre-asignación de buffers mantiene determinismo, conservación exacta y latencia < 1.0 s/fase."""
+    import time
+
+    for key in ("preset3_nudocero_refuerzo", "preset2_obra_diurna_sin_refuerzo"):
+        req = preset_request(key)
+        for ph in C.PHASES:
+            pp = build_phase(req, ph)
+            t0 = time.perf_counter()
+            out1 = run(pp, req.seed, req.demandProfile.horizonSec)
+            elapsed = time.perf_counter() - t0
+            out2 = run(pp, req.seed, req.demandProfile.horizonSec)
+
+            assert elapsed < 1.0
+            assert abs(out1.generated - (out1.completed_cars + out1.completed_trucks + out1.pending)) < 1e-6
+            assert out1.max_queue_m >= 0.0
+            assert S._kpis(out1).avgDelaySec == S._kpis(out2).avgDelaySec
+            assert out1.max_queue_m == out2.max_queue_m
+            assert out1.completed_cars == out2.completed_cars
+            assert out1.completed_trucks == out2.completed_trucks

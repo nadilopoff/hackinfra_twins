@@ -176,6 +176,14 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
     frames = []
     corr_of_edge = np.array([corr_names.index(c) for c in corr])
     corr_idx = {c: np.array([k for k in range(len(E)) if corr[k] == c]) for c in corr_names}
+    L_div_VB = L / VB
+    dnc = np.zeros(C)
+    dnt = np.zeros(C)
+    F_out = np.zeros(C)
+    bd_c = np.zeros(C)
+    bd_t = np.zeros(C)
+    bF = np.zeros(C)
+    Qs = Q.copy()
 
     def edge_state(N_pre, F_cell_out):
         """Cola (m) y velocidad (m/s) por celda usando densidad pre-actualización consistente con F_cell_out."""
@@ -208,19 +216,21 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
                             green[k] /= tot_g
 
         N = nc + pce_t * nt
-        Qs = Q.copy()
+        np.copyto(Qs, Q)
         for k in sig_edges:
             Qs[last[k]] *= green[k]
         S = np.minimum(V * N / L, Qs) * dt
         R = np.minimum(Q, WV * (NMAX - N) / L) * dt
         R = np.maximum(R, 0.0)
         S = np.maximum(np.minimum(S, N), 0.0)
-        share_c = np.where(N > 1e-12, nc / np.maximum(N, 1e-12), 0.0)  # veh auto por PCE
-        share_t = np.where(N > 1e-12, nt / np.maximum(N, 1e-12), 0.0)
+        N_safe = np.maximum(N, 1e-12)
+        N_pos = N > 1e-12
+        share_c = np.where(N_pos, nc / N_safe, 0.0)  # veh auto por PCE
+        share_t = np.where(N_pos, nt / N_safe, 0.0)
 
-        dnc = np.zeros(C)
-        dnt = np.zeros(C)
-        F_out = np.zeros(C)
+        dnc.fill(0.0)
+        dnt.fill(0.0)
+        F_out.fill(0.0)
         # interno a cada arco
         F = np.minimum(S[up], R[dn])
         fc, ft = F * share_c[up], F * share_t[up]
@@ -231,9 +241,9 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
         F_out[up] = F
         # --- nodos, fuentes y sumideros en floats de Python (arreglos chicos: más rápido que numpy) ---
         Sl, Rl, scl, stl = S.tolist(), R.tolist(), share_c.tolist(), share_t.tolist()
-        bd_c = [0.0] * C  # deltas de borde (autos)
-        bd_t = [0.0] * C
-        bF = [0.0] * C
+        bd_c.fill(0.0)
+        bd_t.fill(0.0)
+        bF.fill(0.0)
         for ins, li, outs, fo, bc, bt, qi, ci_corr, co_corr in node_py:
             ni, no = len(ins), len(outs)
             Si = [Sl[c] for c in li]
@@ -317,15 +327,15 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
             sink_l[k] += vc + vt_
             done_c += vc
             done_t += vt_
-        dnc += np.array(bd_c)
-        dnt += np.array(bd_t)
-        F_out += np.array(bF)
+        dnc += bd_c
+        dnt += bd_t
+        F_out += bF
 
         # métricas pre-actualización (consistentes con F_out del mismo paso; definición exacta de Edie/CTM)
         Nn, spd, queued = edge_state(N, F_out)
         veh_pre = nc + nt
         F_veh_out = F_out * (share_c + share_t)
-        cell_delay_s = np.maximum(0.0, veh_pre * dt - F_veh_out * (L / VB))
+        cell_delay_s = np.maximum(0.0, veh_pre * dt - F_veh_out * L_div_VB)
         veh_km_acc += float((F_veh_out * L).sum()) / 1000.0
 
         nc = np.maximum(nc + dnc, 0.0)
