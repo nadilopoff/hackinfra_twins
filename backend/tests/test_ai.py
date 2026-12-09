@@ -52,3 +52,18 @@ def test_ficha_accepts_rewrite_with_same_numbers(monkeypatch):
     good["sections"][0]["body"] = "En resumen: " + good["sections"][0]["body"]
     fake(monkeypatch, ai.mistral, good)
     assert ai.ficha(tpl).source == "live"
+
+
+def test_gb10_local_provider_switch(monkeypatch):
+    from backend.app.integrations import llm
+
+    monkeypatch.setenv("NUD0_LLM_PROVIDER", "gb10")
+    monkeypatch.setenv("GB10_BASE_URL", "http://127.0.0.1:11434/v1")
+    monkeypatch.setenv("GB10_MODEL", "qwen3.8:latest")
+    monkeypatch.delenv("VELUM_API_KEY", raising=False)
+    monkeypatch.delenv("VELUM_BASE_URL", raising=False)
+    assert llm.velum.configured is True
+    url, headers, body = llm.velum._gb10_request([{"role": "user", "content": "hola"}], True, "qwen3.8:latest")
+    assert url == "http://127.0.0.1:11434/v1/chat/completions"
+    assert headers["Authorization"] == "Bearer ollama"
+    assert body["model"] == "qwen3.8:latest" and body["response_format"] == {"type": "json_object"}

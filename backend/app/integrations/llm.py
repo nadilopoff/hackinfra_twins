@@ -22,25 +22,47 @@ class LLMError(RuntimeError):
     pass
 
 
+def _use_gb10() -> bool:
+    return os.getenv("NUD0_LLM_PROVIDER", "").strip().lower() == "gb10"
+
+
 class LLMClient(Integration):
     def __init__(self, name: str, env_keys: tuple[str, ...], default_model: str):
         self.name = name
         self.env_keys = env_keys
         self.default_model = default_model
 
+    @property
+    def configured(self) -> bool:
+        return True if _use_gb10() else super().configured
+
     # --- transporte por proveedor ---
     def _request(self, messages: list[dict], json_mode: bool, model: str) -> tuple[str, dict, dict]:
         raise NotImplementedError
 
+    def _gb10_request(self, messages: list[dict], json_mode: bool, model: str) -> tuple[str, dict, dict]:
+        body: dict[str, Any] = {"model": model, "messages": messages, "temperature": 0}
+        if json_mode:
+            body["response_format"] = {"type": "json_object"}
+        base = (os.getenv("GB10_BASE_URL") or "http://127.0.0.1:11434/v1").rstrip("/")
+        token = os.getenv("GB10_API_KEY") or "ollama"
+        return (f"{base}/chat/completions",
+                {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}, body)
+
     def chat(self, messages: list[dict], json_mode: bool = True, model: str | None = None, timeout: float = TIMEOUT_SEC) -> str:
-        model = model or os.getenv(f"{self.name.upper()}_MODEL") or self.default_model
-        key = {"model": model, "messages": messages, "json": json_mode}
+        use_local = _use_gb10()
+        if use_local:
+            model = model or os.getenv("GB10_MODEL") or "qwen3.8:latest"
+            key = {"provider": "gb10", "model": model, "messages": messages, "json": json_mode}
+        else:
+            model = model or os.getenv(f"{self.name.upper()}_MODEL") or self.default_model
+            key = {"model": model, "messages": messages, "json": json_mode}
         cached = self.cache_get(key)
         if cached is not None and cached.get("value"):
             return cached["value"]
         if not self.configured:
             raise LLMError(f"{self.name}: keys ausentes")
-        url, headers, body = self._request(messages, json_mode, model)
+        url, headers, body = self._gb10_request(messages, json_mode, model) if use_local else self._request(messages, json_mode, model)
         try:
             r = httpx.post(url, headers=headers, json=body, timeout=timeout)
         except httpx.HTTPError as e:
