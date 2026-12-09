@@ -6,8 +6,10 @@ from pathlib import Path
 import pytest
 
 from backend.app.cases import EXPLORATORY_LABEL, build_network, build_phase_params, run_case
+from backend.app.cases.explore import _base_demand, _divert, _propagate, spillback_generic
 from backend.app.contract import PHASES
 from backend.app.engine.ctm import run
+from backend.app.engine.phases import EdgeParams
 
 OSM = Path(__file__).parent / "fixtures" / "osm_cortijo_main.osm"  # recorte del .osm cacheado de El Cortijo (vías principales)
 
@@ -106,3 +108,64 @@ def test_turn_weights_ban_a_turn():
     pp1, _ = build_phase_params(build_network(OSM, spec), spec, "base")
     assert pp1.turn_cars[i][j] == 0.0
     assert abs(sum(pp1.turn_cars[i].values()) - 1.0) < 1e-9
+
+
+def test_propagate_conserves_flow_and_converges():
+    """_propagate conserva el flujo total en una bifurcación Y-split y converge."""
+    mock_edges = [
+        EdgeParams(id="src", corridor="main", in_nudo=True, from_node="n0", to_node="n1", length_m=100, lanes=1, vfree_kmh=50, vfree_base_kmh=50),
+        EdgeParams(id="m1", corridor="main", in_nudo=True, from_node="n1", to_node="n2", length_m=100, lanes=1, vfree_kmh=50, vfree_base_kmh=50),
+        EdgeParams(id="m2", corridor="main", in_nudo=True, from_node="n1", to_node="n3", length_m=100, lanes=1, vfree_kmh=50, vfree_base_kmh=50),
+    ]
+    flows = _propagate(mock_edges, {"src": 1000.0}, {"src": {"m1": 0.7, "m2": 0.3}})
+    assert flows["src"] == pytest.approx(1000.0)
+    assert flows["m1"] == pytest.approx(700.0)
+    assert flows["m2"] == pytest.approx(300.0)
+    assert flows["m1"] + flows["m2"] == pytest.approx(1000.0)
+
+
+def test_divert_sets_target_share_and_preserves_unity_sum():
+    """_divert fija la fracción objetivo conservando suma 1.0 y proporción relativa."""
+    turn = {"in1": {"a": 0.6, "b": 0.2, "target": 0.2}}
+    _divert(turn, ["in1"], "target", 0.5)
+    assert turn["in1"]["target"] == pytest.approx(0.5)
+    assert sum(turn["in1"].values()) == pytest.approx(1.0)
+    assert turn["in1"]["a"] / turn["in1"]["b"] == pytest.approx(3.0)
+
+    turn_zero = {"in1": {"a": 0.0, "b": 0.0, "target": 0.2}}
+    _divert(turn_zero, ["in1"], "target", 0.5)
+    assert turn_zero["in1"]["target"] == pytest.approx(1.0)
+
+
+def test_base_demand_scales_sources_under_max_internal_vc():
+    """_base_demand escala fuentes bajo maxInternalVc sin recortar el polo generador."""
+    net = build_network(OSM, SPEC)
+    base_res = _base_demand(net, SPEC)
+    res_low = _base_demand(net, {**SPEC, "demand": {"maxInternalVc": 0.5}})
+    res_high = _base_demand(net, {**SPEC, "demand": {"maxInternalVc": 0.95}})
+
+    assert res_low["scale"] < res_high["scale"]
+    assert 0 < res_low["scale"] <= 1.0
+    assert 0 < res_high["scale"] <= 1.0
+    assert res_low["cars"]["pole_out"] == pytest.approx(res_high["cars"]["pole_out"])
+    assert res_low["trucks"]["pole_out"] == pytest.approx(res_high["trucks"]["pole_out"])
+    assert res_low["cars"]["pole_out"] == pytest.approx(base_res["cars"]["pole_out"])
+    assert res_low["trucks"]["pole_out"] == pytest.approx(base_res["trucks"]["pole_out"])
+
+
+def test_spillback_generic_detects_moved_and_clean_improvement():
+    """spillback_generic distingue traslado de congestión vs mejora limpia."""
+    corridors = [
+        {"id": "c_target", "name": "Target", "targeted": True, "queueThresholdM": 300.0},
+        {"id": "c_other", "name": "Other", "targeted": False, "queueThresholdM": 300.0},
+    ]
+    base_d = {"c_target": 100.0, "c_other": 20.0}
+    base_q = {"c_target": 100.0, "c_other": 50.0}
+
+    moved = spillback_generic("post_construction", corridors, base_d, {"c_target": 30.0, "c_other": 60.0}, {"c_target": 50.0, "c_other": 500.0}, base_q)
+    assert moved["movedCongestion"] is True
+    assert "Movió el taco" in moved["verdict"]
+
+    clean = spillback_generic("post_construction", corridors, base_d, {"c_target": 30.0, "c_other": 20.0}, {"c_target": 50.0, "c_other": 50.0}, base_q)
+    assert clean["movedCongestion"] is False
+    assert "No movió el taco" in clean["verdict"]
