@@ -119,3 +119,31 @@ def test_sequence_runs_exactly_five_ctm_simulations(monkeypatch):
     assert len(calls) == 5
     assert calls.count("_run") == 4
     assert calls.count("run") == 1
+
+
+def test_concession_tag_tariffs_match_el_cortijo_p10_p11():
+    """Las tarifas TAG corresponden a los pórticos reales P10 y P11 frente a El Cortijo."""
+    from backend.app.config import A
+
+    tariffs = A().concession.tagTariffs
+    assert len(tariffs) == 2
+    assert tariffs[0]["gantry"].startswith("P10")
+    assert tariffs[1]["gantry"].startswith("P11")
+    for t in tariffs:
+        assert t["peakClp"] == pytest.approx(602.93)
+        assert t["offPeakClp"] < t["peakClp"] < t["saturationClp"]
+
+
+def test_compute_payback_tag_revenue_scales_with_troncal_delta():
+    """El ingreso TAG proyectado escala proporcionalmente con el delta de viajes troncal."""
+    from backend.app.engine.payback import compute_payback
+
+    req = preset_request("preset3_nudocero_refuerzo")
+    delays = {"base": 50.0, "construction_raw": 80.0, "construction_reinforced": 60.0, "post_construction": 20.0}
+    pb100 = compute_payback(req, delays, cars_peak=2400.0, trucks_peak=380.0, troncal_trips_delta_peak=100.0)
+    pb200 = compute_payback(req, delays, cars_peak=2400.0, trucks_peak=380.0, troncal_trips_delta_peak=200.0)
+
+    assert pb100.concessionImpact.tagRevenueDeltaAnnualMClp > 0.0
+    assert pb200.concessionImpact.tagRevenueDeltaAnnualMClp == pytest.approx(
+        2.0 * pb100.concessionImpact.tagRevenueDeltaAnnualMClp, abs=0.2
+    )

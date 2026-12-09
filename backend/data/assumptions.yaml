@@ -134,10 +134,10 @@ economics:
 concession:
   tagTariffs:
     value:
-      - {gantry: "P8 Ruta 5 – Av. Condell", offPeakClp: 653, peakClp: 1306, saturationClp: 1959, url: "https://www.vespucionorte.cl"}
-      - {gantry: "P13 Recoleta – Pedro Fontova", offPeakClp: 412, peakClp: 824, saturationClp: 1236, url: "https://www.vespucionorte.cl"}
+      - {gantry: "P10 Ruta 5 Norte – Pedro Fontova (P→O)", offPeakClp: 301.47, peakClp: 602.93, saturationClp: 904.40, url: "https://www.vespucionorte.cl"}
+      - {gantry: "P11 Pedro Fontova – Ruta 5 Norte (O→P)", offPeakClp: 301.47, peakClp: 602.93, saturationClp: 904.40, url: "https://www.vespucionorte.cl"}
     unit: CLP
-    source: "Tarifario 2026 Vespucio Norte publicado por el MOP (https://concesiones.mop.gob.cl/uploads/sites/4/2026/01/VESPUCIO-NORTE.pdf), categoría 1, verificado vía Croma. Asignación pórtico↔tramo según brief"
+    source: "Tarifario 2026 Vespucio Norte publicado por el MOP (https://concesiones.mop.gob.cl/uploads/sites/4/2026/01/VESPUCIO-NORTE.pdf), categoría 1/4 para el tramo real de El Cortijo (P10/P11, consistente con calibration.json)."
     verified: true
   billableSharePct: {value: 85.2, unit: "%", source: "Díptico MOP VNE agosto 2026: transacciones facturables / totales (https://concesiones.mop.gob.cl/uploads/sites/4/2026/10/Diptico_VNE_2026_08.pdf)", verified: true}
   heavyVehicleShareObservedPct: {value: 12.4, unit: "%", source: "Díptico MOP VNE agosto 2026 (referencia de calibración; el modelo usa ~7% pesados de paso + demanda del nudo)", verified: true}
