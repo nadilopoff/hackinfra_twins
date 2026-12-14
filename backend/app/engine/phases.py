@@ -1,4 +1,4 @@
-"""Traduce (request, fase) → parámetros del CTM: arcos activos, pistas, capacidad, velocidad, demanda y giros.
+﻿"""Traduce (request, fase) → parámetros del CTM: arcos activos, pistas, capacidad, velocidad, demanda y giros.
 
 Reglas (brief 5.2):
 - Si la intervención no incluye obra vial (acceso directo o pista de desaceleración), las fases de obra = base.
@@ -19,6 +19,22 @@ from dataclasses import dataclass, field
 
 from ..config import A, network
 from ..contract import SimulationRequest
+
+
+@dataclass
+class SignalPhaseGroup:
+    edges: list[str]
+    green_share: float
+    min_green: float = 0.2
+    max_green: float = 0.7
+
+
+@dataclass
+class NodeSignalPlan:
+    node_id: str
+    cycle_sec: float = 90.0
+    intergreen_sec: float = 6.0
+    phases: list[SignalPhaseGroup] = field(default_factory=list)
 
 
 @dataclass
@@ -49,6 +65,8 @@ class PhaseParams:
     adaptive_signals: bool = False
     green_boost: float = 0.0
     notes: list[str] = field(default_factory=list)
+    dt_sec: float | None = None
+    signal_plans: dict[str, NodeSignalPlan] | None = None
 
 
 def _flow_into(turn: dict, shares: dict, target: str) -> float:

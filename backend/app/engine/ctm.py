@@ -48,7 +48,9 @@ class RunOutput:
 def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 60) -> RunOutput:
     a = A()
     ph, dm = a.physics, a.demand
-    dt = float(ph.dtSec)
+    dt = float(pp.dt_sec if pp.dt_sec is not None else ph.dtSec)
+    if dt <= 0 or not math.isfinite(dt):
+        raise ValueError("dt_sec must be positive and finite")
     pce_t = float(ph.pceTruck)
     q_lane = float(ph.dischargePcePerSecPerLane)
     kj = float(ph.jamDensityPcePerKmPerLane) / 1000.0  # PCE/m/pista
@@ -131,18 +133,75 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
 
     # ---- semáforos ----
     sig_edges = [k for k, e in enumerate(E) if e.signal]
+    
+    # Handle signal plans
+    planned_edge_set: set[int] = set()
+    if pp.signal_plans:
+        for plan in pp.signal_plans.values():
+            for phase in plan.phases:
+                for edge_id in phase.edges:
+                    if edge_id in eid:
+                        planned_edge_set.add(eid[edge_id])
+    
+    # Separate legacy and planned edges
+    legacy_sig_edges = [k for k in sig_edges if k not in planned_edge_set]
     sig_by_node: dict[str, list[int]] = {}
-    for k in sig_edges:
+    for k in legacy_sig_edges:
         sig_by_node.setdefault(E[k].to_node, []).append(k)
+    
     g0 = float(ph.signalGreenShareDefault) + pp.green_boost
-    green = {k: g0 for k in sig_edges}
+    green = {k: g0 for k in sig_edges}  # Initialize all signal edges (legacy and planned)
+    
+    cycle_steps = max(1, int(round(ph.signalCycleSec / dt)))
+    
+    # Handle adaptive signal plans
+    node_cycle_steps: dict[str, int] = {}
+    if pp.signal_plans:
+        for node_id, plan in pp.signal_plans.items():
+            node_cycle_steps[node_id] = max(1, int(round(float(plan.cycle_sec) / dt)))
+    
+    # Apply fixed signal plans at initialization (before step loop)
+    if pp.signal_plans:
+        for node_id, plan in pp.signal_plans.items():
+            # Filter phase groups to those with at least one edge ID present in eid
+            active_groups = []
+            for group in plan.phases:
+                group_edges = [eid[edge_id] for edge_id in group.edges if edge_id in eid]
+                if group_edges:
+                    active_groups.append((group, group_edges))
+            
+            if not active_groups:
+                continue
+            
+            # Compute effective green budget
+            budget = max(0.1, min(1.0, 1.0 - float(plan.intergreen_sec) / max(float(plan.cycle_sec), 1.0)))
+            
+            # Fixed allocation: compute initial allocation for each group
+            raw_g = [max(0.0, float(g.green_share)) for g, _ in active_groups]
+            if sum(raw_g) > budget and sum(raw_g) > 0:
+                scale = budget / sum(raw_g)
+                alloc_g = [g * scale for g in raw_g]
+            elif sum(raw_g) <= 0:
+                # Split budget equally
+                alloc_g = [budget / len(active_groups)] * len(active_groups)
+            else:
+                alloc_g = raw_g
+            
+            # Assign green to each edge in the group
+            for i, (_, group_edges) in enumerate(active_groups):
+                for k in group_edges:
+                    green[k] = alloc_g[i]
+    
+    # Apply all_sig_edges for signal calculations
+    all_sig_edges = list(dict.fromkeys(sig_edges + list(planned_edge_set)))
+    
+    # Legacy signal normalization (must be done AFTER applying fixed plans)
     for ks in sig_by_node.values():
         if len(ks) >= 2:
             tot_g = sum(green[k] for k in ks)
             if tot_g > 1.0:
                 for k in ks:
                     green[k] /= tot_g
-    cycle_steps = max(1, int(round(ph.signalCycleSec / dt)))
 
     # ---- estado ----
     nc = np.zeros(C)  # autos (veh)
@@ -192,6 +251,8 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
         queued = np.where(spd < vq, N_pre, 0.0)
         return N_pre, spd, queued
 
+
+
     for s in range(steps):
         # arribos
         m = minute_idx[s]
@@ -203,7 +264,7 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
             gen += ac + at
         # semáforos adaptativos (cada ciclo) con conservación de ciclo en nodos compartidos (Σ green ≤ 1.0)
         if pp.adaptive_signals and s % cycle_steps == 0:
-            for k in sig_edges:
+            for k in legacy_sig_edges:
                 cells = slice(first[k], last[k] + 1)
                 qin = float((nc[cells] + pce_t * nt[cells]).sum())
                 g = qin / (qin + float(ph.adaptiveCrossQueuePce)) if qin > 0 else g0
@@ -214,10 +275,73 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
                     if tot_g > 1.0:
                         for k in ks:
                             green[k] /= tot_g
+        
+        # Adaptive signal plans (if any)
+        if pp.adaptive_signals and pp.signal_plans:
+            for node_id, plan in pp.signal_plans.items():
+                if s % node_cycle_steps[node_id] == 0:
+                    # Get all edges belonging to this node
+                    node_edges = [k for k in planned_edge_set if E[k].to_node == node_id]
+                    if not node_edges:
+                        continue
+                    
+                    # Filter phase groups to those with active edges
+                    active_groups = []
+                    group_edge_indices = []  # list of (group_index, edge_indices)
+                    
+                    for i, group in enumerate(plan.phases):
+                        group_edges = [eid[edge_id] for edge_id in group.edges if edge_id in eid]
+                        active_edge_indices = [k for k in group_edges if k in planned_edge_set]
+                        
+                        if active_edge_indices:
+                            active_groups.append((group, active_edge_indices))
+                            group_edge_indices.append((i, active_edge_indices))
+                    
+                    if not active_groups:
+                        continue
+                    
+                    # Compute effective green budget
+                    budget = max(0.1, min(1.0, 1.0 - float(plan.intergreen_sec) / max(float(plan.cycle_sec), 1.0)))
+                    
+                    # Adaptive reallocation
+                    Q_g = []
+                    for i, (_, edge_indices) in enumerate(active_groups):
+                        Q_group = sum(float((nc[first[k]:last[k]+1] + pce_t * nt[first[k]:last[k]+1]).sum()) + qc[k] + pce_t * qt[k] for k in edge_indices)
+                        Q_g.append(Q_group)
+                    
+                    if sum(Q_g) > 1e-6:
+                        # Proportional allocation
+                        raw_g = [budget * (q / sum(Q_g)) if sum(Q_g) > 0 else 0.0 for q in Q_g]
+                        
+                        # Clamp to min/max green
+                        alloc_g = []
+                        for i, q in enumerate(Q_g):
+                            g = raw_g[i]
+                            g = max(active_groups[i][0].min_green, min(active_groups[i][0].max_green, g))
+                            alloc_g.append(g)
+                        
+                        # Ensure total budget is respected
+                        total = sum(alloc_g)
+                        if total > budget:
+                            scale = budget / total
+                            alloc_g = [g * scale for g in alloc_g]
+                    else:
+                        # Keep initial allocation
+                        alloc_g = [float(g.green_share) for g, _ in active_groups]
+                        if sum(alloc_g) > budget and sum(alloc_g) > 0:
+                            scale = budget / sum(alloc_g)
+                            alloc_g = [g * scale for g in alloc_g]
+                        elif sum(alloc_g) <= 0:
+                            alloc_g = [budget / len(active_groups)] * len(active_groups)
+                    
+                    # Assign greens to edges
+                    for i, (_, edge_indices) in enumerate(active_groups):
+                        for k in edge_indices:
+                            green[k] = alloc_g[i]
 
         N = nc + pce_t * nt
         np.copyto(Qs, Q)
-        for k in sig_edges:
+        for k in all_sig_edges:
             Qs[last[k]] *= green[k]
         S = np.minimum(V * N / L, Qs) * dt
         R = np.minimum(Q, WV * (NMAX - N) / L) * dt
@@ -357,10 +481,10 @@ def run(pp: PhaseParams, seed: int, horizon_sec: float, frame_every_sec: int = 6
         vm_out += float(vm[~in_nudo].sum())
 
         t_now = (s + 1) * dt
-        if s == 0 or int(round(t_now)) % frame_every_sec == 0:
+        if s == 0 or abs(t_now - round(t_now)) < 1e-6 and int(round(t_now)) % frame_every_sec == 0:
             if s == 0:
                 frames.append((0.0, _frame_edges(E, first, last, nc * 0, nt * 0, NMAX, L, V, np.zeros(len(E)))))
-            if int(round(t_now)) % frame_every_sec == 0:
+            if abs(t_now - round(t_now)) < 1e-6 and int(round(t_now)) % frame_every_sec == 0:
                 frames.append((t_now, _frame_edges(E, first, last, nc, nt, NMAX, L, spd, q_m_edge, qca, qta, pce_t)))
 
     out_e = np.array(out_l)
