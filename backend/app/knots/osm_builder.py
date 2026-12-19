@@ -220,8 +220,20 @@ def build_knot_phase_params(
         if not actions:
             actions = list((legacy_spec.get("intervention") or {}).get("actions", []))
 
-    include_proposed = active_ids is None or len(active_ids) > 0
-    raw = [e for e in net["edges"] if include_proposed or not e.get("proposedOnly")]
+    active_new_edge_ids = {
+        str(op["id"]) for op in actions if op.get("type") == "new_edge" and op.get("id")
+    }
+    has_unnamed_new_edge = any(op.get("type") == "new_edge" and not op.get("id") for op in actions)
+    if active_ids is None:
+        raw = list(net["edges"])
+    else:
+        raw = [
+            e
+            for e in net["edges"]
+            if not e.get("proposedOnly")
+            or str(e["id"]) in active_new_edge_ids
+            or has_unnamed_new_edge
+        ]
 
     eps: dict[str, EdgeParams] = {}
     for e in raw:
