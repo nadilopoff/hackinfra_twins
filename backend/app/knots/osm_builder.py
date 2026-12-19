@@ -32,6 +32,8 @@ def _spec_to_legacy_dict(spec: KnotSpec | dict[str, Any]) -> dict[str, Any]:
             "maxInternalVc": period.get("maxInternalVc", DEFAULTS["maxInternalVc"]),
             "sourceOverrides": period.get("sourceOverrides", []),
         }
+        if period.get("sourceVcByClass"):
+            d["demand"]["sourceVcByClass"] = dict(period["sourceVcByClass"])
         actions: list[dict[str, Any]] = []
         for opt in d.get("interventions", []):
             actions.extend(opt.get("actions", []))

@@ -78,6 +78,7 @@ class DemandPeriodSpec(BaseModel):
     truckShare: float = Field(default=0.08, ge=0.0, le=1.0)
     maxInternalVc: float | None = 1.0
     sourceOverrides: list[dict[str, Any]] = Field(default_factory=list)
+    sourceVcByClass: dict[str, float] = Field(default_factory=dict)
 
 
 class KnotSpec(BaseModel):
