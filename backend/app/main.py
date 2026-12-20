@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import ai
 from . import contract as C
+from .api.knots import router as knots_router
 from .config import CACHE, ENGINE_VERSION, MOCK, network
 from .integrations import croma, elevenlabs, firecrawl, mistral, velum
 from .presets import PRESETS, closest_preset, preset_request
@@ -54,6 +55,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "X-API-Key", "X-Request-ID"],
 )
+app.include_router(knots_router)
 
 
 INTEGRATIONS = (velum.client, croma.client, firecrawl.client, mistral.client, elevenlabs.client)
