@@ -42,17 +42,17 @@ export function QrRemoteModal({
     let cancelled = false;
     setQrError(false);
 
-    QRCode.toString(remoteUrl, {
-      type: "svg",
+    QRCode.toDataURL(remoteUrl, {
       margin: 2,
+      width: 240,
       errorCorrectionLevel: "M",
       color: {
         dark: "#0e0e12",
         light: "#FFFFFF",
       },
     })
-      .then((svg) => {
-        if (!cancelled) setQrSvg(svg);
+      .then((dataUrl) => {
+        if (!cancelled) setQrSvg(dataUrl);
       })
       .catch(() => {
         if (!cancelled) {
@@ -146,10 +146,11 @@ export function QrRemoteModal({
             {loading ? (
               <span className="font-mono text-xs font-medium text-[#62626e]">Creando sesión…</span>
             ) : qrSvg ? (
-              <div
-                className="h-full w-full [&>svg]:h-full [&>svg]:w-full"
-                aria-label={`Código QR para sesión ${displayCode}`}
-                dangerouslySetInnerHTML={{ __html: qrSvg }}
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={qrSvg}
+                alt={`Código QR para sesión ${displayCode}`}
+                className="h-full w-full object-contain"
               />
             ) : (
               <span className="px-3 text-center text-xs text-[#62626e]">

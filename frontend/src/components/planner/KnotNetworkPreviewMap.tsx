@@ -14,7 +14,13 @@ interface HoveredEdge {
   role: string;
 }
 
-export function KnotNetworkPreviewMap({ geojson }: { geojson: KnotNetworkGeoJson }) {
+export function KnotNetworkPreviewMap({
+  geojson,
+  projectorMode = false,
+}: {
+  geojson: KnotNetworkGeoJson;
+  projectorMode?: boolean;
+}) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [hovered, setHovered] = useState<HoveredEdge | null>(null);
@@ -26,6 +32,8 @@ export function KnotNetworkPreviewMap({ geojson }: { geojson: KnotNetworkGeoJson
     const bbox = geojson.properties.bbox;
     const center: [number, number] =
       bbox && bbox.length === 4 ? [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2] : [-70.695, -33.368];
+    const tileTheme = projectorMode ? "light_all" : "dark_all";
+    const casingColor = projectorMode ? "#ffffff" : "#07070b";
 
     const map = new maplibregl.Map({
       container: el,
@@ -37,7 +45,7 @@ export function KnotNetworkPreviewMap({ geojson }: { geojson: KnotNetworkGeoJson
         sources: {
           basemap: {
             type: "raster",
-            tiles: ["https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png"],
+            tiles: [`https://basemaps.cartocdn.com/${tileTheme}/{z}/{x}/{y}@2x.png`],
             tileSize: 256,
           },
         },
@@ -59,9 +67,9 @@ export function KnotNetworkPreviewMap({ geojson }: { geojson: KnotNetworkGeoJson
         filter: ["==", ["geometry-type"], "LineString"],
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
-          "line-color": "#07070b",
+          "line-color": casingColor,
           "line-width": ["+", ["*", ["coalesce", ["get", "lanes"], 1], 1.8], 3.2],
-          "line-opacity": 0.75,
+          "line-opacity": 0.78,
         },
       });
 
@@ -134,7 +142,7 @@ export function KnotNetworkPreviewMap({ geojson }: { geojson: KnotNetworkGeoJson
       map.remove();
       mapRef.current = null;
     };
-  }, [geojson]);
+  }, [geojson, projectorMode]);
 
   return (
     <div className="relative overflow-hidden rounded-xl border border-[var(--hairline-mid)] bg-[var(--map-well)]">

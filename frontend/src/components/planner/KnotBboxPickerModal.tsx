@@ -12,6 +12,7 @@ export interface CustomBboxSelection {
 
 interface KnotBboxPickerModalProps {
   initialBbox?: [number, number, number, number] | number[] | null;
+  projectorMode?: boolean;
   onConfirm: (selection: CustomBboxSelection) => void;
   onClose: () => void;
 }
@@ -50,7 +51,12 @@ function computeCenterFrameBbox(map: maplibregl.Map): {
   return { bbox: [w, s, e, n], widthM, heightM, tooLarge };
 }
 
-export function KnotBboxPickerModal({ initialBbox, onConfirm, onClose }: KnotBboxPickerModalProps) {
+export function KnotBboxPickerModal({
+  initialBbox,
+  projectorMode = false,
+  onConfirm,
+  onClose,
+}: KnotBboxPickerModalProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [knotName, setKnotName] = useState("Nuevo nudo IMIV");
@@ -74,6 +80,7 @@ export function KnotBboxPickerModal({ initialBbox, onConfirm, onClose }: KnotBbo
       initialBbox && initialBbox.length === 4
         ? [(initialBbox[0] + initialBbox[2]) / 2, (initialBbox[1] + initialBbox[3]) / 2]
         : [-70.5786, -33.4614];
+    const tileTheme = projectorMode ? "light_all" : "dark_all";
 
     const map = new maplibregl.Map({
       container: el,
@@ -85,7 +92,7 @@ export function KnotBboxPickerModal({ initialBbox, onConfirm, onClose }: KnotBbo
         sources: {
           basemap: {
             type: "raster",
-            tiles: ["https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png"],
+            tiles: [`https://basemaps.cartocdn.com/${tileTheme}/{z}/{x}/{y}@2x.png`],
             tileSize: 256,
           },
         },
@@ -103,7 +110,7 @@ export function KnotBboxPickerModal({ initialBbox, onConfirm, onClose }: KnotBbo
       map.remove();
       mapRef.current = null;
     };
-  }, [initialBbox]);
+  }, [initialBbox, projectorMode]);
 
   function flyToHotspot(center: [number, number], zoom: number, label: string) {
     mapRef.current?.flyTo({ center, zoom, duration: 500 });

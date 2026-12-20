@@ -29,7 +29,7 @@ import {
 
 export const API_URL_STORAGE_KEY = "nudocero_api_url";
 export const DEFAULT_API_BASE_URL = "http://localhost:8000";
-export const PROD_API_BASE_URL = "https://nudocero-api.vercel.app";
+export const PROD_API_BASE_URL = "https://nudocero-api-web.vercel.app";
 export const API_URL_CHANGE_EVENT = "nudocero:api-url-change";
 
 export type BackendMode = "fastapi_live" | "local_demo";

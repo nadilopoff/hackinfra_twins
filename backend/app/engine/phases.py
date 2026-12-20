@@ -1,4 +1,4 @@
-﻿"""Traduce (request, fase) → parámetros del CTM: arcos activos, pistas, capacidad, velocidad, demanda y giros.
+"""Traduce (request, fase) → parámetros del CTM: arcos activos, pistas, capacidad, velocidad, demanda y giros.
 
 Reglas (brief 5.2):
 - Si la intervención no incluye obra vial (acceso directo o pista de desaceleración), las fases de obra = base.

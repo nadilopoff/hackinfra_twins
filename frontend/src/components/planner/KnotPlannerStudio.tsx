@@ -17,9 +17,11 @@ import {
   Layers,
   Loader2,
   MapPin,
+  Moon,
   Play,
   ShieldCheck,
   Sliders,
+  Sun,
 } from "lucide-react";
 import { Nud0Logo } from "@/components/Nud0Logo";
 import { CsvDropzone } from "@/components/planner/CsvDropzone";
@@ -110,6 +112,19 @@ export function KnotPlannerStudio() {
   const [fichaResult, setFichaResult] = useState<KnotFichaResponse | null>(null);
   const [copiedMd, setCopiedMd] = useState(false);
   const [bboxPickerOpen, setBboxPickerOpen] = useState(false);
+  const [projectorMode, setProjectorMode] = useState(false);
+
+  useEffect(() => {
+    const html = document.documentElement;
+    if (projectorMode) {
+      html.setAttribute("data-projector", "true");
+    } else {
+      html.removeAttribute("data-projector");
+    }
+    return () => {
+      html.removeAttribute("data-projector");
+    };
+  }, [projectorMode]);
 
   useEffect(() => {
     let active = true;
@@ -349,13 +364,26 @@ export function KnotPlannerStudio() {
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>El Cortijo</span>
             </Link>
-            <Nud0Logo tone="dark" size="sm" />
+            <Nud0Logo tone={projectorMode ? "light" : "dark"} size="sm" />
             <span className="hidden border-l border-[var(--hairline-mid)] pl-3 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)] sm:inline">
               Planificador Multi-Nudo IMIV · Ley 20.958
             </span>
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setProjectorMode((p) => !p)}
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
+                projectorMode
+                  ? "border-[var(--indigo-light)] bg-[var(--indigo)] text-white"
+                  : "border-[var(--hairline-mid)] bg-[var(--side-lane)] text-[var(--ink-body)] hover:text-[var(--ink)]"
+              }`}
+              title="Modo proyector / tema claro"
+              aria-label={projectorMode ? "Cambiar a tema oscuro" : "Modo proyector / tema claro"}
+            >
+              {projectorMode ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+            </button>
             <span
               className={`rounded-full border px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.04em] ${
                 spec?.calibrationLevel === "calibrated"
@@ -489,7 +517,7 @@ export function KnotPlannerStudio() {
 
                 {networkGeoJson && (
                   <div className="mb-6">
-                    <KnotNetworkPreviewMap geojson={networkGeoJson} />
+                    <KnotNetworkPreviewMap geojson={networkGeoJson} projectorMode={projectorMode} />
                     <p className="mt-2 font-mono text-[11px] text-[var(--ink-muted)]">
                       Pasa el cursor sobre cualquier arco para inspeccionar su ID (ej. `e0015`), pistas y velocidad libre antes de cargar aforos.
                     </p>
@@ -1104,6 +1132,7 @@ export function KnotPlannerStudio() {
       {bboxPickerOpen && (
         <KnotBboxPickerModal
           initialBbox={spec?.bbox}
+          projectorMode={projectorMode}
           onConfirm={handleConfirmCustomBbox}
           onClose={() => setBboxPickerOpen(false)}
         />

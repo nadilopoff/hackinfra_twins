@@ -13,26 +13,40 @@ import type {
   KnotTemplate,
 } from "@/types/knots";
 
+const KNOTS_TIMEOUT_MS = 55_000;
+
 async function knotsFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const base = getApiBaseUrl();
-  const res = await fetch(`${base}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
-  });
-  if (!res.ok) {
-    let detail = `Error HTTP ${res.status}`;
-    try {
-      const errBody = (await res.json()) as { detail?: string };
-      if (errBody?.detail) detail = errBody.detail;
-    } catch {
-      // ignore non-json error body
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), KNOTS_TIMEOUT_MS);
+  try {
+    const res = await fetch(`${base}${path}`, {
+      ...init,
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        ...(init?.headers ?? {}),
+      },
+    });
+    if (!res.ok) {
+      let detail = `Error HTTP ${res.status}`;
+      try {
+        const errBody = (await res.json()) as { detail?: string };
+        if (errBody?.detail) detail = errBody.detail;
+      } catch {
+        // ignore non-json error body
+      }
+      throw new Error(detail);
     }
-    throw new Error(detail);
+    return (await res.json()) as T;
+  } catch (err: unknown) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new Error("Tiempo de espera agotado (55 s). Reduce el horizonte o el tamaño del área OSM e intenta nuevamente.");
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
   }
-  return (await res.json()) as T;
 }
 
 export async function fetchKnotTemplates(): Promise<KnotTemplate[]> {

@@ -31,8 +31,8 @@ export function CsvDropzone({
   function loadFile(file: File | undefined) {
     if (!file) return;
     setReadError(null);
-    if (file.size > 1_500_000) {
-      setReadError("El archivo supera el límite de 1,5 MB.");
+    if (file.size > 200_000) {
+      setReadError("El archivo supera el límite de 200 KB permitido por la API.");
       return;
     }
     const reader = new FileReader();
