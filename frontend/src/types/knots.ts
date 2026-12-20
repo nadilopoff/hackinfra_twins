@@ -252,3 +252,22 @@ export interface KnotFichaResponse {
   }>;
   markdown: string;
 }
+
+export interface KnotNetworkGeoJson {
+  type: "FeatureCollection";
+  features: Array<{
+    type: "Feature";
+    id: string;
+    geometry:
+      | { type: "LineString"; coordinates: Array<[number, number]> }
+      | { type: "Point"; coordinates: [number, number] };
+    properties: Record<string, unknown>;
+  }>;
+  properties: {
+    knotId: string;
+    bbox: [number, number, number, number] | number[] | null;
+    corridors: Array<{ id: string; name: string }>;
+    edgeCount: number;
+    osmRestrictionsCount: number;
+  };
+}

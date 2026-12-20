@@ -66,6 +66,10 @@ def _load_net_and_validate(spec: KnotSpec) -> dict[str, Any]:
     return build_knot_network(osm_path, spec)
 
 
+class KnotNetworkRequest(BaseModel):
+    spec: KnotSpec
+
+
 class KnotSimulateRequest(BaseModel):
     spec: KnotSpec
     selectedInterventions: list[str] | None = None
@@ -119,6 +123,69 @@ def get_knot_templates() -> dict[str, Any]:
             spec = legacy_case_to_knot_spec(path)
             templates.append({"id": spec.id, "name": spec.name, "spec": spec.model_dump()})
     return {"templates": templates}
+
+
+@router.post("/network", dependencies=[RL_KNOTS])
+def get_knot_network_geojson(body: KnotNetworkRequest) -> dict[str, Any]:
+    """Build restriction-aware OSM network for any KnotSpec and return GeoJSON FeatureCollection."""
+    net = _load_net_and_validate(body.spec)
+    features: list[dict[str, Any]] = []
+    for e in net.get("edges") or []:
+        coords = e.get("coordinates") or []
+        if len(coords) < 2:
+            continue
+        features.append({
+            "type": "Feature",
+            "id": str(e["id"]),
+            "geometry": {"type": "LineString", "coordinates": coords},
+            "properties": {
+                "id": str(e["id"]),
+                "corridor": e.get("corridor"),
+                "corridorName": e.get("corridorName"),
+                "role": e.get("role"),
+                "lanes": int(e.get("lanes", 1)),
+                "freeFlowKmh": float(e.get("freeFlowKmh", 50.0)),
+                "realLengthM": float(e.get("realLengthM", 0.0)),
+                "signal": bool(e.get("signal", False)),
+                "proposedOnly": bool(e.get("proposedOnly", False)),
+            },
+        })
+
+    raw_signals = net.get("signals")
+    signal_coords: list[list[float]] = []
+    if isinstance(raw_signals, list):
+        for sig in raw_signals:
+            if isinstance(sig, (list, tuple)) and len(sig) >= 2:
+                signal_coords.append([float(sig[0]), float(sig[1])])
+    else:
+        seen_pts: set[tuple[float, float]] = set()
+        for e in net.get("edges") or []:
+            if e.get("signal") and e.get("coordinates"):
+                pt = e["coordinates"][-1]
+                key = (round(float(pt[0]), 6), round(float(pt[1]), 6))
+                if key not in seen_pts:
+                    seen_pts.add(key)
+                    signal_coords.append([float(pt[0]), float(pt[1])])
+
+    for idx, coord in enumerate(signal_coords):
+        features.append({
+            "type": "Feature",
+            "id": f"sig_{idx}",
+            "geometry": {"type": "Point", "coordinates": coord},
+            "properties": {"kind": "traffic_signal"},
+        })
+
+    return {
+        "type": "FeatureCollection",
+        "features": features,
+        "properties": {
+            "knotId": body.spec.id,
+            "bbox": net.get("bbox"),
+            "corridors": net.get("corridors") or [],
+            "edgeCount": len(net.get("edges") or []),
+            "osmRestrictionsCount": len(net.get("osmRestrictions") or []),
+        },
+    }
 
 
 @router.post("/simulate", dependencies=[RL_KNOTS])

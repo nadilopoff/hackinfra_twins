@@ -4,6 +4,7 @@ import { getApiBaseUrl } from "@/lib/api";
 import type {
   KnotCalibrateResponse,
   KnotFichaResponse,
+  KnotNetworkGeoJson,
   KnotOptimizeResponse,
   KnotSensitivityResponse,
   KnotSequenceResponse,
@@ -39,6 +40,13 @@ export async function fetchKnotTemplates(): Promise<KnotTemplate[]> {
     method: "GET",
   });
   return data.templates;
+}
+
+export async function fetchKnotNetworkGeoJson(spec: KnotSpec): Promise<KnotNetworkGeoJson> {
+  return knotsFetch<KnotNetworkGeoJson>("/api/knots/network", {
+    method: "POST",
+    body: JSON.stringify({ spec }),
+  });
 }
 
 export async function simulateKnotApi(

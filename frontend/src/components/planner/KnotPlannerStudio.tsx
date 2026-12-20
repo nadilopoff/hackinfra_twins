@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Activity,
@@ -23,6 +24,7 @@ import { Nud0Logo } from "@/components/Nud0Logo";
 import { SequenceCurveSvg } from "@/components/planner/SequenceCurveSvg";
 import {
   calibrateKnotApi,
+  fetchKnotNetworkGeoJson,
   fetchKnotTemplates,
   generateKnotFichaApi,
   optimizeKnotApi,
@@ -33,6 +35,7 @@ import {
 import type {
   KnotCalibrateResponse,
   KnotFichaResponse,
+  KnotNetworkGeoJson,
   KnotOptimizeResponse,
   KnotSensitivityResponse,
   KnotSequenceResponse,
@@ -40,6 +43,18 @@ import type {
   KnotSpec,
   KnotTemplate,
 } from "@/types/knots";
+
+const KnotNetworkPreviewMap = dynamic(
+  () => import("@/components/planner/KnotNetworkPreviewMap").then((m) => m.KnotNetworkPreviewMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[300px] items-center justify-center rounded-xl border border-[var(--hairline-mid)] bg-[var(--map-well)] font-mono text-[12px] text-[var(--ink-muted)] sm:h-[340px]">
+        Cargando mapa OSM del nudo...
+      </div>
+    ),
+  },
+);
 
 type StepId = 1 | 2 | 3 | 4 | 5;
 
@@ -79,6 +94,7 @@ export function KnotPlannerStudio() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [simResult, setSimResult] = useState<KnotSimulateResponse | null>(null);
+  const [networkGeoJson, setNetworkGeoJson] = useState<KnotNetworkGeoJson | null>(null);
   const [calResult, setCalResult] = useState<KnotCalibrateResponse | null>(null);
   const [optResult, setOptResult] = useState<KnotOptimizeResponse | null>(null);
   const [seqResult, setSeqResult] = useState<KnotSequenceResponse | null>(null);
@@ -110,6 +126,24 @@ export function KnotPlannerStudio() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!spec) {
+      setNetworkGeoJson(null);
+      return;
+    }
+    let active = true;
+    fetchKnotNetworkGeoJson(spec)
+      .then((fc) => {
+        if (active) setNetworkGeoJson(fc);
+      })
+      .catch(() => {
+        if (active) setNetworkGeoJson(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [spec?.id, spec?.osmPath]);
 
   const calibrationBadge = useMemo(() => {
     if (!spec) return "Sin nudo";
@@ -367,6 +401,15 @@ export function KnotPlannerStudio() {
                     );
                   })}
                 </div>
+
+                {networkGeoJson && (
+                  <div className="mb-6">
+                    <KnotNetworkPreviewMap geojson={networkGeoJson} />
+                    <p className="mt-2 font-mono text-[11px] text-[var(--ink-muted)]">
+                      Pasa el cursor sobre cualquier arco para inspeccionar su ID (ej. `e0015`), pistas y velocidad libre antes de cargar aforos.
+                    </p>
+                  </div>
+                )}
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <label className="block">
