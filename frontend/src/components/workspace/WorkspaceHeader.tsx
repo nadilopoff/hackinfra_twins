@@ -22,6 +22,7 @@ const NAV_ITEMS = [
   { href: "#juez", label: "Modo Juez" },
   { href: "#social", label: "Social" },
   { href: "/santiago", label: "Santiago" },
+  { href: "/planificador", label: "Planificador" },
 ] as const;
 
 export function WorkspaceHeader({
