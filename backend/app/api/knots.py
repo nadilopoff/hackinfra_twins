@@ -11,11 +11,15 @@ from ..cases.explore import fetch_osm
 from ..knots import (
     KnotSpec,
     TrafficCountObservation,
+    build_imiv_ficha,
     build_knot_network,
     calibrate_knot,
+    compute_bus_person_hours_delta,
     legacy_case_to_knot_spec,
+    match_transit_to_corridors,
     optimize_knot,
     parse_aforos_csv,
+    parse_gtfs_stop_frequencies_csv,
     run_knot_scenario,
     sensitivity_knot,
     sequence_knot,
@@ -93,6 +97,17 @@ class KnotSensitivityRequest(BaseModel):
     seeds: list[int] | None = Field(default=None, max_length=10)
     demandMultipliers: list[float] | None = Field(default=None, max_length=10)
     useReinforcement: bool = True
+
+
+class KnotFichaRequest(BaseModel):
+    spec: KnotSpec
+    selectedInterventions: list[str] | None = None
+    useReinforcement: bool = True
+    includeOptimization: bool = True
+    includeSequence: bool = True
+    gtfsCsvText: str | None = None
+    aforosCsvText: str | None = None
+    maxCalEvals: int = Field(default=15, ge=1, le=50)
 
 
 @router.get("/templates")
@@ -191,4 +206,58 @@ def sensitivity_knot_endpoint(body: KnotSensitivityRequest) -> dict[str, Any]:
         seeds=body.seeds,
         demand_multipliers=body.demandMultipliers,
         use_reinforcement=body.useReinforcement,
+    )
+
+
+@router.post("/ficha", dependencies=[RL_KNOTS])
+def ficha_knot_endpoint(body: KnotFichaRequest) -> dict[str, Any]:
+    """Generate a deterministic IMIV/SECTRA technical ficha (JSON + Markdown) for any KnotSpec."""
+    if body.includeOptimization and len(body.spec.interventions) > 8:
+        raise HTTPException(status_code=422, detail="Número máximo de intervenciones por optimización es 8")
+
+    net = _load_net_and_validate(body.spec)
+    spec = body.spec
+
+    calibration_res: dict[str, Any] | None = None
+    if body.aforosCsvText:
+        try:
+            obs = parse_aforos_csv(body.aforosCsvText)
+            calibration_res = calibrate_knot(net, spec, obs, max_evals=body.maxCalEvals)
+            spec = calibration_res["calibratedSpec"]
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    scenario = run_knot_scenario(
+        net,
+        spec,
+        selected_interventions=body.selectedInterventions,
+        use_reinforcement=body.useReinforcement,
+    )
+    optimization = optimize_knot(net, spec) if body.includeOptimization else None
+    sequence = sequence_knot(net, spec, use_reinforcement=body.useReinforcement) if body.includeSequence else None
+
+    transit_summary: dict[str, Any] | None = None
+    if body.gtfsCsvText:
+        try:
+            stops = parse_gtfs_stop_frequencies_csv(body.gtfsCsvText)
+            matched = match_transit_to_corridors(net, stops)
+            p0 = spec.demandPeriods[0] if spec.demandPeriods else None
+            bus_delta = compute_bus_person_hours_delta(
+                matched["byCorridor"],
+                scenario["corridorDelaySec"]["base"],
+                scenario["corridorDelaySec"]["post_construction"],
+                hours_per_day=p0.hoursPerDay if p0 else None,
+                working_days_per_month=p0.workingDaysPerMonth if p0 else None,
+            )
+            transit_summary = {**matched, **bus_delta}
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    return build_imiv_ficha(
+        spec=spec,
+        scenario=scenario,
+        optimization=optimization,
+        sequence=sequence,
+        calibration=calibration_res,
+        transit=transit_summary,
     )
