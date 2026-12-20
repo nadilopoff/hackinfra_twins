@@ -14,3 +14,5 @@ frontend
 .agents
 .claude
 backend/data/cache/*.osm
+!backend/data/cache/osm_case_87648d898035.osm
+!backend/data/cache/osm_case_9a75c01c20e6.osm

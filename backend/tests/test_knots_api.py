@@ -159,3 +159,15 @@ def test_knots_api_security_path_traversal_and_dos_bounds():
         json={"spec": {"id": "cal", "name": "Cal", "osmPath": OSM_FIXTURE_REL, "horizonSec": 600.0}},
     )
     assert r_empty.status_code == 422
+
+    # Oversized or inverted bbox -> 422
+    r_big_bbox = client.post(
+        "/api/knots/network",
+        json={"spec": {"id": "big", "name": "Big", "bbox": [-70.9, -33.6, -70.5, -33.2]}},
+    )
+    assert r_big_bbox.status_code == 422
+    r_inv_bbox = client.post(
+        "/api/knots/network",
+        json={"spec": {"id": "inv", "name": "Inv", "bbox": [-70.6, -33.3, -70.7, -33.4]}},
+    )
+    assert r_inv_bbox.status_code == 422

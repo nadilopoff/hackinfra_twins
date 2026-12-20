@@ -1,6 +1,7 @@
 """Multi-knot REST API router (/api/knots/*) for simulation, GEH calibration, optimization, and sequencing."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -53,7 +54,24 @@ def _resolve_safe_osm_path(spec: KnotSpec) -> Path:
         return resolved
 
     if spec.bbox and len(spec.bbox) == 4:
-        return Path(fetch_osm(spec.bbox))
+        w, s, e, n = (float(v) for v in spec.bbox)
+        if w >= e or s >= n:
+            raise HTTPException(status_code=422, detail="bbox inválido: debe cumplir W < E y S < N")
+        if (e - w) > 0.04 or (n - s) > 0.04:
+            raise HTTPException(
+                status_code=422,
+                detail="bbox demasiado grande (máximo 0,04° ≈ 4 km por lado); acerca el mapa al nudo.",
+            )
+        cache_dir = Path("/tmp/nud0_osm_cache") if os.getenv("VERCEL") else None
+        try:
+            return Path(fetch_osm([w, s, e, n], cache_dir=cache_dir, timeout=25.0))
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except OSError as exc:
+            raise HTTPException(
+                status_code=502,
+                detail=f"No se pudo descargar la red OSM para el bbox indicado: {exc}",
+            ) from exc
 
     raise HTTPException(status_code=422, detail="Debe especificar osmPath o bbox válido (4 coordenadas)")
 

@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   ClipboardCheck,
+  Crosshair,
   Download,
   FileText,
   Gauge,
@@ -21,7 +22,9 @@ import {
   Sliders,
 } from "lucide-react";
 import { Nud0Logo } from "@/components/Nud0Logo";
+import { CsvDropzone } from "@/components/planner/CsvDropzone";
 import { SequenceCurveSvg } from "@/components/planner/SequenceCurveSvg";
+import type { CustomBboxSelection } from "@/components/planner/KnotBboxPickerModal";
 import {
   calibrateKnotApi,
   fetchKnotNetworkGeoJson,
@@ -54,6 +57,11 @@ const KnotNetworkPreviewMap = dynamic(
       </div>
     ),
   },
+);
+
+const KnotBboxPickerModal = dynamic(
+  () => import("@/components/planner/KnotBboxPickerModal").then((m) => m.KnotBboxPickerModal),
+  { ssr: false },
 );
 
 type StepId = 1 | 2 | 3 | 4 | 5;
@@ -101,6 +109,7 @@ export function KnotPlannerStudio() {
   const [sensResult, setSensResult] = useState<KnotSensitivityResponse | null>(null);
   const [fichaResult, setFichaResult] = useState<KnotFichaResponse | null>(null);
   const [copiedMd, setCopiedMd] = useState(false);
+  const [bboxPickerOpen, setBboxPickerOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -127,6 +136,10 @@ export function KnotPlannerStudio() {
     };
   }, []);
 
+  const specId = spec?.id ?? "";
+  const specOsmPath = spec?.osmPath ?? "";
+  const specBboxKey = spec?.bbox ? spec.bbox.join(",") : "";
+
   useEffect(() => {
     if (!spec) {
       setNetworkGeoJson(null);
@@ -137,13 +150,16 @@ export function KnotPlannerStudio() {
       .then((fc) => {
         if (active) setNetworkGeoJson(fc);
       })
-      .catch(() => {
-        if (active) setNetworkGeoJson(null);
+      .catch((err: unknown) => {
+        if (!active) return;
+        setNetworkGeoJson(null);
+        setErrorMsg(err instanceof Error ? err.message : "No se pudo cargar la red OSM del nudo.");
       });
     return () => {
       active = false;
     };
-  }, [spec?.id, spec?.osmPath]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [specId, specOsmPath, specBboxKey]);
 
   const calibrationBadge = useMemo(() => {
     if (!spec) return "Sin nudo";
@@ -159,6 +175,65 @@ export function KnotPlannerStudio() {
     };
     setSpec(nextSpec);
     setSelectedInterventions(nextSpec.interventions.slice(0, 1).map((i) => i.id));
+    setSimResult(null);
+    setCalResult(null);
+    setOptResult(null);
+    setSeqResult(null);
+    setSensResult(null);
+    setFichaResult(null);
+    setErrorMsg(null);
+  }
+
+  function handleConfirmCustomBbox(selection: CustomBboxSelection) {
+    const slugId =
+      selection.name
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "nudo-custom";
+    const customSpec: KnotSpec = {
+      schemaVersion: "2.0",
+      id: slugId,
+      name: selection.name,
+      bbox: selection.bbox,
+      osmPath: null,
+      dtSec: 5.0,
+      seed: 42,
+      horizonSec: 900,
+      horizonMonths: 24,
+      calibrationLevel: "exploratory",
+      network: { continueBonus: 2.0, borderLengthM: 200 },
+      demandPeriods: [
+        {
+          id: "am_peak",
+          hoursPerDay: 3.0,
+          workingDaysPerMonth: 22,
+          sourceVc: 0.85,
+          truckShare: 0.08,
+          maxInternalVc: 1.0,
+          sourceOverrides: [],
+        },
+      ],
+      pole: null,
+      audit: { defaultQueueThresholdM: 300 },
+      constructionStages: [],
+      interventions: [
+        {
+          id: "semaforos_adaptativos",
+          name: "Semáforos adaptativos (sin cierre de pistas)",
+          actions: [{ type: "adaptive_signals" }],
+          requiresRoadWorks: false,
+          implementationMonths: 2.0,
+          dependencies: [],
+          conflictsWith: [],
+        },
+      ],
+      signalPlans: [],
+    };
+    setBboxPickerOpen(false);
+    setSpec(customSpec);
+    setSelectedInterventions(["semaforos_adaptativos"]);
     setSimResult(null);
     setCalResult(null);
     setOptResult(null);
@@ -366,9 +441,19 @@ export function KnotPlannerStudio() {
             {/* STEP 1: Nudo y red OSM */}
             {step === 1 && (
               <section className="rounded-2xl border border-[var(--hairline)] bg-[var(--side-lane)] p-6">
-                <div className="mb-4 flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-[var(--indigo-light)]" />
-                  <h2 className="text-[18px] font-semibold">1. Seleccionar nudo real o definir área OSM</h2>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <MapPin className="h-4 w-4 text-[var(--indigo-light)]" />
+                    <h2 className="text-[18px] font-semibold">1. Seleccionar nudo real o encuadrar cualquier zona de Chile</h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setBboxPickerOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--indigo-light)] bg-[rgb(var(--indigo-rgb)/0.16)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--indigo-bright)] transition-colors hover:bg-[var(--indigo)] hover:text-white"
+                  >
+                    <Crosshair className="h-3.5 w-3.5" />
+                    <span>Encuadrar nuevo nudo en mapa</span>
+                  </button>
                 </div>
 
                 <div className="mb-6 grid gap-3 md:grid-cols-2">
@@ -490,9 +575,16 @@ export function KnotPlannerStudio() {
                 </div>
 
                 <p className="mb-3 text-[13px] text-[var(--ink-body)]">
-                  Pega aforos en formato CSV (`,` o `;`) con `arco;flujo_veh_h;pct_pesados` o coordenadas `lon;lat;flujo_veh_h;rumbo`.
+                  Arrastra un archivo `.csv` o pega aforos (`,` o `;`) con `arco;flujo_veh_h;pct_pesados` o coordenadas `lon;lat;flujo_veh_h;rumbo`.
                   El motor ajusta `sourceOverrides` para minimizar el estadístico GEH (meta SECTRA: `≥85%` de arcos con `GEH &lt; 5`).
                 </p>
+
+                <CsvDropzone
+                  label="Arrastra aquí tu CSV de aforos SECTRA / IMIV / UOCT"
+                  hint="Acepta .csv o .txt (UTF-8, delimitador , o ;)"
+                  value={aforosCsv}
+                  onChange={setAforosCsv}
+                />
 
                 <textarea
                   rows={5}
@@ -910,6 +1002,13 @@ export function KnotPlannerStudio() {
                   </button>
                 </div>
 
+                <CsvDropzone
+                  label="Arrastra aquí frecuencias GTFS / Red Movilidad (opcional)"
+                  hint="Columnas: paradero;nombre;lon;lat;buses_h;recorridos"
+                  value={gtfsCsv}
+                  onChange={setGtfsCsv}
+                />
+
                 <label className="block">
                   <span className="font-mono text-[11px] uppercase text-[var(--ink-muted)]">
                     Paraderos transporte público GTFS (opcional — CSV `paradero;nombre;lon;lat;buses_h;recorridos`)
@@ -1001,6 +1100,14 @@ export function KnotPlannerStudio() {
           </div>
         )}
       </main>
+
+      {bboxPickerOpen && (
+        <KnotBboxPickerModal
+          initialBbox={spec?.bbox}
+          onConfirm={handleConfirmCustomBbox}
+          onClose={() => setBboxPickerOpen(false)}
+        />
+      )}
     </div>
   );
 }
